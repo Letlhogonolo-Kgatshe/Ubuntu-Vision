@@ -80,6 +80,8 @@ dependencies {
   // Face recognition (on-device): ML Kit finds faces, MediaPipe embeds them
   implementation(libs.mlkit.face.detection)
   implementation(libs.mediapipe.tasks.vision)
+  // Offline translation (NLLB-200 / OPUS-MT, ONNX)
+  implementation(libs.onnxruntime.android)
   androidTestImplementation(libs.androidx.ui.test.junit4)
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)

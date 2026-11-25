@@ -1,0 +1,70 @@
+package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
+
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * One-off text generation with the user's online AI (meeting summaries, online translation):
+ * OpenAI or Grok when selected, otherwise Gemini, falling back to whichever key is set.
+ * Hermes and OpenClaw are agents, so they aren't used for this.
+ */
+object OnlineText {
+    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
+
+    val isAvailable: Boolean
+        get() = SettingsManager.geminiAPIKey.isNotBlank() ||
+            CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI) != null ||
+            CloudChat.endpointFor(SettingsManager.BACKEND_GROK) != null
+
+    /** Returns the reply and the name of the model family that wrote it. */
+    suspend fun complete(system: String, prompt: String, json: Boolean = false): Pair<String, String> = withContext(Dispatchers.IO) {
+        val order = when (SettingsManager.aiBackend) {
+            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "grok")
+            SettingsManager.BACKEND_GROK -> listOf("grok", "gemini", "openai")
+            else -> listOf("gemini", "openai", "grok")
+        }
+        var lastError: Exception? = null
+        for (which in order) {
+            try {
+                when (which) {
+                    "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt, json) to "Gemini"
+                    "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "OpenAI" }
+                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "Grok" }
+                }
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Grok key in Settings.")
+    }
+
+    private fun gemini(system: String, prompt: String, json: Boolean): String {
+        val body = JSONObject()
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+        if (json) body.put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
+        val request = Request.Builder()
+            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+            .header("x-goog-api-key", SettingsManager.geminiAPIKey)
+            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+        http.newCall(request).execute().use { resp ->
+            val raw = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) {
+                val msg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message") }.getOrNull()
+                throw IllegalStateException("Gemini: ${msg ?: "HTTP ${resp.code}"}")
+            }
+            val parts = JSONObject(raw).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
+                ?: throw IllegalStateException("Gemini returned no text.")
+            return (0 until parts.length()).joinToString("") { parts.optJSONObject(it)?.optString("text").orEmpty() }
+        }
+    }
+}

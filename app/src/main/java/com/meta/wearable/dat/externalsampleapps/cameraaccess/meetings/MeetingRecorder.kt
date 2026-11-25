@@ -10,7 +10,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -92,7 +92,7 @@ object MeetingRecorder {
         scope.launch {
             val updated = try {
                 if (MeetingLogic.wordCount(meeting.transcript) == 0) throw IllegalStateException("Nothing was transcribed.")
-                val (reply, by) = completeText(MeetingLogic.SUMMARY_SYSTEM, MeetingLogic.finalPrompt(meeting.timestampedTranscript))
+                val (reply, by) = OnlineText.complete(MeetingLogic.SUMMARY_SYSTEM, MeetingLogic.finalPrompt(meeting.timestampedTranscript), json = true)
                 val summary = MeetingLogic.parseSummary(reply)
                 if (speakRecap) speak?.invoke(MeetingLogic.spokenRecap(summary))
                 meeting.copy(summary = summary, summarizedBy = by, summaryError = null)
@@ -167,58 +167,6 @@ object MeetingRecorder {
             if (!_state.value.isRecording) return
             // Silence and "no match" are normal in a meeting: keep listening.
             main.postDelayed({ listen() }, if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) 600 else 150)
-        }
-    }
-
-    // ---- summary model ----
-
-    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
-
-    /**
-     * One-off text with the user's AI: OpenAI or Grok when selected, otherwise Gemini (Gemini Live,
-     * OpenClaw), falling back to whichever key is set (Hermes is an agent, so it isn't used here).
-     */
-    private suspend fun completeText(system: String, prompt: String): Pair<String, String> = withContext(Dispatchers.IO) {
-        val backend = SettingsManager.aiBackend
-        val order = when (backend) {
-            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "grok")
-            SettingsManager.BACKEND_GROK -> listOf("grok", "gemini", "openai")
-            else -> listOf("gemini", "openai", "grok")
-        }
-        var lastError: Exception? = null
-        for (which in order) {
-            try {
-                when (which) {
-                    "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt) to "Gemini"
-                    "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "OpenAI" }
-                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "Grok" }
-                }
-            } catch (e: Exception) {
-                lastError = e
-            }
-        }
-        throw lastError ?: IllegalStateException("No AI key is set. Add a Gemini, OpenAI or Grok key in Settings, then tap Summarise.")
-    }
-
-    private fun gemini(system: String, prompt: String): String {
-        val body = JSONObject()
-            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
-            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
-            .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
-        val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
-            .header("x-goog-api-key", SettingsManager.geminiAPIKey)
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
-            .build()
-        http.newCall(request).execute().use { resp ->
-            val raw = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) {
-                val msg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message") }.getOrNull()
-                throw IllegalStateException("Gemini: ${msg ?: "HTTP ${resp.code}"}")
-            }
-            val parts = JSONObject(raw).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
-                ?: throw IllegalStateException("Gemini returned no text.")
-            return (0 until parts.length()).joinToString("") { parts.optJSONObject(it)?.optString("text").orEmpty() }
         }
     }
 }
