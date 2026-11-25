@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.Secrets
 
 object SettingsManager {
-    private const val PREFS_NAME = "visionclaw_settings"
+    private const val PREFS_NAME = "openvision_settings"
 
     private lateinit var prefs: SharedPreferences
 
@@ -17,9 +17,44 @@ object SettingsManager {
         get() = prefs.getString("geminiAPIKey", null) ?: Secrets.geminiAPIKey
         set(value) = prefs.edit().putString("geminiAPIKey", value).apply()
 
+    /** Custom prompt if the user set one; otherwise the default for the chosen backend. */
     var geminiSystemPrompt: String
-        get() = prefs.getString("geminiSystemPrompt", null) ?: DEFAULT_SYSTEM_PROMPT
-        set(value) = prefs.edit().putString("geminiSystemPrompt", value).apply()
+        get() = prefs.getString("geminiSystemPrompt", null) ?: defaultPromptForBackend
+        set(value) {
+            if (value.isBlank() || value == DEFAULT_SYSTEM_PROMPT.trim() || value == GEMINI_ONLY_SYSTEM_PROMPT.trim()) {
+                prefs.edit().remove("geminiSystemPrompt").apply()
+            } else {
+                prefs.edit().putString("geminiSystemPrompt", value).apply()
+            }
+        }
+
+    val defaultPromptForBackend: String
+        get() = if (useOpenClaw) DEFAULT_SYSTEM_PROMPT else GEMINI_ONLY_SYSTEM_PROMPT
+
+    // --- OpenVision additions ---
+
+    /** "gemini_live" = voice + vision only; "openclaw" = Gemini Live + OpenClaw tools. */
+    var aiBackend: String
+        get() = prefs.getString("aiBackend", null) ?: BACKEND_GEMINI_LIVE
+        set(value) = prefs.edit().putString("aiBackend", value).apply()
+
+    val useOpenClaw: Boolean
+        get() = aiBackend == BACKEND_OPENCLAW
+
+    var geminiVoice: String
+        get() = prefs.getString("geminiVoice", null) ?: "Puck"
+        set(value) = prefs.edit().putString("geminiVoice", value).apply()
+
+    const val BACKEND_GEMINI_LIVE = "gemini_live"
+    const val BACKEND_OPENCLAW = "openclaw"
+
+    val GEMINI_VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
+
+    const val GEMINI_ONLY_SYSTEM_PROMPT = """You are OpenVision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.
+
+Keep answers short, natural and spoken: one to three sentences unless they ask for more. Describe what you see when it helps. If you can't see something clearly, say so and ask them to look closer or hold still.
+
+You cannot take actions such as sending messages, setting reminders or browsing the web. If asked, say that this needs the OpenClaw backend, which can be turned on in Settings."""
 
     var openClawHost: String
         get() = prefs.getString("openClawHost", null) ?: Secrets.openClawHost

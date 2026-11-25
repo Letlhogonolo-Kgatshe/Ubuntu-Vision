@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.CircularProgressIndicator
@@ -170,6 +171,16 @@ fun StreamScreen(
                 },
                 isLiveActive = webrtcUiState.isActive,
                 modifier = Modifier.align(Alignment.BottomCenter),
+            )
+
+            // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
+            VoiceOrb(
+                state = geminiUiState.agentState(),
+                onClick = {
+                    if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
+                    else geminiViewModel.startSession()
+                },
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
             )
         }
     }

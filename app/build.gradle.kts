@@ -19,7 +19,7 @@ android {
   buildFeatures { buildConfig = true }
 
   defaultConfig {
-    applicationId = "com.meta.wearable.dat.externalsampleapps.cameraaccess"
+    applicationId = "com.openvision.android"
     minSdk = 31
     targetSdk = 34
     versionCode = 1

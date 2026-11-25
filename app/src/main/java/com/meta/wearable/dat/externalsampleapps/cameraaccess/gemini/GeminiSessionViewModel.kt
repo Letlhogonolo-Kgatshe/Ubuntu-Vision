@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawBridge
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawEventClient
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
@@ -73,13 +74,16 @@ class GeminiSessionViewModel : ViewModel() {
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
+            saveTurnToHistory()
         }
 
         geminiService.onTurnComplete = {
+            saveTurnToHistory()
             _uiState.value = _uiState.value.copy(userTranscript = "")
         }
 
         geminiService.onInputTranscription = { text ->
+            pendingUserText.append(text)
             _uiState.value = _uiState.value.copy(
                 userTranscript = _uiState.value.userTranscript + text,
                 aiTranscript = ""
@@ -87,6 +91,7 @@ class GeminiSessionViewModel : ViewModel() {
         }
 
         geminiService.onOutputTranscription = { text ->
+            pendingAiText.append(text)
             _uiState.value = _uiState.value.copy(
                 aiTranscript = _uiState.value.aiTranscript + text
             )
@@ -103,8 +108,10 @@ class GeminiSessionViewModel : ViewModel() {
 
         // Check OpenClaw and start session
         viewModelScope.launch {
-            openClawBridge.checkConnection()
-            openClawBridge.resetSession()
+            if (SettingsManager.useOpenClaw) {
+                openClawBridge.checkConnection()
+                openClawBridge.resetSession()
+            }
 
             // Wire tool call handling
             toolCallRouter = ToolCallRouter(openClawBridge, viewModelScope)
@@ -167,7 +174,7 @@ class GeminiSessionViewModel : ViewModel() {
                 }
 
                 // Connect to OpenClaw event stream for proactive notifications
-                if (SettingsManager.proactiveNotificationsEnabled) {
+                if (SettingsManager.useOpenClaw && SettingsManager.proactiveNotificationsEnabled) {
                     eventClient.onNotification = { text ->
                         val state = _uiState.value
                         if (state.isGeminiActive && state.connectionState == GeminiConnectionState.Ready) {
@@ -180,7 +187,21 @@ class GeminiSessionViewModel : ViewModel() {
         }
     }
 
+    // Transcript text for the current turn, saved to history when the turn ends.
+    private val pendingUserText = StringBuilder()
+    private val pendingAiText = StringBuilder()
+
+    private fun saveTurnToHistory() {
+        val user = pendingUserText.toString()
+        val ai = pendingAiText.toString()
+        pendingUserText.clear()
+        pendingAiText.clear()
+        if (user.isNotBlank()) ConversationStore.addUserMessage(user)
+        if (ai.isNotBlank()) ConversationStore.addAssistantMessage(ai)
+    }
+
     fun stopSession() {
+        saveTurnToHistory()
         eventClient.disconnect()
         toolCallRouter?.cancelAll()
         toolCallRouter = null

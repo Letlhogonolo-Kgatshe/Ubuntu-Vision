@@ -15,6 +15,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,8 +59,14 @@ fun SettingsScreen(
     var videoStreamingEnabled by remember { mutableStateOf(SettingsManager.videoStreamingEnabled) }
     var proactiveNotificationsEnabled by remember { mutableStateOf(SettingsManager.proactiveNotificationsEnabled) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var aiBackend by remember { mutableStateOf(SettingsManager.aiBackend) }
+    var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
+    var voiceMenuOpen by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
 
     fun save() {
+        SettingsManager.aiBackend = aiBackend
+        SettingsManager.geminiVoice = geminiVoice
         SettingsManager.geminiAPIKey = geminiAPIKey.trim()
         SettingsManager.geminiSystemPrompt = systemPrompt.trim()
         SettingsManager.openClawHost = openClawHost.trim()
@@ -66,6 +79,8 @@ fun SettingsScreen(
     }
 
     fun reload() {
+        aiBackend = SettingsManager.aiBackend
+        geminiVoice = SettingsManager.geminiVoice
         geminiAPIKey = SettingsManager.geminiAPIKey
         systemPrompt = SettingsManager.geminiSystemPrompt
         openClawHost = SettingsManager.openClawHost
@@ -75,6 +90,11 @@ fun SettingsScreen(
         webrtcSignalingURL = SettingsManager.webrtcSignalingURL
         videoStreamingEnabled = SettingsManager.videoStreamingEnabled
         proactiveNotificationsEnabled = SettingsManager.proactiveNotificationsEnabled
+    }
+
+    if (showHistory) {
+        HistoryScreen(onBack = { showHistory = false })
+        return
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -88,6 +108,11 @@ fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
+            actions = {
+                IconButton(onClick = { showHistory = true }) {
+                    Icon(Icons.Default.History, contentDescription = "Conversation history")
+                }
+            },
         )
 
         Column(
@@ -98,6 +123,31 @@ fun SettingsScreen(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // AI backend (OpenVision)
+            SectionHeader("AI Backend")
+            BackendOption(
+                title = "Gemini Live",
+                summary = "Real-time voice + vision. Only needs a Gemini API key.",
+                selected = aiBackend == SettingsManager.BACKEND_GEMINI_LIVE,
+                onSelect = { aiBackend = SettingsManager.BACKEND_GEMINI_LIVE },
+            )
+            BackendOption(
+                title = "OpenClaw",
+                summary = "Gemini Live plus OpenClaw tools: messages, web search, lists, smart home. Needs an OpenClaw gateway.",
+                selected = aiBackend == SettingsManager.BACKEND_OPENCLAW,
+                onSelect = { aiBackend = SettingsManager.BACKEND_OPENCLAW },
+            )
+
+            SectionHeader("Voice")
+            Box {
+                OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Gemini voice: $geminiVoice") }
+                DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
+                    SettingsManager.GEMINI_VOICES.forEach { v ->
+                        DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                    }
+                }
+            }
+
             // Gemini section
             SectionHeader("Gemini API")
             MonoTextField(
@@ -116,7 +166,8 @@ fun SettingsScreen(
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             )
 
-            // OpenClaw section
+            // OpenClaw section (only relevant for the OpenClaw backend)
+            if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
             SectionHeader("OpenClaw")
             MonoTextField(
                 value = openClawHost,
@@ -144,6 +195,7 @@ fun SettingsScreen(
                 label = "Gateway Token",
                 placeholder = "Gateway auth token",
             )
+            }
 
             // WebRTC section
             SectionHeader("WebRTC")
@@ -226,6 +278,20 @@ fun SettingsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
