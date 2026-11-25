@@ -46,13 +46,16 @@ object OnlineText {
         throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Grok key in Settings.")
     }
 
-    private fun gemini(system: String, prompt: String, json: Boolean): String {
+    /** Gemini text model. Google retires models; on "no longer available" we switch to the one it names. */
+    @Volatile private var geminiModel = "gemini-3.8-flash"
+
+    private fun gemini(system: String, prompt: String, json: Boolean, retried: Boolean = false): String {
         val body = JSONObject()
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
         if (json) body.put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+            .url("https://generativelanguage.googleapis.com/v1beta/models/$geminiModel:generateContent")
             .header("x-goog-api-key", SettingsManager.geminiAPIKey)
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
@@ -60,6 +63,11 @@ object OnlineText {
             val raw = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) {
                 val msg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message") }.getOrNull()
+                val suggested = msg?.let { Regex("use models/([\\w.\\-]+)").find(it)?.groupValues?.get(1) }
+                if (!retried && suggested != null && suggested != geminiModel) {
+                    geminiModel = suggested
+                    return gemini(system, prompt, json, retried = true)
+                }
                 throw IllegalStateException("Gemini: ${msg ?: "HTTP ${resp.code}"}")
             }
             val parts = JSONObject(raw).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")

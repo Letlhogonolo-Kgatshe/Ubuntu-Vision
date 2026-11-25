@@ -18,6 +18,7 @@ Legend: **S** small (hours) · **M** medium (a day) · **L** large (several days
 | 7 | **Live captions** toggle, **haptics** and short **earcons** (start / thinking / done sounds) | VisionClaw | S | |
 | 8 | **Temple tap to pause/resume** the assistant | Tupo Vision | S–M | needs: check the DAT SDK exposes the tap event on Android. |
 | 9 | **Slim release build**: R8 shrinking, arm64-only (today's debug APK is ~150 MB) | VisionClaw | S | |
+| 11 | **Claude backend**: a sixth AI Backend choice with its own Anthropic API key field and model picker (e.g. Haiku for speed, Sonnet for smarts), using Anthropic's own Messages API rather than the OpenAI-compatibility layer. Turn-based like OpenAI/Grok, with photos on request, web search and the phone tools; also used for meeting summaries. | User request | S–M | Workaround until then: OpenAI option with Base URL `https://api.anthropic.com/v1` and an Anthropic key. |
 | 10 | **Notifications read out on the glasses** ("Message from Thandi: …"), with an allow-list | Visor | M | needs: Notification access permission. |
 
 ## Tier 2: bigger, still no server
