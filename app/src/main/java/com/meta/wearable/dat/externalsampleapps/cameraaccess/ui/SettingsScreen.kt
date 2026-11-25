@@ -22,6 +22,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,6 +70,7 @@ fun SettingsScreen(
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showMeetings by remember { mutableStateOf(false) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
@@ -143,6 +145,10 @@ fun SettingsScreen(
         HistoryScreen(onBack = { showHistory = false })
         return
     }
+    if (showMeetings) {
+        MeetingsScreen(onBack = { showMeetings = false })
+        return
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -156,6 +162,9 @@ fun SettingsScreen(
                 }
             },
             actions = {
+                IconButton(onClick = { showMeetings = true }) {
+                    Icon(Icons.Default.EventNote, contentDescription = "Meetings")
+                }
                 IconButton(onClick = { showHistory = true }) {
                     Icon(Icons.Default.History, contentDescription = "Conversation history")
                 }

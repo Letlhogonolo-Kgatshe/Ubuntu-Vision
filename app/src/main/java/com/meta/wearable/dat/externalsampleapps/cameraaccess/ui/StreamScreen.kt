@@ -39,6 +39,7 @@ import com.meta.wearable.dat.camera.types.StreamSessionState
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSessionViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
@@ -63,6 +64,7 @@ fun StreamScreen(
     val streamUiState by streamViewModel.uiState.collectAsStateWithLifecycle()
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
     val webrtcUiState by webrtcViewModel.uiState.collectAsStateWithLifecycle()
+    val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
 
@@ -174,8 +176,14 @@ fun StreamScreen(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
 
+            // Meeting notes banner (while recording); the orb is hidden then.
+            MeetingBanner(
+                onStop = { geminiViewModel.stopMeeting() },
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
+            )
+
             // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
-            VoiceOrb(
+            if (!meetingState.isRecording) VoiceOrb(
                 state = geminiUiState.agentState(),
                 onClick = {
                     when {

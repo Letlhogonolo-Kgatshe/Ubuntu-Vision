@@ -13,6 +13,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingLogic
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,7 @@ class ChatVoiceSession(
     var onReply: ((String) -> Unit)? = null
     var onToolStatus: ((String?) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
+    var onStartMeeting: (() -> Unit)? = null
 
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
@@ -170,6 +172,12 @@ class ChatVoiceSession(
                 followUpUntil = 0
                 onUserText?.invoke("", true)
                 listen()
+                return
+            }
+            if (MeetingLogic.isStartCommand(text)) {
+                // "Ok Vision, start taking notes": hand the mic to the meeting recorder.
+                onUserText?.invoke(text, true)
+                onStartMeeting?.invoke()
                 return
             }
             onUserText?.invoke(text, true)

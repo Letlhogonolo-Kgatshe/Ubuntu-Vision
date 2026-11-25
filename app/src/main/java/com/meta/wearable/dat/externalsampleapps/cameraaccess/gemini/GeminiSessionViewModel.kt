@@ -7,6 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSession
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawBridge
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawEventClient
@@ -61,7 +64,36 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
     var streamingMode: StreamingMode = StreamingMode.GLASSES
 
+    init {
+        Speaker.init(application)
+        MeetingRecorder.speak = { Speaker.say(it) }
+        // The AI asked to start meeting notes (start_meeting_notes tool): let it say so, then switch.
+        StartMeetingTool.onStartRequested = {
+            viewModelScope.launch {
+                delay(3500)
+                startMeeting()
+            }
+        }
+    }
+
+    /** Ends the AI conversation and starts transcribing a meeting. */
+    fun startMeeting() {
+        if (MeetingRecorder.state.value.isRecording) return
+        if (_uiState.value.isGeminiActive) stopSession()
+        Speaker.say("Taking notes. Say stop taking notes when you're done.")
+        viewModelScope.launch {
+            delay(2500) // let the prompt finish so it isn't transcribed
+            MeetingRecorder.start(getApplication())
+        }
+    }
+
+    fun stopMeeting() = MeetingRecorder.stop()
+
     fun startSession() {
+        if (MeetingRecorder.state.value.isRecording) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Stop the meeting notes first.")
+            return
+        }
         if (_uiState.value.isGeminiActive) return
 
         if (SettingsManager.isChatBackend) {
@@ -277,6 +309,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             )
         }
         session.onError = { msg -> _uiState.value = _uiState.value.copy(errorMessage = msg) }
+        session.onStartMeeting = { startMeeting() }
         chatSession = session
         session.start()
     }
@@ -324,5 +357,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     override fun onCleared() {
         super.onCleared()
         stopSession()
+        StartMeetingTool.onStartRequested = null
+        // Leaving the camera screen ends meeting notes too (the summary is still written).
+        if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()
     }
 }

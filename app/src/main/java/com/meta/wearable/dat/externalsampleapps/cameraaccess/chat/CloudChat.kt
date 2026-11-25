@@ -179,6 +179,25 @@ object CloudChat {
         throw ChatException("${endpoint.label}: search loop didn't finish")
     }
 
+    /** One-off text with no history or tools (meeting summaries). Blocking; call off the main thread. */
+    fun completeText(endpoint: ChatEndpoint, system: String, prompt: String): String {
+        val messages = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", system))
+            .put(JSONObject().put("role", "user").put("content", prompt))
+        val body = JSONObject().put("model", endpoint.model).put("messages", messages).put("max_tokens", 1500)
+        val request = Request.Builder()
+            .url("${endpoint.baseUrl}/chat/completions")
+            .header("Authorization", "Bearer ${endpoint.apiKey}")
+            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+        baseClient.newBuilder().readTimeout(120, TimeUnit.SECONDS).build().newCall(request).execute().use { resp ->
+            val raw = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw ChatException("${endpoint.label}: ${errorMessage(raw) ?: "HTTP ${resp.code}"}")
+            return JSONObject(raw).optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.optString("content")
+                ?.takeIf { it.isNotBlank() } ?: throw ChatException("${endpoint.label} returned an empty reply.")
+        }
+    }
+
     /** Checks the endpoint answers (used by Settings' "Test connection"). */
     suspend fun test(endpoint: ChatEndpoint): String = withContext(Dispatchers.IO) {
         val path = if (endpoint.label == "Hermes") "capabilities" else "models"
