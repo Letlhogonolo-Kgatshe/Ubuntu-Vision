@@ -1,9 +1,12 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini
 
+import android.app.Application
 import android.graphics.Bitmap
 import android.util.Log
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSession
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawBridge
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawEventClient
@@ -31,7 +34,7 @@ data class GeminiUiState(
     val openClawConnectionState: OpenClawConnectionState = OpenClawConnectionState.NotConfigured,
 )
 
-class GeminiSessionViewModel : ViewModel() {
+class GeminiSessionViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val TAG = "GeminiSessionVM"
     }
@@ -47,10 +50,19 @@ class GeminiSessionViewModel : ViewModel() {
     private var lastVideoFrameTime: Long = 0
     private var stateObservationJob: Job? = null
 
+    // Turn-based cloud backends (OpenAI / Grok / Hermes)
+    private var chatSession: ChatVoiceSession? = null
+    @Volatile private var latestFrame: Bitmap? = null
+
     var streamingMode: StreamingMode = StreamingMode.GLASSES
 
     fun startSession() {
         if (_uiState.value.isGeminiActive) return
+
+        if (SettingsManager.isChatBackend) {
+            startChatSession()
+            return
+        }
 
         if (!GeminiConfig.isConfigured) {
             _uiState.value = _uiState.value.copy(
@@ -200,7 +212,63 @@ class GeminiSessionViewModel : ViewModel() {
         if (ai.isNotBlank()) ConversationStore.addAssistantMessage(ai)
     }
 
+    private fun startChatSession() {
+        val backend = SettingsManager.aiBackend
+        val endpoint = CloudChat.endpointFor(backend)
+        if (endpoint == null) {
+            val what = when (backend) {
+                SettingsManager.BACKEND_OPENAI -> "an OpenAI API key"
+                SettingsManager.BACKEND_GROK -> "an xAI (Grok) API key"
+                else -> "your Hermes server address"
+            }
+            _uiState.value = _uiState.value.copy(errorMessage = "Add $what in Settings first.")
+            return
+        }
+
+        _uiState.value = _uiState.value.copy(
+            isGeminiActive = true,
+            connectionState = GeminiConnectionState.Connecting,
+        )
+        CloudChat.clearContext()
+
+        val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
+        session.onPhase = { phase ->
+            _uiState.value = _uiState.value.copy(
+                connectionState = if (phase == ChatVoiceSession.Phase.STARTING) GeminiConnectionState.Connecting
+                    else GeminiConnectionState.Ready,
+                isModelSpeaking = phase == ChatVoiceSession.Phase.SPEAKING,
+                toolCallStatus = if (phase == ChatVoiceSession.Phase.THINKING) ToolCallStatus.Executing(endpoint.label)
+                    else ToolCallStatus.Idle,
+            )
+        }
+        session.onUserText = { text, final ->
+            _uiState.value = _uiState.value.copy(userTranscript = text, aiTranscript = "")
+            if (final) ConversationStore.addUserMessage(text)
+        }
+        session.onReply = { reply ->
+            _uiState.value = _uiState.value.copy(aiTranscript = reply)
+            ConversationStore.addAssistantMessage(reply)
+        }
+        session.onToolStatus = { status ->
+            _uiState.value = _uiState.value.copy(
+                toolCallStatus = if (status != null) ToolCallStatus.Executing(status) else ToolCallStatus.Executing(endpoint.label)
+            )
+        }
+        session.onError = { msg -> _uiState.value = _uiState.value.copy(errorMessage = msg) }
+        chatSession = session
+        session.start()
+    }
+
+    /** Tap on the orb while the assistant is talking: stop speaking and listen (chat backends). */
+    fun interruptChat() {
+        chatSession?.interrupt()
+    }
+
     fun stopSession() {
+        chatSession?.stop()
+        chatSession = null
+        latestFrame = null
+        CloudChat.clearContext()
         saveTurnToHistory()
         eventClient.disconnect()
         toolCallRouter?.cancelAll()
@@ -214,6 +282,11 @@ class GeminiSessionViewModel : ViewModel() {
 
     fun sendVideoFrameIfThrottled(bitmap: Bitmap) {
         if (!SettingsManager.videoStreamingEnabled) return
+        if (chatSession != null) {
+            // Chat backends send a frame only when the user asks about what they see.
+            latestFrame = bitmap
+            return
+        }
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
         val now = System.currentTimeMillis()

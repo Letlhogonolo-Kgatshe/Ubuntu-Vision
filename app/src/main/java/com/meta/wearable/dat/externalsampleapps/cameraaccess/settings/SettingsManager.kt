@@ -47,6 +47,64 @@ object SettingsManager {
 
     const val BACKEND_GEMINI_LIVE = "gemini_live"
     const val BACKEND_OPENCLAW = "openclaw"
+    const val BACKEND_OPENAI = "openai"
+    const val BACKEND_GROK = "grok"
+    const val BACKEND_HERMES = "hermes"
+
+    /** OpenAI / Grok / Hermes: turn-based, using phone speech recognition + text-to-speech. */
+    val isChatBackend: Boolean
+        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_GROK || aiBackend == BACKEND_HERMES
+
+    // --- Phase 2: cloud chat backends + web search ---
+
+    var openAIAPIKey: String
+        get() = prefs.getString("openAIAPIKey", null) ?: ""
+        set(value) = prefs.edit().putString("openAIAPIKey", value).apply()
+
+    /** Any OpenAI-compatible server works here (OpenRouter, Groq, a local server...). */
+    var openAIBaseURL: String
+        get() = prefs.getString("openAIBaseURL", null)?.ifBlank { null } ?: "https://api.openai.com/v1"
+        set(value) = prefs.edit().putString("openAIBaseURL", value).apply()
+
+    var openAIModel: String
+        get() = prefs.getString("openAIModel", null)?.ifBlank { null } ?: "gpt-4o-mini"
+        set(value) = prefs.edit().putString("openAIModel", value).apply()
+
+    var grokAPIKey: String
+        get() = prefs.getString("grokAPIKey", null) ?: ""
+        set(value) = prefs.edit().putString("grokAPIKey", value).apply()
+
+    const val DEFAULT_GROK_MODEL = "grok-4.20-non-reasoning"
+
+    var grokModel: String
+        get() = prefs.getString("grokModel", null)?.ifBlank { null } ?: DEFAULT_GROK_MODEL
+        set(value) = prefs.edit().putString("grokModel", value).apply()
+
+    /** Hermes Agent API server, e.g. https://hermes.example.com (the /v1 is added). */
+    var hermesServerURL: String
+        get() = prefs.getString("hermesServerURL", null) ?: ""
+        set(value) = prefs.edit().putString("hermesServerURL", value).apply()
+
+    /** The server's API_SERVER_KEY. It grants Hermes' tools, terminal included. */
+    var hermesAPIKey: String
+        get() = prefs.getString("hermesAPIKey", null) ?: ""
+        set(value) = prefs.edit().putString("hermesAPIKey", value).apply()
+
+    /** Stable per-install id so Hermes' memory treats the glasses as one channel. */
+    val hermesSessionKey: String
+        get() = prefs.getString("hermesSessionKey", null) ?: java.util.UUID.randomUUID().toString().let { id ->
+            "openvision-android-$id".also { prefs.edit().putString("hermesSessionKey", it).apply() }
+        }
+
+    /** Optional: better live results for web search (https://app.tavily.com). Blank = DuckDuckGo. */
+    var tavilyAPIKey: String
+        get() = prefs.getString("tavilyAPIKey", null) ?: ""
+        set(value) = prefs.edit().putString("tavilyAPIKey", value).apply()
+
+    /** Extra instructions added to the OpenAI / Grok / Hermes prompt. */
+    var userPrompt: String
+        get() = prefs.getString("userPrompt", null) ?: ""
+        set(value) = prefs.edit().putString("userPrompt", value).apply()
 
     val GEMINI_VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
 

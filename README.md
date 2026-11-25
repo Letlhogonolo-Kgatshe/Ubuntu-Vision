@@ -15,8 +15,21 @@ handled the glasses camera, mic and Gemini Live on Android.
 - **Voice orb** showing listening / working / speaking
 - **Conversation history** saved on the phone (new conversation after 5 minutes of silence, last 100 kept)
 
-Planned later: OpenAI / Grok / Hermes backends, "Ok Vision" wake word, native tools (timers, reminders,
-calendar, notes), face recognition, meeting notes, and on-device models.
+## Phase 2
+
+- **OpenAI** (API key; any OpenAI-compatible server via Base URL), **Grok** (xAI API key) and **Hermes**
+  (your Hermes Agent API server) backends. These are turn-based: the phone's speech recognition hears you,
+  the reply is spoken with the phone's text-to-speech. Tap the orb while it talks to interrupt.
+- **Vision on demand**: when you ask about what you see ("what is this?", "read this"), the current camera
+  frame is sent with your question.
+- **Web search** tool for OpenAI and Grok: Tavily if you add a key, otherwise free DuckDuckGo.
+- **Custom instructions** and **Test connection** in Settings.
+
+Not ported: ChatGPT / SuperGrok subscription sign-in and Hermes username-and-password mode (they rely on
+unofficial or other apps' sign-in flows), and OpenAI Realtime live video.
+
+Planned later: "Ok Vision" wake word, native tools (timers, reminders, calendar, notes), face recognition,
+meeting notes, and on-device models.
 
 ## Setup
 

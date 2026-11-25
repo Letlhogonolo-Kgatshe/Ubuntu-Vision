@@ -22,6 +22,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.History
+import androidx.compose.runtime.rememberCoroutineScope
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import kotlinx.coroutines.launch
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,10 +66,30 @@ fun SettingsScreen(
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
+    var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
+    var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
+    var grokAPIKey by remember { mutableStateOf(SettingsManager.grokAPIKey) }
+    var grokModel by remember { mutableStateOf(SettingsManager.grokModel) }
+    var hermesServerURL by remember { mutableStateOf(SettingsManager.hermesServerURL) }
+    var hermesAPIKey by remember { mutableStateOf(SettingsManager.hermesAPIKey) }
+    var tavilyAPIKey by remember { mutableStateOf(SettingsManager.tavilyAPIKey) }
+    var userPrompt by remember { mutableStateOf(SettingsManager.userPrompt) }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     fun save() {
         SettingsManager.aiBackend = aiBackend
         SettingsManager.geminiVoice = geminiVoice
+        SettingsManager.openAIAPIKey = openAIAPIKey.trim()
+        SettingsManager.openAIBaseURL = openAIBaseURL.trim()
+        SettingsManager.openAIModel = openAIModel.trim()
+        SettingsManager.grokAPIKey = grokAPIKey.trim()
+        SettingsManager.grokModel = grokModel.trim()
+        SettingsManager.hermesServerURL = hermesServerURL.trim()
+        SettingsManager.hermesAPIKey = hermesAPIKey.trim()
+        SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
+        SettingsManager.userPrompt = userPrompt.trim()
         SettingsManager.geminiAPIKey = geminiAPIKey.trim()
         SettingsManager.geminiSystemPrompt = systemPrompt.trim()
         SettingsManager.openClawHost = openClawHost.trim()
@@ -81,6 +104,15 @@ fun SettingsScreen(
     fun reload() {
         aiBackend = SettingsManager.aiBackend
         geminiVoice = SettingsManager.geminiVoice
+        openAIAPIKey = SettingsManager.openAIAPIKey
+        openAIBaseURL = SettingsManager.openAIBaseURL
+        openAIModel = SettingsManager.openAIModel
+        grokAPIKey = SettingsManager.grokAPIKey
+        grokModel = SettingsManager.grokModel
+        hermesServerURL = SettingsManager.hermesServerURL
+        hermesAPIKey = SettingsManager.hermesAPIKey
+        tavilyAPIKey = SettingsManager.tavilyAPIKey
+        userPrompt = SettingsManager.userPrompt
         geminiAPIKey = SettingsManager.geminiAPIKey
         systemPrompt = SettingsManager.geminiSystemPrompt
         openClawHost = SettingsManager.openClawHost
@@ -137,7 +169,87 @@ fun SettingsScreen(
                 selected = aiBackend == SettingsManager.BACKEND_OPENCLAW,
                 onSelect = { aiBackend = SettingsManager.BACKEND_OPENCLAW },
             )
+            BackendOption(
+                title = "OpenAI",
+                summary = "GPT models (or any OpenAI-compatible server) with web search. Turn-based: speak, then it answers.",
+                selected = aiBackend == SettingsManager.BACKEND_OPENAI,
+                onSelect = { aiBackend = SettingsManager.BACKEND_OPENAI },
+            )
+            BackendOption(
+                title = "Grok",
+                summary = "xAI's Grok with web search. Needs an xAI API key.",
+                selected = aiBackend == SettingsManager.BACKEND_GROK,
+                onSelect = { aiBackend = SettingsManager.BACKEND_GROK },
+            )
+            BackendOption(
+                title = "Hermes",
+                summary = "Your own Hermes Agent server: its tools, memory and skills.",
+                selected = aiBackend == SettingsManager.BACKEND_HERMES,
+                onSelect = { aiBackend = SettingsManager.BACKEND_HERMES },
+            )
 
+            val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
+                aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
+
+            if (aiBackend == SettingsManager.BACKEND_OPENAI) {
+                SectionHeader("OpenAI")
+                MonoTextField(openAIAPIKey, { openAIAPIKey = it }, "API Key", "sk-...")
+                MonoTextField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
+                MonoTextField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
+            }
+            if (aiBackend == SettingsManager.BACKEND_GROK) {
+                SectionHeader("Grok (xAI)")
+                MonoTextField(grokAPIKey, { grokAPIKey = it }, "API Key", "xai-...")
+                MonoTextField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
+            }
+            if (aiBackend == SettingsManager.BACKEND_HERMES) {
+                SectionHeader("Hermes")
+                MonoTextField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
+                MonoTextField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
+                if (hermesServerURL.trim().startsWith("http://")) {
+                    Text(
+                        "Warning: plain http sends your key unencrypted, and it controls Hermes' tools. Use https or a private network like Tailscale.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            if (isChat) {
+                OutlinedButton(onClick = {
+                    save()
+                    testResult = "Testing…"
+                    scope.launch {
+                        val ep = CloudChat.endpointFor(aiBackend)
+                        testResult = if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                    }
+                }) { Text("Test connection") }
+                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+                if (aiBackend != SettingsManager.BACKEND_HERMES) {
+                    SectionHeader("Web Search")
+                    Text(
+                        "Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    MonoTextField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
+                }
+
+                SectionHeader("Custom Instructions")
+                OutlinedTextField(
+                    value = userPrompt,
+                    onValueChange = { userPrompt = it },
+                    label = { Text("Added to the assistant's instructions (optional)") },
+                    modifier = Modifier.fillMaxWidth().height(120.dp),
+                )
+                Text(
+                    "Voice uses your phone's speech recognition and text-to-speech.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (!isChat) {
             SectionHeader("Voice")
             Box {
                 OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Gemini voice: $geminiVoice") }
@@ -165,6 +277,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().height(200.dp),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             )
+            }
 
             // OpenClaw section (only relevant for the OpenClaw backend)
             if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {

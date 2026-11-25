@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.meta.wearable.dat.camera.types.StreamSessionState
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSessionViewModel
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
@@ -177,8 +178,12 @@ fun StreamScreen(
             VoiceOrb(
                 state = geminiUiState.agentState(),
                 onClick = {
-                    if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
-                    else geminiViewModel.startSession()
+                    when {
+                        !geminiUiState.isGeminiActive -> geminiViewModel.startSession()
+                        // Chat backends: tap while it's talking = stop talking and listen.
+                        SettingsManager.isChatBackend && geminiUiState.isModelSpeaking -> geminiViewModel.interruptChat()
+                        else -> geminiViewModel.stopSession()
+                    }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
             )
