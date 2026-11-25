@@ -28,8 +28,20 @@ handled the glasses camera, mic and Gemini Live on Android.
 Not ported: ChatGPT / SuperGrok subscription sign-in and Hermes username-and-password mode (they rely on
 unofficial or other apps' sign-in flows), and OpenAI Realtime live video.
 
-Planned later: "Ok Vision" wake word, native tools (timers, reminders, calendar, notes), face recognition,
-meeting notes, and on-device models.
+## Phase 3
+
+- **Phone tools** the AI can call (Gemini Live, OpenClaw, OpenAI, Grok): `set_timer`, `start_pomodoro`,
+  `create_reminder` (alert notification at the time; without a time it's saved as a note), `calendar`
+  (today / next 7 days / add to your phone's calendar), `note` (save / search / list / delete, tagged with
+  place and time) and `copy_to_clipboard`. Allow them once with **Settings > Allow phone tools**.
+- **"Ok Vision" wake word** for OpenAI / Grok / Hermes: start a sentence with it; follow-ups within 20 s
+  don't need it; "stop" or "goodbye" ends the follow-up window. The phrase is editable and can be turned off.
+- Fixed: Android 11+ needs `<queries>` to find the speech recogniser and TTS engine.
+
+Limits: Android has no public Reminders app API, so reminders are notifications; saying "Ok Vision stop"
+while it's talking isn't supported (tap the orb instead), because the mic is paused while it speaks.
+
+Planned later: face recognition, meeting notes, and on-device models.
 
 ## Setup
 

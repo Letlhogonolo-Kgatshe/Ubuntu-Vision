@@ -31,11 +31,13 @@ import androidx.compose.ui.unit.sp
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiConnectionState
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiUiState
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallStatus
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 
 // Port of OpenVision's voice orb: idle / connecting / listening / thinking / speaking.
 enum class AgentState(val label: String, val color: Color) {
     IDLE("Tap to talk", Color(0xFF6B7280)),
     CONNECTING("Connecting…", Color(0xFFF59E0B)),
+    WAKE("Say the wake word", Color(0xFF64748B)),
     LISTENING("Listening", Color(0xFF3B82F6)),
     THINKING("Working on it…", Color(0xFFA855F7)),
     SPEAKING("Speaking", Color(0xFF10B981)),
@@ -46,6 +48,7 @@ fun GeminiUiState.agentState(): AgentState = when {
     connectionState != GeminiConnectionState.Ready -> AgentState.CONNECTING
     isModelSpeaking -> AgentState.SPEAKING
     toolCallStatus is ToolCallStatus.Executing -> AgentState.THINKING
+    awaitingWakeWord -> AgentState.WAKE
     else -> AgentState.LISTENING
 }
 
@@ -58,6 +61,7 @@ fun VoiceOrb(state: AgentState, onClick: () -> Unit, modifier: Modifier = Modifi
             AgentState.SPEAKING -> 1.15f
             AgentState.LISTENING, AgentState.THINKING, AgentState.CONNECTING -> 1.07f
             AgentState.IDLE -> 1f
+            AgentState.WAKE -> 1.03f
         },
         animationSpec = infiniteRepeatable(
             tween(if (state == AgentState.SPEAKING) 350 else 900),
@@ -77,7 +81,7 @@ fun VoiceOrb(state: AgentState, onClick: () -> Unit, modifier: Modifier = Modifi
             Icon(Icons.Default.AutoAwesome, contentDescription = "AI assistant", tint = Color.White, modifier = Modifier.size(32.dp))
         }
         Text(
-            state.label,
+            if (state == AgentState.WAKE) "Say \"${SettingsManager.wakeWord}\"" else state.label,
             color = Color.White,
             fontSize = 12.sp,
             modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), CircleShape)

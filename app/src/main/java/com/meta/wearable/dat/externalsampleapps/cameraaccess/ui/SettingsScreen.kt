@@ -23,6 +23,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.History
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import kotlinx.coroutines.launch
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,6 +79,14 @@ fun SettingsScreen(
     var tavilyAPIKey by remember { mutableStateOf(SettingsManager.tavilyAPIKey) }
     var userPrompt by remember { mutableStateOf(SettingsManager.userPrompt) }
     var testResult by remember { mutableStateOf<String?>(null) }
+    var wakeWordEnabled by remember { mutableStateOf(SettingsManager.wakeWordEnabled) }
+    var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
+    var toolPermissionResult by remember { mutableStateOf<String?>(null) }
+    val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
+        toolPermissionResult = if (denied.isEmpty()) "All phone tools allowed."
+            else "Not allowed: ${denied.joinToString(", ")}. You can change this in Android Settings > Apps > OpenVision."
+    }
     val scope = rememberCoroutineScope()
 
     fun save() {
@@ -90,6 +101,8 @@ fun SettingsScreen(
         SettingsManager.hermesAPIKey = hermesAPIKey.trim()
         SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
         SettingsManager.userPrompt = userPrompt.trim()
+        SettingsManager.wakeWordEnabled = wakeWordEnabled
+        SettingsManager.wakeWord = wakeWord.trim()
         SettingsManager.geminiAPIKey = geminiAPIKey.trim()
         SettingsManager.geminiSystemPrompt = systemPrompt.trim()
         SettingsManager.openClawHost = openClawHost.trim()
@@ -113,6 +126,8 @@ fun SettingsScreen(
         hermesAPIKey = SettingsManager.hermesAPIKey
         tavilyAPIKey = SettingsManager.tavilyAPIKey
         userPrompt = SettingsManager.userPrompt
+        wakeWordEnabled = SettingsManager.wakeWordEnabled
+        wakeWord = SettingsManager.wakeWord
         geminiAPIKey = SettingsManager.geminiAPIKey
         systemPrompt = SettingsManager.geminiSystemPrompt
         openClawHost = SettingsManager.openClawHost
@@ -235,6 +250,26 @@ fun SettingsScreen(
                     MonoTextField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
                 }
 
+                SectionHeader("Wake Word")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Hands-free wake word", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it. Say \"stop\" or \"goodbye\" to end the follow-up window.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = wakeWordEnabled, onCheckedChange = { wakeWordEnabled = it })
+                }
+                if (wakeWordEnabled) {
+                    MonoTextField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision")
+                }
+
                 SectionHeader("Custom Instructions")
                 OutlinedTextField(
                     value = userPrompt,
@@ -319,6 +354,18 @@ fun SettingsScreen(
                 placeholder = "wss://your-server.example.com",
                 keyboardType = KeyboardType.Uri,
             )
+
+            // Phone tools (timers, reminders, calendar, notes, clipboard)
+            SectionHeader("Phone Tools")
+            Text(
+                "The assistant can set timers and Pomodoros, create reminders, read and add calendar events, save location-tagged notes and copy text. Works with Gemini Live, OpenClaw, OpenAI and Grok.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) {
+                Text("Allow phone tools")
+            }
+            toolPermissionResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
             // Video
             SectionHeader("Video")

@@ -7,6 +7,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.GeminiTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.GeminiToolCallCancellation
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolDeclarations
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import java.io.ByteArrayOutputStream
 import java.util.Timer
 import java.util.TimerTask
@@ -230,15 +231,22 @@ class GeminiLiveService {
                 })
                 put("systemInstruction", JSONObject().apply {
                     put("parts", JSONArray().put(JSONObject().apply {
-                        put("text", GeminiConfig.systemInstruction)
+                        val toolsNote = if (SettingsManager.useOpenClaw)
+                            "Besides execute, you also have on-phone tools. Use them (not execute) for timers, Pomodoro, reminders, calendar, notes and the clipboard. "
+                        else ""
+                        put("text", GeminiConfig.systemInstruction + "\n\n" + toolsNote + NativeTools.PROMPT_GUIDE)
                     }))
                 })
-                // OpenClaw's "execute" tool is only offered when that backend is selected.
+                // On-phone tools always; OpenClaw's "execute" only when that backend is selected.
+                val declarations = JSONArray()
                 if (SettingsManager.useOpenClaw) {
-                    put("tools", JSONArray().put(JSONObject().apply {
-                        put("functionDeclarations", ToolDeclarations.allDeclarationsJSON())
-                    }))
+                    val oc = ToolDeclarations.allDeclarationsJSON()
+                    for (i in 0 until oc.length()) declarations.put(oc.get(i))
                 }
+                NativeTools.geminiDeclarations().forEach { declarations.put(it) }
+                put("tools", JSONArray().put(JSONObject().apply {
+                    put("functionDeclarations", declarations)
+                }))
                 put("realtimeInputConfig", JSONObject().apply {
                     put("automaticActivityDetection", JSONObject().apply {
                         put("disabled", false)

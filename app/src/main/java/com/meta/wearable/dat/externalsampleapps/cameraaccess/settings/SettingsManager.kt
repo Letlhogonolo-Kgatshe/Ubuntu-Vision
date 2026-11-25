@@ -101,6 +101,17 @@ object SettingsManager {
         get() = prefs.getString("tavilyAPIKey", null) ?: ""
         set(value) = prefs.edit().putString("tavilyAPIKey", value).apply()
 
+    // --- Phase 3: wake word ---
+
+    /** Chat backends: only act on speech that starts with the wake word (plus follow-ups). */
+    var wakeWordEnabled: Boolean
+        get() = prefs.getBoolean("wakeWordEnabled", true)
+        set(value) = prefs.edit().putBoolean("wakeWordEnabled", value).apply()
+
+    var wakeWord: String
+        get() = prefs.getString("wakeWord", null)?.ifBlank { null } ?: "Ok Vision"
+        set(value) = prefs.edit().putString("wakeWord", value).apply()
+
     /** Extra instructions added to the OpenAI / Grok / Hermes prompt. */
     var userPrompt: String
         get() = prefs.getString("userPrompt", null) ?: ""
@@ -112,7 +123,7 @@ object SettingsManager {
 
 Keep answers short, natural and spoken: one to three sentences unless they ask for more. Describe what you see when it helps. If you can't see something clearly, say so and ask them to look closer or hold still.
 
-You cannot take actions such as sending messages, setting reminders or browsing the web. If asked, say that this needs the OpenClaw backend, which can be turned on in Settings."""
+You can't send messages, browse the web or control other apps. If asked, say that this needs the OpenClaw backend, which can be turned on in Settings."""
 
     var openClawHost: String
         get() = prefs.getString("openClawHost", null) ?: Secrets.openClawHost

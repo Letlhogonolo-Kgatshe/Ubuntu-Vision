@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -96,6 +97,7 @@ object CloudChat {
         onToolRunning: (String?) -> Unit = {},
     ): String = withContext(Dispatchers.IO) {
         val client = baseClient.newBuilder().readTimeout(endpoint.timeoutSeconds, TimeUnit.SECONDS).build()
+        NativeTools.setLastCommand(text)
 
         val messages = JSONArray()
         if (endpoint.systemPrompt.isNotBlank()) {
@@ -113,7 +115,11 @@ object CloudChat {
 
         repeat(4) {
             val body = JSONObject().put("model", endpoint.model).put("messages", messages)
-            if (endpoint.offerTools) body.put("tools", JSONArray().put(webSearchTool()))
+            if (endpoint.offerTools) {
+                val tools = JSONArray().put(webSearchTool())
+                NativeTools.openAISpecs().forEach { tools.put(it) }
+                body.put("tools", tools)
+            }
             endpoint.maxTokens?.let { body.put("max_tokens", it) }
 
             val request = Request.Builder()
@@ -150,6 +156,9 @@ object CloudChat {
                         Log.d(TAG, "web_search: $query")
                         onToolRunning("Searching: $query")
                         WebSearch.search(query).ifEmpty { "No results found for \"$query\"." }
+                    } else if (NativeTools.has(name)) {
+                        onToolRunning(name.replace('_', ' '))
+                        NativeTools.execute(name, args)
                     } else "Unknown tool $name"
                     messages.put(JSONObject().put("role", "tool").put("tool_call_id", call.optString("id")).put("content", result))
                 }
@@ -194,6 +203,7 @@ object CloudChat {
         val now = SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.getDefault()).format(Date())
         val parts = mutableListOf(
             "You are OpenVision, a helpful voice assistant for smart glasses. Answer conversationally and briefly (1-3 short sentences) since your reply is spoken aloud. Don't use markdown, lists or emoji. If the user asks about current or real-time information, or anything you're not certain of, call the web_search tool and answer from its results; never say you can't access real-time data. When a photo is attached, it's what the user is looking at through their glasses.",
+            NativeTools.PROMPT_GUIDE,
             "The current date and time is $now.",
         )
         SettingsManager.userPrompt.trim().takeIf { it.isNotEmpty() }?.let { parts += it }

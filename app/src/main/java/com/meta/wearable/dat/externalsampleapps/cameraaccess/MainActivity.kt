@@ -24,6 +24,7 @@ import com.meta.wearable.dat.core.Wearables
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.CameraAccessScaffold
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
@@ -38,6 +39,14 @@ class MainActivity : ComponentActivity() {
     val PERMISSIONS: Array<String> = arrayOf(
         BLUETOOTH, BLUETOOTH_CONNECT, INTERNET, RECORD_AUDIO, CAMERA,
     )
+
+    /** Optional: used by the voice tools (timers/reminders, calendar, location-tagged notes). */
+    val TOOL_PERMISSIONS: Array<String> = buildList {
+      if (android.os.Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
+      add(android.Manifest.permission.READ_CALENDAR)
+      add(android.Manifest.permission.WRITE_CALENDAR)
+      add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+    }.toTypedArray()
   }
 
   val viewModel: WearablesViewModel by viewModels()
@@ -68,6 +77,7 @@ class MainActivity : ComponentActivity() {
     // Initialize settings with app context
     SettingsManager.init(this)
     ConversationStore.init(this)
+    NativeTools.init(this)
 
     // Keep screen on while streaming
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -80,6 +90,13 @@ class MainActivity : ComponentActivity() {
       // Start observing Wearables state after SDK is initialized
       viewModel.startMonitoring()
     }
+    // Then, once, ask for the optional phone-tool permissions (notifications, calendar, location).
+    // Declining them doesn't block the app; Settings has an "Allow phone tools" button.
+    val prefs = getSharedPreferences("openvision_settings", MODE_PRIVATE)
+    if (!prefs.getBoolean("askedToolPermissions", false)) {
+      prefs.edit().putBoolean("askedToolPermissions", true).apply()
+      pendingToolPermissionRequest = true
+    }
 
     setContent {
       CameraAccessScaffold(
@@ -89,8 +106,16 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private var pendingToolPermissionRequest = false
+  private val toolPermissionsLauncher = registerForActivityResult(RequestMultiplePermissions()) { }
+
   fun checkPermissions(onPermissionsGranted: () -> Unit) {
     registerForActivityResult(RequestMultiplePermissions()) { permissionsResult ->
+          // Chain the optional tool permissions after the core ones (one dialog at a time).
+          if (pendingToolPermissionRequest) {
+            pendingToolPermissionRequest = false
+            toolPermissionsLauncher.launch(TOOL_PERMISSIONS)
+          }
           val granted = permissionsResult.entries.all { it.value }
           if (granted) {
             onPermissionsGranted()

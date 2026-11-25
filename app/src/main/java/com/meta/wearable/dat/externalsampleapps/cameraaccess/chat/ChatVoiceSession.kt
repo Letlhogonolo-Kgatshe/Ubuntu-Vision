@@ -13,6 +13,7 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -31,7 +32,8 @@ class ChatVoiceSession(
     private val endpoint: ChatEndpoint,
     private val latestFrame: () -> Bitmap?,
 ) {
-    enum class Phase { STARTING, LISTENING, THINKING, SPEAKING }
+    /** WAITING_WAKE = listening, but only acting on speech that starts with the wake word. */
+    enum class Phase { STARTING, WAITING_WAKE, LISTENING, THINKING, SPEAKING }
 
     var onPhase: ((Phase) -> Unit)? = null
     var onUserText: ((partial: String, final: Boolean) -> Unit)? = null
@@ -47,6 +49,14 @@ class ChatVoiceSession(
     private var active = false
     private var turnJob: Job? = null
     private var consecutiveErrors = 0
+
+    // Wake word ("Ok Vision") + conversation mode: after the wake word or a reply, follow-ups
+    // are accepted without it until this time.
+    private val wakeEnabled = SettingsManager.wakeWordEnabled
+    private val wakeWord = SettingsManager.wakeWord.lowercase(Locale.getDefault()).trim()
+    private var followUpUntil = 0L
+
+    private val inConversation get() = !wakeEnabled || System.currentTimeMillis() < followUpUntil
 
     fun start() = main.post {
         if (active) return@post
@@ -69,7 +79,13 @@ class ChatVoiceSession(
                 tts?.language = Locale.getDefault()
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) { main.post { if (active) listen() } }
+                    override fun onDone(utteranceId: String?) {
+                        main.post {
+                            // Conversation mode: follow-ups for a while without the wake word.
+                            followUpUntil = System.currentTimeMillis() + FOLLOW_UP_MS
+                            if (active) listen()
+                        }
+                    }
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) { main.post { if (active) listen() } }
                 })
@@ -111,7 +127,7 @@ class ChatVoiceSession(
         try {
             recognizer?.cancel()
             recognizer?.startListening(intent)
-            onPhase?.invoke(Phase.LISTENING)
+            onPhase?.invoke(if (inConversation) Phase.LISTENING else Phase.WAITING_WAKE)
         } catch (e: Exception) {
             Log.e(TAG, "startListening failed: ${e.message}")
             main.postDelayed({ listen() }, 1000)
@@ -127,14 +143,35 @@ class ChatVoiceSession(
         override fun onEvent(eventType: Int, params: Bundle?) {}
 
         override fun onPartialResults(partialResults: Bundle?) {
-            partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                ?.takeIf { it.isNotBlank() }?.let { onUserText?.invoke(it, false) }
+            val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                ?.takeIf { it.isNotBlank() } ?: return
+            // While waiting for the wake word, don't show unrelated chatter.
+            if (inConversation || afterWakeWord(partial) != null) onUserText?.invoke(partial, false)
         }
 
         override fun onResults(results: Bundle?) {
             consecutiveErrors = 0
-            val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-            if (text.isEmpty()) { listen(); return }
+            val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
+            if (heard.isEmpty()) { listen(); return }
+
+            val stripped = afterWakeWord(heard)
+            val text = when {
+                stripped != null -> stripped      // "Ok Vision, what's this?" → "what's this?"
+                inConversation -> heard           // follow-up, no wake word needed
+                else -> { listen(); return }      // not for us
+            }
+            if (text.isEmpty()) {
+                // Just the wake word: acknowledge and wait for the question.
+                followUpUntil = System.currentTimeMillis() + FOLLOW_UP_MS
+                speak("Yes?")
+                return
+            }
+            if (isEndPhrase(text)) {
+                followUpUntil = 0
+                onUserText?.invoke("", true)
+                listen()
+                return
+            }
             onUserText?.invoke(text, true)
             handleTurn(text)
         }
@@ -190,8 +227,32 @@ class ChatVoiceSession(
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "reply-${System.currentTimeMillis()}")
     }
 
+    /**
+     * If [heard] starts with the wake word (a little leeway for "uh, ok vision"), returns what
+     * follows it (possibly ""). Otherwise null.
+     */
+    private fun afterWakeWord(heard: String): String? {
+        val lower = heard.lowercase(Locale.getDefault())
+        val variants = listOf(wakeWord, "ok vision", "okay vision", "o.k. vision", "ok, vision", "hey vision", "hi vision")
+            .filter { it.isNotBlank() }.distinct()
+        for (v in variants) {
+            val idx = lower.indexOf(v)
+            if (idx in 0..12) {
+                return heard.substring(idx + v.length).trimStart(' ', ',', '.', '!', '?').trim()
+            }
+        }
+        return null
+    }
+
+    private fun isEndPhrase(text: String) =
+        text.lowercase(Locale.getDefault()).trim(' ', '.', '!').let {
+            it == "stop" || it == "goodbye" || it == "bye" || it == "never mind" || it == "nevermind" ||
+                it == "that's all" || it == "thank you that's all" || it == "stop listening" || it == "cancel"
+        }
+
     companion object {
         private const val TAG = "ChatVoiceSession"
+        private const val FOLLOW_UP_MS = 20_000L
 
         // Like OpenVision's photo commands: only send the camera frame when the user is asking
         // about what they see, so ordinary questions stay fast and cheap.

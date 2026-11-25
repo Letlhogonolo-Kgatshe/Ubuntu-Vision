@@ -15,6 +15,9 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawCo
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallRouter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +35,8 @@ data class GeminiUiState(
     val aiTranscript: String = "",
     val toolCallStatus: ToolCallStatus = ToolCallStatus.Idle,
     val openClawConnectionState: OpenClawConnectionState = OpenClawConnectionState.NotConfigured,
+    /** Chat backends with the wake word on: listening, but waiting for "Ok Vision". */
+    val awaitingWakeWord: Boolean = false,
 )
 
 class GeminiSessionViewModel(application: Application) : AndroidViewModel(application) {
@@ -130,8 +135,24 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
             geminiService.onToolCall = { toolCall ->
                 for (call in toolCall.functionCalls) {
-                    toolCallRouter?.handleToolCall(call) { response ->
-                        geminiService.sendToolResponse(response)
+                    if (NativeTools.has(call.name)) {
+                        // On-phone tool (timer, reminder, calendar, note, clipboard): run it here.
+                        NativeTools.setLastCommand(pendingUserText.toString())
+                        viewModelScope.launch {
+                            val args = JSONObject()
+                            call.args.forEach { (k, v) -> args.put(k, v ?: JSONObject.NULL) }
+                            val result = NativeTools.execute(call.name, args)
+                            ConversationStore.addToolMessage(call.name, result)
+                            geminiService.sendToolResponse(JSONObject().put("toolResponse", JSONObject()
+                                .put("functionResponses", JSONArray().put(JSONObject()
+                                    .put("id", call.id)
+                                    .put("name", call.name)
+                                    .put("response", JSONObject().put("result", result))))))
+                        }
+                    } else {
+                        toolCallRouter?.handleToolCall(call) { response ->
+                            geminiService.sendToolResponse(response)
+                        }
                     }
                 }
             }
@@ -239,6 +260,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
                 isModelSpeaking = phase == ChatVoiceSession.Phase.SPEAKING,
                 toolCallStatus = if (phase == ChatVoiceSession.Phase.THINKING) ToolCallStatus.Executing(endpoint.label)
                     else ToolCallStatus.Idle,
+                awaitingWakeWord = phase == ChatVoiceSession.Phase.WAITING_WAKE,
             )
         }
         session.onUserText = { text, final ->
