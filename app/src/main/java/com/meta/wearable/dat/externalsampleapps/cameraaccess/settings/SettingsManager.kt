@@ -9,12 +9,15 @@ object SettingsManager {
 
     private lateinit var prefs: SharedPreferences
 
+    /** Secrets.kt placeholders ("YOUR_...") count as empty, so Settings fields start blank. */
+    private fun real(value: String) = if (value.contains("YOUR_")) "" else value
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
     var geminiAPIKey: String
-        get() = prefs.getString("geminiAPIKey", null) ?: Secrets.geminiAPIKey
+        get() = prefs.getString("geminiAPIKey", null) ?: real(Secrets.geminiAPIKey)
         set(value) = prefs.edit().putString("geminiAPIKey", value).apply()
 
     /** Custom prompt if the user set one; otherwise the default for the chosen backend. */
@@ -126,7 +129,7 @@ Keep answers short, natural and spoken: one to three sentences unless they ask f
 You can't send messages, browse the web or control other apps. If asked, say that this needs the OpenClaw backend, which can be turned on in Settings."""
 
     var openClawHost: String
-        get() = prefs.getString("openClawHost", null) ?: Secrets.openClawHost
+        get() = prefs.getString("openClawHost", null) ?: real(Secrets.openClawHost)
         set(value) = prefs.edit().putString("openClawHost", value).apply()
 
     var openClawPort: Int
@@ -137,15 +140,15 @@ You can't send messages, browse the web or control other apps. If asked, say tha
         set(value) = prefs.edit().putInt("openClawPort", value).apply()
 
     var openClawHookToken: String
-        get() = prefs.getString("openClawHookToken", null) ?: Secrets.openClawHookToken
+        get() = prefs.getString("openClawHookToken", null) ?: real(Secrets.openClawHookToken)
         set(value) = prefs.edit().putString("openClawHookToken", value).apply()
 
     var openClawGatewayToken: String
-        get() = prefs.getString("openClawGatewayToken", null) ?: Secrets.openClawGatewayToken
+        get() = prefs.getString("openClawGatewayToken", null) ?: real(Secrets.openClawGatewayToken)
         set(value) = prefs.edit().putString("openClawGatewayToken", value).apply()
 
     var webrtcSignalingURL: String
-        get() = prefs.getString("webrtcSignalingURL", null) ?: Secrets.webrtcSignalingURL
+        get() = prefs.getString("webrtcSignalingURL", null) ?: real(Secrets.webrtcSignalingURL)
         set(value) = prefs.edit().putString("webrtcSignalingURL", value).apply()
 
     var videoStreamingEnabled: Boolean
