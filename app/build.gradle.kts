@@ -42,6 +42,7 @@ android {
   }
   kotlinOptions { jvmTarget = "1.8" }
   buildFeatures { compose = true }
+  androidResources { noCompress += "tflite" } // MediaPipe memory-maps the model
   composeOptions { kotlinCompilerExtensionVersion = "1.5.1" }
   packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
   signingConfigs {
@@ -76,6 +77,9 @@ dependencies {
   implementation(libs.datastore.preferences)
   implementation(libs.gson)
   implementation(libs.lifecycle.process)
+  // Face recognition (on-device): ML Kit finds faces, MediaPipe embeds them
+  implementation(libs.mlkit.face.detection)
+  implementation(libs.mediapipe.tasks.vision)
   androidTestImplementation(libs.androidx.ui.test.junit4)
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)

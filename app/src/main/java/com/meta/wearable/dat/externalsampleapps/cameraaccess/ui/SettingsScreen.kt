@@ -27,6 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import kotlinx.coroutines.launch
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -90,6 +92,7 @@ fun SettingsScreen(
             else "Not allowed: ${denied.joinToString(", ")}. You can change this in Android Settings > Apps > OpenVision."
     }
     val scope = rememberCoroutineScope()
+    val knownFaces by FaceRecognition.known.collectAsStateWithLifecycle()
 
     fun save() {
         SettingsManager.aiBackend = aiBackend
@@ -375,6 +378,33 @@ fun SettingsScreen(
                 Text("Allow phone tools")
             }
             toolPermissionResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+            // Known faces (on-device face recognition)
+            SectionHeader("Known Faces")
+            Text(
+                "Say \"remember this person as Sara\" while they're in view, \"who is this?\" to recognise them. Faces are stored only on this phone. Only add people who have agreed.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (knownFaces.isEmpty()) {
+                Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
+            }
+            knownFaces.forEach { face ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(face.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
+                }
+            }
 
             // Video
             SectionHeader("Video")

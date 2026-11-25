@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSession
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
@@ -67,6 +68,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     init {
         Speaker.init(application)
         MeetingRecorder.speak = { Speaker.say(it) }
+        FaceRecognition.frameProvider = { latestFrame }
         // The AI asked to start meeting notes (start_meeting_notes tool): let it say so, then switch.
         StartMeetingTool.onStartRequested = {
             viewModelScope.launch {
@@ -322,7 +324,6 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun stopSession() {
         chatSession?.stop()
         chatSession = null
-        latestFrame = null
         CloudChat.clearContext()
         saveTurnToHistory()
         eventClient.disconnect()
@@ -336,12 +337,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun sendVideoFrameIfThrottled(bitmap: Bitmap) {
+        // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
+        latestFrame = bitmap
         if (!SettingsManager.videoStreamingEnabled) return
-        if (chatSession != null) {
-            // Chat backends send a frame only when the user asks about what they see.
-            latestFrame = bitmap
-            return
-        }
+        // Chat backends send a frame only when the user asks about what they see.
+        if (chatSession != null) return
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
         val now = System.currentTimeMillis()
@@ -358,6 +358,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         super.onCleared()
         stopSession()
         StartMeetingTool.onStartRequested = null
+        FaceRecognition.frameProvider = null
+        latestFrame = null
         // Leaving the camera screen ends meeting notes too (the summary is still written).
         if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()
     }

@@ -26,6 +26,7 @@ import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.CameraAccessScaffold
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
     ConversationStore.init(this)
     NativeTools.init(this)
     MeetingStore.init(this)
+    FaceRecognition.init(this)
 
     // Keep screen on while streaming
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
