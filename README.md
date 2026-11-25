@@ -1,47 +1,39 @@
-# Camera Access App
+# OpenVision for Android
 
-A sample Android application demonstrating integration with Meta Wearables Device Access Toolkit. This app showcases streaming video from Meta AI glasses, capturing photos, and managing connection states.
+An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (MIT, iOS) for Meta Ray-Ban / Oakley Meta glasses.
+It is built on the Android sample from [VisionClaw](https://github.com/Intent-Lab/VisionClaw) (commit `675a0bf`), which already
+handled the glasses camera, mic and Gemini Live on Android.
 
-## Features
+## Phase 1 (this version)
 
-- Connect to Meta AI glasses
-- Stream camera feed from the device
-- Capture photos from glasses
-- Share captured photos
+- Glasses camera + mic via Meta's Wearables Device Access Toolkit (or your phone's camera in **Phone mode**)
+- **Gemini Live**: real-time voice + vision (~1 frame per second from the camera)
+- **AI backend** choice, like OpenVision:
+  - *Gemini Live*: voice + vision only, no extra setup
+  - *OpenClaw*: Gemini Live plus OpenClaw's tools (messages, web search, lists...), needs an OpenClaw gateway
+- **Voice** choice (Gemini's built-in voices)
+- **Voice orb** showing listening / working / speaking
+- **Conversation history** saved on the phone (new conversation after 5 minutes of silence, last 100 kept)
 
-## Prerequisites
+Planned later: OpenAI / Grok / Hermes backends, "Ok Vision" wake word, native tools (timers, reminders,
+calendar, notes), face recognition, meeting notes, and on-device models.
 
-- Android Studio Arctic Fox (2021.3.1) or newer
-- JDK 11 or newer
-- Android SDK 31+ (Android 12.0+)
-- Meta Wearables Device Access Toolkit (included as a dependency)
-- A Meta AI glasses device for testing (optional for development)
+## Setup
 
-## Building the app
+1. **GitHub token**: Meta's SDK downloads from GitHub Packages. Put a classic token with `read:packages` in
+   `local.properties`:
+   ```properties
+   github_token=YOUR_TOKEN
+   ```
+2. **Java**: build with JDK 17 (Android Studio: Settings > Build Tools > Gradle > Gradle JDK = 17).
+   The JDK 25 bundled with new Android Studio versions is too new for this Gradle/Kotlin.
+3. **Gemini key**: get one at https://aistudio.google.com/apikey and paste it into the app's
+   **Settings > Gemini API > API Key** (or into `Secrets.kt`, which git ignores).
+4. **Glasses**: enable **Developer Mode** in the Meta AI app, then connect from this app.
 
-### Using Android Studio
-
-1. Clone this repository
-1. Open the project in Android Studio
-1. Add your personal access token (classic) to the `local.properties` file (see [SDK for Android setup](https://wearables.developer.meta.com/docs/getting-started-toolkit/#sdk-for-android-setup))
-1. Click **File** > **Sync Project with Gradle Files**
-1. Click **Run** > **Run...** > **app**
-
-## Running the app
-
-1. Turn 'Developer Mode' on in the Meta AI app.
-1. Launch the app.
-1. Press the "Connect" button to complete app registration.
-1. Once connected, the camera stream from the device will be displayed
-1. Use the on-screen controls to:
-   - Capture photos
-   - View and save captured photos
-   - Disconnect from the device
-
-## Troubleshooting
-
-For issues related to the Meta Wearables Device Access Toolkit, please refer to the [developer documentation](https://wearables.developer.meta.com/docs/develop/) or visit our [discussions forum](https://github.com/facebook/meta-wearables-dat-android/discussions)
+Run on your phone with **Run** (Shift+F10).
 
 ## License
 
-This source code is licensed under the license found in the LICENSE file in the root directory of this source tree.
+OpenVision is MIT licensed (see `LICENSE-OpenVision`). The glasses code comes from Meta's sample via VisionClaw and
+is covered by Meta's Wearables Developer Terms.
