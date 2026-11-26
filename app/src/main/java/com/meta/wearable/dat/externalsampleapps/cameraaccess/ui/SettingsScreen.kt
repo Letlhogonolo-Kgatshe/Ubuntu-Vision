@@ -154,7 +154,7 @@ fun SettingsScreen(
                 uri,
                 arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER),
                 null, null, null,
-            )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = c.getString(1) ?: "" } }
+            )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(c.getString(1) ?: "") } }
         }
     }
 
@@ -180,7 +180,11 @@ fun SettingsScreen(
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
         SettingsManager.developerMode = developerMode
         SettingsManager.emergencyContactName = sosName.trim()
-        SettingsManager.emergencyContactNumber = sosNumber.trim()
+        // Only a real SA cellphone number is saved (as +27…); an invalid entry keeps the last good one.
+        when (val c = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber)) {
+            is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid -> SettingsManager.emergencyContactNumber = c.e164
+            else -> if (sosNumber.isBlank()) SettingsManager.emergencyContactNumber = ""
+        }
         SettingsManager.readNotifications = readNotifications
         SettingsManager.readNotificationsOnlyWhenOpen = readNotificationsOnlyWhenOpen
     }
@@ -433,10 +437,22 @@ fun SettingsScreen(
 
             if (page == "privacy") {
             // ---- Emergency contact (SOS) ----
-            Section("Emergency contact", summary = if (sosNumber.isBlank()) "Not set" else sosName.ifBlank { sosNumber }) {
+            val sosCheck = if (sosNumber.isBlank()) null else com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber, allowLandline = true)
+            Section("Emergency contact", summary = when {
+                sosNumber.isBlank() -> "Not set"
+                sosCheck is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid && sosCheck.isMobile -> sosName.ifBlank { sosCheck.national }
+                else -> "Check the number"
+            }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
                 PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
-                PlainField(sosNumber, { sosNumber = it }, "Phone number", "+27 82 123 4567", KeyboardType.Phone)
+                PlainField(sosNumber, { sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(it) }, "Cellphone number", "082 123 4567", KeyboardType.Phone)
+                when (sosCheck) {
+                    null -> {}
+                    is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Invalid -> Hint(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.errorMessage(sosCheck.reason), error = true)
+                    is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid ->
+                        if (sosCheck.isMobile) Hint("✓ ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
+                        else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
                     OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
