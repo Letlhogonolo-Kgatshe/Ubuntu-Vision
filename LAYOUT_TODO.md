@@ -37,7 +37,7 @@ screenshot on the S21.
 - [ ] **Voice test when changing voices**: picking a voice (Gemini voices, the phone's text-to-speech voice and
       language) plays a short sample ("Hi, I'm Puck. This is how I sound.") so you can hear it before saving,
       with a ▶ Test button next to the picker.
-- [ ] **Collapse some features**: make sections collapsible (tap the header to expand/collapse, with a ▸/▾
+- [x] **Collapse some features** (done: tap a header; summary when closed; remembered): make sections collapsible (tap the header to expand/collapse, with a ▸/▾
       arrow), e.g. backend keys, Phone Tools, Known Faces, Memory, Notifications, SOS, Developer. Show a one-line
       summary when collapsed ("Gemini key ✓", "3 faces"), and remember which sections were open.
 
