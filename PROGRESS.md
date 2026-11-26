@@ -28,7 +28,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | 1 | Slim build: arm64-only native libs, R8 shrinking for release | ✅ | 246 MB → 145 MB debug, 78 MB release |
 | 2 | Glasses audio: HFP mic/speaker at session start; phone mode on loudspeaker | ⬜ | Needs glasses to fully test |
 | 3 | Glasses auto-reconnect + "put your glasses on" placeholder | ⬜ | Needs glasses to fully test |
-| 4 | Live captions toggle, haptics, earcons | ⬜ | |
+| 4 | Live captions toggle, haptics, earcons | ✅ | Settings > Captions & cues: captions on/off, tones and vibration on start / stop / wake word |
 | 5 | Live translation mode (continuous, in your ear) | ✅ | Interpreter "Listen (live)" mode: one-way, into your ear or captions-only with no listening gaps; voice: "translate the lecture from isiZulu" |
 | 6 | Assistive mode (low vision) | ✅ | Settings > Assistive mode: hazard-first, clock-position, exact text reading (all backends); optional Gemini Live glance checks every 15/30/60 s |
 | 7 | Fact-check | ✅ | "Is that true?" / "fact-check that": web search + verdict (True … Can't verify) with the source, any backend |

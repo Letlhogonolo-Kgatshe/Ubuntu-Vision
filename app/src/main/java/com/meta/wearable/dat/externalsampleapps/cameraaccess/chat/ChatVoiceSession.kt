@@ -159,6 +159,7 @@ class ChatVoiceSession(
             if (heard.isEmpty()) { listen(); return }
 
             val stripped = afterWakeWord(heard)
+            if (stripped != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(appContext, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.HEARD)
             val text = when {
                 stripped != null -> stripped      // "Ok Vision, what's this?" → "what's this?"
                 inConversation -> heard           // follow-up, no wake word needed

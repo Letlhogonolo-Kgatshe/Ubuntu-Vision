@@ -250,6 +250,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
                     return@connect
                 }
 
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
                 // Start mic capture
                 try {
                     audioManager.startCapture()
@@ -310,6 +311,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         )
         endpoint.reset()
 
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
         session.onPhase = { phase ->
             _uiState.value = _uiState.value.copy(
@@ -349,6 +351,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var sessionStartedAt = 0L
 
     fun stopSession() {
+        if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
         glanceJob?.cancel(); glanceJob = null
         chatSession?.stop()
         chatSession = null

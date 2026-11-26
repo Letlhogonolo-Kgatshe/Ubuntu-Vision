@@ -53,7 +53,8 @@ fun GeminiOverlay(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Transcripts
-        if (uiState.userTranscript.isNotEmpty() || uiState.aiTranscript.isNotEmpty()) {
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.captionsEnabled &&
+            (uiState.userTranscript.isNotEmpty() || uiState.aiTranscript.isNotEmpty())) {
             TranscriptView(
                 userTranscript = uiState.userTranscript,
                 aiTranscript = uiState.aiTranscript,

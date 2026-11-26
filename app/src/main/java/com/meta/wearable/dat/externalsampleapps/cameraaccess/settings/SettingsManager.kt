@@ -145,6 +145,21 @@ object SettingsManager {
         get() = prefs.getBoolean("dynamicColor", false)
         set(value) = prefs.edit().putBoolean("dynamicColor", value).apply()
 
+    /** Show live captions (what you and the assistant say) over the camera view. */
+    var captionsEnabled: Boolean
+        get() = prefs.getBoolean("captionsEnabled", true)
+        set(value) = prefs.edit().putBoolean("captionsEnabled", value).apply()
+
+    /** Short tones when the assistant starts / stops / hears the wake word. */
+    var earconsEnabled: Boolean
+        get() = prefs.getBoolean("earconsEnabled", true)
+        set(value) = prefs.edit().putBoolean("earconsEnabled", value).apply()
+
+    /** Phone vibration for the same moments. */
+    var hapticsEnabled: Boolean
+        get() = prefs.getBoolean("hapticsEnabled", true)
+        set(value) = prefs.edit().putBoolean("hapticsEnabled", value).apply()
+
     /** Assistive mode for blind / low-vision users (spatial, hazard-first descriptions). */
     var assistiveMode: Boolean
         get() = prefs.getBoolean("assistiveMode", false)

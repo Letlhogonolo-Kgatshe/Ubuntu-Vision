@@ -107,6 +107,9 @@ fun SettingsScreen(
     var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
     var developerMode by remember { mutableStateOf(SettingsManager.developerMode) }
     var assistiveMode by remember { mutableStateOf(SettingsManager.assistiveMode) }
+    var captions by remember { mutableStateOf(SettingsManager.captionsEnabled) }
+    var earcons by remember { mutableStateOf(SettingsManager.earconsEnabled) }
+    var haptics by remember { mutableStateOf(SettingsManager.hapticsEnabled) }
     var glanceSeconds by remember { mutableStateOf(SettingsManager.assistiveGlanceSeconds) }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -358,6 +361,13 @@ fun SettingsScreen(
                     }
                     OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
                 }
+            }
+
+            // ---- Captions & cues ----
+            Section("Captions & cues", summary = listOfNotNull("Captions".takeIf { captions }, "tones".takeIf { earcons }, "vibration".takeIf { haptics }).joinToString(" · ").ifEmpty { "All off" }) {
+                SwitchRow("Live captions", "Show what you and the assistant say over the camera view.", captions) { captions = it; SettingsManager.captionsEnabled = it }
+                SwitchRow("Tones", "A short sound when the assistant starts, stops, or hears the wake word (heard in the glasses).", earcons) { earcons = it; SettingsManager.earconsEnabled = it }
+                SwitchRow("Vibration", "The phone vibrates at the same moments.", haptics) { haptics = it; SettingsManager.hapticsEnabled = it }
             }
 
             // ---- Appearance ----
