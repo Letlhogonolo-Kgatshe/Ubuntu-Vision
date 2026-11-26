@@ -18,7 +18,11 @@
 - **Emergency contact checks South African numbers**: any usual format (082…, +27…, even +27 082…), shown
   with the network (Vodacom, MTN, Cell C, Telkom), saved as +27…; SOS needs a cellphone number.
 - **Captions & cues**: captions on/off, tones and vibration.
-- **Theme**: light, dark or follow phone, with a choice of 20 accent colours (OpenVision teal by default).
+- **Theme**: light, dark or follow phone, with a choice of 20 accent colours (OpenVision teal by default),
+  picked from WhatsApp-style swatches; each is shaded to stay readable as text.
+- **NLLB-200 SA edition**: the offline translation model trimmed to the word pieces South African
+  languages use, 525 MB instead of 907 MB. 95.1% of test translations match the full model exactly
+  (98.96 chrF overall). Installed from a computer for now; used ahead of the full pack when both are there.
 - Voices: the interpreter uses every installed text-to-speech engine.
 
 ### Changed
@@ -28,9 +32,15 @@
 - **Interpreter**: a three-step start card (with "Show to them"), readable "You speak / They speak" labels
   with coloured dots, and the status line only while it's running.
 - Removed the unused WebRTC "Live" streaming code and library (replaced by Share view).
-- **Offline models** section tidied: one status line (languages offline, storage used), the recommended
-  NLLB pack first, small packs folded under More packs, coverage and voices folded away. The translator
-  uses whichever NLLB pack is installed.
+- **Offline models** section tidied: a summary card (languages offline, MB used, storage bar), the
+  recommended NLLB pack first with a readable "Installed" chip, small packs folded under More packs,
+  coverage and voices folded away. The translator uses whichever NLLB pack is installed.
+- **Camera screen**: Scan / Photo / End are labelled tiles; a status row shows the AI and what it's doing,
+  the camera in use and data saver, with one-tap **Stop looking**.
+- **Phone tools & alerts**: a Permissions card where each permission shows "✓ Allowed" or an Allow button;
+  no repeated headers; the privacy note folds behind "How your data is stored".
+- **Accessibility**: switches, radio buttons and checkboxes are one control with their label for TalkBack;
+  Forget buttons say whose face. Wallpaper (Material You) colours removed in favour of the accent picker.
 
 ### Fixed
 - Release build: R8 memory in CI and a missing-class rule for the Anthropic SDK.
