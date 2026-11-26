@@ -43,6 +43,8 @@ object Interpreter {
 
     enum class Side { YOU, THEM }
     enum class Phase { IDLE, LISTENING, TRANSLATING, SPEAKING }
+    /** CONVERSATION: two-way, turn by turn. LISTEN: one-way live translation of what they say (lectures, radio, a meeting). */
+    enum class Mode { CONVERSATION, LISTEN }
 
     data class Entry(
         val id: String = UUID.randomUUID().toString(),
@@ -63,6 +65,9 @@ object Interpreter {
         val partial: String = "",
         val entries: List<Entry> = emptyList(),
         val notice: String? = null,
+        val mode: Mode = Mode.CONVERSATION,
+        /** LISTEN mode: speak translations into your ear (true) or captions only (false, no gaps in listening). */
+        val speakInListen: Boolean = true,
     )
 
     private val _state = MutableStateFlow(State())
@@ -81,12 +86,24 @@ object Interpreter {
 
     // ---------------- public controls ----------------
 
-    fun open(context: Context, them: SaLanguage? = null, you: SaLanguage? = null) = main.post {
+    fun open(context: Context, them: SaLanguage? = null, you: SaLanguage? = null, mode: Mode? = null) = main.post {
         val c = context.applicationContext
         ctx = c
         ensureTts(c) // typed translations are spoken too, even before Start
-        _state.update { s -> s.copy(open = true, them = them ?: s.them, you = you ?: s.you, notice = null) }
+        _state.update { s ->
+            val m = mode ?: s.mode
+            s.copy(open = true, them = them ?: s.them, you = you ?: s.you, notice = null, mode = m,
+                turn = if (m == Mode.LISTEN) Side.THEM else s.turn)
+        }
     }
+
+    fun setMode(mode: Mode) = main.post {
+        engines.forEach { it.stop() }
+        _state.update { it.copy(mode = mode, turn = if (mode == Mode.LISTEN) Side.THEM else Side.YOU) }
+        if (_state.value.running) listen(_state.value.turn)
+    }
+
+    fun setSpeakInListen(on: Boolean) = main.post { _state.update { it.copy(speakInListen = on) } }
 
     /**
      * Prefer Google's speech engine: Samsung's default engine has no South African languages,
@@ -256,7 +273,11 @@ object Interpreter {
         val from = langOf(side)
         val to = langOf(if (side == Side.YOU) Side.THEM else Side.YOU)
         val entry = Entry(speaker = side, original = text, translation = null)
+        val listenMode = _state.value.mode == Mode.LISTEN
+        val captionsOnly = listenMode && !_state.value.speakInListen
         _state.update { it.copy(phase = Phase.TRANSLATING, entries = it.entries + entry, notice = null) }
+        // Captions only: keep listening while this sentence translates, so nothing they say is missed.
+        if (captionsOnly) listen(Side.THEM)
         job = scope.launch {
             val updated = try {
                 val r = Translator.translate(text, from, to)
@@ -265,8 +286,17 @@ object Interpreter {
                 entry.copy(error = e.message ?: "Translation failed")
             }
             _state.update { s -> s.copy(entries = s.entries.map { if (it.id == entry.id) updated else it }) }
-            val next = if (side == Side.YOU) Side.THEM else Side.YOU
             val translation = updated.translation
+            if (listenMode) {
+                when {
+                    captionsOnly -> {}
+                    translation == null -> listen(Side.THEM)
+                    // Into your ear (glasses / earpiece), then straight back to listening to them.
+                    else -> speak(translation, to, toSide = Side.YOU) { listen(Side.THEM) }
+                }
+                return@launch
+            }
+            val next = if (side == Side.YOU) Side.THEM else Side.YOU
             if (translation == null) { listen(side); return@launch }
             // The other side hears it; then it's their turn to answer.
             speak(translation, to, toSide = next) { listen(next) }

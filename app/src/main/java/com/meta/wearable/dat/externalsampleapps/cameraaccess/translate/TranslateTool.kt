@@ -11,11 +11,12 @@ import org.json.JSONObject
 /** "Interpret between me and this person in isiZulu" → opens the live interpreter and starts listening. */
 object InterpreterTool : NativeTool {
     override val name = "start_interpreter"
-    override val description = "Open the live interpreter for a face-to-face conversation with someone who speaks another South African language: the user speaks, the phone speaks the translation to the other person, and their reply is translated back. Use when the user asks you to interpret or help them talk to someone in that language. The conversation with you pauses while it runs."
+    override val description = "Open the live interpreter for a face-to-face conversation with someone who speaks another South African language: the user speaks, the phone speaks the translation to the other person, and their reply is translated back. Use when the user asks you to interpret or help them talk to someone in that language. With mode 'listen' it instead translates one way, continuously, what others say (a lecture, sermon, radio, a meeting) into the user's ear. The conversation with you pauses while it runs."
     override val parameters = NativeTools.schema(
         listOf("their_language"),
         "their_language" to ("string" to "The other person's language, e.g. isiZulu, Sesotho, Xitsonga"),
         "my_language" to ("string" to "The user's language; default English"),
+        "mode" to ("string" to "conversation (default, two-way) or listen (one-way live translation)"),
     )
 
     override suspend fun execute(args: JSONObject): String {
@@ -23,10 +24,12 @@ object InterpreterTool : NativeTool {
         if (them.isSignLanguage) return "South African Sign Language needs a camera-based model; the interpreter can't do it yet."
         val you = SaLanguages.find(args.optString("my_language").ifBlank { "en" }) ?: SaLanguages.byCode("en")
         val ctx = NativeTools.context
-        Interpreter.open(ctx, them = them, you = you)
+        val listen = args.optString("mode").lowercase().startsWith("listen")
+        Interpreter.open(ctx, them = them, you = you, mode = if (listen) Interpreter.Mode.LISTEN else Interpreter.Mode.CONVERSATION)
         // Give the assistant a moment to say it's starting, then take over the mic.
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Interpreter.start(ctx) }, 3500)
-        return "Interpreter opening for ${you.name} ⇄ ${them.name}. Tell the user briefly to start speaking after the beep."
+        return if (listen) "Live translation opening: ${them.name} → ${you.name}. Tell the user briefly it's listening now."
+            else "Interpreter opening for ${you.name} ⇄ ${them.name}. Tell the user briefly to start speaking after the beep."
     }
 }
 

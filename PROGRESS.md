@@ -29,7 +29,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | 2 | Glasses audio: HFP mic/speaker at session start; phone mode on loudspeaker | ⬜ | Needs glasses to fully test |
 | 3 | Glasses auto-reconnect + "put your glasses on" placeholder | ⬜ | Needs glasses to fully test |
 | 4 | Live captions toggle, haptics, earcons | ⬜ | |
-| 5 | Live translation mode (continuous, in your ear) | ⬜ | |
+| 5 | Live translation mode (continuous, in your ear) | ✅ | Interpreter "Listen (live)" mode: one-way, into your ear or captions-only with no listening gaps; voice: "translate the lecture from isiZulu" |
 | 6 | Assistive mode (low vision) | ⬜ | |
 | 7 | Fact-check | ⬜ | |
 | 8 | Glasses/phone camera toggle | ⬜ | |

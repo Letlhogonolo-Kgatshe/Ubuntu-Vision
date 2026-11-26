@@ -95,6 +95,17 @@ fun InterpreterScreen() {
                 LangChooser("You speak", s.you, YouColor, Modifier.weight(1f)) { Interpreter.setLanguages(it, s.them) }
                 LangChooser("They speak", s.them, ThemColor, Modifier.weight(1f)) { Interpreter.setLanguages(s.you, it) }
             }
+            // Mode: two-way conversation, or one-way live translation of what they say
+            val listenMode = s.mode == Interpreter.Mode.LISTEN
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.FilterChip(selected = !listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }, label = { Text("Conversation") })
+                androidx.compose.material3.FilterChip(selected = listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.LISTEN) }, label = { Text("Listen (live)") })
+                if (listenMode) {
+                    Box(Modifier.weight(1f))
+                    Text("Speak", style = MaterialTheme.typography.labelMedium)
+                    androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = { Interpreter.setSpeakInListen(it) })
+                }
+            }
             Text(
                 "You → them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → you: ${Translator.routeLabel(s.them, s.you)}",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -105,7 +116,9 @@ fun InterpreterScreen() {
             LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.entries.isEmpty()) item {
                     Text(
-                        "Tap Start. Speak in ${s.you.name}; ${s.them.name} is spoken from the phone's speaker. Then they answer, and you hear it in ${s.you.name}. Tap a side below to change who's talking.",
+                        if (listenMode) "Tap Start and point the phone (or your glasses) at whoever is talking. Everything they say in ${s.them.name} is translated to ${s.you.name}: " +
+                            (if (s.speakInListen) "spoken quietly into your ear, with captions here." else "captions only, so listening never pauses.")
+                        else "Tap Start. Speak in ${s.you.name}; ${s.them.name} is spoken from the phone's speaker. Then they answer, and you hear it in ${s.you.name}. Tap a side below to change who's talking.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp),
                     )
@@ -148,11 +161,13 @@ fun InterpreterScreen() {
                 Modifier.fillMaxWidth().padding(12.dp).navigationBarsPadding(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (listenMode) Box(Modifier.weight(1f)) else
                 SideButton("Me", s.turn == Interpreter.Side.YOU && s.running, YouColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.YOU) }
                 Button(
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
                     colors = ButtonDefaults.buttonColors(containerColor = if (s.running) Color(0xFFDC2626) else MaterialTheme.colorScheme.primary),
                 ) { Text(if (s.running) "Stop" else "Start") }
+                if (listenMode) Box(Modifier.weight(1f)) else
                 SideButton("Them", s.turn == Interpreter.Side.THEM && s.running, ThemColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.THEM) }
             }
         }
