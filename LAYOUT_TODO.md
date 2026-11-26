@@ -21,6 +21,7 @@ screenshot on the S21.
 - [x] Settings gear didn't respond (covered by the scrolling column).
 - [x] OpenVision branding and "what you can do" tips instead of Meta's sample texts; normal-size logo.
 - [x] Gear: 48 dp touch target, full-contrast colour.
+- [x] Welcome screen: theme teal buttons and logo; smaller logo and tip text, theme text colours, tighter spacing so both buttons fit without scrolling (S21).
 
 ## Camera (stream) screen
 - [x] One AI control: the voice orb (removed the duplicate sparkle button).

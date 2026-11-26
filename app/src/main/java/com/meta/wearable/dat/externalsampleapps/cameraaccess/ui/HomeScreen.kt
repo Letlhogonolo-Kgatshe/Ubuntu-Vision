@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -63,31 +64,33 @@ fun HomeScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(all = 24.dp)
-                .navigationBarsPadding(),
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
       Spacer(modifier = Modifier.weight(1f))
       Column(
           horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Icon(
             painter = painterResource(id = R.drawable.camera_access_icon),
             contentDescription = "OpenVision",
             tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(112.dp),
+            modifier = Modifier.size(80.dp),
         )
-        Text("OpenVision", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text("OpenVision", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
             "Your AI assistant for smart glasses: it sees what you see and talks with you.",
-            color = Color.Gray,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
         ) {
           TipItem(
               iconResId = R.drawable.smart_glasses_icon,
@@ -110,13 +113,15 @@ fun HomeScreen(
 
       Column(
           verticalArrangement = Arrangement.spacedBy(12.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         // App Registration Button
         Text(
             text = stringResource(R.string.home_redirect_message),
-            color = Color.Gray,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         SwitchButton(
             label = stringResource(R.string.register_button_title),
@@ -159,19 +164,20 @@ private fun TipItem(
   Row(modifier = modifier.fillMaxWidth()) {
     Icon(
         painter = painterResource(id = iconResId),
-        contentDescription = "Tip icon",
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp).width(24.dp),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 2.dp).size(22.dp),
     )
-    Spacer(modifier = Modifier.width(12.dp))
+    Spacer(modifier = Modifier.width(14.dp))
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       Text(
           text = title,
-          fontSize = 20.sp,
+          style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.SemiBold,
       )
-      Text(text = text, color = Color.Gray)
+      Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }
