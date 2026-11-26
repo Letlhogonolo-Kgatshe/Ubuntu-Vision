@@ -44,15 +44,13 @@ Today the phone camera gives ~0.3 MP and the screen shows that same small frame 
       battery and Bluetooth bandwidth
 
 ## UX fixes from the screenshot review
-- [~] **Interpreter**: started, not committed (in the working tree, compiles):
-  - [x] "You speak" / "They speak" in the normal text colour, with a coloured dot for each side
-  - [x] Empty-state card: mic icon, three numbered steps, "Show to them (big text)" button
-  - [ ] Hide the "Not started" status line until the interpreter is running
-  - [ ] Check on the S21, then commit
+- [x] **Interpreter**: coloured dots, three-step start card, status line only while running (checked on the
+      S21, in 0.7.0)
 - [ ] **Settings pages**: drop the section header when a section has only one control (e.g. "Read notifications aloud");
       keep headers that group several controls (e.g. Camera)
-- [ ] **Long hints**: one short line plus "Learn more" (start with the location-reminders privacy note)
-- [ ] **Permission rows that show their state**: "✓ Allowed" (green) / "Not allowed" + Allow (amber) /
+- [x] **Long hints**: one short line plus "Learn more" (location-reminders privacy note → "How your data is stored")
+- [x] **Permission rows that show their state** (Permissions card on Phone tools & alerts; SMS for SOS still
+      to add): "✓ Allowed" (green) / "Not allowed" + Allow (amber) /
       "Blocked in Android settings" + Open settings; recheck on return to the screen. For phone tools, precise and
       all-the-time location, notification access, SMS for SOS
 
@@ -65,7 +63,7 @@ Today the phone camera gives ~0.3 MP and the screen shows that same small frame 
 > - Accept `+27 0XX…` (people often keep the trunk 0 after +27): drop that 0 instead of WRONG_LENGTH;
 >   `sanitizeInput` would also need 12 digits for that case
 > - Copy its unit tests, and add these cases: `+27 082…`, 060/061 shared prefixes, 087 VoIP, 0800 toll-free
-- [ ] **South African phone numbers** (emergency contact first, then anywhere a number is typed or picked):
+- [x] **South African phone numbers** (emergency contact; in 0.7.0 with unit tests):
   - accept `0XX XXX XXXX`, `+27 XX XXX XXXX`, `27XXXXXXXXX`, with spaces, dashes or brackets
   - store in one format (E.164, `+27XXXXXXXXX`), show it formatted (`+27 82 123 4567`)
   - check it's a real SA number: 9 digits after +27, valid prefixes (mobile 06x/07x/08x, landline area codes
