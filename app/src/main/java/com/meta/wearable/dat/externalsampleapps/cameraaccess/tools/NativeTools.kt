@@ -61,7 +61,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool)
     }
 
     fun init(context: Context) {
@@ -104,7 +104,7 @@ object NativeTools {
     }
 
     /** Short guidance for the system prompt. */
-    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), set_timer, start_pomodoro, create_reminder, calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
+    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place or "here"), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
 
     // LLMs often turn "in 20 minutes" into a wrong clock time; trust the user's words instead.
     private fun applyRelativeTimeGuard(args: JSONObject) {

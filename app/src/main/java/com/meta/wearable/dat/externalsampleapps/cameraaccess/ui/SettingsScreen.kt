@@ -124,6 +124,11 @@ fun SettingsScreen(
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
+    var locationTick by remember { mutableStateOf(0) }
+    val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
+    // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
+    val backgroundLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { locationTick++ }
     val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
     }
@@ -396,6 +401,33 @@ fun SettingsScreen(
                 Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
                 OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
                 toolPermissionResult?.let { Hint(it) }
+            }
+
+            // ---- Location reminders ----
+            Section("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
+                val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+                @Suppress("UNUSED_EXPRESSION") locationTick
+                Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
+                Hint("Where your location data goes: each reminder (text, place name, coordinates) is saved only on this phone, in OpenVision's private storage, and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history and uploads nothing. Looking up a place name sends just that name to the phone's map service (usually Google).")
+                when {
+                    !ln.hasForegroundLocation(context) -> OutlinedButton(onClick = {
+                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }) { Text("Allow precise location") }
+                    !ln.hasBackgroundLocation(context) -> {
+                        Hint("Reminders only fire while OpenVision is open. Choose \"Allow all the time\" so they work in your pocket too.")
+                        OutlinedButton(onClick = { backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text("Allow all the time") }
+                    }
+                    else -> Hint("Location: allowed all the time ✓")
+                }
+                nudges.forEach { n ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(n.message, style = MaterialTheme.typography.bodyLarge)
+                            Text("${n.place} · ${n.radiusM.toInt()} m${if (n.repeat) " · every time" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        androidx.compose.material3.TextButton(onClick = { ln.remove(context, n.id) }) { Text("Delete") }
+                    }
+                }
             }
 
             // ---- Known faces ----

@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
     MeetingStore.init(this)
     FaceRecognition.init(this)
     TranslationPacks.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
     // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
     za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
       override val isAvailable get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText.isAvailable

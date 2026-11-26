@@ -13,13 +13,13 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ⬜ | |
 | R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ⬜ | |
-| R6 | Separate language repo with the SA translation engine, connected to the app | ⬜ | |
+| R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
 | B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
 | C | Tshivenda / isiNdebele | ✅ | Decided 26 Nov: online-only (MADLAD-400 too big to convert on this PC). The small Tshivenda → English OPUS-MT model may still be added offline |
 | D | Online SA voices: recommendation + list of options | ✅ | Chose Qfrency: app now picks the engine that has each language; "Get SA voices" button. You install/buy voices |
-| E | Location nudges with background location (+ where location data is stored) | ⬜ | Answered: yes |
+| E | Location nudges with background location (+ where location data is stored) | ✅ | "Remind me … when I get to X / here"; Settings > Location reminders explains storage (on-phone only) and asks for "all the time" |
 | F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ✅ | docs/GLASSES_SDK_0.9.md; upgrade on hold |
 
 ## Round 1 items
