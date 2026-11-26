@@ -48,7 +48,7 @@ AI frames ≤1024 px (512 data saver) at JPEG 70; page/card reading sends 1600 p
 ## UX fixes from the screenshot review
 - [x] **Interpreter**: coloured dots, three-step start card, status line only while running (checked on the
       S21, in 0.7.0)
-- [ ] **Settings pages**: drop the section header when a section has only one control (e.g. "Read notifications aloud");
+- [x] **Settings pages** (Notifications, Assistive mode, Web search, Developer now lead with their switch): drop the section header when a section has only one control (e.g. "Read notifications aloud");
       keep headers that group several controls (e.g. Camera)
 - [x] **Long hints**: one short line plus "Learn more" (location-reminders privacy note → "How your data is stored")
 - [x] **Permission rows that show their state** (Permissions card on Phone tools & alerts; SMS for SOS still

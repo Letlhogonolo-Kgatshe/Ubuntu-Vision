@@ -386,7 +386,7 @@ fun SettingsScreen(
                     testResult?.let { Hint(it) }
                 }
                 if (aiBackend == SettingsManager.BACKEND_OPENAI) { // Claude uses its own web search
-                    Section("Web search", summary = if (tavilyAPIKey.isBlank()) "DuckDuckGo" else "Tavily ✓") {
+                    SingleControl {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
                         SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
                     }
@@ -439,7 +439,7 @@ fun SettingsScreen(
             }
 
             // ---- Assistive mode (low vision) ----
-            Section("Assistive mode", summary = if (!assistiveMode) "Off" else if (glanceSeconds > 0) "On · glance every ${glanceSeconds}s" else "On") {
+            SingleControl {
                 SwitchRow("Assistive mode (blind / low vision)", "Hazards first, clock-position directions, exact text reading. Applies from the next conversation.", assistiveMode) {
                     assistiveMode = it; SettingsManager.assistiveMode = it
                 }
@@ -517,7 +517,7 @@ fun SettingsScreen(
             toolPermissionResult?.let { Hint(it) }
 
             // ---- Notifications ----
-            Section("Notifications", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
+            SingleControl {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
                     readNotifications = it
                     if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
@@ -613,7 +613,7 @@ fun SettingsScreen(
             if (page == null) {
             // ---- Developer ----
             if (BuildConfig.DEBUG) {
-                Section("Developer", summary = if (developerMode) "Debug tools on" else "") {
+                SingleControl {
                     SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }
                 }
             }
@@ -661,6 +661,15 @@ private val SETTINGS_PAGES = listOf(
     "tools" to "Phone tools & alerts",
     "privacy" to "Safety & privacy",
 )
+
+/**
+ * A setting that is really one control (a switch, maybe with options that appear when it's on): no header
+ * repeating its label, the control itself leads. Sections with headers are for groups of several controls.
+ */
+@Composable
+private fun SingleControl(content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) { content() }
+}
 
 @Composable
 private fun Section(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {
