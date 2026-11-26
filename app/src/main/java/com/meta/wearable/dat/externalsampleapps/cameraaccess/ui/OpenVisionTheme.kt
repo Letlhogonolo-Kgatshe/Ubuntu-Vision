@@ -11,6 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
@@ -86,5 +87,18 @@ fun openVisionColors(): ColorScheme {
 
 @Composable
 fun OpenVisionTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = openVisionColors(), content = content)
+    val colors = openVisionColors()
+    // Dark status/navigation bar icons on light backgrounds, light icons on dark ones.
+    val view = androidx.compose.ui.platform.LocalView.current
+    val lightBars = colors.background.luminance() > 0.5f
+    if (!view.isInEditMode) {
+        androidx.compose.runtime.SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = lightBars
+                isAppearanceLightNavigationBars = lightBars
+            }
+        }
+    }
+    MaterialTheme(colorScheme = colors, content = content)
 }
