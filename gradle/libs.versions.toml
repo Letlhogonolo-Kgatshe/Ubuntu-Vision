@@ -19,6 +19,7 @@ lifecycleProcess = "2.8.7"
 mlkitFace = "16.1.6"
 mediapipeTasks = "0.10.14"
 onnxruntime = "1.19.2"
+anthropicJava = "3.3.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -47,6 +48,7 @@ lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", 
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFace" }
 mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
+anthropic-java = { group = "com.anthropic", name = "anthropic-java", version.ref = "anthropicJava" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

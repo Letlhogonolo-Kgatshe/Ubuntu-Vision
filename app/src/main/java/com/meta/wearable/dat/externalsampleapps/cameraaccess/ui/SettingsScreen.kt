@@ -98,10 +98,8 @@ fun SettingsScreen(
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
-    var grokAPIKey by remember { mutableStateOf(SettingsManager.grokAPIKey) }
-    var grokModel by remember { mutableStateOf(SettingsManager.grokModel) }
-    var hermesServerURL by remember { mutableStateOf(SettingsManager.hermesServerURL) }
-    var hermesAPIKey by remember { mutableStateOf(SettingsManager.hermesAPIKey) }
+    var claudeAPIKey by remember { mutableStateOf(SettingsManager.claudeAPIKey) }
+    var claudeModel by remember { mutableStateOf(SettingsManager.claudeModel) }
     var tavilyAPIKey by remember { mutableStateOf(SettingsManager.tavilyAPIKey) }
     var userPrompt by remember { mutableStateOf(SettingsManager.userPrompt) }
     var testResult by remember { mutableStateOf<String?>(null) }
@@ -150,10 +148,8 @@ fun SettingsScreen(
         SettingsManager.openAIAPIKey = openAIAPIKey.trim()
         SettingsManager.openAIBaseURL = openAIBaseURL.trim()
         SettingsManager.openAIModel = openAIModel.trim()
-        SettingsManager.grokAPIKey = grokAPIKey.trim()
-        SettingsManager.grokModel = grokModel.trim()
-        SettingsManager.hermesServerURL = hermesServerURL.trim()
-        SettingsManager.hermesAPIKey = hermesAPIKey.trim()
+        SettingsManager.claudeAPIKey = claudeAPIKey.trim()
+        SettingsManager.claudeModel = claudeModel.trim()
         SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
         SettingsManager.userPrompt = userPrompt.trim()
         SettingsManager.wakeWordEnabled = wakeWordEnabled
@@ -179,10 +175,8 @@ fun SettingsScreen(
         openAIAPIKey = SettingsManager.openAIAPIKey
         openAIBaseURL = SettingsManager.openAIBaseURL
         openAIModel = SettingsManager.openAIModel
-        grokAPIKey = SettingsManager.grokAPIKey
-        grokModel = SettingsManager.grokModel
-        hermesServerURL = SettingsManager.hermesServerURL
-        hermesAPIKey = SettingsManager.hermesAPIKey
+        claudeAPIKey = SettingsManager.claudeAPIKey
+        claudeModel = SettingsManager.claudeModel
         tavilyAPIKey = SettingsManager.tavilyAPIKey
         userPrompt = SettingsManager.userPrompt
         wakeWordEnabled = SettingsManager.wakeWordEnabled
@@ -206,7 +200,7 @@ fun SettingsScreen(
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
-        aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
+        aiBackend == SettingsManager.BACKEND_CLAUDE
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -247,10 +241,8 @@ fun SettingsScreen(
                     aiBackend == SettingsManager.BACKEND_OPENCLAW) { aiBackend = SettingsManager.BACKEND_OPENCLAW }
                 BackendOption("OpenAI", "GPT models (or any OpenAI-compatible server) with web search. Speak, then it answers.",
                     aiBackend == SettingsManager.BACKEND_OPENAI) { aiBackend = SettingsManager.BACKEND_OPENAI }
-                BackendOption("Grok", "xAI's Grok with web search. Needs an xAI API key.",
-                    aiBackend == SettingsManager.BACKEND_GROK) { aiBackend = SettingsManager.BACKEND_GROK }
-                BackendOption("Hermes", "Your own Hermes Agent server: its tools, memory and skills.",
-                    aiBackend == SettingsManager.BACKEND_HERMES) { aiBackend = SettingsManager.BACKEND_HERMES }
+                BackendOption("Claude", "Anthropic's Claude: web search, all phone tools, and photos of what you see. Speak, then it answers.",
+                    aiBackend == SettingsManager.BACKEND_CLAUDE) { aiBackend = SettingsManager.BACKEND_CLAUDE }
             }
 
             // ---- Backend-specific setup ----
@@ -304,19 +296,12 @@ fun SettingsScreen(
                     PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
                 }
             }
-            if (aiBackend == SettingsManager.BACKEND_GROK) {
-                Section("Grok (xAI)", summary = if (grokAPIKey.isBlank()) "Key missing" else "Key ✓", startOpen = true) {
-                    SecretField(grokAPIKey, { grokAPIKey = it }, "API key", "xai-...")
-                    PlainField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
-                }
-            }
-            if (aiBackend == SettingsManager.BACKEND_HERMES) {
-                Section("Hermes", summary = hermesServerURL.ifBlank { "Not set" }, startOpen = true) {
-                    PlainField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
-                    SecretField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
-                    if (hermesServerURL.trim().startsWith("http://")) {
-                        Hint("Plain http sends your key unencrypted, and it controls Hermes' tools. Use https or a private network like Tailscale.", error = true)
-                    }
+            if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
+                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
+                    Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
+                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...")
+                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5")
+                    Hint("Claude searches the web itself and can use every phone tool (timers, calendar, notes, memory, look and do, SOS).")
                 }
             }
             if (isChat) {
@@ -325,13 +310,23 @@ fun SettingsScreen(
                         save()
                         testResult = "Testing…"
                         scope.launch {
-                            val ep = CloudChat.endpointFor(aiBackend)
-                            testResult = if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                            testResult = if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
+                                if (claudeAPIKey.isBlank()) "Add your Anthropic API key first."
+                                else runCatching {
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeText.complete("Reply with exactly: OK", "Connection test", null)
+                                    }
+                                    "Connected to Claude ($claudeModel)."
+                                }.getOrElse { "Couldn't reach Claude: ${it.message}" }
+                            } else {
+                                val ep = CloudChat.endpointFor(aiBackend)
+                                if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                            }
                         }
                     }) { Text("Test connection") }
                     testResult?.let { Hint(it) }
                 }
-                if (aiBackend != SettingsManager.BACKEND_HERMES) {
+                if (aiBackend == SettingsManager.BACKEND_OPENAI) { // Claude uses its own web search
                     Section("Web search", summary = if (tavilyAPIKey.isBlank()) "DuckDuckGo" else "Tavily ✓") {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
                         SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")

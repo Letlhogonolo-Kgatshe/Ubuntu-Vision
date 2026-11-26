@@ -58,3 +58,9 @@
 -dontwarn com.facebook.infer.annotation.**
 -dontwarn com.facebook.secure.**
 -keep class com.facebook.** { *; }
+
+# Anthropic Java SDK (Jackson-based models)
+-keep class com.anthropic.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.fasterxml.jackson.**
+-dontwarn kotlin.reflect.**

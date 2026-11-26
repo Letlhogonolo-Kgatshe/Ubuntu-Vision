@@ -21,7 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Voice loop for the turn-based cloud backends (OpenAI, Grok, Hermes), like OpenVision's
+ * Voice loop for the turn-based cloud backends (OpenAI, Claude), like OpenVision's
  * VoiceAgent: listen with Android speech recognition → send the text (plus the current camera
  * frame when the user asks about what they see) → speak the reply with text-to-speech → listen again.
  *
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 class ChatVoiceSession(
     context: Context,
     private val scope: CoroutineScope,
-    private val endpoint: ChatEndpoint,
+    private val backend: ChatBackend,
     private val latestFrame: () -> Bitmap?,
 ) {
     /** WAITING_WAKE = listening, but only acting on speech that starts with the wake word. */
@@ -210,7 +210,7 @@ class ChatVoiceSession(
         val image = if (wantsVision(text)) latestFrame() else null
         turnJob = scope.launch {
             try {
-                val reply = CloudChat.reply(endpoint, text, image) { status -> main.post { onToolStatus?.invoke(status) } }
+                val reply = backend.reply(text, image) { status -> main.post { onToolStatus?.invoke(status) } }
                 main.post {
                     if (!active) return@post
                     onReply?.invoke(reply)
@@ -220,7 +220,7 @@ class ChatVoiceSession(
                 throw e
             } catch (e: Exception) {
                 main.post {
-                    onError?.invoke(e.message ?: "${endpoint.label} failed")
+                    onError?.invoke(e.message ?: "${backend.label} failed")
                     if (active) listen()
                 }
             }

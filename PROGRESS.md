@@ -37,3 +37,19 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | 10 | Temple tap pause/resume (if the SDK exposes it) | ⬜ | |
 | 11 | Stream the camera to a browser / OBS | ⬜ | |
 | 12 | Layout leftovers | ⬜ | |
+
+## Branches
+From 26 Nov 2026 ~06:40 all work goes to **`develop`**; `master` is left as-is (no merges). CI builds `develop`
+on every push; releases are only published from `master`.
+
+## Needs Letlhogonolo (nothing below blocks other work)
+1. **Claude**: paste your Anthropic API key in Settings → AI backend → Claude, then tap Test connection.
+2. **Qfrency voices**: install "Qfrency TTS" from the Play Store and buy the voices you want (isiZulu, isiXhosa,
+   Sepedi, Tshivenda, isiNdebele...). The app uses them automatically.
+3. **isiNdebele / Tshivenda offline (MADLAD-400)**: this PC has 7.6 GB RAM, too little to convert the 3B model
+   (~12 GB needed). Choose: (a) convert on a bigger machine / free Colab, (b) use an existing third-party
+   int8 ONNX copy from Hugging Face (not Google's own upload), or (c) stay online-only for these two.
+   Tshivenda → English (OPUS-MT) can be converted here and will be added.
+4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
+5. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
+   Look and do with a real card/poster/Wi-Fi card, glasses features when the glasses arrive.

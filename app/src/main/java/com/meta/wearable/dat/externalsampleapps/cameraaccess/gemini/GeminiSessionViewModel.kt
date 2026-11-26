@@ -7,6 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSession
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OpenAICompatibleBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
@@ -278,14 +281,13 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     }
 
     private fun startChatSession() {
-        val backend = SettingsManager.aiBackend
-        val endpoint = CloudChat.endpointFor(backend)
+        val endpoint: ChatBackend? = when (SettingsManager.aiBackend) {
+            SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
+                ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
+            else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }
+        }
         if (endpoint == null) {
-            val what = when (backend) {
-                SettingsManager.BACKEND_OPENAI -> "an OpenAI API key"
-                SettingsManager.BACKEND_GROK -> "an xAI (Grok) API key"
-                else -> "your Hermes server address"
-            }
+            val what = if (SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE) "your Anthropic (Claude) API key" else "an OpenAI API key"
             _uiState.value = _uiState.value.copy(errorMessage = "Add $what in Settings first.")
             return
         }
@@ -294,7 +296,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             isGeminiActive = true,
             connectionState = GeminiConnectionState.Connecting,
         )
-        CloudChat.clearContext()
+        endpoint.reset()
 
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
         session.onPhase = { phase ->

@@ -87,6 +87,8 @@ dependencies {
   implementation(libs.mediapipe.tasks.vision)
   // Offline translation (NLLB-200 / OPUS-MT, ONNX)
   implementation(libs.onnxruntime.android)
+  // Claude backend (official Anthropic Java SDK)
+  implementation(libs.anthropic.java)
   androidTestImplementation(libs.androidx.ui.test.junit4)
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)

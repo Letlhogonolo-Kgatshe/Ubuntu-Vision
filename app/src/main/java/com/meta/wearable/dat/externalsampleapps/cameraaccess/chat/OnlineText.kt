@@ -16,7 +16,7 @@ import org.json.JSONObject
 
 /**
  * One-off text generation with the user's online AI (meeting summaries, online translation):
- * OpenAI or Grok when selected, otherwise Gemini, falling back to whichever key is set.
+ * OpenAI or Claude when selected, otherwise Gemini, falling back to whichever key is set.
  * Hermes and OpenClaw are agents, so they aren't used for this.
  */
 object OnlineText {
@@ -26,16 +26,16 @@ object OnlineText {
     val isAvailable: Boolean
         get() = SettingsManager.geminiAPIKey.isNotBlank() ||
             CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI) != null ||
-            CloudChat.endpointFor(SettingsManager.BACKEND_GROK) != null
+            SettingsManager.claudeAPIKey.isNotBlank()
 
     /** Returns the reply and the name of the model family that wrote it. */
     /** [image]: an optional photo (the camera frame) sent with the prompt. */
     suspend fun complete(system: String, prompt: String, json: Boolean = false, image: Bitmap? = null): Pair<String, String> = withContext(Dispatchers.IO) {
         val imageB64 = image?.let { jpegBase64(it) }
         val order = when (SettingsManager.aiBackend) {
-            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "grok")
-            SettingsManager.BACKEND_GROK -> listOf("grok", "gemini", "openai")
-            else -> listOf("gemini", "openai", "grok")
+            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "claude")
+            SettingsManager.BACKEND_CLAUDE -> listOf("claude", "gemini", "openai")
+            else -> listOf("gemini", "openai", "claude")
         }
         var lastError: Exception? = null
         for (which in order) {
@@ -43,13 +43,13 @@ object OnlineText {
                 when (which) {
                     "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt, json, imageB64) to "Gemini"
                     "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "OpenAI" }
-                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "Grok" }
+                    "claude" -> if (SettingsManager.claudeAPIKey.isNotBlank()) return@withContext ClaudeText.complete(system, prompt, imageB64) to "Claude"
                 }
             } catch (e: Exception) {
                 lastError = e
             }
         }
-        throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Grok key in Settings.")
+        throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Claude key in Settings.")
     }
 
     /** Gemini text model. Google retires models; on "no longer available" we switch to the one it names. */

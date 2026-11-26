@@ -62,31 +62,6 @@ object CloudChat {
                 maxTokens = 400,
             )
         }
-        SettingsManager.BACKEND_GROK -> SettingsManager.grokAPIKey.takeIf { it.isNotBlank() }?.let {
-            ChatEndpoint(
-                label = "Grok",
-                baseUrl = "https://api.x.ai/v1",
-                apiKey = it,
-                model = SettingsManager.grokModel.ifBlank { SettingsManager.DEFAULT_GROK_MODEL },
-                systemPrompt = systemPrompt(),
-                offerTools = true,
-                maxTokens = 400,
-            )
-        }
-        SettingsManager.BACKEND_HERMES -> hermesBase(SettingsManager.hermesServerURL)?.let { base ->
-            ChatEndpoint(
-                label = "Hermes",
-                baseUrl = base,
-                apiKey = SettingsManager.hermesAPIKey,
-                model = "hermes-agent",
-                systemPrompt = hermesPrompt(),
-                offerTools = false,
-                maxTokens = null,
-                timeoutSeconds = 180,
-                // Stable key so Hermes' long-term memory treats the glasses as one ongoing channel.
-                extraHeaders = mapOf("X-Hermes-Session-Key" to SettingsManager.hermesSessionKey),
-            )
-        }
         else -> null
     }
 
@@ -204,7 +179,7 @@ object CloudChat {
 
     /** Checks the endpoint answers (used by Settings' "Test connection"). */
     suspend fun test(endpoint: ChatEndpoint): String = withContext(Dispatchers.IO) {
-        val path = if (endpoint.label == "Hermes") "capabilities" else "models"
+        val path = "models"
         val request = Request.Builder().url("${endpoint.baseUrl}/$path")
             .apply { if (endpoint.apiKey.isNotBlank()) header("Authorization", "Bearer ${endpoint.apiKey}") }
             .build()
@@ -234,14 +209,6 @@ object CloudChat {
         return parts.joinToString("\n\n")
     }
 
-    private fun hermesPrompt(): String {
-        val parts = mutableListOf(
-            "The user is talking to you by voice through smart glasses (OpenVision). Your reply is spoken aloud, so answer in plain conversational sentences: no markdown, lists, code blocks or URLs. Keep it brief unless they ask for detail. When a photo is attached, it's what they're looking at.",
-        )
-        SettingsManager.userPrompt.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
-        return parts.joinToString("\n\n")
-    }
-
     private fun webSearchTool() = JSONObject()
         .put("type", "function")
         .put("function", JSONObject()
@@ -252,17 +219,6 @@ object CloudChat {
                 .put("properties", JSONObject().put("query", JSONObject().put("type", "string").put("description", "The search query")))
                 .put("required", JSONArray().put("query"))))
 
-    /** `https://host`, `https://host/v1`, with or without trailing slash → `https://host/v1`. */
-    fun hermesBase(url: String): String? {
-        var t = url.trim()
-        if (t.isEmpty()) return null
-        if (!t.startsWith("http://") && !t.startsWith("https://")) t = "https://$t"
-        t = t.trimEnd('/')
-        if (t.endsWith("/v1")) t = t.removeSuffix("/v1")
-        return "$t/v1"
-    }
-
-    fun newSessionKey(): String = "openvision-android-" + UUID.randomUUID().toString().take(8)
 
     private fun capForSpeech(reply: String): String {
         val clean = reply.replace(Regex("[*#`_]+"), "").trim()

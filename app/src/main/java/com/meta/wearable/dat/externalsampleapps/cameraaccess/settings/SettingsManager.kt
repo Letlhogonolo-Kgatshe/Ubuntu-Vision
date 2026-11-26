@@ -38,7 +38,8 @@ object SettingsManager {
 
     /** "gemini_live" = voice + vision only; "openclaw" = Gemini Live + OpenClaw tools. */
     var aiBackend: String
-        get() = prefs.getString("aiBackend", null) ?: BACKEND_GEMINI_LIVE
+        // Grok and Hermes were removed: a saved choice of either falls back to Gemini Live.
+        get() = (prefs.getString("aiBackend", null) ?: BACKEND_GEMINI_LIVE).let { if (it == "grok" || it == "hermes") BACKEND_GEMINI_LIVE else it }
         set(value) = prefs.edit().putString("aiBackend", value).apply()
 
     val useOpenClaw: Boolean
@@ -51,12 +52,20 @@ object SettingsManager {
     const val BACKEND_GEMINI_LIVE = "gemini_live"
     const val BACKEND_OPENCLAW = "openclaw"
     const val BACKEND_OPENAI = "openai"
-    const val BACKEND_GROK = "grok"
-    const val BACKEND_HERMES = "hermes"
+    const val BACKEND_CLAUDE = "claude"
 
-    /** OpenAI / Grok / Hermes: turn-based, using phone speech recognition + text-to-speech. */
+    /** OpenAI / Claude: turn-based, using phone speech recognition + text-to-speech. */
     val isChatBackend: Boolean
-        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_GROK || aiBackend == BACKEND_HERMES
+        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_CLAUDE
+
+    /** Anthropic API key and model for the Claude backend. */
+    var claudeAPIKey: String
+        get() = prefs.getString("claudeAPIKey", null) ?: ""
+        set(value) = prefs.edit().putString("claudeAPIKey", value).apply()
+
+    var claudeModel: String
+        get() = prefs.getString("claudeModel", null)?.ifBlank { null } ?: "claude-opus-5-5"
+        set(value) = prefs.edit().putString("claudeModel", value).apply()
 
     // --- Phase 2: cloud chat backends + web search ---
 
@@ -72,32 +81,6 @@ object SettingsManager {
     var openAIModel: String
         get() = prefs.getString("openAIModel", null)?.ifBlank { null } ?: "gpt-4o-mini"
         set(value) = prefs.edit().putString("openAIModel", value).apply()
-
-    var grokAPIKey: String
-        get() = prefs.getString("grokAPIKey", null) ?: ""
-        set(value) = prefs.edit().putString("grokAPIKey", value).apply()
-
-    const val DEFAULT_GROK_MODEL = "grok-4.20-non-reasoning"
-
-    var grokModel: String
-        get() = prefs.getString("grokModel", null)?.ifBlank { null } ?: DEFAULT_GROK_MODEL
-        set(value) = prefs.edit().putString("grokModel", value).apply()
-
-    /** Hermes Agent API server, e.g. https://hermes.example.com (the /v1 is added). */
-    var hermesServerURL: String
-        get() = prefs.getString("hermesServerURL", null) ?: ""
-        set(value) = prefs.edit().putString("hermesServerURL", value).apply()
-
-    /** The server's API_SERVER_KEY. It grants Hermes' tools, terminal included. */
-    var hermesAPIKey: String
-        get() = prefs.getString("hermesAPIKey", null) ?: ""
-        set(value) = prefs.edit().putString("hermesAPIKey", value).apply()
-
-    /** Stable per-install id so Hermes' memory treats the glasses as one channel. */
-    val hermesSessionKey: String
-        get() = prefs.getString("hermesSessionKey", null) ?: java.util.UUID.randomUUID().toString().let { id ->
-            "openvision-android-$id".also { prefs.edit().putString("hermesSessionKey", it).apply() }
-        }
 
     /** Optional: better live results for web search (https://app.tavily.com). Blank = DuckDuckGo. */
     var tavilyAPIKey: String
