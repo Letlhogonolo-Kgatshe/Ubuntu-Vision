@@ -34,7 +34,7 @@ screenshot on the S21.
 - [x] Normal font for the prompt boxes; smaller gaps; backend-specific sections only when relevant.
 - [x] "Reset all settings" is a full-width outlined destructive button, with a clearer confirmation.
 - [ ] Later: split Settings into sub-screens (AI, Voice, Tools, Privacy) like OpenVision, if it keeps growing.
-- [ ] **Voice test when changing voices**: picking a voice (Gemini voices, the phone's text-to-speech voice and
+- [x] **Voice test when changing voices** (done: ▶ Test next to the Gemini voice; ▶ Test phone voice): picking a voice (Gemini voices, the phone's text-to-speech voice and
       language) plays a short sample ("Hi, I'm Puck. This is how I sound.") so you can hear it before saving,
       with a ▶ Test button next to the picker.
 - [x] **Collapse some features** (done: tap a header; summary when closed; remembered): make sections collapsible (tap the header to expand/collapse, with a ▸/▾

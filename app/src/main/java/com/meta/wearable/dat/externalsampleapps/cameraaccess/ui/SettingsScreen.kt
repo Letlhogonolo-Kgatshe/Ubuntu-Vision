@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
@@ -118,6 +119,8 @@ fun SettingsScreen(
     var sosName by remember { mutableStateOf(SettingsManager.emergencyContactName) }
     var sosNumber by remember { mutableStateOf(SettingsManager.emergencyContactNumber) }
     var sosPermissionResult by remember { mutableStateOf<String?>(null) }
+    var voiceTesting by remember { mutableStateOf(false) }
+    var voiceTestResult by remember { mutableStateOf<String?>(null) }
     var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
     var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
@@ -254,14 +257,26 @@ fun SettingsScreen(
             if (!isChat) {
                 Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
                     SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
-                    Box {
-                        OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
-                        DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
-                            SettingsManager.GEMINI_VOICES.forEach { v ->
-                                DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
+                            DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
+                                SettingsManager.GEMINI_VOICES.forEach { v ->
+                                    DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                                }
                             }
                         }
+                        OutlinedButton(enabled = !voiceTesting, onClick = {
+                            voiceTesting = true; voiceTestResult = null
+                            val key = geminiAPIKey.trim()
+                            scope.launch {
+                                SettingsManager.geminiAPIKey = key
+                                voiceTestResult = VoicePreview.gemini(geminiVoice)
+                                voiceTesting = false
+                            }
+                        }) { Text(if (voiceTesting) "Playing…" else "▶ Test") }
                     }
+                    voiceTestResult?.let { Hint(it, error = true) }
                     OutlinedTextField(
                         value = systemPrompt,
                         onValueChange = { systemPrompt = it },
@@ -336,7 +351,10 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().height(120.dp),
                         textStyle = MaterialTheme.typography.bodySmall,
                     )
-                    Hint("Uses your phone's speech recognition and text-to-speech.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Hint("Uses your phone's speech recognition and text-to-speech.")
+                    }
+                    OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
                 }
             }
 
