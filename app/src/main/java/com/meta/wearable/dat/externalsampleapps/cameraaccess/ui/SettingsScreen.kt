@@ -65,6 +65,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
 
 // Spacing scale used on this screen: 8 / 12 / 16 / 24 dp.
@@ -117,6 +118,10 @@ fun SettingsScreen(
     var sosName by remember { mutableStateOf(SettingsManager.emergencyContactName) }
     var sosNumber by remember { mutableStateOf(SettingsManager.emergencyContactNumber) }
     var sosPermissionResult by remember { mutableStateOf<String?>(null) }
+    var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
+    var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
+    val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
+    val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
@@ -161,6 +166,8 @@ fun SettingsScreen(
         SettingsManager.developerMode = developerMode
         SettingsManager.emergencyContactName = sosName.trim()
         SettingsManager.emergencyContactNumber = sosNumber.trim()
+        SettingsManager.readNotifications = readNotifications
+        SettingsManager.readNotificationsOnlyWhenOpen = readNotificationsOnlyWhenOpen
     }
 
     fun reload() {
@@ -343,6 +350,32 @@ fun SettingsScreen(
                     OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
                 }
                 sosPermissionResult?.let { Hint(it) }
+            }
+
+            // ---- Read notifications aloud ----
+            Section("Read notifications aloud") {
+                SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
+                    readNotifications = it
+                    if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
+                }
+                if (readNotifications) {
+                    if (!NotificationPrefs.hasAccess(context)) {
+                        Hint("OpenVision needs Notification access. Turn it on for OpenVision on the next screen.", error = true)
+                        OutlinedButton(onClick = { NotificationPrefs.openAccessSettings(context) }) { Text("Grant notification access") }
+                    }
+                    SwitchRow("Only while OpenVision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
+                        readNotificationsOnlyWhenOpen = it
+                    }
+                    if (seenApps.isEmpty()) {
+                        Hint("Apps appear here after they send a notification. Leave this on for a bit, then come back to tick the ones to read.")
+                    }
+                    seenApps.forEach { app ->
+                        Row(Modifier.fillMaxWidth().clickable { NotificationPrefs.setAllowed(app.packageName, app.packageName !in allowedApps) }, verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = { NotificationPrefs.setAllowed(app.packageName, it) })
+                            Text(app.label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
             }
 
             // ---- Phone tools ----

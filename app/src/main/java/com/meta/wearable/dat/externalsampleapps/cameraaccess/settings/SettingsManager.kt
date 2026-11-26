@@ -127,6 +127,15 @@ object SettingsManager {
         get() = prefs.getString("emergencyContactNumber", null) ?: ""
         set(value) = prefs.edit().putString("emergencyContactNumber", value).apply()
 
+    /** Read notifications aloud (allowed apps only), and whether only while the camera screen is open. */
+    var readNotifications: Boolean
+        get() = prefs.getBoolean("readNotifications", false)
+        set(value) = prefs.edit().putBoolean("readNotifications", value).apply()
+
+    var readNotificationsOnlyWhenOpen: Boolean
+        get() = prefs.getBoolean("readNotificationsOnlyWhenOpen", true)
+        set(value) = prefs.edit().putBoolean("readNotificationsOnlyWhenOpen", value).apply()
+
     // --- Phase 3: wake word ---
 
     /** Chat backends: only act on speech that starts with the wake word (plus follow-ups). */

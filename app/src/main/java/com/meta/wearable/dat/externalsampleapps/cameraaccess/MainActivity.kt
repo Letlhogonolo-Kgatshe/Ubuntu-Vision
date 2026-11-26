@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
     FaceRecognition.init(this)
     TranslationPacks.init(this)
     Memory.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs.init(this)
 
     // Keep screen on while streaming
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
