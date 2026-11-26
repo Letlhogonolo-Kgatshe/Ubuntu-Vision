@@ -1,95 +1,126 @@
 # OpenVision for Android
 
-An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (MIT, iOS) for Meta Ray-Ban / Oakley Meta glasses.
-It is built on the Android sample from [VisionClaw](https://github.com/Intent-Lab/VisionClaw) (commit `675a0bf`), which already
-handled the glasses camera, mic and Gemini Live on Android.
+**An AI assistant for Meta smart glasses on Android: it sees what you see, talks with you, works in South
+Africa's official languages, and gets things done hands-free.**
 
-## Phase 1 (this version)
+An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (iOS), built on the Android sample from
+[VisionClaw](https://github.com/Intent-Lab/VisionClaw), with South African languages, memory and more.
+Works with Ray-Ban Meta / Oakley Meta glasses, or with just your phone's camera (**Phone mode**).
 
-- Glasses camera + mic via Meta's Wearables Device Access Toolkit (or your phone's camera in **Phone mode**)
-- **Gemini Live**: real-time voice + vision (~1 frame per second from the camera)
-- **AI backend** choice, like OpenVision:
-  - *Gemini Live*: voice + vision only, no extra setup
-  - *OpenClaw*: Gemini Live plus OpenClaw's tools (messages, web search, lists...), needs an OpenClaw gateway
-- **Voice** choice (Gemini's built-in voices)
-- **Voice orb** showing listening / working / speaking
-- **Conversation history** saved on the phone (new conversation after 5 minutes of silence, last 100 kept)
+> Status: personal project, version shown in **Settings** (e.g. `0.6.0 (build 21)`). Tested on a Galaxy S21
+> (Android 15) in Phone mode; glasses support comes from Meta's SDK but hasn't been tested with real glasses yet.
 
-## Phase 2
+## Contents
 
-- **OpenAI** (API key; any OpenAI-compatible server via Base URL), **Grok** (xAI API key) and **Hermes**
-  (your Hermes Agent API server) backends. These are turn-based: the phone's speech recognition hears you,
-  the reply is spoken with the phone's text-to-speech. Tap the orb while it talks to interrupt.
-- **Vision on demand**: when you ask about what you see ("what is this?", "read this"), the current camera
-  frame is sent with your question.
-- **Web search** tool for OpenAI and Grok: Tavily if you add a key, otherwise free DuckDuckGo.
-- **Custom instructions** and **Test connection** in Settings.
+- [What it can do](#what-it-can-do)
+- [Get the app](#get-the-app)
+- [Setup](#setup)
+- [Using it](#using-it)
+- [Privacy: what's stored where](#privacy-whats-stored-where)
+- [Build from source](#build-from-source)
+- [Project layout](#project-layout)
+- [Roadmap](#roadmap)
+- [Credits and licenses](#credits-and-licenses)
 
-Not ported: ChatGPT / SuperGrok subscription sign-in and Hermes username-and-password mode (they rely on
-unofficial or other apps' sign-in flows), and OpenAI Realtime live video.
+## What it can do
 
-## Phase 3
+| | |
+|---|---|
+| **See and talk** | Real-time voice + vision with **Gemini Live**, or turn-based **OpenAI**, **Grok** or your own **Hermes** agent. **OpenClaw** adds actions in your other apps. Tap the orb or say **"Ok Vision"**. |
+| **South African languages** | Translate between all 11 written official languages. **Offline** for English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati and Xitsonga (NLLB-200); Tshivenda and isiNdebele online for now. **Live interpreter** for face-to-face conversations, with a big-text view the other person can read. |
+| **Look and do** | Tap **Scan** or say "save this card": business card → contact, poster → calendar event, Wi-Fi card → join network, receipt → note. |
+| **Remember** | "Remember that my sister is Thandi". It also learns lasting facts from conversations; every AI backend uses them. |
+| **Hands-free tools** | Timers, Pomodoro, reminders, calendar, location-tagged notes, clipboard, web search. |
+| **Meeting notes** | "Start taking notes" … "stop taking notes" → summary with decisions and action items. |
+| **Faces** | "Remember this person as Sara" / "Who is this?". On-device, only with consent. |
+| **History** | Every conversation saved on the phone. |
 
-- **Phone tools** the AI can call (Gemini Live, OpenClaw, OpenAI, Grok): `set_timer`, `start_pomodoro`,
-  `create_reminder` (alert notification at the time; without a time it's saved as a note), `calendar`
-  (today / next 7 days / add to your phone's calendar), `note` (save / search / list / delete, tagged with
-  place and time) and `copy_to_clipboard`. Allow them once with **Settings > Allow phone tools**.
-- **"Ok Vision" wake word** for OpenAI / Grok / Hermes: start a sentence with it; follow-ups within 20 s
-  don't need it; "stop" or "goodbye" ends the follow-up window. The phrase is editable and can be turned off.
-- Fixed: Android 11+ needs `<queries>` to find the speech recogniser and TTS engine.
+## Get the app
 
-Limits: Android has no public Reminders app API, so reminders are notifications; saying "Ok Vision stop"
-while it's talking isn't supported (tap the orb instead), because the mic is paused while it speaks.
-
-Planned later: face recognition, meeting notes, and on-device models.
+- **Releases**: every passing build of `master` publishes an APK on the repo's
+  [Releases](../../releases) page (`OpenVision-<version>-build<N>.apk`). Download it on the phone and install
+  (allow "Install unknown apps" for your browser/files app when asked).
+- Or build it yourself (below).
 
 ## Setup
 
-1. **GitHub token**: Meta's SDK downloads from GitHub Packages. Put a classic token with `read:packages` in
-   `local.properties`:
+1. **AI key** (one is enough to start): a free **Gemini** key from <https://aistudio.google.com/apikey>,
+   pasted into **Settings → Gemini**. Or pick OpenAI / Grok / Hermes in **Settings → AI backend**.
+2. **Permissions**: allow microphone and camera ("While using the app"). **Settings → Allow phone tools**
+   adds notifications, calendar and location for timers, reminders and notes.
+3. **Offline translation** (optional): **Settings → Languages & interpreter → Offline models → NLLB-200**
+   (~870 MB, over Wi-Fi).
+4. **Glasses**: turn on **Developer Mode** in the Meta AI app, then **Connect my glasses**. No glasses?
+   Use **Start on Phone**.
+
+## Using it
+
+- **Start**: tap the orb on the camera screen. With OpenAI / Grok / Hermes, start sentences with
+  "Ok Vision" (follow-ups within 20 s don't need it).
+- **Ask about what you see**: "What am I looking at?", "Read this", "Who is this?".
+- **Translate**: "How do you say 'where is the station' in isiZulu?", or open the interpreter.
+- **Do things**: "Set a 10-minute timer", "Remind me to call mom at 6pm", "Add lunch with Sipho tomorrow
+  at 1", "Note that I parked on level 3", "Save this card".
+- **Meetings**: "Start taking notes" … "stop taking notes"; then "What did we decide?".
+- **Back**: the back gesture always returns to the previous screen.
+
+## Privacy: what's stored where
+
+Everything below stays **on the phone** in the app's private storage (deleted if you uninstall), unless noted.
+
+| Data | Where | Leaves the phone? |
+|---|---|---|
+| API keys, settings | App preferences | Only to the service each key belongs to |
+| Conversations, notes, meetings, memories | App files (`files/*.json`) | Text is sent to your chosen AI while you use it |
+| Known faces | `files/known_faces.json` (numbers describing a face, no photos) | No |
+| Offline language models | `files/translate/` | No |
+| Location (note tags) | Only the place name inside each note | No |
+| Camera frames | Not stored | Sent to your AI only during a session / when you ask about what you see |
+
+## Build from source
+
+Requirements: Android Studio, **JDK 17** (the JDK 25 bundled with new Android Studio is too new for this
+Gradle/Kotlin), and a GitHub token for Meta's SDK.
+
+1. GitHub token (classic, `read:packages`) in `local.properties`:
    ```properties
    github_token=YOUR_TOKEN
    ```
-2. **Java**: build with JDK 17 (Android Studio: Settings > Build Tools > Gradle > Gradle JDK = 17).
-   The JDK 25 bundled with new Android Studio versions is too new for this Gradle/Kotlin.
-3. **Gemini key**: get one at https://aistudio.google.com/apikey and paste it into the app's
-   **Settings > Gemini API > API Key** (or into `Secrets.kt`, which git ignores).
-4. **Glasses**: enable **Developer Mode** in the Meta AI app, then connect from this app.
+2. Copy `app/src/main/java/.../cameraaccess/Secrets.kt.example` to `Secrets.kt` (git-ignored; you can leave the
+   placeholders and enter keys in the app instead).
+3. Build: `./gradlew assembleDebug` (or **Run** in Android Studio). Release: `./gradlew assembleRelease`
+   (R8-shrunk, arm64 only, ~78 MB).
 
-Run on your phone with **Run** (Shift+F10).
+**Versioning**: `appVersionName` in `gradle.properties` is the version; the build number is the git commit
+count. **CI** (`.github/workflows/android.yml`) builds every push and pull request, and publishes a release
+when `master` passes. If CI can't download Meta's SDK, add a repository secret `GPR_TOKEN` (classic PAT with
+`read:packages`).
 
-## License
+## Project layout
 
-OpenVision is MIT licensed (see `LICENSE-OpenVision`). The glasses code comes from Meta's sample via VisionClaw and
-is covered by Meta's Wearables Developer Terms.
+```
+app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/
+  gemini/       Gemini Live session (voice + vision), session view model
+  chat/         OpenAI / Grok / Hermes, web search, speech loop, shared online helpers
+  tools/        Phone tools (timers, reminders, calendar, notes, clipboard), Look and do
+  translate/    SA languages, NLLB / OPUS-MT on ONNX Runtime, tokenizers, model packs
+  interpreter/  Live interpreter
+  memory/       Long-term memory
+  meetings/     Meeting notes
+  faces/        Face recognition (ML Kit + MediaPipe)
+  history/      Conversation history
+  ui/           Compose screens
+  stream/ wearables/ phone/   Glasses + phone camera (from Meta's sample via VisionClaw)
+```
 
-## South African languages
+## Roadmap
 
-- **Settings > Languages**: translate between all 11 written official languages. Offline with the NLLB-200
-  pack (English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati, Xitsonga, any direction);
-  small OPUS-MT packs (en<->af, en<->xh); Tshivenda and isiNdebele online (Gemini / OpenAI / Grok).
-  SA Sign Language is listed as not supported yet (needs a camera model).
-- **Live interpreter** (Languages > "Live interpreter", or "Ok Vision, help me talk to this person in
-  isiZulu"): you speak, the other person hears/reads the translation; their reply comes back to you.
-  Their side plays on the phone's loudspeaker; tap the full-screen icon to show them big text (readable
-  from across a table). Tap **Me / Them** to switch who is speaking; type when speech isn't available.
-- Voices: on a Galaxy S21 only English has a text-to-speech voice (Samsung and Google engines), so
-  translations into SA languages are shown on screen. Speech recognition accepts isiZulu and the others
-  through Google (online).
+See [`PROGRESS.md`](PROGRESS.md) (what's being worked on), [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md)
+(ideas from other glasses projects) and [`LAYOUT_TODO.md`](LAYOUT_TODO.md).
 
-## Long-term memory
+## Credits and licenses
 
-- "Remember that my sister is Thandi" / "What do you remember about my car?" / "Forget where I parked":
-  a `memory` tool for Gemini Live, OpenClaw, OpenAI and Grok.
-- After each conversation, your online AI picks out lasting facts (people, places, plans, preferences);
-  a newer fact with the same key replaces the old one, and plans expire after their day. Turn this off
-  in Settings > Memory to keep only what you ask it to remember.
-- Relevant facts are added to every backend's instructions, so switching AI doesn't lose context.
-- Settings > Memory: view by category, edit, delete, add, or forget everything. Stored only on the phone.
-
-## Look and do
-
-Point the camera at something and tap **Scan** (or say "save this card", "add this to my calendar",
-"connect to this Wi-Fi", "keep this receipt"): a business card opens a filled-in new contact (tap Save), a
-poster or invite becomes a calendar event, a Wi-Fi card opens Android's "save network?" dialog, and a
-receipt or anything else is saved as a note. Uses your online AI's vision on the current camera frame.
+See [`CREDITS.md`](CREDITS.md). OpenVision is MIT (`LICENSE-OpenVision`). The glasses code comes from Meta's
+sample via VisionClaw and is covered by Meta's Wearables Developer Terms. The NLLB-200 model (downloaded in
+the app) is CC-BY-NC 4.0, so offline translation is for personal / non-commercial use; OPUS-MT models are
+CC-BY 4.0.
