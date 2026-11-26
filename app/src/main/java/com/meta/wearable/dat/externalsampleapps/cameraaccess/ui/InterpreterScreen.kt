@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,13 +117,16 @@ fun InterpreterScreen() {
             // Conversation
             LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.entries.isEmpty()) item {
-                    Text(
-                        if (listenMode) "Tap Start and point the phone (or your glasses) at whoever is talking. Everything they say in ${s.them.name} is translated to ${s.you.name}: " +
-                            (if (s.speakInListen) "spoken quietly into your ear, with captions here." else "captions only, so listening never pauses.")
-                        else "Tap Start. Speak in ${s.you.name}; ${s.them.name} is spoken from the phone's speaker. Then they answer, and you hear it in ${s.you.name}. Tap a side below to change who's talking.",
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp),
+                    val steps = if (listenMode) listOf(
+                        "Tap Start",
+                        "Point the phone (or your glasses) at whoever is talking",
+                        if (s.speakInListen) "Hear ${s.them.name} in ${s.you.name}, quietly in your ear" else "Read ${s.you.name} captions here, with no gaps",
+                    ) else listOf(
+                        "Tap Start and speak ${s.you.name}",
+                        "They hear it in ${s.them.name} from the phone's speaker",
+                        "They answer; you hear it in ${s.you.name}",
                     )
+                    EmptyState(steps, showToThem = if (listenMode) null else ({ showToThem = true }))
                 }
                 items(s.entries, key = { it.id }) { e -> EntryBubble(e) }
             }
@@ -138,7 +143,8 @@ fun InterpreterScreen() {
                 Interpreter.Phase.TRANSLATING -> "Translating…"
                 Interpreter.Phase.SPEAKING -> "Speaking…"
             }
-            Text(
+            // Only while something is happening: "Not started" was noise before the first tap.
+            if (s.running || s.partial.isNotBlank()) Text(
                 status + if (s.partial.isNotBlank()) "\n“${s.partial}”" else "",
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
@@ -161,14 +167,20 @@ fun InterpreterScreen() {
                 Modifier.fillMaxWidth().padding(12.dp).navigationBarsPadding(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (listenMode) Box(Modifier.weight(1f)) else
-                SideButton("Me", s.turn == Interpreter.Side.YOU && s.running, YouColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.YOU) }
+                if (listenMode) {
+                    Box(Modifier.weight(1f))
+                } else {
+                    SideButton("Me", s.turn == Interpreter.Side.YOU && s.running, YouColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.YOU) }
+                }
                 Button(
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
                     colors = ButtonDefaults.buttonColors(containerColor = if (s.running) Color(0xFFDC2626) else MaterialTheme.colorScheme.primary),
                 ) { Text(if (s.running) "Stop" else "Start") }
-                if (listenMode) Box(Modifier.weight(1f)) else
-                SideButton("Them", s.turn == Interpreter.Side.THEM && s.running, ThemColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.THEM) }
+                if (listenMode) {
+                    Box(Modifier.weight(1f))
+                } else {
+                    SideButton("Them", s.turn == Interpreter.Side.THEM && s.running, ThemColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.THEM) }
+                }
             }
         }
     }
@@ -227,7 +239,11 @@ private fun SideButton(label: String, active: Boolean, color: Color, modifier: M
 private fun LangChooser(caption: String, selected: SaLanguage, color: Color, modifier: Modifier, onPick: (SaLanguage) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(modifier) {
-        Text(caption, style = MaterialTheme.typography.labelSmall, color = color)
+        // Colour as a dot; the caption itself in the normal secondary text colour (readable in light and dark).
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
+            Box(Modifier.size(10.dp).background(color, androidx.compose.foundation.shape.CircleShape))
+            Text("  $caption", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Box {
             OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(selected.name, maxLines = 1) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -236,5 +252,28 @@ private fun LangChooser(caption: String, selected: SaLanguage, color: Color, mod
                 }
             }
         }
+    }
+}
+
+/** Before the first line: what will happen, as three numbered steps, plus the big-text view for the other person. */
+@Composable
+private fun EmptyState(steps: List<String>, showToThem: (() -> Unit)?) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 24.dp, start = 8.dp, end = 8.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(Icons.Default.Mic, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+        steps.forEachIndexed { i, step ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Text("${i + 1}", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge) }
+                Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+        showToThem?.let { OutlinedButton(onClick = it) { Text("Show to them (big text)") } }
     }
 }
