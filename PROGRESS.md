@@ -14,7 +14,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
 | R5 | Faster responses (warm-up, caching, smaller frames, streaming) | 🔨 | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams. Left: OpenAI streaming |
 | R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
-| R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
+| R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ✅ | docs/FEATURE_RESEARCH.md; next: data saver, privacy pause, whole-page reader, call my helper, load-shedding |
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
 | B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
 | C | Tshivenda / isiNdebele | ✅ | Decided 26 Nov: online-only (MADLAD-400 too big to convert on this PC). The small Tshivenda → English OPUS-MT model may still be added offline |
