@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Stop
@@ -26,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Camera screen actions as three labelled tiles (Scan, Photo, End) instead of a big Stop button and two
+ * Camera screen actions as labelled tiles (Scan, Read, Photo, End) instead of a big Stop button and two
  * unlabelled icons: every action says what it does, and End no longer dominates the screen.
  */
 @Composable
@@ -35,6 +36,8 @@ fun ControlsRow(
     onCapturePhoto: () -> Unit,
     onLookAndDo: () -> Unit,
     lookAndDoBusy: Boolean,
+    onReadPage: () -> Unit,
+    readBusy: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -46,6 +49,13 @@ fun ControlsRow(
             icon = Icons.Filled.DocumentScanner,
             busy = lookAndDoBusy,
             onClick = { if (!lookAndDoBusy) onLookAndDo() },
+            modifier = Modifier.weight(1f),
+        )
+        ActionTile(
+            label = if (readBusy) "Reading…" else "Read",
+            icon = Icons.AutoMirrored.Outlined.Article,
+            busy = readBusy,
+            onClick = { if (!readBusy) onReadPage() },
             modifier = Modifier.weight(1f),
         )
         ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto, modifier = Modifier.weight(1f))

@@ -162,6 +162,11 @@ object SettingsManager {
         set(value) = prefs.edit().putBoolean("hapticsEnabled", value).apply()
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
+    /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
+    var welcomeSeen: Boolean
+        get() = prefs.getBoolean("welcomeSeen", false)
+        set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()
+
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
         set(value) = prefs.edit().putBoolean("dataSaver", value).apply()

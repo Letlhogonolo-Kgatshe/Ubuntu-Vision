@@ -8,6 +8,7 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -82,7 +83,27 @@ fun StreamScreen(
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
+    var readBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    // Shared by the Read tile and the "Read this page" chip: a full-resolution still, read aloud.
+    fun readPage() {
+        readBusy = true
+        scope.launch {
+            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.execute(JSONObject())
+            readBusy = false
+            Speaker.say(result)
+        }
+    }
+    fun lookAndDo() {
+        lookAndDoBusy = true
+        scope.launch {
+            val result = LookAndDoTool.execute(JSONObject())
+            lookAndDoBusy = false
+            Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+            Speaker.say(result)
+        }
+    }
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
@@ -90,7 +111,6 @@ fun StreamScreen(
         wearablesViewModel.navigateToDeviceSelection()
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val context = LocalContext.current
     // The phone camera's live picture (CameraX Preview); glasses frames are drawn as images instead.
     val previewView = remember {
         androidx.camera.view.PreviewView(context).apply {
@@ -241,6 +261,17 @@ fun StreamScreen(
             if (meetingState.isRecording) {
                 MeetingBanner(onStop = { geminiViewModel.stopMeeting() })
             } else {
+                // While idle: a few things to try, each a real shortcut.
+                if (!geminiUiState.isGeminiActive && !readBusy && !lookAndDoBusy) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TryChip("\u201cRead this page\u201d") { readPage() }
+                        TryChip("\u201cSave this card\u201d") { lookAndDo() }
+                        TryChip("\u201cWhat's in front of me?\u201d") { geminiViewModel.startSession() }
+                    }
+                }
                 // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
                 VoiceOrb(
                     state = geminiUiState.agentState(),
@@ -261,16 +292,10 @@ fun StreamScreen(
                     wearablesViewModel.navigateToDeviceSelection()
                 },
                 onCapturePhoto = { streamViewModel.capturePhoto() },
-                onLookAndDo = {
-                    lookAndDoBusy = true
-                    scope.launch {
-                        val result = LookAndDoTool.execute(JSONObject())
-                        lookAndDoBusy = false
-                        Toast.makeText(context, result, Toast.LENGTH_LONG).show()
-                        Speaker.say(result)
-                    }
-                },
+                onLookAndDo = { lookAndDo() },
                 lookAndDoBusy = lookAndDoBusy,
+                onReadPage = { readPage() },
+                readBusy = readBusy,
             )
         }
     }
@@ -287,6 +312,22 @@ fun StreamScreen(
                 },
             )
         }
+    }
+}
+
+/** A suggestion over the camera view; tapping it does what it says. */
+@Composable
+private fun TryChip(label: String, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        color = Color(0xC70A0F14),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+    ) {
+        androidx.compose.material3.Text(
+            label, color = Color.White, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+        )
     }
 }
 

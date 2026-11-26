@@ -51,6 +51,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.Wearables
 @Composable
 fun HomeScreen(
     viewModel: WearablesViewModel,
+    onContinueWithPhone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val scrollState = rememberScrollState()
@@ -126,6 +127,7 @@ fun HomeScreen(
         SwitchButton(
             label = stringResource(R.string.register_button_title),
             onClick = {
+              com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.welcomeSeen = true
               activity?.let { viewModel.startRegistration(it) }
                   ?: Toast.makeText(context, "Activity not available", Toast.LENGTH_SHORT).show()
             },
@@ -133,8 +135,8 @@ fun HomeScreen(
 
         // Phone mode button
         SwitchButton(
-            label = "Start on Phone",
-            onClick = { viewModel.navigateToPhoneMode() },
+            label = "Use my phone camera for now",
+            onClick = onContinueWithPhone,
         )
       }
     }

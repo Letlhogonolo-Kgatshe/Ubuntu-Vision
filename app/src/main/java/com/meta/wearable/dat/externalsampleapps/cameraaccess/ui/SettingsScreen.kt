@@ -280,13 +280,10 @@ fun SettingsScreen(
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
             ) {
-                NavRow(Icons.Default.Translate, "Languages & interpreter", "Translate SA languages, offline models, live interpreter") { save(); showLanguages = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
+                // Languages and History are tabs now; these two have no tab of their own.
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
             }
 
             // ---- Setting categories ----

@@ -49,6 +49,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,26 +81,38 @@ fun CameraAccessScaffold(
     }
   }
 
+  var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(MainTab.HOME) }
+  var welcomeSeen by remember { androidx.compose.runtime.mutableStateOf(SettingsManager.welcomeSeen) }
+  // "Settings" asked for from elsewhere (e.g. the camera screen) opens the Settings tab.
+  LaunchedEffect(uiState.isSettingsVisible) {
+    if (uiState.isSettingsVisible) {
+      tab = MainTab.SETTINGS
+      viewModel.hideSettings()
+    }
+  }
+
   Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     Box(modifier = Modifier.fillMaxSize()) {
       when {
-        uiState.isSettingsVisible ->
-            SettingsScreen(
-                onBack = { viewModel.hideSettings() },
-            )
         uiState.isStreaming ->
             StreamScreen(
                 wearablesViewModel = viewModel,
                 isPhoneMode = uiState.isPhoneMode,
             )
-        uiState.isRegistered ->
-            NonStreamScreen(
-                viewModel = viewModel,
-                onRequestWearablesPermission = onRequestWearablesPermission,
-            )
-        else ->
+        !uiState.isRegistered && !welcomeSeen ->
             HomeScreen(
                 viewModel = viewModel,
+                onContinueWithPhone = {
+                  SettingsManager.welcomeSeen = true
+                  welcomeSeen = true
+                },
+            )
+        else ->
+            MainShell(
+                viewModel = viewModel,
+                onRequestWearablesPermission = onRequestWearablesPermission,
+                tab = tab,
+                onTab = { tab = it },
             )
       }
 
