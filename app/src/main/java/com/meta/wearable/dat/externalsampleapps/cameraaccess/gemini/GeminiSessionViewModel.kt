@@ -22,6 +22,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallRo
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CameraFrame
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.Job
@@ -71,6 +72,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         Speaker.init(application)
         MeetingRecorder.speak = { Speaker.say(it) }
         FaceRecognition.frameProvider = { latestFrame }
+        CameraFrame.provider = { latestFrame }
         // The interpreter needs the mic: end the assistant conversation and any meeting notes first.
         Interpreter.releaseMic = {
             if (_uiState.value.isGeminiActive) stopSession()
@@ -376,6 +378,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         stopSession()
         StartMeetingTool.onStartRequested = null
         FaceRecognition.frameProvider = null
+        CameraFrame.provider = null
         Interpreter.releaseMic = null
         latestFrame = null
         // Leaving the camera screen ends meeting notes too (the summary is still written).

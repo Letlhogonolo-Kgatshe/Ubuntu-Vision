@@ -45,6 +45,14 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSessionViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LookAndDoTool
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
@@ -70,6 +78,8 @@ fun StreamScreen(
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
     val webrtcUiState by webrtcViewModel.uiState.collectAsStateWithLifecycle()
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
+    var lookAndDoBusy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
 
@@ -191,6 +201,16 @@ fun StreamScreen(
                     wearablesViewModel.navigateToDeviceSelection()
                 },
                 onCapturePhoto = { streamViewModel.capturePhoto() },
+                onLookAndDo = {
+                    lookAndDoBusy = true
+                    scope.launch {
+                        val result = LookAndDoTool.execute(JSONObject())
+                        lookAndDoBusy = false
+                        Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+                        Speaker.say(result)
+                    }
+                },
+                lookAndDoBusy = lookAndDoBusy,
             )
         }
     }

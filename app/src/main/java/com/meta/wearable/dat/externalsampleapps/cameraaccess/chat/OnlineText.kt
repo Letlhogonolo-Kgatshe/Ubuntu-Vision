@@ -1,6 +1,9 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
 
+import android.graphics.Bitmap
+import android.util.Base64
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,7 +29,9 @@ object OnlineText {
             CloudChat.endpointFor(SettingsManager.BACKEND_GROK) != null
 
     /** Returns the reply and the name of the model family that wrote it. */
-    suspend fun complete(system: String, prompt: String, json: Boolean = false): Pair<String, String> = withContext(Dispatchers.IO) {
+    /** [image]: an optional photo (the camera frame) sent with the prompt. */
+    suspend fun complete(system: String, prompt: String, json: Boolean = false, image: Bitmap? = null): Pair<String, String> = withContext(Dispatchers.IO) {
+        val imageB64 = image?.let { jpegBase64(it) }
         val order = when (SettingsManager.aiBackend) {
             SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "grok")
             SettingsManager.BACKEND_GROK -> listOf("grok", "gemini", "openai")
@@ -36,9 +41,9 @@ object OnlineText {
         for (which in order) {
             try {
                 when (which) {
-                    "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt, json) to "Gemini"
-                    "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "OpenAI" }
-                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt) to "Grok" }
+                    "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt, json, imageB64) to "Gemini"
+                    "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "OpenAI" }
+                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "Grok" }
                 }
             } catch (e: Exception) {
                 lastError = e
@@ -51,11 +56,11 @@ object OnlineText {
     @Volatile private var geminiModel = "gemini-3.8-flash"
 
     /** Retries Google's temporary "high demand" / rate-limit errors (503, 429) with short back-off. */
-    private fun gemini(system: String, prompt: String, json: Boolean): String {
+    private fun gemini(system: String, prompt: String, json: Boolean, imageB64: String?): String {
         var wait = 1500L
         repeat(3) { attempt ->
             try {
-                return geminiOnce(system, prompt, json)
+                return geminiOnce(system, prompt, json, imageB64)
             } catch (e: GeminiBusy) {
                 if (attempt == 2) throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
                 Thread.sleep(wait); wait *= 2
@@ -66,10 +71,12 @@ object OnlineText {
 
     private class GeminiBusy : Exception()
 
-    private fun geminiOnce(system: String, prompt: String, json: Boolean, retried: Boolean = false): String {
+    private fun geminiOnce(system: String, prompt: String, json: Boolean, imageB64: String?, retried: Boolean = false): String {
+        val parts = JSONArray().put(JSONObject().put("text", prompt))
+        imageB64?.let { parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", it))) }
         val body = JSONObject()
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
-            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
         if (json) body.put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
         val request = Request.Builder()
             .url("https://generativelanguage.googleapis.com/v1beta/models/$geminiModel:generateContent")
@@ -83,7 +90,7 @@ object OnlineText {
                 val suggested = msg?.let { Regex("use models/([\\w.\\-]+)").find(it)?.groupValues?.get(1) }
                 if (!retried && suggested != null && suggested != geminiModel) {
                     geminiModel = suggested
-                    return geminiOnce(system, prompt, json, retried = true)
+                    return geminiOnce(system, prompt, json, imageB64, retried = true)
                 }
                 if (resp.code == 503 || resp.code == 429 || msg?.contains("high demand", ignoreCase = true) == true) throw GeminiBusy()
                 throw IllegalStateException("Gemini: ${msg ?: "HTTP ${resp.code}"}")
@@ -93,4 +100,16 @@ object OnlineText {
             return (0 until parts.length()).joinToString("") { parts.optJSONObject(it)?.optString("text").orEmpty() }
         }
     }
+}
+
+/** Camera frame → base64 JPEG, at most 1280 px on the long side (enough to read a card or poster). */
+internal fun jpegBase64(bitmap: Bitmap): String {
+    val max = 1280f
+    val scaled = if (bitmap.width > max || bitmap.height > max) {
+        val s = max / maxOf(bitmap.width, bitmap.height)
+        Bitmap.createScaledBitmap(bitmap, (bitmap.width * s).toInt(), (bitmap.height * s).toInt(), true)
+    } else bitmap
+    val out = ByteArrayOutputStream()
+    scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+    return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
 }

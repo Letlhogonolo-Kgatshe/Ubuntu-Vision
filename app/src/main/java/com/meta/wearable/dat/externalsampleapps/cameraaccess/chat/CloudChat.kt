@@ -181,10 +181,13 @@ object CloudChat {
     }
 
     /** One-off text with no history or tools (meeting summaries). Blocking; call off the main thread. */
-    fun completeText(endpoint: ChatEndpoint, system: String, prompt: String): String {
+    fun completeText(endpoint: ChatEndpoint, system: String, prompt: String, imageB64: String? = null): String {
+        val userContent: Any = if (imageB64 == null) prompt else JSONArray()
+            .put(JSONObject().put("type", "text").put("text", prompt))
+            .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$imageB64")))
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", system))
-            .put(JSONObject().put("role", "user").put("content", prompt))
+            .put(JSONObject().put("role", "user").put("content", userContent))
         val body = JSONObject().put("model", endpoint.model).put("messages", messages).put("max_tokens", 1500)
         val request = Request.Builder()
             .url("${endpoint.baseUrl}/chat/completions")
