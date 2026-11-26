@@ -12,7 +12,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | Fixed gradlew permission; first green run pending |
 | R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
-| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ⬜ | |
+| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | 🔨 | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams. Left: OpenAI streaming |
 | R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |

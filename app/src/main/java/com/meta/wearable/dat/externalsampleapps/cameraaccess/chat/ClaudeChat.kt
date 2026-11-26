@@ -5,6 +5,7 @@ import android.util.Log
 import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.JsonValue
+import com.anthropic.helpers.MessageAccumulator
 
 import com.anthropic.models.messages.Base64ImageSource
 import com.anthropic.models.messages.CacheControlEphemeral
@@ -34,14 +35,14 @@ import org.json.JSONObject
 interface ChatBackend {
     val label: String
     /** One user turn → the reply to speak. [onToolRunning] reports tool activity (null = done). */
-    suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit): String
+    suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)? = null): String
     fun reset()
 }
 
 /** OpenAI (or any OpenAI-compatible server) through [CloudChat]. */
 class OpenAICompatibleBackend(private val endpoint: ChatEndpoint) : ChatBackend {
     override val label get() = endpoint.label
-    override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit) =
+    override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)?) =
         CloudChat.reply(endpoint, text, image, onToolRunning)
     override fun reset() = CloudChat.clearContext()
 }
@@ -59,7 +60,7 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
 
     override fun reset() = synchronized(history) { history.clear() }
 
-    override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit): String = withContext(Dispatchers.IO) {
+    override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)?): String = withContext(Dispatchers.IO) {
         NativeTools.setLastCommand(text)
         val userBlocks = mutableListOf<ContentBlockParam>()
         if (image != null) {
@@ -74,8 +75,21 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
         turn += MessageParam.ofUserOfContentBlockParams(userBlocks)
 
         repeat(8) {
+            val splitter = onSentence?.let { SentenceSplitter(it) }
             val response: Message = try {
-                client.messages().create(params(turn))
+                if (splitter == null) client.messages().create(params(turn))
+                else {
+                    // Streamed: hand each finished sentence to the voice as it arrives.
+                    val acc = MessageAccumulator.create()
+                    client.messages().createStreaming(params(turn)).use { stream ->
+                        stream.stream().forEach { event ->
+                            acc.accumulate(event)
+                            event.contentBlockDelta().flatMap { it.delta().text() }.ifPresent { splitter.add(it.text()) }
+                        }
+                    }
+                    splitter.flush()
+                    acc.message()
+                }
             } catch (e: Exception) {
                 throw ChatException("Claude: ${e.message ?: "request failed"}")
             }
@@ -143,6 +157,22 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
 Use web search for anything current or that you're not sure of, and answer from the results.
 ${NativeTools.PROMPT_GUIDE}"""
     }
+}
+
+/** Buffers streamed text and emits whole sentences (for speaking while the reply is still coming). */
+internal class SentenceSplitter(private val emit: (String) -> Unit) {
+    private val buf = StringBuilder()
+    fun add(delta: String) {
+        buf.append(delta)
+        while (true) {
+            val m = END.find(buf) ?: break
+            val sentence = buf.substring(0, m.range.first + 1).trim()
+            buf.delete(0, m.range.last + 1)
+            if (sentence.isNotEmpty()) emit(sentence)
+        }
+    }
+    fun flush() { buf.toString().trim().takeIf { it.isNotEmpty() }?.let(emit); buf.setLength(0) }
+    private companion object { val END = Regex("""[.!?](?=\s)|\n+""") }
 }
 
 /** NativeTools definitions in the Claude Java SDK's Tool format. */

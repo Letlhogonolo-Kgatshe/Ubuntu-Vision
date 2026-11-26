@@ -104,12 +104,12 @@ object OnlineText {
 
 /** Camera frame → base64 JPEG, at most 1280 px on the long side (enough to read a card or poster). */
 internal fun jpegBase64(bitmap: Bitmap): String {
-    val max = 1280f
+    val max = 1024f // ~1k image tokens instead of ~1.6k: faster upload and reply, still sharp enough to read text
     val scaled = if (bitmap.width > max || bitmap.height > max) {
         val s = max / maxOf(bitmap.width, bitmap.height)
         Bitmap.createScaledBitmap(bitmap, (bitmap.width * s).toInt(), (bitmap.height * s).toInt(), true)
     } else bitmap
     val out = ByteArrayOutputStream()
-    scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+    scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
     return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
 }
