@@ -1,11 +1,22 @@
 # Next to-do (26 Nov 2026)
 
-## Paused (restart when ready)
-- [ ] **Smaller NLLB pack comparison**: Option 1 (Latin-only, 657 MB) and Option 2 (75,414 pieces) are built in
-      `model-convert/nllb-prune/out/`; the test run stopped at 24/144 original-model translations. Rerun the
-      job in `nllb-prune` (prune is done; run evaluate.py for orig, latin, corpus, then compare)
-- [ ] **Release APK test**: the CI run for 8e628f9 on develop was cancelled; rerun it, install the APK on the
-      S21, smoke-test, then open the develop → master pull request
+## Reminder: start on FEATURE_ROADMAP.md (next big block of work)
+- [ ] **Work through [FEATURE_ROADMAP.md](FEATURE_ROADMAP.md)**, South Africa-first items first. Still open there:
+  - SA-first: speak any official language in any mix (code-switching), Rand banknote and coin recognition,
+    help with paperwork (municipal bills, SARS letters, school forms, leases), visible consent and privacy
+    (recording light/sound, face-storage notes, blurring), grocery running total
+  - Everyday: conversation focus / hearing boost, hands-free WhatsApp calls, "where did I leave my keys?",
+    daily briefing (weather, calendar, JSE/NYSE markets)
+  - OpenVision ports: on-device AI (no internet), natural Kokoro voices, search your own documents
+  - Glasses-dependent (wait for the glasses): HFP audio routing, auto-reconnect, temple tap
+  - Tick off roadmap rows that are already done (memory, Look and do, live translation, assistive mode,
+    captions/haptics/earcons, slim release build, Claude backend, notifications aloud, data saver, SOS,
+    Settings split, language picker)
+
+## Done (were paused)
+- [x] **Smaller NLLB pack comparison**: Option 2 won (95.1% identical, 98.96 chrF, 525 MB); shipped as the
+      NLLB-200 SA edition pack
+- [x] **Release APK test**: build 66 passed on the S21; PR #1 (develop → master) is open
 
 ## Check what was built (some features don't work as intended)
 - [ ] **UI implementation check**: a repeatable end-to-end check of every feature on the phone (a checklist plus an
