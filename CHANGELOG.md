@@ -25,6 +25,8 @@
 - **Settings** is a menu with four pages: AI & voice, Accessibility & display, Phone tools & alerts,
   Safety & privacy. Sections are collapsible, with ▶ Test buttons for voices.
 - **Welcome screen**: teal buttons, smaller type, tighter spacing (both buttons fit without scrolling).
+- **Interpreter**: a three-step start card (with "Show to them"), readable "You speak / They speak" labels
+  with coloured dots, and the status line only while it's running.
 - Removed the unused WebRTC "Live" streaming code and library (replaced by Share view).
 - **Offline models** section tidied: one status line (languages offline, storage used), the recommended
   NLLB pack first, small packs folded under More packs, coverage and voices folded away. The translator
