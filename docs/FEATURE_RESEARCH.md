@@ -36,14 +36,14 @@ xg.glass). ✅ = OpenVision already has it.
 | **Mobile data cost (big in South Africa)** | **Data saver**: audio-only until you ask about something you see, lower frame rate, smaller frames | ⬜ idea 1 |
 | Privacy worries (recording others; footage sent to contractors) | **Privacy pause**: "stop looking" cuts the camera feed to the AI with a clear indicator; faces stay on the phone | ⬜ idea 2 |
 | Glasses drop / reconnect | Auto-reconnect + "put your glasses on" | ⬜ needs glasses |
-| Load-shedding / outages | "When is load-shedding today?" via EskomSePush API (needs a free API key) | ⬜ idea 5 |
 
 ## Recommended next (in order)
-1. **Data saver mode**: Gemini Live sends video only when the question needs it, at 0.5 fps and 512 px; shows MB used per session. *No input needed.*
-2. **Privacy pause**: voice "stop looking" / "you can look again", plus a banner while paused. *No input needed.*
-3. **Whole-page reader** in assistive mode. *No input needed.*
-4. **Call my helper**: video call a chosen trusted contact (WhatsApp / Duo intent) or open Be My Eyes. *Needs: who to call.*
-5. **Load-shedding alerts** (EskomSePush). *Needs: your free EskomSePush API key and area.*
+1. ✅ **Data saver mode**: Gemini Live sends video only when the question needs it, at 0.5 fps and 512 px; shows MB used per session. *No input needed.*
+2. ✅ **Privacy pause**: voice "stop looking" / "you can look again", plus a banner while paused. *No input needed.*
+3. ✅ **Whole-page reader** in assistive mode. *No input needed.*
+4. **Call my helper**: video call a chosen trusted contact (WhatsApp / Duo intent) or open Be My Eyes. *Planned for after the glasses arrive.*
+
+(Load-shedding alerts were considered and dropped.)
 
 Sources: [AppleVis wish-list thread](https://applevis.com/comment/167552) ·
 [Meta forum: features for visually impaired users](https://communityforums.atmeta.com/off-topic-15/ray-ban-feature-suggestions-for-visually-impaired-users-157829) ·

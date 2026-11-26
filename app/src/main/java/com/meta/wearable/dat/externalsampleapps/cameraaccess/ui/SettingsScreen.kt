@@ -26,6 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Visibility
@@ -95,6 +99,8 @@ fun SettingsScreen(
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
+    // Settings is split into category pages; null = the main menu.
+    var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
@@ -203,7 +209,7 @@ fun SettingsScreen(
     }
 
     // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
-    BackHandler { save(); onBack() }
+    BackHandler { save(); if (page != null) page = null else onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
@@ -214,9 +220,9 @@ fun SettingsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Settings") },
+            title = { Text(SETTINGS_PAGES.firstOrNull { it.first == page }?.second ?: "Settings") },
             navigationIcon = {
-                IconButton(onClick = { save(); onBack() }) {
+                IconButton(onClick = { save(); if (page != null) page = null else onBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
@@ -225,11 +231,12 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
+            if (page == null) {
             // ---- Places (labelled rows instead of unlabelled top-bar icons) ----
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
@@ -243,6 +250,25 @@ fun SettingsScreen(
                 NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
             }
 
+            // ---- Setting categories ----
+            val backendName = when (aiBackend) {
+                SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
+                SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+            }
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
+            ) {
+                NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search") { page = "ai" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Accessibility, "Accessibility & display", "Captions, tones, theme, assistive mode") { page = "access" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+            }
+            }
+
+            if (page == "ai") {
             // ---- AI backend ----
             Section("AI backend", startOpen = true) {
                 BackendOption("Gemini Live", "Real-time voice + vision. Only needs a Gemini API key.",
@@ -363,6 +389,9 @@ fun SettingsScreen(
                 }
             }
 
+            }
+
+            if (page == "access") {
             // ---- Captions & cues ----
             Section("Captions & cues", summary = listOfNotNull("Captions".takeIf { captions }, "tones".takeIf { earcons }, "vibration".takeIf { haptics }).joinToString(" · ").ifEmpty { "All off" }) {
                 SwitchRow("Live captions", "Show what you and the assistant say over the camera view.", captions) { captions = it; SettingsManager.captionsEnabled = it }
@@ -400,6 +429,9 @@ fun SettingsScreen(
                 }
             }
 
+            }
+
+            if (page == "privacy") {
             // ---- Emergency contact (SOS) ----
             Section("Emergency contact", summary = if (sosNumber.isBlank()) "Not set" else sosName.ifBlank { sosNumber }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
@@ -412,6 +444,9 @@ fun SettingsScreen(
                 sosPermissionResult?.let { Hint(it) }
             }
 
+            }
+
+            if (page == "tools") {
             // ---- Read notifications aloud ----
             Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
@@ -472,6 +507,9 @@ fun SettingsScreen(
                 }
             }
 
+            }
+
+            if (page == "privacy") {
             // ---- Known faces ----
             Section("Known faces", summary = "${knownFaces.size} known") {
                 Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
@@ -515,6 +553,9 @@ fun SettingsScreen(
                 }
             }
 
+            }
+
+            if (page == null) {
             // ---- Developer ----
             if (BuildConfig.DEBUG) {
                 Section("Developer", summary = if (developerMode) "Debug tools on" else "") {
@@ -537,6 +578,8 @@ fun SettingsScreen(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
 
+            }
+
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -555,6 +598,14 @@ fun SettingsScreen(
         )
     }
 }
+
+/** Category pages of Settings: id to title. */
+private val SETTINGS_PAGES = listOf(
+    "ai" to "AI & voice",
+    "access" to "Accessibility & display",
+    "tools" to "Phone tools & alerts",
+    "privacy" to "Safety & privacy",
+)
 
 @Composable
 private fun Section(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {

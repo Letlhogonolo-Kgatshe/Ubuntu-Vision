@@ -43,15 +43,15 @@ From 26 Nov 2026 ~06:40 all work goes to **`develop`**; `master` is left as-is (
 on every push; releases are only published from `master`.
 
 ## Needs Letlhogonolo (nothing below blocks other work)
-1. **Claude**: paste your Anthropic API key in Settings → AI backend → Claude, then tap Test connection.
+1. ~~Claude key~~: on hold (decided 26 Nov). When ready: Settings → AI & voice → Claude, then Test connection.
 2. **Voices**: free: install the sherpa-onnx Afrikaans / Setswana engines (Languages screen button); paid:
    Qfrency TTS for the other languages. The app uses whichever is installed.
 3. ~~isiNdebele / Tshivenda offline~~: decided, online-only (Tshivenda → English is offline via the new pack).
 4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
 5. ~~Tshivenda → English model hosting~~: decided 26 Nov, keep sideloading. Files are staged in
    `model-convert/out/push/opus-ve-en`; `sa-translate/tools/sideload.ps1` copies them when the phone is on USB.
-6. **Next features that need an answer** (docs/FEATURE_RESEARCH.md): "Call my helper": who should it
-   video-call? Load-shedding alerts: an EskomSePush API key and your area.
+6. ~~Next features~~: "Call my helper" is planned for after the glasses arrive; load-shedding alerts dropped
+   (decided 26 Nov).
 7. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
    Look and do with a real card/poster/Wi-Fi card, location reminders (allow location "All the time"),
    the Quick Settings tile (add it to your tiles), OBS/browser sharing, light/dark theme on every screen,

@@ -35,7 +35,7 @@ screenshot on the S21.
 - [x] Languages, Meetings and History are labelled rows at the top instead of unlabelled icons.
 - [x] Normal font for the prompt boxes; smaller gaps; backend-specific sections only when relevant.
 - [x] "Reset all settings" is a full-width outlined destructive button, with a clearer confirmation.
-- [ ] Later: split Settings into sub-screens (AI, Voice, Tools, Privacy) like OpenVision, if it keeps growing.
+- [x] Settings split into a menu + four pages: AI & voice, Accessibility & display, Phone tools & alerts, Safety & privacy (Back returns to the menu; checked on the S21).
 - [x] **Voice test when changing voices** (done: ▶ Test next to the Gemini voice; ▶ Test phone voice): picking a voice (Gemini voices, the phone's text-to-speech voice and
       language) plays a short sample ("Hi, I'm Puck. This is how I sound.") so you can hear it before saving,
       with a ▶ Test button next to the picker.
