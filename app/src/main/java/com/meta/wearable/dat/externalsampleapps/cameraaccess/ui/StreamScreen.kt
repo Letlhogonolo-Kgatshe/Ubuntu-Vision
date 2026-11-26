@@ -96,6 +96,17 @@ fun StreamScreen(
         streamViewModel.geminiViewModel = geminiViewModel
     }
 
+    // Started from the Quick Settings tile or launcher shortcut: begin talking once the camera is up.
+    val startRequested by com.meta.wearable.dat.externalsampleapps.cameraaccess.LaunchRequest.startAssistant.collectAsStateWithLifecycle()
+    LaunchedEffect(startRequested) {
+        if (startRequested) {
+            kotlinx.coroutines.delay(1200)
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.LaunchRequest.consume() && !geminiViewModel.uiState.value.isGeminiActive) {
+                geminiViewModel.startSession()
+            }
+        }
+    }
+
     // Wire WebRTC VM to Stream VM for frame forwarding
     LaunchedEffect(webrtcViewModel) {
         streamViewModel.webrtcViewModel = webrtcViewModel

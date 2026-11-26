@@ -114,6 +114,8 @@ class MainActivity : ComponentActivity() {
       pendingToolPermissionRequest = true
     }
 
+    handleLaunchIntent(intent)
+
     setContent {
       com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
         CameraAccessScaffold(
@@ -122,6 +124,19 @@ class MainActivity : ComponentActivity() {
         )
       }
     }
+  }
+
+  override fun onNewIntent(intent: android.content.Intent) {
+    super.onNewIntent(intent)
+    handleLaunchIntent(intent)
+  }
+
+  /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
+  private fun handleLaunchIntent(intent: android.content.Intent?) {
+    if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
+    LaunchRequest.request()
+    if (viewModel.uiState.value.isSettingsVisible) viewModel.hideSettings()
+    if (!viewModel.uiState.value.isStreaming) viewModel.navigateToPhoneMode()
   }
 
   private var pendingToolPermissionRequest = false

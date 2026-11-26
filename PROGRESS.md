@@ -33,7 +33,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | 6 | Assistive mode (low vision) | ✅ | Settings > Assistive mode: hazard-first, clock-position, exact text reading (all backends); optional Gemini Live glance checks every 15/30/60 s |
 | 7 | Fact-check | ⬜ | |
 | 8 | Glasses/phone camera toggle | ⬜ | |
-| 9 | Quick Settings tile + shortcut | ⬜ | |
+| 9 | Quick Settings tile + shortcut | ✅ | "Ask OpenVision" tile (edit Quick Settings to add it) and long-press app-icon shortcut: open the camera and start the assistant |
 | 10 | Temple tap pause/resume (if the SDK exposes it) | ⬜ | |
 | 11 | Stream the camera to a browser / OBS | ⬜ | |
 | 12 | Layout leftovers | ⬜ | |
