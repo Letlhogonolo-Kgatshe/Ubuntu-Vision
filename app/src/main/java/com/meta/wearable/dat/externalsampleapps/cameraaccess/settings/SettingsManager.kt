@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.Secrets
 
 object SettingsManager {
-    private const val PREFS_NAME = "openvision_settings"
+    const val PREFS_NAME = "openvision_settings"
 
     private lateinit var prefs: SharedPreferences
 
@@ -166,6 +166,16 @@ object SettingsManager {
     var welcomeSeen: Boolean
         get() = prefs.getBoolean("welcomeSeen", false)
         set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()
+
+    /** Timers and reminders are also said out loud when they go off (Timer screen toggle). */
+    var alertsSpeak: Boolean
+        get() = prefs.getBoolean("alertsSpeak", true)
+        set(value) = prefs.edit().putBoolean("alertsSpeak", value).apply()
+
+    /** Daily calorie goal for the Meals screen and the Home arc. */
+    var calorieGoal: Int
+        get() = prefs.getInt("calorieGoal", 2000)
+        set(value) = prefs.edit().putInt("calorieGoal", value.coerceIn(800, 6000)).apply()
 
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)

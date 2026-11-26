@@ -57,30 +57,23 @@ val OpenVisionDark: ColorScheme = darkColorScheme(
 )
 
 /** An accent the user can pick (Settings > Accessibility & display > Appearance), WhatsApp-style. */
-data class Accent(val id: String, val name: String, val swatch: Color)
+/**
+ * A colour pair the user can pick (Settings > Accessibility & display > Appearance): [swatch] for buttons and
+ * highlights, [tile] to tint cards and tiles. Shown as a split circle, accent on top.
+ */
+data class Accent(val id: String, val name: String, val swatch: Color, val tile: Color)
 
-/** OpenVision teal first (the default); the rest follow WhatsApp's app-theme palette. */
+/** Teal & Mist first (the default). Ids are kept from the single-colour picker so saved choices still match. */
 val ACCENTS = listOf(
-    Accent("teal", "OpenVision teal", Color(0xFF0F766E)),
-    Accent("green", "Green", Color(0xFF21A95A)),
-    Accent("graphite", "Graphite", Color(0xFF3A3A3A)),
-    Accent("sky", "Sky", Color(0xFF009DE0)),
-    Accent("orchid", "Orchid", Color(0xFFC05BDF)),
-    Accent("pink", "Pink", Color(0xFFE5326F)),
-    Accent("blue", "Blue", Color(0xFF2F6BEA)),
-    Accent("navy", "Navy", Color(0xFF0C4A7A)),
-    Accent("indigo", "Indigo", Color(0xFF5F48DF)),
-    Accent("lime", "Lime", Color(0xFF72A632)),
-    Accent("emerald", "Emerald", Color(0xFF00A683)),
-    Accent("deepteal", "Deep teal", Color(0xFF007F73)),
-    Accent("forest", "Forest", Color(0xFF3E5139)),
-    Accent("yellow", "Yellow", Color(0xFFE6CB00)),
-    Accent("sand", "Sand", Color(0xFFC1A888)),
-    Accent("brown", "Brown", Color(0xFF9E6947)),
-    Accent("maroon", "Maroon", Color(0xFF751A30)),
-    Accent("gold", "Gold", Color(0xFFE2B41D)),
-    Accent("coral", "Coral", Color(0xFFE56D55)),
-    Accent("red", "Red", Color(0xFFE7003A)),
+    Accent("teal", "Teal & Mist", Color(0xFF0F9488), Color(0xFFCFE9E4)),
+    Accent("coral", "Coral & Sand", Color(0xFFE56D55), Color(0xFFEFD6BE)),
+    Accent("blue", "Ocean & Sky", Color(0xFF2F7FD8), Color(0xFFBCD6F1)),
+    Accent("graphite", "Graphite & Silver", Color(0xFF4A5055), Color(0xFFBCC1C5)),
+    Accent("brown", "Copper & Mocha", Color(0xFFC77B4C), Color(0xFFB08A72)),
+    Accent("pink", "Rose & Blush", Color(0xFFE0507E), Color(0xFFF4D2DE)),
+    Accent("forest", "Forest & Sage", Color(0xFF2F8F5B), Color(0xFFCCE2D1)),
+    Accent("indigo", "Violet & Lilac", Color(0xFF7C5CE0), Color(0xFFDACFF6)),
+    Accent("gold", "Saffron & Cream", Color(0xFFE3A21A), Color(0xFFF4E4BD)),
 )
 
 /** Theme choice, applied immediately (Settings > Appearance). */
@@ -120,7 +113,7 @@ internal fun readableOn(c: Color, against: Color, toward: Color): Color {
 fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
     // Cards and tiles take a soft tint of the accent, so they match whichever colour is chosen
     // (they used to be a fixed green-grey). Text on them keeps its contrast: the tint is light.
-    val tiles = if (dark) lerp(base.surface, accent.swatch, 0.12f) else lerp(Color.White, accent.swatch, 0.09f)
+    val tiles = if (dark) lerp(accent.tile, Color(0xFF0B0F12), 0.82f) else lerp(accent.tile, Color.White, 0.35f)
     val tinted = base.copy(
         surfaceVariant = tiles,
         surfaceContainer = tiles, surfaceContainerLow = base.surface, surfaceContainerHigh = tiles,

@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -289,10 +291,12 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
             }
 
-            // ---- Places with no tab of their own (Languages and History are tabs) ----
+            // ---- Places with no tab of their own (Languages and Plan are tabs) ----
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
+                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
@@ -441,7 +445,7 @@ fun SettingsScreen(
                     }
                 }
                 Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-                Hint("Changes buttons, switches, headings and the voice orb. Backgrounds stay the same.")
+                Hint("The top colour is for buttons and highlights; the bottom one tints cards and tiles.")
                 AccentGrid(selected = accentId) { ThemeState.setAccent(it) }
                 Hint("The camera home screen always stays dark so the video stands out.")
             }
@@ -794,30 +798,32 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
 }
 
 /** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */
+/** Colour pairs as split circles (accent on top, tile colour below), the chosen one ringed, its name shown. */
 @Composable
 private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
-    val ring = MaterialTheme.colorScheme.onBackground
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ACCENTS.chunked(5).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { accent ->
-                    val isOn = accent.id == selected
-                    Box(
-                        Modifier.size(56.dp)
-                            .then(if (isOn) Modifier.border(3.dp, ring, CircleShape) else Modifier)
-                            .padding(5.dp)
-                            .background(accent.swatch, CircleShape)
-                            .selectable(selected = isOn, role = Role.RadioButton, onClick = { onPick(accent.id) })
-                            .semantics { contentDescription = accent.name },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (isOn) {
-                            val tick = if (accent.swatch.luminance() > 0.5f) Color(0xFF0B1220) else Color.White
-                            Icon(Icons.Default.Check, contentDescription = null, tint = tick, modifier = Modifier.size(24.dp))
-                        }
+    val ring = MaterialTheme.colorScheme.primary
+    val chosen = ACCENTS.firstOrNull { it.id == selected } ?: ACCENTS.first()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(chosen.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ACCENTS.forEach { pair ->
+                val isOn = pair.id == chosen.id
+                Box(
+                    Modifier.size(58.dp)
+                        .border(2.dp, if (isOn) ring else Color.Transparent, CircleShape)
+                        .padding(5.dp)
+                        .clip(CircleShape)
+                        .selectable(selected = isOn, role = Role.RadioButton, onClick = { onPick(pair.id) })
+                        .semantics { contentDescription = pair.name },
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().weight(1f).background(pair.swatch))
+                        Box(Modifier.fillMaxWidth().weight(1f).background(pair.tile))
                     }
                 }
-                repeat(5 - row.size) { Box(Modifier.size(56.dp)) }
             }
         }
     }

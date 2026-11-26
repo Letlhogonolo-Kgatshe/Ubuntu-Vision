@@ -80,6 +80,7 @@ dependencies {
   implementation(libs.camerax.view)
   implementation(libs.datastore.preferences)
   implementation(libs.gson)
+  implementation(libs.mlkit.barcode)
   implementation(libs.lifecycle.process)
   // Face recognition (on-device): ML Kit finds faces, MediaPipe embeds them
   implementation(libs.mlkit.face.detection)

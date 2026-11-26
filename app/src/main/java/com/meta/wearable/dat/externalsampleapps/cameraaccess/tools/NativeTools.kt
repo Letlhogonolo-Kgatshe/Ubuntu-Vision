@@ -61,7 +61,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool)
     }
 
     fun init(context: Context) {
@@ -228,8 +228,12 @@ object Alerts {
 
     /** Schedules a notification at [atMillis]. Exact when the phone allows it, otherwise within a few minutes. */
     @SuppressLint("MissingPermission")
-    fun schedule(context: Context, atMillis: Long, title: String, body: String): Boolean {
+    fun schedule(
+        context: Context, atMillis: Long, title: String, body: String,
+        kind: String = AlertStore.REMINDER, totalSeconds: Int = 0,
+    ): Boolean {
         val id = UUID.randomUUID().hashCode()
+        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds))
         val intent = Intent(context, AlertReceiver::class.java)
             .putExtra("id", id).putExtra("title", title).putExtra("body", body)
         val pi = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -238,6 +242,20 @@ object Alerts {
         if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         return exact
+    }
+
+    /** A countdown timer (voice tool and Timer screen). Returns what to say, or why it couldn't start. */
+    fun startTimer(context: Context, seconds: Int, label: String?): String {
+        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
+        if (!notificationsAllowed(context)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
+        val d = NativeTools.duration(seconds)
+        schedule(
+            context, System.currentTimeMillis() + seconds * 1000L,
+            label?.let { "${it.replaceFirstChar(Char::titlecase)} timer" } ?: "Timer",
+            label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
+            kind = AlertStore.TIMER, totalSeconds = seconds,
+        )
+        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
     }
 }
 
@@ -255,6 +273,29 @@ class AlertReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
         context.getSystemService(NotificationManager::class.java).notify(intent.getIntExtra("id", 0), n)
+        // Also say it out loud (on by default; the Timer screen has the switch). Read straight from the
+        // preferences: the app may not be running, so SettingsManager may not be set up.
+        val speak = context.getSharedPreferences(com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("alertsSpeak", true)
+        val words = intent.getStringExtra("body") ?: return
+        if (speak) {
+            val pending = goAsync()
+            val app = context.applicationContext
+            var tts: android.speech.tts.TextToSpeech? = null
+            var finished = false
+            fun finish() { if (!finished) { finished = true; tts?.shutdown(); pending.finish() } }
+            tts = android.speech.tts.TextToSpeech(app) { status ->
+                if (status != android.speech.tts.TextToSpeech.SUCCESS) { finish(); return@TextToSpeech }
+                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) = finish()
+                    @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = finish()
+                })
+                tts?.speak(words, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "alert")
+            }
+            // A broadcast may only run ~10 s.
+            Handler(Looper.getMainLooper()).postDelayed({ finish() }, 9_000)
+        }
     }
 }
 
@@ -271,17 +312,8 @@ object TimerTool : NativeTool {
 
     override suspend fun execute(args: JSONObject): String {
         val seconds = NativeTools.int(args, "seconds") ?: 0
-        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
-        val label = args.optString("label").takeIf { it.isNotBlank() }
-        val ctx = NativeTools.context
-        if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
-        val d = NativeTools.duration(seconds)
-        Alerts.schedule(
-            ctx, System.currentTimeMillis() + seconds * 1000L,
-            label?.let { "${it.replaceFirstChar(Char::titlecase)} timer" } ?: "Timer",
-            label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
-        )
-        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
+        val label = args.optString("label").takeIf { it.isNotBlank() }?.take(40)
+        return Alerts.startTimer(NativeTools.context, seconds, label)
     }
 }
 
@@ -300,8 +332,8 @@ object PomodoroTool : NativeTool {
         val ctx = NativeTools.context
         if (!Alerts.notificationsAllowed(ctx)) return "I couldn't start the Pomodoro because notifications are off. Allow them in Settings."
         val now = System.currentTimeMillis()
-        Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.")
-        Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.")
+        Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.", AlertStore.POMODORO, work * 60)
+        Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.", AlertStore.POMODORO, brk * 60)
         return "Pomodoro started: $work minutes focus, then a $brk-minute break."
     }
 }
