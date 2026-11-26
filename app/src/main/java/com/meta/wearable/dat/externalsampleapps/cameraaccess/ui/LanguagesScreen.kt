@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPack
@@ -56,6 +58,7 @@ import kotlinx.coroutines.launch
 fun LanguagesScreen(onBack: () -> Unit) {
     val status by TranslationPacks.status.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var from by remember { mutableStateOf(SaLanguages.byCode("en")) }
     var to by remember { mutableStateOf(SaLanguages.byCode("zu")) }
     var input by remember { mutableStateOf("") }
@@ -86,6 +89,9 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 LanguagePicker(to, Modifier.weight(1f)) { to = it; output = null }
             }
             Text(Translator.routeLabel(from, to), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = { Interpreter.open(context, them = to, you = from) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Live interpreter: ${from.name} ⇄ ${to.name}")
+            }
             OutlinedTextField(
                 value = input, onValueChange = { input = it },
                 label = { Text("Text in ${from.name}") },

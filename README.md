@@ -62,3 +62,17 @@ Run on your phone with **Run** (Shift+F10).
 
 OpenVision is MIT licensed (see `LICENSE-OpenVision`). The glasses code comes from Meta's sample via VisionClaw and
 is covered by Meta's Wearables Developer Terms.
+
+## South African languages
+
+- **Settings > Languages**: translate between all 11 written official languages. Offline with the NLLB-200
+  pack (English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati, Xitsonga, any direction);
+  small OPUS-MT packs (en<->af, en<->xh); Tshivenda and isiNdebele online (Gemini / OpenAI / Grok).
+  SA Sign Language is listed as not supported yet (needs a camera model).
+- **Live interpreter** (Languages > "Live interpreter", or "Ok Vision, help me talk to this person in
+  isiZulu"): you speak, the other person hears/reads the translation; their reply comes back to you.
+  Their side plays on the phone's loudspeaker; tap the full-screen icon to show them big text (readable
+  from across a table). Tap **Me / Them** to switch who is speaking; type when speech isn't available.
+- Voices: on a Galaxy S21 only English has a text-to-speech voice (Samsung and Google engines), so
+  translations into SA languages are shown on screen. Speech recognition accepts isiZulu and the others
+  through Google (online).

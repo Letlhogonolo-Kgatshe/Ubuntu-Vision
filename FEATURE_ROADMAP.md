@@ -52,6 +52,13 @@ Legend: **S** small (hours) · **M** medium (a day) · **L** large (several days
   and needs broad Accessibility access.
 - **Medical features** (FirstSight's stroke / heart-rate detection): not safe to ship without clinical validation.
 
+## Reminder: OpenVision features still to port
+
+- [ ] **AI running on the phone itself**, with no internet needed (on-device models, e.g. Gemma via MediaPipe; slow but workable on the S21).
+- [ ] **Natural Kokoro voices** instead of the phone's built-in text-to-speech (on-device neural voice).
+- [ ] **Search your own imported documents** (manuals, recipes, guides): import files, then ask about them by voice.
+- [ ] **A polished interface**: remove the leftover sample-app screens and buttons (see the UI reminder below and `LAYOUT_TODO.md`).
+
 ## Reminder: better UI (especially Settings)
 
 - [ ] Redesign the app's UI as a whole: OpenVision branding, consistent spacing, colours and typography (see `LAYOUT_TODO.md` for specific issues found on the S21).

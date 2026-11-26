@@ -9,6 +9,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSessi
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
@@ -69,6 +70,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         Speaker.init(application)
         MeetingRecorder.speak = { Speaker.say(it) }
         FaceRecognition.frameProvider = { latestFrame }
+        // The interpreter needs the mic: end the assistant conversation and any meeting notes first.
+        Interpreter.releaseMic = {
+            if (_uiState.value.isGeminiActive) stopSession()
+            if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()
+        }
         // The AI asked to start meeting notes (start_meeting_notes tool): let it say so, then switch.
         StartMeetingTool.onStartRequested = {
             viewModelScope.launch {
@@ -359,6 +365,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         stopSession()
         StartMeetingTool.onStartRequested = null
         FaceRecognition.frameProvider = null
+        Interpreter.releaseMic = null
         latestFrame = null
         // Leaving the camera screen ends meeting notes too (the summary is still written).
         if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()

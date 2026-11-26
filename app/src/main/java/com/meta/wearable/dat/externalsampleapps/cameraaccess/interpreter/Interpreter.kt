@@ -1,0 +1,311 @@
+package com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter
+
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+import java.util.Locale
+import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Live interpreter between two of South Africa's official languages (ideas from CJ / Avenkin).
+ *
+ * Turn by turn: listen to one side in its language → translate (offline NLLB / OPUS-MT, or online)
+ * → speak the translation to the other side → listen to the other side. "You" hear translations
+ * in your ear (glasses / headset); "them" hear them from the phone's loudspeaker and can read them
+ * in big text. The side buttons switch who is speaking at any time.
+ */
+object Interpreter {
+    private const val TAG = "Interpreter"
+
+    enum class Side { YOU, THEM }
+    enum class Phase { IDLE, LISTENING, TRANSLATING, SPEAKING }
+
+    data class Entry(
+        val id: String = UUID.randomUUID().toString(),
+        val speaker: Side,
+        val original: String,
+        val translation: String?,
+        val engine: String? = null,
+        val error: String? = null,
+    )
+
+    data class State(
+        val open: Boolean = false,
+        val running: Boolean = false,
+        val you: SaLanguage = SaLanguages.byCode("en"),
+        val them: SaLanguage = SaLanguages.byCode("zu"),
+        val turn: Side = Side.YOU,
+        val phase: Phase = Phase.IDLE,
+        val partial: String = "",
+        val entries: List<Entry> = emptyList(),
+        val notice: String? = null,
+    )
+
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
+
+    /** Set by the session view model so the assistant / meeting notes release the mic first. */
+    @Volatile var releaseMic: (() -> Unit)? = null
+
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var ctx: Context? = null
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var job: Job? = null
+
+    // ---------------- public controls ----------------
+
+    fun open(context: Context, them: SaLanguage? = null, you: SaLanguage? = null) = main.post {
+        val c = context.applicationContext
+        ctx = c
+        ensureTts(c) // typed translations are spoken too, even before Start
+        _state.update { s -> s.copy(open = true, them = them ?: s.them, you = you ?: s.you, notice = null) }
+    }
+
+    /**
+     * Prefer Google's speech engine: Samsung's default engine has no South African languages,
+     * while Google's offers more (and can download voices in Android Settings > Text-to-speech).
+     */
+    private fun ensureTts(c: Context) {
+        if (tts != null) return
+        val google = "com.google.android.tts"
+        val hasGoogle = runCatching { c.packageManager.getPackageInfo(google, 0) }.isSuccess
+        val listener = TextToSpeech.OnInitListener { status ->
+            main.post {
+                ttsReady = status == TextToSpeech.SUCCESS
+                if (ttsReady) {
+                    val voices = SaLanguages.all.filterNot { it.isSignLanguage }.map { l ->
+                        "${l.code}=${if (ttsLocale(l) != null) "yes" else "no"}"
+                    }
+                    Log.d(TAG, "TTS engine ${tts?.defaultEngine}: ${voices.joinToString(" ")}")
+                }
+            }
+        }
+        tts = if (hasGoogle) TextToSpeech(c, listener, google) else TextToSpeech(c, listener)
+    }
+
+    fun close() = main.post { stop(); _state.update { it.copy(open = false) } }
+
+    fun setLanguages(you: SaLanguage, them: SaLanguage) = main.post {
+        _state.update { it.copy(you = you, them = them) }
+        if (_state.value.running) listen(_state.value.turn)
+    }
+
+    fun start(context: Context) = main.post {
+        val c = context.applicationContext
+        ctx = c
+        if (_state.value.running) return@post
+        releaseMic?.invoke()
+        if (!SpeechRecognizer.isRecognitionAvailable(c)) {
+            _state.update { it.copy(notice = "Speech recognition isn't available on this phone. Use the text box instead.") }
+            return@post
+        }
+        _state.update { it.copy(running = true, notice = null) }
+        ensureTts(c)
+        recognizer = SpeechRecognizer.createSpeechRecognizer(c).apply { setRecognitionListener(listener) }
+        // Let the assistant finish releasing the mic before we start.
+        main.postDelayed({ listen(_state.value.turn) }, 600)
+    }
+
+    fun stop() = main.post {
+        job?.cancel()
+        recognizer?.cancel(); recognizer?.destroy(); recognizer = null
+        tts?.stop()
+        clearSpeakerRoute()
+        _state.update { it.copy(running = false, phase = Phase.IDLE, partial = "") }
+    }
+
+    /** Switch who is speaking now. */
+    fun speakerIs(side: Side) = main.post {
+        tts?.stop()
+        _state.update { it.copy(turn = side) }
+        if (_state.value.running) listen(side)
+    }
+
+    /** Typed input (when a language has no speech recognition on this phone). */
+    fun submitTyped(side: Side, text: String) = main.post {
+        if (text.isBlank()) return@post
+        recognizer?.cancel()
+        handle(side, text.trim())
+    }
+
+    fun clear() = main.post { _state.update { it.copy(entries = emptyList()) } }
+
+    // ---------------- listening ----------------
+
+    private fun langOf(side: Side) = if (side == Side.YOU) _state.value.you else _state.value.them
+
+    private fun localeTag(l: SaLanguage) = when (l.code) {
+        "en" -> "en-ZA"
+        else -> "${l.code}-ZA"
+    }
+
+    private fun listen(side: Side) {
+        if (!_state.value.running) {
+            // Not started (typed use): just make it the other side's turn and go idle.
+            _state.update { it.copy(turn = side, phase = Phase.IDLE) }
+            return
+        }
+        val lang = langOf(side)
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag(lang))
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+        }
+        _state.update { it.copy(turn = side, phase = Phase.LISTENING, partial = "") }
+        try {
+            recognizer?.cancel()
+            recognizer?.startListening(intent)
+        } catch (e: Exception) {
+            main.postDelayed({ listen(side) }, 800)
+        }
+    }
+
+    private val listener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                ?.let { p -> _state.update { it.copy(partial = p) } }
+        }
+
+        override fun onResults(results: Bundle?) {
+            val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
+            _state.update { it.copy(partial = "") }
+            if (text.isEmpty()) listen(_state.value.turn) else handle(_state.value.turn, text)
+        }
+
+        override fun onError(error: Int) {
+            if (!_state.value.running) return
+            val side = _state.value.turn
+            when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> listen(side)
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                    _state.update {
+                        it.copy(
+                            phase = Phase.IDLE,
+                            notice = "This phone can't recognise spoken ${langOf(side).name}. Type it in the box below, or check Google's speech languages in Android settings.",
+                        )
+                    }
+                }
+                else -> {
+                    Log.w(TAG, "Recognizer error $error")
+                    main.postDelayed({ listen(side) }, 700)
+                }
+            }
+        }
+    }
+
+    // ---------------- translating + speaking ----------------
+
+    private fun handle(side: Side, text: String) {
+        val from = langOf(side)
+        val to = langOf(if (side == Side.YOU) Side.THEM else Side.YOU)
+        val entry = Entry(speaker = side, original = text, translation = null)
+        _state.update { it.copy(phase = Phase.TRANSLATING, entries = it.entries + entry, notice = null) }
+        job = scope.launch {
+            val updated = try {
+                val r = Translator.translate(text, from, to)
+                entry.copy(translation = r.text, engine = r.engine)
+            } catch (e: Exception) {
+                entry.copy(error = e.message ?: "Translation failed")
+            }
+            _state.update { s -> s.copy(entries = s.entries.map { if (it.id == entry.id) updated else it }) }
+            val next = if (side == Side.YOU) Side.THEM else Side.YOU
+            val translation = updated.translation
+            if (translation == null) { listen(side); return@launch }
+            // The other side hears it; then it's their turn to answer.
+            speak(translation, to, toSide = next) { listen(next) }
+        }
+    }
+
+    private fun speak(text: String, lang: SaLanguage, toSide: Side, then: () -> Unit) {
+        val engine = tts
+        val c = ctx
+        if (engine == null || !ttsReady || c == null) { then(); return }
+        val locale = ttsLocale(lang)
+        if (locale == null) {
+            // No voice for this language on the phone: the big text on screen is the output.
+            _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. (Install a voice in Android Settings > Text-to-speech.)") }
+            then(); return
+        }
+        recognizer?.cancel() // don't transcribe our own voice
+        engine.language = locale
+        if (toSide == Side.THEM) routeToLoudspeaker(c) else clearSpeakerRoute()
+        engine.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(if (toSide == Side.THEM) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+        val id = "interp-${System.nanoTime()}"
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) { if (utteranceId == id) main.post { clearSpeakerRoute(); then() } }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) { if (utteranceId == id) main.post { clearSpeakerRoute(); then() } }
+        })
+        _state.update { it.copy(phase = Phase.SPEAKING) }
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+    }
+
+    /** A voice locale for [lang]: "zu-ZA" first, then plain "zu"; null if the engine has neither. */
+    private fun ttsLocale(lang: SaLanguage): Locale? {
+        val engine = tts ?: return null
+        return listOf(Locale.forLanguageTag(localeTag(lang)), Locale(lang.code))
+            .firstOrNull { engine.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+    }
+
+    // "Them" hear the phone's loudspeaker even while glasses/headphones are connected.
+    private fun routeToLoudspeaker(c: Context) {
+        val am = c.getSystemService(AudioManager::class.java)
+        if (Build.VERSION.SDK_INT >= 31) {
+            am.availableCommunicationDevices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                ?.let { am.setCommunicationDevice(it) }
+        } else {
+            @Suppress("DEPRECATION")
+            am.isSpeakerphoneOn = true
+        }
+    }
+
+    private fun clearSpeakerRoute() {
+        val am = ctx?.getSystemService(AudioManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice()
+        else {
+            @Suppress("DEPRECATION")
+            am.isSpeakerphoneOn = false
+        }
+    }
+}

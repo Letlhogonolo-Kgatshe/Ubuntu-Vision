@@ -1,0 +1,222 @@
+package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+
+private val YouColor = Color(0xFF2563EB)
+private val ThemColor = Color(0xFF16A34A)
+
+/** Live interpreter: two languages, turn by turn, with a big-text view to show the other person. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InterpreterScreen() {
+    val s by Interpreter.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var showToThem by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    LaunchedEffect(s.entries.size) { if (s.entries.isNotEmpty()) listState.animateScrollToItem(s.entries.size - 1) }
+
+    if (showToThem) {
+        ShowToThem(s) { showToThem = false }
+        return
+    }
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxSize().imePadding()) {
+            TopAppBar(
+                title = { Text("Interpreter") },
+                navigationIcon = { IconButton(onClick = { Interpreter.close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close") } },
+                actions = {
+                    IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them") }
+                    IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear") }
+                },
+            )
+
+            // Languages
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LangChooser("You speak", s.you, YouColor, Modifier.weight(1f)) { Interpreter.setLanguages(it, s.them) }
+                LangChooser("They speak", s.them, ThemColor, Modifier.weight(1f)) { Interpreter.setLanguages(s.you, it) }
+            }
+            Text(
+                "You → them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → you: ${Translator.routeLabel(s.them, s.you)}",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+
+            // Conversation
+            LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (s.entries.isEmpty()) item {
+                    Text(
+                        "Tap Start. Speak in ${s.you.name}; ${s.them.name} is spoken from the phone's speaker. Then they answer, and you hear it in ${s.you.name}. Tap a side below to change who's talking.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+                items(s.entries, key = { it.id }) { e -> EntryBubble(e) }
+            }
+
+            s.notice?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            }
+
+            // Live status
+            val who = if (s.turn == Interpreter.Side.YOU) "You (${s.you.name})" else "Them (${s.them.name})"
+            val status = when (s.phase) {
+                Interpreter.Phase.IDLE -> if (s.running) "Paused" else "Not started"
+                Interpreter.Phase.LISTENING -> "Listening to $who…"
+                Interpreter.Phase.TRANSLATING -> "Translating…"
+                Interpreter.Phase.SPEAKING -> "Speaking…"
+            }
+            Text(
+                status + if (s.partial.isNotBlank()) "\n“${s.partial}”" else "",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
+            )
+
+            // Typed input (for languages the phone can't hear)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = typed, onValueChange = { typed = it },
+                    placeholder = { Text("Or type ${if (s.turn == Interpreter.Side.YOU) s.you.name else s.them.name}…") },
+                    modifier = Modifier.weight(1f), singleLine = true,
+                )
+                IconButton(onClick = { Interpreter.submitTyped(s.turn, typed); typed = "" }, enabled = typed.isNotBlank()) {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Translate typed text")
+                }
+            }
+
+            // Who is speaking + start/stop
+            Row(
+                Modifier.fillMaxWidth().padding(12.dp).navigationBarsPadding(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SideButton("Me", s.turn == Interpreter.Side.YOU && s.running, YouColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.YOU) }
+                Button(
+                    onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (s.running) Color(0xFFDC2626) else MaterialTheme.colorScheme.primary),
+                ) { Text(if (s.running) "Stop" else "Start") }
+                SideButton("Them", s.turn == Interpreter.Side.THEM && s.running, ThemColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.THEM) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntryBubble(e: Interpreter.Entry) {
+    val mine = e.speaker == Interpreter.Side.YOU
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+        Column(
+            Modifier.widthIn(max = 320.dp)
+                .background((if (mine) YouColor else ThemColor).copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+                .padding(10.dp),
+        ) {
+            Text(e.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            when {
+                e.translation != null -> Text(e.translation, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                e.error != null -> Text("⚠ ${e.error}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                else -> Text("…", style = MaterialTheme.typography.bodyLarge)
+            }
+            e.engine?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+/**
+ * Full screen for the other person: the latest translation into their language, large, and
+ * the top half upside down so someone sitting opposite can read it too.
+ */
+@Composable
+private fun ShowToThem(s: Interpreter.State, onClose: () -> Unit) {
+    val forThem = s.entries.lastOrNull { it.speaker == Interpreter.Side.YOU && it.translation != null }?.translation
+        ?: "…"
+    Column(Modifier.fillMaxSize().background(Color.Black).clickable(onClick = onClose).statusBarsPadding().navigationBarsPadding()) {
+        Box(Modifier.weight(1f).fillMaxWidth().rotate(180f), contentAlignment = Alignment.Center) {
+            Text(forThem, color = Color.White, fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.DarkGray))
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(forThem, color = Color.White, fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+        }
+        Text("Tap to go back", color = Color.Gray, modifier = Modifier.fillMaxWidth().padding(8.dp), textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun SideButton(label: String, active: Boolean, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    if (active) {
+        Button(onClick = onClick, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = color)) { Text("🎙 $label") }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier) { Text(label) }
+    }
+}
+
+@Composable
+private fun LangChooser(caption: String, selected: SaLanguage, color: Color, modifier: Modifier, onPick: (SaLanguage) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(modifier) {
+        Text(caption, style = MaterialTheme.typography.labelSmall, color = color)
+        Box {
+            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(selected.name, maxLines = 1) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                SaLanguages.all.filterNot { it.isSignLanguage }.forEach { l ->
+                    DropdownMenuItem(text = { Text(l.name) }, onClick = { onPick(l); open = false })
+                }
+            }
+        }
+    }
+}

@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +101,10 @@ fun CameraAccessScaffold(
                 viewModel = viewModel,
             )
       }
+
+      // Live interpreter opens over whatever screen is showing.
+      val interpreter by Interpreter.state.collectAsStateWithLifecycle()
+      if (interpreter.open) InterpreterScreen()
 
       SnackbarHost(
           hostState = snackbarHostState,
