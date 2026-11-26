@@ -1,42 +1,45 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.EventNote
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
-import kotlinx.coroutines.launch
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,13 +48,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import kotlinx.coroutines.launch
+
+// Spacing scale used on this screen: 8 / 12 / 16 / 24 dp.
+private val SectionGap = 24.dp
+private val ItemGap = 12.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +81,6 @@ fun SettingsScreen(
     var openClawPort by remember { mutableStateOf(SettingsManager.openClawPort.toString()) }
     var openClawHookToken by remember { mutableStateOf(SettingsManager.openClawHookToken) }
     var openClawGatewayToken by remember { mutableStateOf(SettingsManager.openClawGatewayToken) }
-    var webrtcSignalingURL by remember { mutableStateOf(SettingsManager.webrtcSignalingURL) }
     var videoStreamingEnabled by remember { mutableStateOf(SettingsManager.videoStreamingEnabled) }
     var proactiveNotificationsEnabled by remember { mutableStateOf(SettingsManager.proactiveNotificationsEnabled) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -87,6 +102,7 @@ fun SettingsScreen(
     var testResult by remember { mutableStateOf<String?>(null) }
     var wakeWordEnabled by remember { mutableStateOf(SettingsManager.wakeWordEnabled) }
     var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
+    var developerMode by remember { mutableStateOf(SettingsManager.developerMode) }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -116,9 +132,9 @@ fun SettingsScreen(
         openClawPort.trim().toIntOrNull()?.let { SettingsManager.openClawPort = it }
         SettingsManager.openClawHookToken = openClawHookToken.trim()
         SettingsManager.openClawGatewayToken = openClawGatewayToken.trim()
-        SettingsManager.webrtcSignalingURL = webrtcSignalingURL.trim()
         SettingsManager.videoStreamingEnabled = videoStreamingEnabled
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
+        SettingsManager.developerMode = developerMode
     }
 
     fun reload() {
@@ -141,44 +157,24 @@ fun SettingsScreen(
         openClawPort = SettingsManager.openClawPort.toString()
         openClawHookToken = SettingsManager.openClawHookToken
         openClawGatewayToken = SettingsManager.openClawGatewayToken
-        webrtcSignalingURL = SettingsManager.webrtcSignalingURL
         videoStreamingEnabled = SettingsManager.videoStreamingEnabled
         proactiveNotificationsEnabled = SettingsManager.proactiveNotificationsEnabled
+        developerMode = SettingsManager.developerMode
     }
 
-    if (showHistory) {
-        HistoryScreen(onBack = { showHistory = false })
-        return
-    }
-    if (showLanguages) {
-        LanguagesScreen(onBack = { showLanguages = false })
-        return
-    }
-    if (showMeetings) {
-        MeetingsScreen(onBack = { showMeetings = false })
-        return
-    }
+    if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
+    if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
+    if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
+
+    val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
+        aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Settings") },
             navigationIcon = {
-                IconButton(onClick = {
-                    save()
-                    onBack()
-                }) {
+                IconButton(onClick = { save(); onBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-            actions = {
-                IconButton(onClick = { showLanguages = true }) {
-                    Icon(Icons.Default.Translate, contentDescription = "Languages")
-                }
-                IconButton(onClick = { showMeetings = true }) {
-                    Icon(Icons.Default.EventNote, contentDescription = "Meetings")
-                }
-                IconButton(onClick = { showHistory = true }) {
-                    Icon(Icons.Default.History, contentDescription = "Conversation history")
                 }
             },
         )
@@ -189,331 +185,242 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
-            // AI backend (OpenVision)
-            SectionHeader("AI Backend")
-            BackendOption(
-                title = "Gemini Live",
-                summary = "Real-time voice + vision. Only needs a Gemini API key.",
-                selected = aiBackend == SettingsManager.BACKEND_GEMINI_LIVE,
-                onSelect = { aiBackend = SettingsManager.BACKEND_GEMINI_LIVE },
-            )
-            BackendOption(
-                title = "OpenClaw",
-                summary = "Gemini Live plus OpenClaw tools: messages, web search, lists, smart home. Needs an OpenClaw gateway.",
-                selected = aiBackend == SettingsManager.BACKEND_OPENCLAW,
-                onSelect = { aiBackend = SettingsManager.BACKEND_OPENCLAW },
-            )
-            BackendOption(
-                title = "OpenAI",
-                summary = "GPT models (or any OpenAI-compatible server) with web search. Turn-based: speak, then it answers.",
-                selected = aiBackend == SettingsManager.BACKEND_OPENAI,
-                onSelect = { aiBackend = SettingsManager.BACKEND_OPENAI },
-            )
-            BackendOption(
-                title = "Grok",
-                summary = "xAI's Grok with web search. Needs an xAI API key.",
-                selected = aiBackend == SettingsManager.BACKEND_GROK,
-                onSelect = { aiBackend = SettingsManager.BACKEND_GROK },
-            )
-            BackendOption(
-                title = "Hermes",
-                summary = "Your own Hermes Agent server: its tools, memory and skills.",
-                selected = aiBackend == SettingsManager.BACKEND_HERMES,
-                onSelect = { aiBackend = SettingsManager.BACKEND_HERMES },
-            )
+            // ---- Places (labelled rows instead of unlabelled top-bar icons) ----
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
+            ) {
+                NavRow(Icons.Default.Translate, "Languages & interpreter", "Translate SA languages, offline models, live interpreter") { save(); showLanguages = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
+            }
 
-            val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
-                aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
+            // ---- AI backend ----
+            Section("AI backend") {
+                BackendOption("Gemini Live", "Real-time voice + vision. Only needs a Gemini API key.",
+                    aiBackend == SettingsManager.BACKEND_GEMINI_LIVE) { aiBackend = SettingsManager.BACKEND_GEMINI_LIVE }
+                BackendOption("OpenClaw", "Gemini Live plus OpenClaw tools: messages, web search, lists, smart home. Needs an OpenClaw gateway.",
+                    aiBackend == SettingsManager.BACKEND_OPENCLAW) { aiBackend = SettingsManager.BACKEND_OPENCLAW }
+                BackendOption("OpenAI", "GPT models (or any OpenAI-compatible server) with web search. Speak, then it answers.",
+                    aiBackend == SettingsManager.BACKEND_OPENAI) { aiBackend = SettingsManager.BACKEND_OPENAI }
+                BackendOption("Grok", "xAI's Grok with web search. Needs an xAI API key.",
+                    aiBackend == SettingsManager.BACKEND_GROK) { aiBackend = SettingsManager.BACKEND_GROK }
+                BackendOption("Hermes", "Your own Hermes Agent server: its tools, memory and skills.",
+                    aiBackend == SettingsManager.BACKEND_HERMES) { aiBackend = SettingsManager.BACKEND_HERMES }
+            }
 
+            // ---- Backend-specific setup ----
+            if (!isChat) {
+                Section("Gemini") {
+                    SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
+                    Box {
+                        OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
+                        DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
+                            SettingsManager.GEMINI_VOICES.forEach { v ->
+                                DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = systemPrompt,
+                        onValueChange = { systemPrompt = it },
+                        label = { Text("Instructions (system prompt)") },
+                        modifier = Modifier.fillMaxWidth().height(160.dp),
+                        textStyle = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
+                Section("OpenClaw gateway") {
+                    PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri)
+                    PlainField(openClawPort, { openClawPort = it }, "Port", "18789", KeyboardType.Number)
+                    SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
+                    SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token")
+                    SwitchRow("Proactive notifications", "Updates from OpenClaw spoken through the glasses.", proactiveNotificationsEnabled) {
+                        proactiveNotificationsEnabled = it
+                    }
+                }
+            }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
-                SectionHeader("OpenAI")
-                MonoTextField(openAIAPIKey, { openAIAPIKey = it }, "API Key", "sk-...")
-                MonoTextField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
-                MonoTextField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
+                Section("OpenAI") {
+                    SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...")
+                    PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
+                    PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
+                }
             }
             if (aiBackend == SettingsManager.BACKEND_GROK) {
-                SectionHeader("Grok (xAI)")
-                MonoTextField(grokAPIKey, { grokAPIKey = it }, "API Key", "xai-...")
-                MonoTextField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
+                Section("Grok (xAI)") {
+                    SecretField(grokAPIKey, { grokAPIKey = it }, "API key", "xai-...")
+                    PlainField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
+                }
             }
             if (aiBackend == SettingsManager.BACKEND_HERMES) {
-                SectionHeader("Hermes")
-                MonoTextField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
-                MonoTextField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
-                if (hermesServerURL.trim().startsWith("http://")) {
-                    Text(
-                        "Warning: plain http sends your key unencrypted, and it controls Hermes' tools. Use https or a private network like Tailscale.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                Section("Hermes") {
+                    PlainField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
+                    SecretField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
+                    if (hermesServerURL.trim().startsWith("http://")) {
+                        Hint("Plain http sends your key unencrypted, and it controls Hermes' tools. Use https or a private network like Tailscale.", error = true)
+                    }
                 }
             }
             if (isChat) {
-                OutlinedButton(onClick = {
-                    save()
-                    testResult = "Testing…"
-                    scope.launch {
-                        val ep = CloudChat.endpointFor(aiBackend)
-                        testResult = if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
-                    }
-                }) { Text("Test connection") }
-                testResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        save()
+                        testResult = "Testing…"
+                        scope.launch {
+                            val ep = CloudChat.endpointFor(aiBackend)
+                            testResult = if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                        }
+                    }) { Text("Test connection") }
+                    testResult?.let { Hint(it) }
+                }
                 if (aiBackend != SettingsManager.BACKEND_HERMES) {
-                    SectionHeader("Web Search")
-                    Text(
-                        "Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Section("Web search") {
+                        Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
+                        SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
+                    }
+                }
+                Section("Voice") {
+                    SwitchRow(
+                        "Hands-free wake word",
+                        "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it; say \"stop\" or \"goodbye\" to end them.",
+                        wakeWordEnabled,
+                    ) { wakeWordEnabled = it }
+                    if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision")
+                    OutlinedTextField(
+                        value = userPrompt,
+                        onValueChange = { userPrompt = it },
+                        label = { Text("Custom instructions (optional)") },
+                        modifier = Modifier.fillMaxWidth().height(120.dp),
+                        textStyle = MaterialTheme.typography.bodySmall,
                     )
-                    MonoTextField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
+                    Hint("Uses your phone's speech recognition and text-to-speech.")
                 }
-
-                SectionHeader("Wake Word")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Hands-free wake word", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it. Say \"stop\" or \"goodbye\" to end the follow-up window.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = wakeWordEnabled, onCheckedChange = { wakeWordEnabled = it })
-                }
-                if (wakeWordEnabled) {
-                    MonoTextField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision")
-                }
-
-                SectionHeader("Custom Instructions")
-                OutlinedTextField(
-                    value = userPrompt,
-                    onValueChange = { userPrompt = it },
-                    label = { Text("Added to the assistant's instructions (optional)") },
-                    modifier = Modifier.fillMaxWidth().height(120.dp),
-                )
-                Text(
-                    "Voice uses your phone's speech recognition and text-to-speech.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
 
-            if (!isChat) {
-            SectionHeader("Voice")
-            Box {
-                OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Gemini voice: $geminiVoice") }
-                DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
-                    SettingsManager.GEMINI_VOICES.forEach { v ->
-                        DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+            // ---- Phone tools ----
+            Section("Phone tools") {
+                Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
+                OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
+                toolPermissionResult?.let { Hint(it) }
+            }
+
+            // ---- Known faces ----
+            Section("Known faces") {
+                Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
+                if (knownFaces.isEmpty()) Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
+                knownFaces.forEach { face ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(face.name, style = MaterialTheme.typography.bodyLarge)
+                            Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}")
+                        }
+                        TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
                     }
                 }
             }
 
-            // Gemini section
-            SectionHeader("Gemini API")
-            MonoTextField(
-                value = geminiAPIKey,
-                onValueChange = { geminiAPIKey = it },
-                label = "API Key",
-                placeholder = "Enter Gemini API key",
-            )
-
-            SectionHeader("System Prompt")
-            OutlinedTextField(
-                value = systemPrompt,
-                onValueChange = { systemPrompt = it },
-                label = { Text("System prompt") },
-                modifier = Modifier.fillMaxWidth().height(200.dp),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            )
-            }
-
-            // OpenClaw section (only relevant for the OpenClaw backend)
-            if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
-            SectionHeader("OpenClaw")
-            MonoTextField(
-                value = openClawHost,
-                onValueChange = { openClawHost = it },
-                label = "Host",
-                placeholder = "http://your-mac.local",
-                keyboardType = KeyboardType.Uri,
-            )
-            MonoTextField(
-                value = openClawPort,
-                onValueChange = { openClawPort = it },
-                label = "Port",
-                placeholder = "18789",
-                keyboardType = KeyboardType.Number,
-            )
-            MonoTextField(
-                value = openClawHookToken,
-                onValueChange = { openClawHookToken = it },
-                label = "Hook Token",
-                placeholder = "Hook token",
-            )
-            MonoTextField(
-                value = openClawGatewayToken,
-                onValueChange = { openClawGatewayToken = it },
-                label = "Gateway Token",
-                placeholder = "Gateway auth token",
-            )
-            }
-
-            // WebRTC section
-            SectionHeader("WebRTC")
-            MonoTextField(
-                value = webrtcSignalingURL,
-                onValueChange = { webrtcSignalingURL = it },
-                label = "Signaling URL",
-                placeholder = "wss://your-server.example.com",
-                keyboardType = KeyboardType.Uri,
-            )
-
-            // Phone tools (timers, reminders, calendar, notes, clipboard)
-            SectionHeader("Phone Tools")
-            Text(
-                "The assistant can set timers and Pomodoros, create reminders, read and add calendar events, save location-tagged notes and copy text. Works with Gemini Live, OpenClaw, OpenAI and Grok.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) {
-                Text("Allow phone tools")
-            }
-            toolPermissionResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-
-            // Known faces (on-device face recognition)
-            SectionHeader("Known Faces")
-            Text(
-                "Say \"remember this person as Sara\" while they're in view, \"who is this?\" to recognise them. Faces are stored only on this phone. Only add people who have agreed.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (knownFaces.isEmpty()) {
-                Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
-            }
-            knownFaces.forEach { face ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(face.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            "${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
+            // ---- Camera ----
+            Section("Camera") {
+                SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
+                    videoStreamingEnabled = it
                 }
             }
 
-            // Video
-            SectionHeader("Video")
-            Row(
+            // ---- Developer ----
+            if (BuildConfig.DEBUG) {
+                Section("Developer") {
+                    SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }
+                }
+            }
+
+            OutlinedButton(
+                onClick = { showResetDialog = true },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text("Video Streaming", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Disable to save battery. Audio remains active.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = videoStreamingEnabled,
-                    onCheckedChange = { videoStreamingEnabled = it },
-                )
-            }
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+            ) { Text("Reset all settings") }
 
-            // Notifications
-            SectionHeader("Notifications")
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text("Proactive Notifications", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Receive updates from OpenClaw spoken through glasses.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = proactiveNotificationsEnabled,
-                    onCheckedChange = { proactiveNotificationsEnabled = it },
-                )
-            }
-
-            // Reset
-            TextButton(onClick = { showResetDialog = true }) {
-                Text("Reset to Defaults", color = Color.Red)
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("Reset Settings") },
-            text = { Text("This will reset all settings to the values built into the app.") },
+            title = { Text("Reset all settings?") },
+            text = { Text("Your keys, backend choice and preferences go back to the defaults. Conversations, notes, meetings, faces and downloaded language models are kept.") },
             confirmButton = {
-                TextButton(onClick = {
-                    SettingsManager.resetAll()
-                    reload()
-                    showResetDialog = false
-                }) {
-                    Text("Reset", color = Color.Red)
+                TextButton(onClick = { SettingsManager.resetAll(); reload(); showResetDialog = false }) {
+                    Text("Reset", color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text("Cancel")
-                }
-            },
+            dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text("Cancel") } },
         )
     }
 }
 
 @Composable
-private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        content()
+    }
+}
+
+@Composable
+private fun Hint(text: String, error: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = onSelect)
-        Column(Modifier.padding(start = 8.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Hint(subtitle)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+        // weight(1f) keeps long text from pushing the switch off the screen
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(subtitle)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onSelect), verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(summary)
         }
     }
 }
 
 @Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
-}
-
-@Composable
-private fun MonoTextField(
+private fun PlainField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -521,13 +428,30 @@ private fun MonoTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        placeholder = { Text(placeholder) },
-        modifier = Modifier.fillMaxWidth(),
-        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-        singleLine = true,
+        value = value, onValueChange = onValueChange,
+        label = { Text(label) }, placeholder = { Text(placeholder) },
+        modifier = Modifier.fillMaxWidth(), singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+    )
+}
+
+/** API keys and tokens: hidden by default, with an eye button to show them. */
+@Composable
+private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(
+        value = value, onValueChange = onValueChange,
+        label = { Text(label) }, placeholder = { Text(placeholder) },
+        modifier = Modifier.fillMaxWidth(), singleLine = true,
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
+        trailingIcon = {
+            IconButton(onClick = { visible = !visible }) {
+                Icon(
+                    if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = if (visible) "Hide" else "Show",
+                )
+            }
+        },
     )
 }

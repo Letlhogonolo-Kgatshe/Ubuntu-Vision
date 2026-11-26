@@ -104,6 +104,11 @@ object SettingsManager {
         get() = prefs.getString("tavilyAPIKey", null) ?: ""
         set(value) = prefs.edit().putString("tavilyAPIKey", value).apply()
 
+    /** Shows the debug (mock device) button. Off by default. */
+    var developerMode: Boolean
+        get() = prefs.getBoolean("developerMode", false)
+        set(value) = prefs.edit().putBoolean("developerMode", value).apply()
+
     // --- Phase 3: wake word ---
 
     /** Chat backends: only act on speech that starts with the wake word (plus follow-ups). */

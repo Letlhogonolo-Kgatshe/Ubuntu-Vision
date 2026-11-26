@@ -14,6 +14,11 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -148,7 +153,36 @@ fun StreamScreen(
                 }
             }
 
-            // Controls at bottom
+        }
+
+        // Bottom controls as one block over a dark gradient, so they stay readable on any image:
+        // the voice orb (or the meeting banner while taking notes), then Stop + Capture.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (meetingState.isRecording) {
+                MeetingBanner(onStop = { geminiViewModel.stopMeeting() })
+            } else {
+                // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
+                VoiceOrb(
+                    state = geminiUiState.agentState(),
+                    onClick = {
+                        when {
+                            !geminiUiState.isGeminiActive -> geminiViewModel.startSession()
+                            // Chat backends: tap while it's talking = stop talking and listen.
+                            SettingsManager.isChatBackend && geminiUiState.isModelSpeaking -> geminiViewModel.interruptChat()
+                            else -> geminiViewModel.stopSession()
+                        }
+                    },
+                )
+            }
             ControlsRow(
                 onStopStream = {
                     if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
@@ -157,43 +191,6 @@ fun StreamScreen(
                     wearablesViewModel.navigateToDeviceSelection()
                 },
                 onCapturePhoto = { streamViewModel.capturePhoto() },
-                onToggleAI = {
-                    if (geminiUiState.isGeminiActive) {
-                        geminiViewModel.stopSession()
-                    } else {
-                        geminiViewModel.startSession()
-                    }
-                },
-                isAIActive = geminiUiState.isGeminiActive,
-                onToggleLive = {
-                    if (webrtcUiState.isActive) {
-                        webrtcViewModel.stopSession()
-                    } else {
-                        webrtcViewModel.startSession()
-                    }
-                },
-                isLiveActive = webrtcUiState.isActive,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-
-            // Meeting notes banner (while recording); the orb is hidden then.
-            MeetingBanner(
-                onStop = { geminiViewModel.stopMeeting() },
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
-            )
-
-            // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
-            if (!meetingState.isRecording) VoiceOrb(
-                state = geminiUiState.agentState(),
-                onClick = {
-                    when {
-                        !geminiUiState.isGeminiActive -> geminiViewModel.startSession()
-                        // Chat backends: tap while it's talking = stop talking and listen.
-                        SettingsManager.isChatBackend && geminiUiState.isModelSpeaking -> geminiViewModel.interruptChat()
-                        else -> geminiViewModel.stopSession()
-                    }
-                },
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
             )
         }
     }

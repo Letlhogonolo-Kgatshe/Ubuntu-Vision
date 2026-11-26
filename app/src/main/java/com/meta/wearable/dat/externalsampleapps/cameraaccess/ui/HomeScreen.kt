@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,32 +71,38 @@ fun HomeScreen(
       Spacer(modifier = Modifier.weight(1f))
       Column(
           horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Icon(
             painter = painterResource(id = R.drawable.camera_access_icon),
-            contentDescription = stringResource(R.string.camera_access_icon_description),
+            contentDescription = "OpenVision",
             tint = AppColor.DeepBlue,
-            modifier = Modifier.size(80.dp * LocalDensity.current.density),
+            modifier = Modifier.size(112.dp),
+        )
+        Text("OpenVision", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "Your AI assistant for smart glasses: it sees what you see and talks with you.",
+            color = Color.Gray,
+            textAlign = TextAlign.Center,
         )
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         ) {
           TipItem(
               iconResId = R.drawable.smart_glasses_icon,
-              title = stringResource(R.string.home_tip_video_title),
-              text = stringResource(R.string.home_tip_video),
+              title = "Ask about what you see",
+              text = "\"What am I looking at?\" · \"Read this sign\" · \"Who is this?\"",
           )
           TipItem(
               iconResId = R.drawable.sound_icon,
-              title = stringResource(R.string.home_tip_audio_title),
-              text = stringResource(R.string.home_tip_audio),
+              title = "Talk in any SA language",
+              text = "Translate between South Africa's official languages, offline, or open the live interpreter.",
           )
           TipItem(
               iconResId = R.drawable.walking_icon,
-              title = stringResource(R.string.home_tip_hands_title),
-              text = stringResource(R.string.home_tip_hands),
+              title = "Get things done hands-free",
+              text = "Timers, reminders, calendar, notes and meeting summaries by voice.",
           )
         }
       }
@@ -130,11 +137,11 @@ fun HomeScreen(
     // Settings gear (top-right). Drawn after the full-screen scrolling column so it sits on
     // top and receives taps (before, the column covered it and Settings couldn't be opened).
     Box(modifier = Modifier.align(Alignment.TopEnd).systemBarsPadding().padding(8.dp)) {
-      IconButton(onClick = { viewModel.showSettings() }) {
+      IconButton(onClick = { viewModel.showSettings() }, modifier = Modifier.size(48.dp)) {
         Icon(
             imageVector = Icons.Default.Settings,
             contentDescription = "Settings",
-            tint = Color.Gray,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(28.dp),
         )
       }
