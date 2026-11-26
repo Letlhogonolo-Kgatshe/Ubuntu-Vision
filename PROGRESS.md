@@ -11,7 +11,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R1 | App version + build number in the APK | ✅ | 0.6.0, build = commit count; shown in Settings |
 | R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | Fixed gradlew permission; first green run pending |
 | R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
-| R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ⬜ | |
+| R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
 | R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ⬜ | |
 | R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |

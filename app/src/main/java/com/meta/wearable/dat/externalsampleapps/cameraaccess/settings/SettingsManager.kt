@@ -135,6 +135,16 @@ object SettingsManager {
         set(value) = prefs.edit().putString("wakeWord", value).apply()
 
     /** Extra instructions added to the OpenAI / Grok / Hermes prompt. */
+    /** Appearance: "system", "light" or "dark". */
+    var themeMode: String
+        get() = prefs.getString("themeMode", null) ?: "system"
+        set(value) = prefs.edit().putString("themeMode", value).apply()
+
+    /** Use the wallpaper's colours (Material You) instead of OpenVision's. */
+    var dynamicColor: Boolean
+        get() = prefs.getBoolean("dynamicColor", false)
+        set(value) = prefs.edit().putBoolean("dynamicColor", value).apply()
+
     /** Assistive mode for blind / low-vision users (spatial, hazard-first descriptions). */
     var assistiveMode: Boolean
         get() = prefs.getBoolean("assistiveMode", false)

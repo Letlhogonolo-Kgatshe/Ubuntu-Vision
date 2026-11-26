@@ -360,6 +360,19 @@ fun SettingsScreen(
                 }
             }
 
+            // ---- Appearance ----
+            val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
+            val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
+            Section("Appearance", summary = when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" } + if (dynamicColor) " · wallpaper colours" else "") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
+                        androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
+                    }
+                }
+                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of OpenVision teal.", dynamicColor) { ThemeState.setDynamic(it) }
+                Hint("The camera home screen always stays dark so the video stands out.")
+            }
+
             // ---- Assistive mode (low vision) ----
             Section("Assistive mode", summary = if (!assistiveMode) "Off" else if (glanceSeconds > 0) "On · glance every ${glanceSeconds}s" else "On") {
                 SwitchRow("Assistive mode (blind / low vision)", "Hazards first, clock-position directions, exact text reading. Applies from the next conversation.", assistiveMode) {

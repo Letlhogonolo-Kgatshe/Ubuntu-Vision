@@ -115,10 +115,12 @@ class MainActivity : ComponentActivity() {
     }
 
     setContent {
-      CameraAccessScaffold(
-          viewModel = viewModel,
-          onRequestWearablesPermission = ::requestWearablesPermission,
-      )
+      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
+        CameraAccessScaffold(
+            viewModel = viewModel,
+            onRequestWearablesPermission = ::requestWearablesPermission,
+        )
+      }
     }
   }
 
