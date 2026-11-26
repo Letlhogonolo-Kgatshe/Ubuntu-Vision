@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
@@ -118,6 +119,8 @@ fun SettingsScreen(
     var sosName by remember { mutableStateOf(SettingsManager.emergencyContactName) }
     var sosNumber by remember { mutableStateOf(SettingsManager.emergencyContactNumber) }
     var sosPermissionResult by remember { mutableStateOf<String?>(null) }
+    var voiceTesting by remember { mutableStateOf(false) }
+    var voiceTestResult by remember { mutableStateOf<String?>(null) }
     var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
     var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
@@ -237,7 +240,7 @@ fun SettingsScreen(
             }
 
             // ---- AI backend ----
-            Section("AI backend") {
+            Section("AI backend", startOpen = true) {
                 BackendOption("Gemini Live", "Real-time voice + vision. Only needs a Gemini API key.",
                     aiBackend == SettingsManager.BACKEND_GEMINI_LIVE) { aiBackend = SettingsManager.BACKEND_GEMINI_LIVE }
                 BackendOption("OpenClaw", "Gemini Live plus OpenClaw tools: messages, web search, lists, smart home. Needs an OpenClaw gateway.",
@@ -252,16 +255,28 @@ fun SettingsScreen(
 
             // ---- Backend-specific setup ----
             if (!isChat) {
-                Section("Gemini") {
+                Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
                     SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
-                    Box {
-                        OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
-                        DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
-                            SettingsManager.GEMINI_VOICES.forEach { v ->
-                                DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
+                            DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
+                                SettingsManager.GEMINI_VOICES.forEach { v ->
+                                    DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                                }
                             }
                         }
+                        OutlinedButton(enabled = !voiceTesting, onClick = {
+                            voiceTesting = true; voiceTestResult = null
+                            val key = geminiAPIKey.trim()
+                            scope.launch {
+                                SettingsManager.geminiAPIKey = key
+                                voiceTestResult = VoicePreview.gemini(geminiVoice)
+                                voiceTesting = false
+                            }
+                        }) { Text(if (voiceTesting) "Playing…" else "▶ Test") }
                     }
+                    voiceTestResult?.let { Hint(it, error = true) }
                     OutlinedTextField(
                         value = systemPrompt,
                         onValueChange = { systemPrompt = it },
@@ -272,7 +287,7 @@ fun SettingsScreen(
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
-                Section("OpenClaw gateway") {
+                Section("OpenClaw gateway", summary = openClawHost.ifBlank { "Not set" }, startOpen = true) {
                     PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri)
                     PlainField(openClawPort, { openClawPort = it }, "Port", "18789", KeyboardType.Number)
                     SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
@@ -283,20 +298,20 @@ fun SettingsScreen(
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
-                Section("OpenAI") {
+                Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key ✓ · $openAIModel", startOpen = true) {
                     SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...")
                     PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
                     PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_GROK) {
-                Section("Grok (xAI)") {
+                Section("Grok (xAI)", summary = if (grokAPIKey.isBlank()) "Key missing" else "Key ✓", startOpen = true) {
                     SecretField(grokAPIKey, { grokAPIKey = it }, "API key", "xai-...")
                     PlainField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_HERMES) {
-                Section("Hermes") {
+                Section("Hermes", summary = hermesServerURL.ifBlank { "Not set" }, startOpen = true) {
                     PlainField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
                     SecretField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
                     if (hermesServerURL.trim().startsWith("http://")) {
@@ -317,12 +332,12 @@ fun SettingsScreen(
                     testResult?.let { Hint(it) }
                 }
                 if (aiBackend != SettingsManager.BACKEND_HERMES) {
-                    Section("Web search") {
+                    Section("Web search", summary = if (tavilyAPIKey.isBlank()) "DuckDuckGo" else "Tavily ✓") {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
                         SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
                     }
                 }
-                Section("Voice") {
+                Section("Voice", summary = if (wakeWordEnabled) "Wake word: $wakeWord" else "Wake word off") {
                     SwitchRow(
                         "Hands-free wake word",
                         "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it; say \"stop\" or \"goodbye\" to end them.",
@@ -336,12 +351,15 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().height(120.dp),
                         textStyle = MaterialTheme.typography.bodySmall,
                     )
-                    Hint("Uses your phone's speech recognition and text-to-speech.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Hint("Uses your phone's speech recognition and text-to-speech.")
+                    }
+                    OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
                 }
             }
 
             // ---- Emergency contact (SOS) ----
-            Section("Emergency contact") {
+            Section("Emergency contact", summary = if (sosNumber.isBlank()) "Not set" else sosName.ifBlank { sosNumber }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
                 PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
                 PlainField(sosNumber, { sosNumber = it }, "Phone number", "+27 82 123 4567", KeyboardType.Phone)
@@ -353,7 +371,7 @@ fun SettingsScreen(
             }
 
             // ---- Read notifications aloud ----
-            Section("Read notifications aloud") {
+            Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
                     readNotifications = it
                     if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
@@ -379,14 +397,14 @@ fun SettingsScreen(
             }
 
             // ---- Phone tools ----
-            Section("Phone tools") {
+            Section("Phone tools", summary = "Timers, reminders, calendar, notes") {
                 Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
                 OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
                 toolPermissionResult?.let { Hint(it) }
             }
 
             // ---- Known faces ----
-            Section("Known faces") {
+            Section("Known faces", summary = "${knownFaces.size} known") {
                 Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
                 if (knownFaces.isEmpty()) Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
                 knownFaces.forEach { face ->
@@ -401,7 +419,7 @@ fun SettingsScreen(
             }
 
             // ---- Camera ----
-            Section("Camera") {
+            Section("Camera", summary = if (videoStreamingEnabled) "Video to AI on" else "Video to AI off") {
                 SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
                     videoStreamingEnabled = it
                 }
@@ -409,7 +427,7 @@ fun SettingsScreen(
 
             // ---- Developer ----
             if (BuildConfig.DEBUG) {
-                Section("Developer") {
+                Section("Developer", summary = if (developerMode) "Debug tools on" else "") {
                     SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }
                 }
             }
@@ -449,10 +467,19 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
+private fun Section(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {
+    // Collapsible: tap the header. Open/closed is remembered per section; a one-line summary shows when closed.
+    var open by remember(title) { mutableStateOf(SettingsManager.isSectionOpen(title, startOpen)) }
     Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        content()
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open; SettingsManager.setSectionOpen(title, open) }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            if (!open && summary.isNotBlank()) Hint(summary)
+        }
+        if (open) content()
     }
 }
 
