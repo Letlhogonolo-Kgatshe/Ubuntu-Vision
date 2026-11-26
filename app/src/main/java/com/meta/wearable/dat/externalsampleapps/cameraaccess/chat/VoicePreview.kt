@@ -30,7 +30,7 @@ object VoicePreview {
         null
     }
 
-    /** Speaks a sample with the phone's own text-to-speech (OpenAI / Grok / Hermes replies). */
+    /** Speaks a sample with the phone's own text-to-speech (OpenAI and Claude replies). */
     fun phone() = Speaker.say("Hi, this is how OpenVision sounds when it reads replies aloud.")
 
     private fun requestAudio(key: String, voice: String, text: String, retried: Boolean): ByteArray {

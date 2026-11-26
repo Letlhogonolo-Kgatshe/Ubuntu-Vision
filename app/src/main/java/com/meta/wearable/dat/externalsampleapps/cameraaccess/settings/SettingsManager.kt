@@ -134,7 +134,7 @@ object SettingsManager {
         get() = prefs.getString("wakeWord", null)?.ifBlank { null } ?: "Ok Vision"
         set(value) = prefs.edit().putString("wakeWord", value).apply()
 
-    /** Extra instructions added to the OpenAI / Grok / Hermes prompt. */
+    /** Extra instructions added to the OpenAI / Claude prompt. */
     /** Appearance: "system", "light" or "dark". */
     var themeMode: String
         get() = prefs.getString("themeMode", null) ?: "system"
@@ -206,9 +206,6 @@ You can't send messages, browse the web or control other apps. If asked, say tha
         get() = prefs.getString("openClawGatewayToken", null) ?: real(Secrets.openClawGatewayToken)
         set(value) = prefs.edit().putString("openClawGatewayToken", value).apply()
 
-    var webrtcSignalingURL: String
-        get() = prefs.getString("webrtcSignalingURL", null) ?: real(Secrets.webrtcSignalingURL)
-        set(value) = prefs.edit().putString("webrtcSignalingURL", value).apply()
 
     var videoStreamingEnabled: Boolean
         get() = prefs.getBoolean("videoStreamingEnabled", true)

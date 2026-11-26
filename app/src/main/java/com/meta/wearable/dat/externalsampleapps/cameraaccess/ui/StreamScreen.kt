@@ -57,7 +57,6 @@ import org.json.JSONObject
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.webrtc.WebRTCSessionViewModel
 
 @Composable
 fun StreamScreen(
@@ -73,18 +72,15 @@ fun StreamScreen(
                 ),
         ),
     geminiViewModel: GeminiSessionViewModel = viewModel(),
-    webrtcViewModel: WebRTCSessionViewModel = viewModel(),
 ) {
     val streamUiState by streamViewModel.uiState.collectAsStateWithLifecycle()
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
-    val webrtcUiState by webrtcViewModel.uiState.collectAsStateWithLifecycle()
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
-        if (webrtcUiState.isActive) webrtcViewModel.stopSession()
         streamViewModel.stopStream()
         wearablesViewModel.navigateToDeviceSelection()
     }
@@ -107,11 +103,6 @@ fun StreamScreen(
         }
     }
 
-    // Wire WebRTC VM to Stream VM for frame forwarding
-    LaunchedEffect(webrtcViewModel) {
-        streamViewModel.webrtcViewModel = webrtcViewModel
-    }
-
     // Start stream or phone camera
     LaunchedEffect(isPhoneMode) {
         if (isPhoneMode) {
@@ -129,9 +120,6 @@ fun StreamScreen(
             if (geminiUiState.isGeminiActive) {
                 geminiViewModel.stopSession()
             }
-            if (webrtcUiState.isActive) {
-                webrtcViewModel.stopSession()
-            }
         }
     }
 
@@ -140,12 +128,6 @@ fun StreamScreen(
         geminiUiState.errorMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
             geminiViewModel.clearError()
-        }
-    }
-    LaunchedEffect(webrtcUiState.errorMessage) {
-        webrtcUiState.errorMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-            webrtcViewModel.clearError()
         }
     }
 
@@ -187,12 +169,6 @@ fun StreamScreen(
                 if (geminiUiState.isGeminiActive) {
                     GeminiOverlay(uiState = geminiUiState)
                 }
-
-                // WebRTC overlay
-                if (webrtcUiState.isActive) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    WebRTCOverlay(uiState = webrtcUiState)
-                }
             }
 
         }
@@ -228,7 +204,6 @@ fun StreamScreen(
             ControlsRow(
                 onStopStream = {
                     if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
-                    if (webrtcUiState.isActive) webrtcViewModel.stopSession()
                     streamViewModel.stopStream()
                     wearablesViewModel.navigateToDeviceSelection()
                 },

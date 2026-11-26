@@ -29,7 +29,7 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables { useSupportLibrary = true }
     // Only 64-bit ARM (every current Android phone, incl. the S21): drops the x86/32-bit copies of
-    // the ONNX Runtime, MediaPipe and WebRTC native libraries.
+    // the ONNX Runtime and MediaPipe native libraries.
     ndk { abiFilters += "arm64-v8a" }
   }
 
@@ -74,7 +74,6 @@ dependencies {
   implementation(libs.mwdat.mockdevice)
   // VisionClaw additions
   implementation(libs.okhttp)
-  implementation(libs.webrtc)
   implementation(libs.camerax.core)
   implementation(libs.camerax.camera2)
   implementation(libs.camerax.lifecycle)

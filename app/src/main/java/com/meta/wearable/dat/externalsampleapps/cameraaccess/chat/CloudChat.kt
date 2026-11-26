@@ -21,15 +21,15 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One OpenAI-compatible Chat Completions endpoint (OpenAI, Grok, Hermes). */
+/** One OpenAI-compatible Chat Completions endpoint (OpenAI or any compatible server). */
 data class ChatEndpoint(
     val label: String,
     val baseUrl: String,          // ends in /v1
     val apiKey: String,
     val model: String,
     val systemPrompt: String,
-    val offerTools: Boolean,      // false for Hermes: it's an agent with its own tools
-    val maxTokens: Int?,          // null for Hermes: don't cut an agent off mid-task
+    val offerTools: Boolean,      // false for servers that are agents with their own tools
+    val maxTokens: Int?,          // null = the server's default (don't cut an agent off mid-task)
     val timeoutSeconds: Long = 60,
     val extraHeaders: Map<String, String> = emptyMap(),
 )

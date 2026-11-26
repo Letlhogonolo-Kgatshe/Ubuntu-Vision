@@ -17,7 +17,7 @@ import org.json.JSONObject
 /**
  * One-off text generation with the user's online AI (meeting summaries, online translation):
  * OpenAI or Claude when selected, otherwise Gemini, falling back to whichever key is set.
- * Hermes and OpenClaw are agents, so they aren't used for this.
+ * OpenClaw is an agent, so it isn't used for this.
  */
 object OnlineText {
     // 45 s per attempt: long enough for a meeting summary, short enough that a stuck request is retried.

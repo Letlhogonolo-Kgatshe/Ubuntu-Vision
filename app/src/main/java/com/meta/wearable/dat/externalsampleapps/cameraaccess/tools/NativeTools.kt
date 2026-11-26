@@ -78,7 +78,7 @@ object NativeTools {
 
     fun has(name: String) = all.any { it.name == name }
 
-    /** Chat Completions format (OpenAI, Grok). */
+    /** Chat Completions format (OpenAI); converted for Claude in ClaudeChat. */
     fun openAISpecs(): List<JSONObject> = all.map {
         JSONObject().put("type", "function").put("function", JSONObject()
             .put("name", it.name).put("description", it.description).put("parameters", it.parameters))

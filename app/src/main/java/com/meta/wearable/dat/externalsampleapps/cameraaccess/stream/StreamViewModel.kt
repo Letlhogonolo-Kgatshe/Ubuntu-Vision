@@ -36,7 +36,6 @@ import com.meta.wearable.dat.core.selectors.DeviceSelector
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSessionViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.phone.PhoneCameraManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.webrtc.WebRTCSessionViewModel
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -68,9 +67,8 @@ class StreamViewModel(
   private var videoJob: Job? = null
   private var stateJob: Job? = null
 
-  // VisionClaw additions
+  // Frames go to the assistant (and from there to look-and-do, faces and view sharing).
   var geminiViewModel: GeminiSessionViewModel? = null
-  var webrtcViewModel: WebRTCSessionViewModel? = null
   private var phoneCameraManager: PhoneCameraManager? = null
 
   fun startStream() {
@@ -112,8 +110,6 @@ class StreamViewModel(
       _uiState.update { it.copy(videoFrame = bitmap) }
       // Forward to Gemini (throttled inside the VM)
       geminiViewModel?.sendVideoFrameIfThrottled(bitmap)
-      // Forward to WebRTC (every frame)
-      webrtcViewModel?.pushVideoFrame(bitmap)
     }
 
     _uiState.update {
@@ -239,8 +235,6 @@ class StreamViewModel(
 
     // Forward to Gemini (throttled inside the VM)
     geminiViewModel?.sendVideoFrameIfThrottled(bitmap)
-    // Forward to WebRTC (every frame)
-    webrtcViewModel?.pushVideoFrame(bitmap)
   }
 
   // Convert I420 (YYYYYYYY:UUVV) to NV21 (YYYYYYYY:VUVU)

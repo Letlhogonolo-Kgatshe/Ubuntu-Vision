@@ -48,7 +48,6 @@
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.protobuf.**
 -keep class com.meta.wearable.** { *; }
--keep class org.webrtc.** { *; }
 -keep class io.getstream.** { *; }
 -dontwarn javax.lang.model.**
 -dontwarn com.google.auto.value.**

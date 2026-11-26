@@ -66,7 +66,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var stateObservationJob: Job? = null
     private var glanceJob: Job? = null
 
-    // Turn-based cloud backends (OpenAI / Grok / Hermes)
+    // Turn-based cloud backends (OpenAI / Claude)
     private var chatSession: ChatVoiceSession? = null
     @Volatile private var latestFrame: Bitmap? = null
 
