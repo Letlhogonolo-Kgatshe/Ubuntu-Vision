@@ -159,22 +159,10 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 )
                 Text("%.1f GB free on this phone".format(freeMb / 1000.0), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val main = TranslationPacks.all.filter { "*" in it.directions }
-            val extra = TranslationPacks.all.filterNot { "*" in it.directions }
-            main.forEachIndexed { n, pack ->
-                PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if (n == 0) "Recommended" else null,
+            // Just the two packs that are needed: NLLB SA edition (nine languages) and Tshivenda.
+            TranslationPacks.all.forEach { pack ->
+                PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if ("*" in pack.directions) "Recommended" else null,
                     onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
-            }
-            Fold("More packs", "${extra.count { status[it.id]?.installed == true }} of ${extra.size} installed") {
-                Text(
-                    "Small single-direction models: use them instead of NLLB to save space, or for Tshivenda.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                extra.forEach { pack ->
-                    val covered = nllbOn && pack.directions.all { d -> d.split(">").all { c -> SaLanguages.byCode(c).nllb != null } }
-                    PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if (covered) "Not needed: NLLB covers this" else null,
-                        onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
-                }
             }
 
             // ---- Coverage ----

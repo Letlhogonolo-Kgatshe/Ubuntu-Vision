@@ -1,5 +1,9 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
@@ -87,7 +91,7 @@ fun InterpreterScreen() {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
             SubHeader("Interpreter", onBack = { Interpreter.close() }) {
-                IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them in big text") }
+                OutlinedButton(onClick = { showToThem = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp)) { Text("Show to them") }
                 IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear the conversation") }
             }
 
@@ -104,10 +108,17 @@ fun InterpreterScreen() {
             }
             // Mode: two-way conversation, or one-way live translation of what they say
             val listenMode = s.mode == Interpreter.Mode.LISTEN
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.FilterChip(selected = !listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }, label = { Text("Conversation") })
-                androidx.compose.material3.FilterChip(selected = listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.LISTEN) }, label = { Text("Listen (live)") })
-                if (listenMode) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(4.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ModeSegment("Take turns", !listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }
+                ModeSegment("Listen (captions)", listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.LISTEN) }
+            }
+            if (listenMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f))
                     // "Speak" and its switch are one control for TalkBack.
                     Row(
@@ -167,6 +178,7 @@ fun InterpreterScreen() {
                     value = typed, onValueChange = { typed = it.take(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.INTERPRETER_MAX_CHARS) },
                     placeholder = { Text("Or type ${if (s.turn == Interpreter.Side.YOU) s.you.name else s.them.name}…") },
                     modifier = Modifier.weight(1f), singleLine = true,
+                    shape = RoundedCornerShape(26.dp),
                 )
                 IconButton(onClick = { Interpreter.submitTyped(s.turn, typed); typed = "" }, enabled = typed.isNotBlank()) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Translate typed text")
@@ -185,8 +197,8 @@ fun InterpreterScreen() {
                 }
                 Button(
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
-                    modifier = Modifier.size(88.dp),
-                    shape = androidx.compose.foundation.shape.CircleShape,
+                    modifier = Modifier.width(104.dp).height(64.dp),
+                    shape = RoundedCornerShape(32.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (s.running) Color(0xFFB91C1C) else MaterialTheme.colorScheme.primary,
@@ -244,6 +256,24 @@ private fun ShowToThem(s: Interpreter.State, onClose: () -> Unit) {
             Text(forThem, color = Color.White, fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
         }
         Text("Tap to go back", color = Color.Gray, modifier = Modifier.fillMaxWidth().padding(8.dp), textAlign = TextAlign.Center)
+    }
+}
+
+/** One half of the mode switch: filled when chosen. */
+@Composable
+private fun ModeSegment(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .heightIn(min = 44.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(10.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

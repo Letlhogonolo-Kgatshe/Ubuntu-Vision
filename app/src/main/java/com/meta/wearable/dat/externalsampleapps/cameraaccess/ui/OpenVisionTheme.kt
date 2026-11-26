@@ -118,12 +118,21 @@ internal fun readableOn(c: Color, against: Color, toward: Color): Color {
  * and its text colour is white or near-black, whichever reads better.
  */
 fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
-    if (accent.id == "teal") return base
-    val primary = readableOn(accent.swatch, base.background, if (dark) Color.White else Color.Black)
-    val onPrimary = if (contrast(Color.White, primary) >= contrast(Color(0xFF0B1220), primary)) Color.White else Color(0xFF0B1220)
+    // Cards and tiles take a soft tint of the accent, so they match whichever colour is chosen
+    // (they used to be a fixed green-grey). Text on them keeps its contrast: the tint is light.
+    val tiles = if (dark) lerp(base.surface, accent.swatch, 0.12f) else lerp(Color.White, accent.swatch, 0.09f)
+    val tinted = base.copy(
+        surfaceVariant = tiles,
+        surfaceContainer = tiles, surfaceContainerLow = base.surface, surfaceContainerHigh = tiles,
+    )
     val container = lerp(accent.swatch, base.background, if (dark) 0.6f else 0.8f)
     val onContainer = readableOn(accent.swatch, container, if (dark) Color.White else Color.Black)
-    return base.copy(
+    // Selected chips use the accent's container too (they were yellow whatever the accent).
+    val chips = tinted.copy(secondaryContainer = container, onSecondaryContainer = onContainer)
+    if (accent.id == "teal") return chips
+    val primary = readableOn(accent.swatch, base.background, if (dark) Color.White else Color.Black)
+    val onPrimary = if (contrast(Color.White, primary) >= contrast(Color(0xFF0B1220), primary)) Color.White else Color(0xFF0B1220)
+    return chips.copy(
         primary = primary, onPrimary = onPrimary,
         primaryContainer = container, onPrimaryContainer = onContainer,
         inversePrimary = accent.swatch, surfaceTint = primary,
