@@ -17,7 +17,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
 | B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
-| C | Install Python, convert Tshivenda / isiNdebele models, add them | ⬜ | Answered: yes |
+| C | Tshivenda / isiNdebele | ✅ | Decided 26 Nov: online-only (MADLAD-400 too big to convert on this PC). The small Tshivenda → English OPUS-MT model may still be added offline |
 | D | Online SA voices: recommendation + list of options | ✅ | Chose Qfrency: app now picks the engine that has each language; "Get SA voices" button. You install/buy voices |
 | E | Location nudges with background location (+ where location data is stored) | ⬜ | Answered: yes |
 | F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ✅ | docs/GLASSES_SDK_0.9.md; upgrade on hold |
@@ -46,10 +46,7 @@ on every push; releases are only published from `master`.
 1. **Claude**: paste your Anthropic API key in Settings → AI backend → Claude, then tap Test connection.
 2. **Qfrency voices**: install "Qfrency TTS" from the Play Store and buy the voices you want (isiZulu, isiXhosa,
    Sepedi, Tshivenda, isiNdebele...). The app uses them automatically.
-3. **isiNdebele / Tshivenda offline (MADLAD-400)**: this PC has 7.6 GB RAM, too little to convert the 3B model
-   (~12 GB needed). Choose: (a) convert on a bigger machine / free Colab, (b) use an existing third-party
-   int8 ONNX copy from Hugging Face (not Google's own upload), or (c) stay online-only for these two.
-   Tshivenda → English (OPUS-MT) can be converted here and will be added.
+3. ~~isiNdebele / Tshivenda offline~~: decided, online-only.
 4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
 5. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
    Look and do with a real card/poster/Wi-Fi card, glasses features when the glasses arrive.
