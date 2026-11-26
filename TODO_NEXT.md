@@ -22,24 +22,26 @@
 - [ ] **UI implementation check**: a repeatable end-to-end check of every feature on the phone (a checklist plus an
       on-device test like AccessibilityAuditTest), comparing what each screen and voice command actually does
       with what README / CHANGELOG say. List and fix what's broken or half-done
-- [ ] **Camera screen captions cut off**: when a message is longer than the caption box, the text is clipped instead
+- [x] **Camera screen captions cut off**: when a message is longer than the caption box, the text is clipped instead
       of scrolling to show the latest words. Make the box follow the end of the text (auto-scroll, or show the last
-      lines), with a way to see the full reply
-- [ ] **"Stop looking" (privacy pause)**: check it really works: the voice command triggers it, the banner shows, no
+      lines), with a way to see the full reply. Done: captions follow the newest words; tap for the full reply
+- [x] **"Stop looking" (privacy pause)**: check it really works: the voice command triggers it, the banner shows, no
       frames reach Gemini / chat backends / faces / Look and do / Share view while paused, and "You can look again"
-      resumes. Test with each backend
+      resumes. Test with each backend. Done: every frame path goes through `CameraPrivacy.allow` (unit tests)
 
 ## Camera quality
-Today the phone camera gives ~0.3 MP and the screen shows that same small frame stretched.
-- [ ] **Real preview**: add a CameraX `Preview` to the camera screen, so you see the camera's full live picture
+Done on `next` (check on the S21: preview sharpness, Photo button, Read this page): CameraX preview on screen,
+1280×960 RGBA analysis frames (~10/s), full-resolution stills (≤2048 px) for Read this page, Look and do and Photo,
+AI frames ≤1024 px (512 data saver) at JPEG 70; page/card reading sends 1600 px.
+- [x] **Real preview**: add a CameraX `Preview` to the camera screen, so you see the camera's full live picture
       (now the screen shows the analysis frames)
-- [ ] **Higher analysis size**: request ~1280×960 or 1920×1080 for `ImageAnalysis` (it defaults to 640×480),
+- [x] **Higher analysis size**: request ~1280×960 or 1920×1080 for `ImageAnalysis` (it defaults to 640×480),
       `phone/PhoneCameraManager.kt`
-- [ ] **Convert frames once**: use CameraX's RGBA output instead of YUV → JPEG → Bitmap (two JPEG passes);
+- [x] **Convert frames once**: use CameraX's RGBA output instead of YUV → JPEG → Bitmap (two JPEG passes);
       this also fixes the row-stride bug that can smear or skew frames on some phones
-- [ ] **Keep the AI fast**: still downscale what's sent to the AI (~1024 px; data saver 512 px), but from the sharp
+- [x] **Keep the AI fast**: still downscale what's sent to the AI (~1024 px; data saver 512 px), but from the sharp
       frame; consider Gemini JPEG quality 50 → 70
-- [ ] **Full-resolution stills** for Read this page and Look and do (CameraX `ImageCapture`), where detail matters
+- [x] **Full-resolution stills** for Read this page and Look and do (CameraX `ImageCapture`), where detail matters
 - [ ] **Glasses** (when they arrive): try `VideoQuality.HIGH` instead of MEDIUM (`stream/StreamViewModel.kt`); check
       battery and Bluetooth bandwidth
 

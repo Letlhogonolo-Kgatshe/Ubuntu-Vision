@@ -2,109 +2,141 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.phone
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageFormat
 import android.graphics.Matrix
-import android.graphics.Rect
-import android.graphics.YuvImage
 import android.util.Log
+import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
-import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 
+/**
+ * The phone's back camera, three ways at once:
+ * - **Preview**: the camera's full live picture on screen (when a [Preview.SurfaceProvider] is given)
+ * - **Analysis**: ~1280×960 frames, converted once from RGBA (no JPEG round-trip), ~10 a second, for the AI
+ *   and on-phone features ([onFrameCaptured])
+ * - **Stills**: full-resolution photos ([takeStill]) for reading pages, Look and do and the Photo button
+ */
 class PhoneCameraManager(private val context: Context) {
     companion object {
         private const val TAG = "PhoneCameraManager"
+        /** Analysis frames we keep per second; more only burns battery (the AI gets ≤1 a second). */
+        private const val FRAME_INTERVAL_MS = 100L
+        /** Stills are scaled to at most this long side: plenty for text, without 12 MP bitmaps in memory. */
+        private const val STILL_MAX_PX = 2048
     }
 
     var onFrameCaptured: ((Bitmap) -> Unit)? = null
 
     private var cameraProvider: ProcessCameraProvider? = null
+    @Volatile private var imageCapture: ImageCapture? = null
     private val executor = Executors.newSingleThreadExecutor()
+    private var lastFrameAt = 0L
 
-    fun start(lifecycleOwner: LifecycleOwner) {
+    fun start(lifecycleOwner: LifecycleOwner, previewSurface: Preview.SurfaceProvider? = null) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         cameraProviderFuture.addListener({
             try {
-                cameraProvider = cameraProviderFuture.get()
+                val provider = cameraProviderFuture.get()
+                cameraProvider = provider
 
-                val imageAnalysis = ImageAnalysis.Builder()
+                val analysis = ImageAnalysis.Builder()
+                    .setResolutionSelector(
+                        ResolutionSelector.Builder()
+                            .setResolutionStrategy(
+                                ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER),
+                            )
+                            .build(),
+                    )
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
-
-                imageAnalysis.setAnalyzer(executor) { imageProxy ->
-                    val bitmap = imageProxyToBitmap(imageProxy)
-                    if (bitmap != null) {
-                        onFrameCaptured?.invoke(bitmap)
+                analysis.setAnalyzer(executor) { proxy ->
+                    val now = System.currentTimeMillis()
+                    if (now - lastFrameAt >= FRAME_INTERVAL_MS) {
+                        lastFrameAt = now
+                        toUprightBitmap(proxy)?.let { onFrameCaptured?.invoke(it) }
                     }
-                    imageProxy.close()
+                    proxy.close()
                 }
 
-                val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-                cameraProvider?.unbindAll()
-                cameraProvider?.bindToLifecycle(
-                    lifecycleOwner,
-                    cameraSelector,
-                    imageAnalysis,
-                )
+                val capture = ImageCapture.Builder()
+                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .build()
 
-                Log.d(TAG, "Phone camera started")
+                val preview = previewSurface?.let { Preview.Builder().build().also { p -> p.surfaceProvider = it } }
+                val withoutStills = listOfNotNull(preview, analysis)
+                provider.unbindAll()
+                imageCapture = try {
+                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, *(withoutStills + capture).toTypedArray())
+                    capture
+                } catch (e: IllegalArgumentException) {
+                    // Some phones can't run three use cases together: drop stills (the newest frame is used instead).
+                    Log.w(TAG, "Preview + analysis + stills not supported together: ${e.message}")
+                    provider.unbindAll()
+                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, *withoutStills.toTypedArray())
+                    null
+                }
+                Log.d(TAG, "Phone camera started (preview=${preview != null}, stills=${imageCapture != null})")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to start camera: ${e.message}")
             }
         }, ContextCompat.getMainExecutor(context))
     }
 
+    /** A full-resolution photo, upright and at most [STILL_MAX_PX] on its long side; null if stills aren't available. */
+    suspend fun takeStill(): Bitmap? {
+        val capture = imageCapture ?: return null
+        return suspendCancellableCoroutine { cont ->
+            capture.takePicture(executor, object : ImageCapture.OnImageCapturedCallback() {
+                override fun onCaptureSuccess(image: ImageProxy) {
+                    val bitmap = toUprightBitmap(image, STILL_MAX_PX)
+                    image.close()
+                    if (cont.isActive) cont.resume(bitmap)
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    Log.w(TAG, "Still capture failed: ${exception.message}")
+                    if (cont.isActive) cont.resume(null)
+                }
+            })
+        }
+    }
+
     fun stop() {
         cameraProvider?.unbindAll()
         cameraProvider = null
+        imageCapture = null
         Log.d(TAG, "Phone camera stopped")
     }
 
-    private fun imageProxyToBitmap(imageProxy: ImageProxy): Bitmap? {
-        return try {
-            val yBuffer = imageProxy.planes[0].buffer
-            val uBuffer = imageProxy.planes[1].buffer
-            val vBuffer = imageProxy.planes[2].buffer
-
-            val ySize = yBuffer.remaining()
-            val uSize = uBuffer.remaining()
-            val vSize = vBuffer.remaining()
-
-            val nv21 = ByteArray(ySize + uSize + vSize)
-            yBuffer.get(nv21, 0, ySize)
-            vBuffer.get(nv21, ySize, vSize)
-            uBuffer.get(nv21, ySize + vSize, uSize)
-
-            val yuvImage = YuvImage(
-                nv21, ImageFormat.NV21,
-                imageProxy.width, imageProxy.height, null
-            )
-            val out = ByteArrayOutputStream()
-            yuvImage.compressToJpeg(
-                Rect(0, 0, imageProxy.width, imageProxy.height),
-                80, out
-            )
-            val jpegBytes = out.toByteArray()
-            val bitmap = BitmapFactory.decodeByteArray(jpegBytes, 0, jpegBytes.size)
-
-            // Rotate based on image rotation
-            val rotation = imageProxy.imageInfo.rotationDegrees
-            if (rotation != 0) {
-                val matrix = Matrix()
-                matrix.postRotate(rotation.toFloat())
-                Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-            } else {
-                bitmap
+    /** CameraX's own conversion (handles row stride, RGBA and JPEG stills), then turned upright and optionally shrunk. */
+    private fun toUprightBitmap(proxy: ImageProxy, maxPx: Int = 0): Bitmap? = try {
+        val raw = proxy.toBitmap()
+        val rotation = proxy.imageInfo.rotationDegrees
+        val longSide = maxOf(raw.width, raw.height)
+        val scale = if (maxPx in 1 until longSide) maxPx.toFloat() / longSide else 1f
+        if (rotation == 0 && scale == 1f) {
+            raw
+        } else {
+            val m = Matrix().apply {
+                if (scale != 1f) postScale(scale, scale)
+                if (rotation != 0) postRotate(rotation.toFloat())
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to convert image: ${e.message}")
-            null
+            Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also { if (it !== raw) raw.recycle() }
         }
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to convert image: ${e.message}")
+        null
     }
 }

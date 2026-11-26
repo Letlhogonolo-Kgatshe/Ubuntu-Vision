@@ -394,7 +394,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         val saver = SettingsManager.dataSaver
         if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
-        geminiService.sendVideoFrame(if (saver) downscale(bitmap, 512) else bitmap)
+        geminiService.sendVideoFrame(downscale(bitmap, if (saver) 512 else 1024))
     }
 
     fun clearError() {

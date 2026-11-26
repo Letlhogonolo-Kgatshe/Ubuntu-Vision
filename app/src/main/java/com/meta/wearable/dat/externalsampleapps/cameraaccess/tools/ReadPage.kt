@@ -20,13 +20,16 @@ object ReadPageTool : NativeTool {
 
     override suspend fun execute(args: JSONObject): String {
         if (!OnlineText.isAvailable) return "I need a Gemini, OpenAI or Claude key to read pages."
-        // Hand shake blurs text: take three frames ~0.4 s apart and keep the sharpest.
-        val frames = mutableListOf<Bitmap>()
-        repeat(3) { i ->
-            CameraFrame.latest()?.let { frames += it }
-            if (i < 2) delay(400)
+        // A full-resolution still reads small print best. Without one (glasses), hand shake blurs text:
+        // take three frames ~0.4 s apart and keep the sharpest.
+        val frame = CameraFrame.still?.let { CameraFrame.best() } ?: run {
+            val frames = mutableListOf<Bitmap>()
+            repeat(3) { i ->
+                CameraFrame.latest()?.let { frames += it }
+                if (i < 2) delay(400)
+            }
+            frames.maxByOrNull { sharpness(it) }
         }
-        val frame = frames.maxByOrNull { sharpness(it) }
             ?: return "I can't see anything right now. Start the camera, or say 'you can look again' if it's paused."
         val part = args.optString("part").trim()
         val system = "You transcribe text from a photo for a blind user, to be read aloud. Output ONLY the text, word for word, in natural reading order " +
@@ -34,7 +37,7 @@ object ReadPageTool : NativeTool {
             "Then, on a new line starting 'Note:', say in one short sentence if any text is cut off or blurry and which way to move the page or camera; omit the note if everything is readable. " +
             "If there's no readable text, say so and how to aim the camera."
         val prompt = if (part.isNotEmpty()) "Read only this part: $part." else "Read all the text on the page."
-        return runCatching { OnlineText.complete(system, prompt, image = frame).first.trim() }
+        return runCatching { OnlineText.complete(system, prompt, image = frame, imageMaxPx = 1600).first.trim() }
             .getOrElse { "I couldn't read it right now: ${it.message}" }
     }
 

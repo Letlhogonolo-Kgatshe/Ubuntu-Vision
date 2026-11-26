@@ -23,7 +23,15 @@ import org.json.JSONObject
 /** The newest camera frame (glasses or phone), for tools that look at what the user sees. */
 object CameraFrame {
     @Volatile var provider: (() -> Bitmap?)? = null
+    /** A full-resolution photo from the phone camera, when it can take one (not the glasses yet). */
+    @Volatile var still: (suspend () -> Bitmap?)? = null
     fun latest(): Bitmap? = provider?.invoke()
+
+    /** The sharpest picture available: a full-resolution still if possible, else the newest frame. Respects "stop looking". */
+    suspend fun best(): Bitmap? {
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) return null
+        return still?.let { runCatching { it() }.getOrNull() } ?: latest()
+    }
 }
 
 /**
@@ -61,11 +69,11 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
     }
 
     override suspend fun execute(args: JSONObject): String {
-        val frame = CameraFrame.latest() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
         if (!OnlineText.isAvailable) return "Look and do needs an online AI key (Gemini, OpenAI or Claude) to read the image."
+        val frame = CameraFrame.best() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
         val intent = args.optString("intent").ifBlank { "auto" }
         val json = try {
-            val (reply, _) = OnlineText.complete(SYSTEM, prompt(intent), json = true, image = frame)
+            val (reply, _) = OnlineText.complete(SYSTEM, prompt(intent), json = true, image = frame, imageMaxPx = 1600)
             val s = reply.indexOf('{'); val e = reply.lastIndexOf('}')
             if (s !in 0 until e) return "I couldn't make sense of that. Try holding it closer and steadier."
             JSONObject(reply.substring(s, e + 1))

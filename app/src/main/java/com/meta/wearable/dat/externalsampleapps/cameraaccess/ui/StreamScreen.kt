@@ -8,6 +8,8 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
@@ -89,6 +91,13 @@ fun StreamScreen(
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    // The phone camera's live picture (CameraX Preview); glasses frames are drawn as images instead.
+    val previewView = remember {
+        androidx.camera.view.PreviewView(context).apply {
+            scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER
+            implementationMode = androidx.camera.view.PreviewView.ImplementationMode.COMPATIBLE
+        }
+    }
 
     // Wire Gemini VM to Stream VM for frame forwarding
     LaunchedEffect(geminiViewModel) {
@@ -110,7 +119,7 @@ fun StreamScreen(
     LaunchedEffect(isPhoneMode) {
         if (isPhoneMode) {
             geminiViewModel.streamingMode = StreamingMode.PHONE
-            streamViewModel.startPhoneCamera(lifecycleOwner)
+            streamViewModel.startPhoneCamera(lifecycleOwner, previewView.surfaceProvider)
         } else {
             geminiViewModel.streamingMode = StreamingMode.GLASSES
             streamViewModel.startStream()
@@ -135,8 +144,14 @@ fun StreamScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // Video feed
-        streamUiState.videoFrame?.let { videoFrame ->
+        // Video feed: the phone camera's own live picture, or the glasses' frames
+        val liveStream = stringResource(R.string.live_stream)
+        if (isPhoneMode) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { previewView },
+                modifier = Modifier.fillMaxSize().semantics { contentDescription = liveStream },
+            )
+        } else streamUiState.videoFrame?.let { videoFrame ->
             Image(
                 bitmap = videoFrame.asImageBitmap(),
                 contentDescription = stringResource(R.string.live_stream),

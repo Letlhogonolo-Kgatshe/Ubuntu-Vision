@@ -102,9 +102,10 @@ class StreamViewModel(
         }
   }
 
-  fun startPhoneCamera(lifecycleOwner: LifecycleOwner) {
+  fun startPhoneCamera(lifecycleOwner: LifecycleOwner, previewSurface: androidx.camera.core.Preview.SurfaceProvider? = null) {
     val manager = PhoneCameraManager(getApplication())
     phoneCameraManager = manager
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CameraFrame.still = { manager.takeStill() }
 
     manager.onFrameCaptured = { bitmap ->
       _uiState.update { it.copy(videoFrame = bitmap) }
@@ -118,7 +119,7 @@ class StreamViewModel(
         streamSessionState = StreamSessionState.STREAMING,
       )
     }
-    manager.start(lifecycleOwner)
+    manager.start(lifecycleOwner, previewSurface)
     Log.d(TAG, "Phone camera mode started")
   }
 
@@ -134,6 +135,7 @@ class StreamViewModel(
     streamSession = null
     phoneCameraManager?.stop()
     phoneCameraManager = null
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CameraFrame.still = null
     _uiState.update { INITIAL_STATE }
   }
 
@@ -144,10 +146,15 @@ class StreamViewModel(
     }
 
     if (uiState.value.streamSessionState == StreamSessionState.STREAMING) {
-      // Phone mode: capture current video frame as photo
+      // Phone mode: a full-resolution still (the newest frame if the phone can't take one)
       if (uiState.value.streamingMode == StreamingMode.PHONE) {
-        uiState.value.videoFrame?.let { frame ->
-          _uiState.update { it.copy(capturedPhoto = frame, isShareDialogVisible = true) }
+        _uiState.update { it.copy(isCapturing = true) }
+        viewModelScope.launch {
+          val photo = phoneCameraManager?.takeStill() ?: uiState.value.videoFrame
+          _uiState.update {
+            if (photo != null) it.copy(capturedPhoto = photo, isShareDialogVisible = true, isCapturing = false)
+            else it.copy(isCapturing = false)
+          }
         }
         return
       }

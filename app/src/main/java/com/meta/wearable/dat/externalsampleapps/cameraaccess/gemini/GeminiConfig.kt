@@ -13,7 +13,7 @@ object GeminiConfig {
     const val AUDIO_BITS_PER_SAMPLE = 16
 
     const val VIDEO_FRAME_INTERVAL_MS = 1000L
-    const val VIDEO_JPEG_QUALITY = 50
+    const val VIDEO_JPEG_QUALITY = 70
 
     val systemInstruction: String
         get() = SettingsManager.geminiSystemPrompt
