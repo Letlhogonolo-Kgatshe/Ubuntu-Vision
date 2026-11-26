@@ -1,5 +1,11 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -481,8 +487,12 @@ fun SettingsScreen(
                         Hint("Apps appear here after they send a notification. Leave this on for a bit, then come back to tick the ones to read.")
                     }
                     seenApps.forEach { app ->
-                        Row(Modifier.fillMaxWidth().clickable { NotificationPrefs.setAllowed(app.packageName, app.packageName !in allowedApps) }, verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = { NotificationPrefs.setAllowed(app.packageName, it) })
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(value = app.packageName in allowedApps, role = Role.Checkbox) { NotificationPrefs.setAllowed(app.packageName, it) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = null)
                             Text(app.label, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
@@ -536,7 +546,10 @@ fun SettingsScreen(
                             Text(face.name, style = MaterialTheme.typography.bodyLarge)
                             Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}")
                         }
-                        TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
+                        TextButton(
+                            onClick = { FaceRecognition.forgetId(face.id) },
+                            modifier = Modifier.semantics { contentDescription = "Forget ${face.name}" },
+                        ) { Text("Forget") }
                     }
                 }
             }
@@ -666,20 +679,28 @@ private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: 
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // weight(1f) keeps long text from pushing the switch off the screen
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null) // the row handles it
     }
 }
 
 @Composable
 private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onSelect), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onSelect)
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null) // the row handles it
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(summary)
