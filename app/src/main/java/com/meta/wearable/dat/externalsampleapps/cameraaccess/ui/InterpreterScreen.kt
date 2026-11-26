@@ -91,7 +91,7 @@ fun InterpreterScreen() {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
             SubHeader("Interpreter", onBack = { Interpreter.close() }) {
-                OutlinedButton(onClick = { showToThem = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp)) { Text("Show to them") }
+                IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them in big text") }
                 IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear the conversation") }
             }
 
