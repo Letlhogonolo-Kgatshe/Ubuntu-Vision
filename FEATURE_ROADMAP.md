@@ -52,6 +52,24 @@ Legend: **S** small (hours) · **M** medium (a day) · **L** large (several days
   and needs broad Accessibility access.
 - **Medical features** (FirstSight's stroke / heart-rate detection): not safe to ship without clinical validation.
 
+## Reminder: better UI (especially Settings)
+
+- [ ] Redesign the app's UI as a whole: OpenVision branding, consistent spacing, colours and typography (see `LAYOUT_TODO.md` for specific issues found on the S21).
+- [ ] **Settings first**: split the long single page into clear sub-screens (AI Backend, Voice & Wake Word, Phone Tools, Known Faces, Meetings & History, Privacy, About), with masked API keys, labelled rows instead of unlabelled icons, and helpful status (e.g. "Gemini key ✓ connected").
+- [ ] **Languages page**: a more user-friendly page with a proper language picker from a **drop-down menu** (language names shown in full, e.g. "isiZulu", "Afrikaans", not codes).
+- [ ] **Debug (bug) action button must be movable**: let the user drag it out of the way (and remember where it was left), so it stops covering text and controls.
+
+## Reminder: state the licences (before publishing to GitHub)
+
+- [ ] Add a `LICENSES.md` (or a licences section in the README/CREDITS) that states, for each part of the code:
+  - **Meta's Camera Access sample** (base of the app, via VisionClaw): Meta Wearables Developer Terms + Acceptable Use Policy
+  - **VisionClaw** (Android sample at `675a0bf`): its repo's licence/terms
+  - **OpenVision** (ported features): MIT, keep `LICENSE-OpenVision`
+  - **MediaPipe `mobilenet_v3_small.tflite`** model and **ML Kit / MediaPipe** libraries: their licences (Apache 2.0 / Google terms)
+  - Projects used only for ideas (Visor, CJ, Tupo Vision, etc.): no code copied; credit only
+  - **This project's own code**: choose a licence (or "all rights reserved")
+- [ ] **Make the GitHub repo PRIVATE** when it's created (decided by the owner). Don't make it public unless the licences above allow it and the owner says so.
+
 ## Also noted from VisionClaw's history
 
 - iOS moved to DAT SDK 0.9 because 0.4 "can't stream from 0.9 devices". Android (and this app) is still on

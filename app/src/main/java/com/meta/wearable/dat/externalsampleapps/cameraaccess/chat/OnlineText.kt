@@ -17,7 +17,8 @@ import org.json.JSONObject
  * Hermes and OpenClaw are agents, so they aren't used for this.
  */
 object OnlineText {
-    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).build()
+    // 45 s per attempt: long enough for a meeting summary, short enough that a stuck request is retried.
+    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build()
 
     val isAvailable: Boolean
         get() = SettingsManager.geminiAPIKey.isNotBlank() ||
@@ -49,7 +50,23 @@ object OnlineText {
     /** Gemini text model. Google retires models; on "no longer available" we switch to the one it names. */
     @Volatile private var geminiModel = "gemini-3.8-flash"
 
-    private fun gemini(system: String, prompt: String, json: Boolean, retried: Boolean = false): String {
+    /** Retries Google's temporary "high demand" / rate-limit errors (503, 429) with short back-off. */
+    private fun gemini(system: String, prompt: String, json: Boolean): String {
+        var wait = 1500L
+        repeat(3) { attempt ->
+            try {
+                return geminiOnce(system, prompt, json)
+            } catch (e: GeminiBusy) {
+                if (attempt == 2) throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
+                Thread.sleep(wait); wait *= 2
+            }
+        }
+        error("unreachable")
+    }
+
+    private class GeminiBusy : Exception()
+
+    private fun geminiOnce(system: String, prompt: String, json: Boolean, retried: Boolean = false): String {
         val body = JSONObject()
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
             .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
@@ -66,8 +83,9 @@ object OnlineText {
                 val suggested = msg?.let { Regex("use models/([\\w.\\-]+)").find(it)?.groupValues?.get(1) }
                 if (!retried && suggested != null && suggested != geminiModel) {
                     geminiModel = suggested
-                    return gemini(system, prompt, json, retried = true)
+                    return geminiOnce(system, prompt, json, retried = true)
                 }
+                if (resp.code == 503 || resp.code == 429 || msg?.contains("high demand", ignoreCase = true) == true) throw GeminiBusy()
                 throw IllegalStateException("Gemini: ${msg ?: "HTTP ${resp.code}"}")
             }
             val parts = JSONObject(raw).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
