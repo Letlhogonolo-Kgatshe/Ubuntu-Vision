@@ -17,6 +17,12 @@ object CameraPrivacy {
 
     fun pause() { _paused.value = true }
     fun resume() { _paused.value = false }
+
+    /**
+     * The one gate every frame path goes through (Gemini, chat photos, faces, look-and-do, read page, share view):
+     * while paused it returns null, so even a frame captured just before the pause is never handed out.
+     */
+    fun <T> allow(frame: T?): T? = if (_paused.value) null else frame
 }
 
 object CameraPrivacyTool : NativeTool {

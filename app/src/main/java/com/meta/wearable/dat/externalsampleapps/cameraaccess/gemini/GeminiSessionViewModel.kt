@@ -75,8 +75,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     init {
         Speaker.init(application)
         MeetingRecorder.speak = { Speaker.say(it) }
-        FaceRecognition.frameProvider = { latestFrame }
-        CameraFrame.provider = { latestFrame }
+        FaceRecognition.frameProvider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
+        CameraFrame.provider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         // The interpreter needs the mic: end the assistant conversation and any meeting notes first.
         Interpreter.releaseMic = {
             if (_uiState.value.isGeminiActive) stopSession()
@@ -312,7 +312,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         endpoint.reset()
 
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
-        val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
+        val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         session.onPhase = { phase ->
             _uiState.value = _uiState.value.copy(
                 connectionState = if (phase == ChatVoiceSession.Phase.STARTING) GeminiConnectionState.Connecting
