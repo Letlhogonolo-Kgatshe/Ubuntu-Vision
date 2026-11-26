@@ -112,6 +112,10 @@ fun MainShell(
                     onClick = { onTab(t) },
                     icon = { Icon(t.icon, contentDescription = null) },
                     label = { Text(t.label) },
+                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                 )
             }
         }
@@ -239,7 +243,7 @@ private fun CameraChoice(label: String, selected: Boolean, enabled: Boolean, mod
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            (if (selected) "✓ " else "") + label + if (!enabled) " (not connected)" else "",
+            (if (selected) "✓ " else "") + label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = when {
