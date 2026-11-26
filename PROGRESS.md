@@ -44,9 +44,21 @@ on every push; releases are only published from `master`.
 
 ## Needs Letlhogonolo (nothing below blocks other work)
 1. **Claude**: paste your Anthropic API key in Settings → AI backend → Claude, then tap Test connection.
-2. **Qfrency voices**: install "Qfrency TTS" from the Play Store and buy the voices you want (isiZulu, isiXhosa,
-   Sepedi, Tshivenda, isiNdebele...). The app uses them automatically.
-3. ~~isiNdebele / Tshivenda offline~~: decided, online-only.
+2. **Voices**: free: install the sherpa-onnx Afrikaans / Setswana engines (Languages screen button); paid:
+   Qfrency TTS for the other languages. The app uses whichever is installed.
+3. ~~isiNdebele / Tshivenda offline~~: decided, online-only (Tshivenda → English is offline via the new pack).
 4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
-5. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
-   Look and do with a real card/poster/Wi-Fi card, glasses features when the glasses arrive.
+5. **Tshivenda → English model hosting**: the converted files (~125 MB) can't download from a private repo.
+   Choose: (a) make `sa-translate` public and I attach them to a release, (b) upload to your Hugging Face
+   account, or (c) keep sideloading (I'll copy them to the phone over USB).
+6. **Next features that need an answer** (docs/FEATURE_RESEARCH.md): "Call my helper": who should it
+   video-call? Load-shedding alerts: an EskomSePush API key and your area.
+7. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
+   Look and do with a real card/poster/Wi-Fi card, location reminders (allow location "All the time"),
+   the Quick Settings tile (add it to your tiles), OBS/browser sharing, light/dark theme on every screen,
+   glasses features when the glasses arrive.
+
+## Still open (no input needed, next up)
+- OpenAI replies: stream sentence by sentence like Claude.
+- Glasses items 2, 3, 8, 10: code waits for the glasses to test against.
+- Release APK smoke test on the S21 when it's connected.
