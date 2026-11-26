@@ -24,6 +24,9 @@
   Safety & privacy. Sections are collapsible, with ▶ Test buttons for voices.
 - **Welcome screen**: teal buttons, smaller type, tighter spacing (both buttons fit without scrolling).
 - Removed the unused WebRTC "Live" streaming code and library (replaced by Share view).
+- **Offline models** section tidied: one status line (languages offline, storage used), the recommended
+  NLLB pack first, small packs folded under More packs, coverage and voices folded away. The translator
+  uses whichever NLLB pack is installed.
 
 ### Fixed
 - Release build: R8 memory in CI and a missing-class rule for the Anthropic SDK.
@@ -32,6 +35,8 @@
 
 ### Docs
 - New README, `docs/FEATURE_RESEARCH.md`, free voice options in `docs/VOICES.md`, updated credits.
+- `docs/UX_REVIEW.md`: UX/UI audit (Google ATF 97.4, axe 97.1, Lint 91, heuristics 68; average 88.4) with
+  prioritised fixes, and an on-device accessibility audit test.
 
 ## 0.6.0
 
