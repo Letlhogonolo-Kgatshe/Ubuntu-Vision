@@ -128,6 +128,12 @@ object TranslationPacks {
     fun installed(id: String) = _status.value[id]?.installed == true
     fun byId(id: String) = all.firstOrNull { it.id == id }
 
+    /** The installed any-direction (NLLB) pack to use; earlier in [all] wins (the smaller SA edition first). */
+    fun nllbPack(): TranslationPack? = all.firstOrNull { "*" in it.directions && installed(it.id) }
+
+    /** Bytes the pack's files take on the phone (0 if not installed). */
+    fun diskBytes(pack: TranslationPack): Long = dir(pack).listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
+
     private fun update(id: String, s: Status) { _status.value = _status.value + (id to s) }
 
     fun download(pack: TranslationPack) {

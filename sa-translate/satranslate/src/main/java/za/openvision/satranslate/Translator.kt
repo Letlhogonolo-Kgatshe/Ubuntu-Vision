@@ -73,7 +73,7 @@ object Translator {
     fun routeLabel(from: SaLanguage, to: SaLanguage): String = when {
         from.isSignLanguage || to.isSignLanguage -> "Not supported (sign language)"
         from.code == to.code -> "—"
-        nllbCovers(from, to) && TranslationPacks.installed("nllb") -> "Offline · NLLB"
+        nllbCovers(from, to) && TranslationPacks.nllbPack() != null -> "Offline · NLLB"
         TranslationPacks.installed("opus-${from.code}-${to.code}") -> "Offline · OPUS-MT"
         from.code != "en" && to.code != "en" && offlineAvailable(from, SaLanguages.byCode("en")) &&
             offlineAvailable(SaLanguages.byCode("en"), to) -> "Offline · via English"
@@ -84,10 +84,10 @@ object Translator {
     private fun nllbCovers(from: SaLanguage, to: SaLanguage) = from.nllb != null && to.nllb != null
 
     private fun offlineAvailable(from: SaLanguage, to: SaLanguage) =
-        (nllbCovers(from, to) && TranslationPacks.installed("nllb")) || TranslationPacks.installed("opus-${from.code}-${to.code}")
+        (nllbCovers(from, to) && TranslationPacks.nllbPack() != null) || TranslationPacks.installed("opus-${from.code}-${to.code}")
 
     private suspend fun offlineDirect(text: String, from: SaLanguage, to: SaLanguage): Result? {
-        if (nllbCovers(from, to) && TranslationPacks.installed("nllb")) {
+        if (nllbCovers(from, to) && TranslationPacks.nllbPack() != null) {
             return Result(runNllb(text, from.nllb!!, to.nllb!!), "NLLB", true)
         }
         val opusId = "opus-${from.code}-${to.code}"
@@ -108,8 +108,8 @@ object Translator {
     }
 
     private suspend fun runNllb(text: String, src: String, tgt: String): String {
-        val pack = TranslationPacks.byId("nllb")!!
-        val m = model("nllb") {
+        val pack = TranslationPacks.nllbPack() ?: throw TranslateException("No NLLB pack installed")
+        val m = model(pack.id) {
             val tok = loadTokenizer(TranslationPacks.file(pack, "tokenizer.json"))
             Seq2SeqModel(
                 TranslationPacks.file(pack, "encoder_model_quantized.onnx"),
