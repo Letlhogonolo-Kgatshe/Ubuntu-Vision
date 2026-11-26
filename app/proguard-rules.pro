@@ -25,3 +25,36 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ---- OpenVision ----
+# Data classes saved/loaded with Gson (field names must survive).
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.history.** { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.Meeting { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.Segment { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingSummary { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.ActionItem { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NoteStore$Note { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition$KnownFace { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory$Item { *; }
+-keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory$Category { *; }
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+
+# Native / reflection-heavy libraries.
+-keep class ai.onnxruntime.** { *; }
+-keep class com.google.mediapipe.** { *; }
+-dontwarn com.google.mediapipe.**
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.google.protobuf.**
+-keep class com.meta.wearable.** { *; }
+-keep class org.webrtc.** { *; }
+-keep class io.getstream.** { *; }
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
+
+# Optional annotation/helper classes referenced by the Meta glasses SDK (not shipped).
+-dontwarn com.facebook.common.**
+-dontwarn com.facebook.infer.annotation.**
+-dontwarn com.facebook.secure.**
+-keep class com.facebook.** { *; }

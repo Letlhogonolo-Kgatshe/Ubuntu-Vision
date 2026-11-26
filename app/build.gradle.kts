@@ -27,11 +27,15 @@ android {
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables { useSupportLibrary = true }
+    // Only 64-bit ARM (every current Android phone, incl. the S21): drops the x86/32-bit copies of
+    // the ONNX Runtime, MediaPipe and WebRTC native libraries.
+    ndk { abiFilters += "arm64-v8a" }
   }
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("debug")
     }
