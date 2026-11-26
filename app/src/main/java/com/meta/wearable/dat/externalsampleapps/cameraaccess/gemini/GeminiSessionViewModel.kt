@@ -7,6 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatVoiceSession
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OpenAICompatibleBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
@@ -61,8 +64,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private val eventClient = OpenClawEventClient()
     private var lastVideoFrameTime: Long = 0
     private var stateObservationJob: Job? = null
+    private var glanceJob: Job? = null
 
-    // Turn-based cloud backends (OpenAI / Grok / Hermes)
+    // Turn-based cloud backends (OpenAI / Claude)
     private var chatSession: ChatVoiceSession? = null
     @Volatile private var latestFrame: Bitmap? = null
 
@@ -205,6 +209,17 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
                 toolCallRouter?.cancelToolCalls(cancellation.ids)
             }
 
+            // Assistive mode: periodic glance checks while connected and quiet.
+            val glance = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.glanceSeconds
+            if (glance > 0) glanceJob = viewModelScope.launch {
+                while (isActive) {
+                    delay(glance * 1000L)
+                    if (geminiService.connectionState.value == GeminiConnectionState.Ready && !geminiService.isModelSpeaking.value) {
+                        geminiService.sendTextMessage(com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.GLANCE_PROMPT)
+                    }
+                }
+            }
+
             // Observe service state
             stateObservationJob = viewModelScope.launch {
                 while (isActive) {
@@ -235,6 +250,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
                     return@connect
                 }
 
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
                 // Start mic capture
                 try {
                     audioManager.startCapture()
@@ -278,14 +294,13 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     }
 
     private fun startChatSession() {
-        val backend = SettingsManager.aiBackend
-        val endpoint = CloudChat.endpointFor(backend)
+        val endpoint: ChatBackend? = when (SettingsManager.aiBackend) {
+            SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
+                ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
+            else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }
+        }
         if (endpoint == null) {
-            val what = when (backend) {
-                SettingsManager.BACKEND_OPENAI -> "an OpenAI API key"
-                SettingsManager.BACKEND_GROK -> "an xAI (Grok) API key"
-                else -> "your Hermes server address"
-            }
+            val what = if (SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE) "your Anthropic (Claude) API key" else "an OpenAI API key"
             _uiState.value = _uiState.value.copy(errorMessage = "Add $what in Settings first.")
             return
         }
@@ -294,8 +309,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             isGeminiActive = true,
             connectionState = GeminiConnectionState.Connecting,
         )
-        CloudChat.clearContext()
+        endpoint.reset()
 
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
         session.onPhase = { phase ->
             _uiState.value = _uiState.value.copy(
@@ -335,6 +351,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var sessionStartedAt = 0L
 
     fun stopSession() {
+        if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
+        glanceJob?.cancel(); glanceJob = null
         chatSession?.stop()
         chatSession = null
         CloudChat.clearContext()
@@ -355,7 +373,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         _uiState.value = GeminiUiState()
     }
 
+    private fun downscale(b: Bitmap, max: Int): Bitmap {
+        if (b.width <= max && b.height <= max) return b
+        val s = max.toFloat() / maxOf(b.width, b.height)
+        return Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
+    }
+
     fun sendVideoFrameIfThrottled(bitmap: Bitmap) {
+        // Privacy pause: nothing leaves the camera, not even to on-phone features.
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) { latestFrame = null; return }
         // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
         latestFrame = bitmap
         if (!SettingsManager.videoStreamingEnabled) return
@@ -364,9 +390,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
         val now = System.currentTimeMillis()
-        if (now - lastVideoFrameTime < GeminiConfig.VIDEO_FRAME_INTERVAL_MS) return
+        // Data saver: one smaller frame every 3 s instead of one a second (~85% less video data).
+        val saver = SettingsManager.dataSaver
+        if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
-        geminiService.sendVideoFrame(bitmap)
+        geminiService.sendVideoFrame(if (saver) downscale(bitmap, 512) else bitmap)
     }
 
     fun clearError() {

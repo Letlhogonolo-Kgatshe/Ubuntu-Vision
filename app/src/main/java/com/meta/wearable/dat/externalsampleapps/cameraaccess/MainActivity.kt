@@ -27,7 +27,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.Conversatio
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPacks
+import za.openvision.satranslate.TranslationPacks
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.CameraAccessScaffold
@@ -85,6 +85,13 @@ class MainActivity : ComponentActivity() {
     MeetingStore.init(this)
     FaceRecognition.init(this)
     TranslationPacks.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
+    // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
+    za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
+      override val isAvailable get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText.isAvailable
+      override suspend fun complete(system: String, text: String) =
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText.complete(system, text)
+    }
     Memory.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs.init(this)
 
@@ -107,12 +114,29 @@ class MainActivity : ComponentActivity() {
       pendingToolPermissionRequest = true
     }
 
+    handleLaunchIntent(intent)
+
     setContent {
-      CameraAccessScaffold(
-          viewModel = viewModel,
-          onRequestWearablesPermission = ::requestWearablesPermission,
-      )
+      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
+        CameraAccessScaffold(
+            viewModel = viewModel,
+            onRequestWearablesPermission = ::requestWearablesPermission,
+        )
+      }
     }
+  }
+
+  override fun onNewIntent(intent: android.content.Intent) {
+    super.onNewIntent(intent)
+    handleLaunchIntent(intent)
+  }
+
+  /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
+  private fun handleLaunchIntent(intent: android.content.Intent?) {
+    if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
+    LaunchRequest.request()
+    if (viewModel.uiState.value.isSettingsVisible) viewModel.hideSettings()
+    if (!viewModel.uiState.value.isStreaming) viewModel.navigateToPhoneMode()
   }
 
   private var pendingToolPermissionRequest = false

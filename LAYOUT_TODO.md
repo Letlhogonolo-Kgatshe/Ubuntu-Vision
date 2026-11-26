@@ -12,14 +12,16 @@ screenshot on the S21.
       (History / Meetings / Languages → Settings → previous screen; camera screen → stop stream → device screen),
       or move to Navigation Compose. Only the first screen should exit the app.
       Fixed with a BackHandler per screen; tested on the S21 (Camera → Home, Memory → Settings → Home).
-- [ ] **Theme: Light / Dark / Follow phone.** A setting (Settings > Appearance) with three choices, default
+- [x] **Theme: Light / Dark / Follow phone.** A setting (Settings > Appearance) with three choices, default
       "Follow phone" (system dark mode). Proper dark colour scheme for every screen (Settings, History, Meetings,
       Languages, Memory), readable text and controls in both, and the choice remembered across launches.
+      Done: OpenVision teal palette in light and dark, plus optional wallpaper colours. Check both on the phone.
 
 ## Home
 - [x] Settings gear didn't respond (covered by the scrolling column).
 - [x] OpenVision branding and "what you can do" tips instead of Meta's sample texts; normal-size logo.
 - [x] Gear: 48 dp touch target, full-contrast colour.
+- [x] Welcome screen: theme teal buttons and logo; smaller logo and tip text, theme text colours, tighter spacing so both buttons fit without scrolling (S21).
 
 ## Camera (stream) screen
 - [x] One AI control: the voice orb (removed the duplicate sparkle button).
@@ -33,8 +35,8 @@ screenshot on the S21.
 - [x] Languages, Meetings and History are labelled rows at the top instead of unlabelled icons.
 - [x] Normal font for the prompt boxes; smaller gaps; backend-specific sections only when relevant.
 - [x] "Reset all settings" is a full-width outlined destructive button, with a clearer confirmation.
-- [ ] Later: split Settings into sub-screens (AI, Voice, Tools, Privacy) like OpenVision, if it keeps growing.
-- [ ] **Voice test when changing voices**: picking a voice (Gemini voices, the phone's text-to-speech voice and
+- [x] Settings split into a menu + four pages: AI & voice, Accessibility & display, Phone tools & alerts, Safety & privacy (Back returns to the menu; checked on the S21).
+- [x] **Voice test when changing voices** (done: ▶ Test next to the Gemini voice; ▶ Test phone voice): picking a voice (Gemini voices, the phone's text-to-speech voice and
       language) plays a short sample ("Hi, I'm Puck. This is how I sound.") so you can hear it before saving,
       with a ▶ Test button next to the picker.
 - [x] **Collapse some features** (done: tap a header; summary when closed; remembered): make sections collapsible (tap the header to expand/collapse, with a ▸/▾

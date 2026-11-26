@@ -1,12 +1,13 @@
 name: Android build & release
 
 # Every push and pull request: compile, run lint-free checks and build the APKs.
+# Pushes to develop only build and test (no release).
 # When master passes: publish/update a GitHub release with the release APK, named after the app version
 # and build number (e.g. "OpenVision 0.6.0 (build 23)").
 
 on:
   push:
-    branches: [master]
+    branches: [master, develop]
   pull_request:
   workflow_dispatch:
 
@@ -44,7 +45,7 @@ jobs:
           # Meta's SDK is on GitHub Packages, which needs a token with read:packages.
           # Set a repository secret GPR_TOKEN (classic PAT, read:packages) if GITHUB_TOKEN isn't enough.
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest
+        run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" assembleDebug assembleRelease testDebugUnitTest
 
       - name: Read version
         id: version

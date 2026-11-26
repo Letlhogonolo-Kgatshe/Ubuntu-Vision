@@ -1,4 +1,4 @@
-package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
+package za.openvision.satranslate
 
 /** South Africa's 12 official languages (Constitution, as amended in 2023). */
 data class SaLanguage(

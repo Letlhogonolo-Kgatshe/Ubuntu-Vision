@@ -1,4 +1,4 @@
-package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
+package za.openvision.satranslate
 
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken

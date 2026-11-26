@@ -51,3 +51,7 @@ dependencyResolutionManagement {
 rootProject.name = "CameraAccess"
 
 include(":app")
+
+// South African translation engine: the sa-translate repo, included with git subtree.
+include(":satranslate")
+project(":satranslate").projectDir = file("sa-translate/satranslate")

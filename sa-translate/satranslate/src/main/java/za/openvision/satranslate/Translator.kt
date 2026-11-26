@@ -1,7 +1,7 @@
-package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
+package za.openvision.satranslate
 
 import android.util.Log
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,10 +14,20 @@ import kotlinx.coroutines.withContext
  *  1. NLLB-200 offline, directly between any two of its 9 languages
  *  2. OPUS-MT offline, a direct pack for this direction
  *  3. Offline through English, mixing engines per leg (e.g. OPUS-MT xh→en, then NLLB en→zu)
- *  4. Online (Gemini / OpenAI / Grok), for Tshivenda, isiNdebele, or when no pack is installed
+ *  4. Online, through the host app's [OnlineTranslator] (e.g. Gemini / OpenAI / Claude)
  */
+/** Online translation supplied by the host app (any LLM). */
+interface OnlineTranslator {
+    val isAvailable: Boolean
+    /** Returns (reply, engine name). */
+    suspend fun complete(system: String, text: String): Pair<String, String>
+}
+
 object Translator {
     private const val TAG = "Translator"
+
+    /** Set by the host app; null = offline only. */
+    @Volatile var online: OnlineTranslator? = null
 
     data class Result(val text: String, val engine: String, val offline: Boolean)
 
@@ -50,34 +60,34 @@ object Translator {
             }
         }
 
-        if (!OnlineText.isAvailable) {
+        if (online?.isAvailable != true) {
             throw TranslateException(
                 "No offline model covers ${from.name} → ${to.name}, and no online AI key is set. " +
-                    "Download the NLLB pack in Settings > Languages, or add a Gemini/OpenAI/Grok key."
+                    "Download the NLLB pack in Settings > Languages, or add a Gemini, OpenAI or Claude key."
             )
         }
-        online(clean, from, to)
+        onlineTranslate(clean, from, to)
     }
 
     /** What would be used for this direction right now, for the UI. */
     fun routeLabel(from: SaLanguage, to: SaLanguage): String = when {
         from.isSignLanguage || to.isSignLanguage -> "Not supported (sign language)"
         from.code == to.code -> "—"
-        nllbCovers(from, to) && TranslationPacks.installed("nllb") -> "Offline · NLLB"
+        nllbCovers(from, to) && TranslationPacks.nllbPack() != null -> "Offline · NLLB"
         TranslationPacks.installed("opus-${from.code}-${to.code}") -> "Offline · OPUS-MT"
         from.code != "en" && to.code != "en" && offlineAvailable(from, SaLanguages.byCode("en")) &&
             offlineAvailable(SaLanguages.byCode("en"), to) -> "Offline · via English"
-        OnlineText.isAvailable -> "Online"
+        online?.isAvailable == true -> "Online"
         else -> "Unavailable: download a pack or add an AI key"
     }
 
     private fun nllbCovers(from: SaLanguage, to: SaLanguage) = from.nllb != null && to.nllb != null
 
     private fun offlineAvailable(from: SaLanguage, to: SaLanguage) =
-        (nllbCovers(from, to) && TranslationPacks.installed("nllb")) || TranslationPacks.installed("opus-${from.code}-${to.code}")
+        (nllbCovers(from, to) && TranslationPacks.nllbPack() != null) || TranslationPacks.installed("opus-${from.code}-${to.code}")
 
     private suspend fun offlineDirect(text: String, from: SaLanguage, to: SaLanguage): Result? {
-        if (nllbCovers(from, to) && TranslationPacks.installed("nllb")) {
+        if (nllbCovers(from, to) && TranslationPacks.nllbPack() != null) {
             return Result(runNllb(text, from.nllb!!, to.nllb!!), "NLLB", true)
         }
         val opusId = "opus-${from.code}-${to.code}"
@@ -98,8 +108,8 @@ object Translator {
     }
 
     private suspend fun runNllb(text: String, src: String, tgt: String): String {
-        val pack = TranslationPacks.byId("nllb")!!
-        val m = model("nllb") {
+        val pack = TranslationPacks.nllbPack() ?: throw TranslateException("No NLLB pack installed")
+        val m = model(pack.id) {
             val tok = loadTokenizer(TranslationPacks.file(pack, "tokenizer.json"))
             Seq2SeqModel(
                 TranslationPacks.file(pack, "encoder_model_quantized.onnx"),
@@ -139,9 +149,9 @@ object Translator {
 
     private val padIds = HashMap<String, Int>()
 
-    private suspend fun online(text: String, from: SaLanguage, to: SaLanguage): Result {
+    private suspend fun onlineTranslate(text: String, from: SaLanguage, to: SaLanguage): Result {
         val system = "You are a careful translator for South Africa's official languages. Translate the user's text from ${from.name} to ${to.name} (${to.nativeName}). Keep the meaning, tone, names and numbers. Use natural, everyday ${to.name} as spoken in South Africa. Reply with ONLY the translation, no notes or quotes."
-        val (reply, by) = OnlineText.complete(system, text)
+        val (reply, by) = online!!.complete(system, text)
         return Result(reply.trim().trim('"'), "$by (online)", false)
     }
 }

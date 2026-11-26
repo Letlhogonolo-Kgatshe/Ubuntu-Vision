@@ -37,7 +37,8 @@ object Sos {
 
     val contactName get() = SettingsManager.emergencyContactName
     val contactNumber get() = SettingsManager.emergencyContactNumber
-    val isConfigured get() = contactNumber.isNotBlank()
+    /** Set and a real SA cellphone number (SOS sends an SMS). */
+    val isConfigured get() = (com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(contactNumber) as? com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid)?.isMobile == true
 
     /** Starts the countdown. Returns what to tell the user. */
     fun trigger(context: Context, reason: String = ""): String {

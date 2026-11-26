@@ -57,7 +57,6 @@ import org.json.JSONObject
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.StreamingMode
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.webrtc.WebRTCSessionViewModel
 
 @Composable
 fun StreamScreen(
@@ -73,18 +72,15 @@ fun StreamScreen(
                 ),
         ),
     geminiViewModel: GeminiSessionViewModel = viewModel(),
-    webrtcViewModel: WebRTCSessionViewModel = viewModel(),
 ) {
     val streamUiState by streamViewModel.uiState.collectAsStateWithLifecycle()
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
-    val webrtcUiState by webrtcViewModel.uiState.collectAsStateWithLifecycle()
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
-        if (webrtcUiState.isActive) webrtcViewModel.stopSession()
         streamViewModel.stopStream()
         wearablesViewModel.navigateToDeviceSelection()
     }
@@ -96,9 +92,15 @@ fun StreamScreen(
         streamViewModel.geminiViewModel = geminiViewModel
     }
 
-    // Wire WebRTC VM to Stream VM for frame forwarding
-    LaunchedEffect(webrtcViewModel) {
-        streamViewModel.webrtcViewModel = webrtcViewModel
+    // Started from the Quick Settings tile or launcher shortcut: begin talking once the camera is up.
+    val startRequested by com.meta.wearable.dat.externalsampleapps.cameraaccess.LaunchRequest.startAssistant.collectAsStateWithLifecycle()
+    LaunchedEffect(startRequested) {
+        if (startRequested) {
+            kotlinx.coroutines.delay(1200)
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.LaunchRequest.consume() && !geminiViewModel.uiState.value.isGeminiActive) {
+                geminiViewModel.startSession()
+            }
+        }
     }
 
     // Start stream or phone camera
@@ -118,9 +120,6 @@ fun StreamScreen(
             if (geminiUiState.isGeminiActive) {
                 geminiViewModel.stopSession()
             }
-            if (webrtcUiState.isActive) {
-                webrtcViewModel.stopSession()
-            }
         }
     }
 
@@ -129,12 +128,6 @@ fun StreamScreen(
         geminiUiState.errorMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
             geminiViewModel.clearError()
-        }
-    }
-    LaunchedEffect(webrtcUiState.errorMessage) {
-        webrtcUiState.errorMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-            webrtcViewModel.clearError()
         }
     }
 
@@ -159,15 +152,22 @@ fun StreamScreen(
         Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             // Top overlays (below status bar)
             Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp)) {
+                // Privacy pause banner
+                val privacyPaused by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.collectAsStateWithLifecycle()
+                if (privacyPaused) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.Text("🔒 Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
+                            androidx.compose.material3.Text("Resume", color = Color.White)
+                        }
+                    }
+                }
                 // Gemini overlay
                 if (geminiUiState.isGeminiActive) {
                     GeminiOverlay(uiState = geminiUiState)
-                }
-
-                // WebRTC overlay
-                if (webrtcUiState.isActive) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    WebRTCOverlay(uiState = webrtcUiState)
                 }
             }
 
@@ -204,7 +204,6 @@ fun StreamScreen(
             ControlsRow(
                 onStopStream = {
                     if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
-                    if (webrtcUiState.isActive) webrtcViewModel.stopSession()
                     streamViewModel.stopStream()
                     wearablesViewModel.navigateToDeviceSelection()
                 },

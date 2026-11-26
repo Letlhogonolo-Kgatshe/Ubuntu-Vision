@@ -11,7 +11,6 @@ testRules = "1.5.0"
 uiJunit4 = "1.6.1"
 exifInterface = "1.3.7"
 okhttp = "4.12.0"
-webrtc = "1.1.3"
 camerax = "1.4.1"
 datastore = "1.1.1"
 gson = "2.11.0"
@@ -19,6 +18,7 @@ lifecycleProcess = "2.8.7"
 mlkitFace = "16.1.6"
 mediapipeTasks = "0.10.14"
 onnxruntime = "1.19.2"
+anthropicJava = "3.3.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -36,7 +36,6 @@ androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "uiJunit4"}
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifInterface" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
-webrtc = { group = "io.getstream", name = "stream-webrtc-android", version.ref = "webrtc" }
 camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 camerax-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 camerax-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
@@ -47,8 +46,13 @@ lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", 
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFace" }
 mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
+anthropic-java = { group = "com.anthropic", name = "anthropic-java", version.ref = "anthropicJava" }
+atf = { group = "com.google.android.apps.common.testing.accessibility.framework", name = "accessibility-test-framework", version = "3.1.2" }
+junit = { group = "junit", name = "junit", version = "4.13.2" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version = "1.8.1" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

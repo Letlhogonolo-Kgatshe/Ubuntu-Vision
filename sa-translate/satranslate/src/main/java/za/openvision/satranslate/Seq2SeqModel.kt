@@ -1,4 +1,4 @@
-package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
+package za.openvision.satranslate
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment

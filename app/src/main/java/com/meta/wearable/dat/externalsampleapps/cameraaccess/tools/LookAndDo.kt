@@ -33,7 +33,7 @@ object CameraFrame {
  * - Wi-Fi card or QR-style network details → Android's "save this network?" dialog
  * - receipt, label, whiteboard, anything else worth keeping → a note
  *
- * Uses your online AI's vision (Gemini / OpenAI / Grok) on the latest camera frame.
+ * Uses your online AI's vision (Gemini / OpenAI / Claude) on the latest camera frame.
  */
 object LookAndDoTool : NativeTool {
     private const val TAG = "LookAndDo"
@@ -62,7 +62,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
 
     override suspend fun execute(args: JSONObject): String {
         val frame = CameraFrame.latest() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
-        if (!OnlineText.isAvailable) return "Look and do needs an online AI key (Gemini, OpenAI or Grok) to read the image."
+        if (!OnlineText.isAvailable) return "Look and do needs an online AI key (Gemini, OpenAI or Claude) to read the image."
         val intent = args.optString("intent").ifBlank { "auto" }
         val json = try {
             val (reply, _) = OnlineText.complete(SYSTEM, prompt(intent), json = true, image = frame)

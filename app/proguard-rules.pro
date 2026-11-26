@@ -48,7 +48,6 @@
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.protobuf.**
 -keep class com.meta.wearable.** { *; }
--keep class org.webrtc.** { *; }
 -keep class io.getstream.** { *; }
 -dontwarn javax.lang.model.**
 -dontwarn com.google.auto.value.**
@@ -58,3 +57,15 @@
 -dontwarn com.facebook.infer.annotation.**
 -dontwarn com.facebook.secure.**
 -keep class com.facebook.** { *; }
+
+# Anthropic Java SDK (Jackson-based models)
+-keep class com.anthropic.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.fasterxml.jackson.**
+-dontwarn kotlin.reflect.**
+
+# Anthropic SDK -> victools jsonschema-generator (structured outputs): refers to newer java.lang.reflect
+# types Android doesn't have. That path isn't used by the app.
+-dontwarn java.lang.reflect.AnnotatedParameterizedType
+-dontwarn java.lang.reflect.AnnotatedType
+-dontwarn com.github.victools.jsonschema.**

@@ -1,4 +1,4 @@
-package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
+package za.openvision.satranslate
 
 import android.content.Context
 import android.util.Log
@@ -30,11 +30,17 @@ data class TranslationPack(
     val license: String,
     /** Directions this pack translates, as "from>to" app codes; "*" = any pair among [nllbCodes]. */
     val directions: List<String>,
+    /** Where each file downloads from; defaults to the Hugging Face [repo]. */
+    val urlFor: (path: String) -> String = { path -> "https://huggingface.co/$repo/resolve/main/$path" },
+    /** False while the files aren't hosted anywhere public yet (sideload only). */
+    val downloadable: Boolean = true,
 )
 
 object TranslationPacks {
     private const val TAG = "TranslationPacks"
-    private const val HF = "https://huggingface.co"
+
+    /** GitHub release of the sa-translate repo that holds models converted here (needs the repo to be public). */
+    const val MODELS_RELEASE = "https://github.com/Letlhogonolo-Kgatshe/sa-translate/releases/download/models-v1"
 
     private val opusFiles = listOf("onnx/encoder_model_quantized.onnx", "onnx/decoder_model_quantized.onnx", "tokenizer.json")
 
@@ -53,6 +59,20 @@ object TranslationPacks {
         opus("af", "en", "Afrikaans → English"),
         opus("en", "xh", "English → isiXhosa"),
         opus("xh", "en", "isiXhosa → English"),
+        // Converted in this repo (tools/convert_opus.py) from Helsinki-NLP/opus-mt-ve-en. Tshivenda isn't in NLLB,
+        // so this is the only offline Tshivenda model; with NLLB installed it reaches the other languages via English.
+        TranslationPack(
+            id = "opus-ve-en",
+            title = "OPUS-MT Tshivenda → English",
+            description = "The only offline Tshivenda model (converted from Helsinki-NLP). With NLLB installed, Tshivenda also reaches the other languages via English.",
+            repo = "Helsinki-NLP/opus-mt-ve-en",
+            files = opusFiles,
+            approxMb = 125,
+            license = "CC-BY 4.0",
+            directions = listOf("ve>en"),
+            urlFor = { path -> "$MODELS_RELEASE/opus-ve-en_${path.substringAfterLast('/')}" },
+            downloadable = false,
+        ),
     )
 
     private fun opus(from: String, to: String, title: String) = TranslationPack(
@@ -78,7 +98,28 @@ object TranslationPacks {
 
     fun init(context: Context) {
         root = File(context.filesDir, "translate").apply { mkdirs() }
+        importSideloaded(context)
         _status.value = all.associate { it.id to Status(installed = isInstalled(it)) }
+    }
+
+    /**
+     * Packs copied to the phone by hand (tools/sideload.ps1) are moved into private storage on start.
+     * Files go flat into the app's own `translate-import` folder as `<pack id>__<file name>`: a sub-folder
+     * created by adb belongs to the shell user and the app can't list it.
+     */
+    fun importSideloaded(context: Context) {
+        val inbox = context.getExternalFilesDir("translate-import") ?: return
+        val files = inbox.listFiles()?.filter { it.isFile && it.name.contains("__") } ?: return
+        files.groupBy { it.name.substringBefore("__") }.forEach { (packId, group) ->
+            val pack = byId(packId) ?: return@forEach
+            dir(pack).mkdirs()
+            group.forEach { f ->
+                val target = File(dir(pack), f.name.substringAfter("__"))
+                runCatching { if (!f.renameTo(target)) { f.copyTo(target, overwrite = true); f.delete() } }
+                    .onFailure { Log.w(TAG, "Couldn't import ${f.name}", it) }
+            }
+            Log.d(TAG, "Imported sideloaded $packId: installed=${isInstalled(pack)}")
+        }
     }
 
     fun dir(pack: TranslationPack) = File(root, pack.id)
@@ -86,6 +127,12 @@ object TranslationPacks {
     fun isInstalled(pack: TranslationPack) = pack.files.all { file(pack, it).let { f -> f.exists() && f.length() > 0 } }
     fun installed(id: String) = _status.value[id]?.installed == true
     fun byId(id: String) = all.firstOrNull { it.id == id }
+
+    /** The installed any-direction (NLLB) pack to use; earlier in [all] wins (the smaller SA edition first). */
+    fun nllbPack(): TranslationPack? = all.firstOrNull { "*" in it.directions && installed(it.id) }
+
+    /** Bytes the pack's files take on the phone (0 if not installed). */
+    fun diskBytes(pack: TranslationPack): Long = dir(pack).listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
 
     private fun update(id: String, s: Status) { _status.value = _status.value + (id to s) }
 
@@ -96,14 +143,14 @@ object TranslationPacks {
             try {
                 dir(pack).mkdirs()
                 // Total size first, for one progress bar across all files.
-                val sizes = pack.files.map { path -> head("$HF/${pack.repo}/resolve/main/$path") }
+                val sizes = pack.files.map { path -> head(pack.urlFor(path)) }
                 val total = sizes.sum().coerceAtLeast(1L)
                 var done = 0L
                 pack.files.forEachIndexed { i, path ->
                     val target = file(pack, path)
                     if (target.exists() && target.length() == sizes[i]) { done += sizes[i]; return@forEachIndexed }
                     val part = File(target.path + ".part")
-                    http.newCall(Request.Builder().url("$HF/${pack.repo}/resolve/main/$path").build()).execute().use { resp ->
+                    http.newCall(Request.Builder().url(pack.urlFor(path)).build()).execute().use { resp ->
                         if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code} for $path")
                         val body = resp.body ?: throw IllegalStateException("Empty download")
                         part.outputStream().use { out ->

@@ -26,6 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Visibility
@@ -63,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
@@ -94,19 +99,24 @@ fun SettingsScreen(
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
+    // Settings is split into category pages; null = the main menu.
+    var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
-    var grokAPIKey by remember { mutableStateOf(SettingsManager.grokAPIKey) }
-    var grokModel by remember { mutableStateOf(SettingsManager.grokModel) }
-    var hermesServerURL by remember { mutableStateOf(SettingsManager.hermesServerURL) }
-    var hermesAPIKey by remember { mutableStateOf(SettingsManager.hermesAPIKey) }
+    var claudeAPIKey by remember { mutableStateOf(SettingsManager.claudeAPIKey) }
+    var claudeModel by remember { mutableStateOf(SettingsManager.claudeModel) }
     var tavilyAPIKey by remember { mutableStateOf(SettingsManager.tavilyAPIKey) }
     var userPrompt by remember { mutableStateOf(SettingsManager.userPrompt) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var wakeWordEnabled by remember { mutableStateOf(SettingsManager.wakeWordEnabled) }
     var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
     var developerMode by remember { mutableStateOf(SettingsManager.developerMode) }
+    var assistiveMode by remember { mutableStateOf(SettingsManager.assistiveMode) }
+    var captions by remember { mutableStateOf(SettingsManager.captionsEnabled) }
+    var earcons by remember { mutableStateOf(SettingsManager.earconsEnabled) }
+    var haptics by remember { mutableStateOf(SettingsManager.hapticsEnabled) }
+    var glanceSeconds by remember { mutableStateOf(SettingsManager.assistiveGlanceSeconds) }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -118,11 +128,18 @@ fun SettingsScreen(
     var sosName by remember { mutableStateOf(SettingsManager.emergencyContactName) }
     var sosNumber by remember { mutableStateOf(SettingsManager.emergencyContactNumber) }
     var sosPermissionResult by remember { mutableStateOf<String?>(null) }
+    var voiceTesting by remember { mutableStateOf(false) }
+    var voiceTestResult by remember { mutableStateOf<String?>(null) }
     var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
     var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
+    var locationTick by remember { mutableStateOf(0) }
+    val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
+    // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
+    val backgroundLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { locationTick++ }
     val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
     }
@@ -137,7 +154,7 @@ fun SettingsScreen(
                 uri,
                 arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER),
                 null, null, null,
-            )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = c.getString(1) ?: "" } }
+            )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(c.getString(1) ?: "") } }
         }
     }
 
@@ -147,10 +164,8 @@ fun SettingsScreen(
         SettingsManager.openAIAPIKey = openAIAPIKey.trim()
         SettingsManager.openAIBaseURL = openAIBaseURL.trim()
         SettingsManager.openAIModel = openAIModel.trim()
-        SettingsManager.grokAPIKey = grokAPIKey.trim()
-        SettingsManager.grokModel = grokModel.trim()
-        SettingsManager.hermesServerURL = hermesServerURL.trim()
-        SettingsManager.hermesAPIKey = hermesAPIKey.trim()
+        SettingsManager.claudeAPIKey = claudeAPIKey.trim()
+        SettingsManager.claudeModel = claudeModel.trim()
         SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
         SettingsManager.userPrompt = userPrompt.trim()
         SettingsManager.wakeWordEnabled = wakeWordEnabled
@@ -165,7 +180,11 @@ fun SettingsScreen(
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
         SettingsManager.developerMode = developerMode
         SettingsManager.emergencyContactName = sosName.trim()
-        SettingsManager.emergencyContactNumber = sosNumber.trim()
+        // Only a real SA cellphone number is saved (as +27…); an invalid entry keeps the last good one.
+        when (val c = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber)) {
+            is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid -> SettingsManager.emergencyContactNumber = c.e164
+            else -> if (sosNumber.isBlank()) SettingsManager.emergencyContactNumber = ""
+        }
         SettingsManager.readNotifications = readNotifications
         SettingsManager.readNotificationsOnlyWhenOpen = readNotificationsOnlyWhenOpen
     }
@@ -176,10 +195,8 @@ fun SettingsScreen(
         openAIAPIKey = SettingsManager.openAIAPIKey
         openAIBaseURL = SettingsManager.openAIBaseURL
         openAIModel = SettingsManager.openAIModel
-        grokAPIKey = SettingsManager.grokAPIKey
-        grokModel = SettingsManager.grokModel
-        hermesServerURL = SettingsManager.hermesServerURL
-        hermesAPIKey = SettingsManager.hermesAPIKey
+        claudeAPIKey = SettingsManager.claudeAPIKey
+        claudeModel = SettingsManager.claudeModel
         tavilyAPIKey = SettingsManager.tavilyAPIKey
         userPrompt = SettingsManager.userPrompt
         wakeWordEnabled = SettingsManager.wakeWordEnabled
@@ -196,20 +213,20 @@ fun SettingsScreen(
     }
 
     // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
-    BackHandler { save(); onBack() }
+    BackHandler { save(); if (page != null) page = null else onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
-        aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
+        aiBackend == SettingsManager.BACKEND_CLAUDE
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Settings") },
+            title = { Text(SETTINGS_PAGES.firstOrNull { it.first == page }?.second ?: "Settings") },
             navigationIcon = {
-                IconButton(onClick = { save(); onBack() }) {
+                IconButton(onClick = { save(); if (page != null) page = null else onBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
@@ -218,11 +235,12 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
+            if (page == null) {
             // ---- Places (labelled rows instead of unlabelled top-bar icons) ----
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
@@ -236,6 +254,25 @@ fun SettingsScreen(
                 NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
             }
 
+            // ---- Setting categories ----
+            val backendName = when (aiBackend) {
+                SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
+                SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+            }
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
+            ) {
+                NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search") { page = "ai" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Accessibility, "Accessibility & display", "Captions, tones, theme, assistive mode") { page = "access" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+            }
+            }
+
+            if (page == "ai") {
             // ---- AI backend ----
             Section("AI backend", startOpen = true) {
                 BackendOption("Gemini Live", "Real-time voice + vision. Only needs a Gemini API key.",
@@ -244,24 +281,34 @@ fun SettingsScreen(
                     aiBackend == SettingsManager.BACKEND_OPENCLAW) { aiBackend = SettingsManager.BACKEND_OPENCLAW }
                 BackendOption("OpenAI", "GPT models (or any OpenAI-compatible server) with web search. Speak, then it answers.",
                     aiBackend == SettingsManager.BACKEND_OPENAI) { aiBackend = SettingsManager.BACKEND_OPENAI }
-                BackendOption("Grok", "xAI's Grok with web search. Needs an xAI API key.",
-                    aiBackend == SettingsManager.BACKEND_GROK) { aiBackend = SettingsManager.BACKEND_GROK }
-                BackendOption("Hermes", "Your own Hermes Agent server: its tools, memory and skills.",
-                    aiBackend == SettingsManager.BACKEND_HERMES) { aiBackend = SettingsManager.BACKEND_HERMES }
+                BackendOption("Claude", "Anthropic's Claude: web search, all phone tools, and photos of what you see. Speak, then it answers.",
+                    aiBackend == SettingsManager.BACKEND_CLAUDE) { aiBackend = SettingsManager.BACKEND_CLAUDE }
             }
 
             // ---- Backend-specific setup ----
             if (!isChat) {
                 Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
                     SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
-                    Box {
-                        OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
-                        DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
-                            SettingsManager.GEMINI_VOICES.forEach { v ->
-                                DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
+                            DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
+                                SettingsManager.GEMINI_VOICES.forEach { v ->
+                                    DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
+                                }
                             }
                         }
+                        OutlinedButton(enabled = !voiceTesting, onClick = {
+                            voiceTesting = true; voiceTestResult = null
+                            val key = geminiAPIKey.trim()
+                            scope.launch {
+                                SettingsManager.geminiAPIKey = key
+                                voiceTestResult = VoicePreview.gemini(geminiVoice)
+                                voiceTesting = false
+                            }
+                        }) { Text(if (voiceTesting) "Playing…" else "▶ Test") }
                     }
+                    voiceTestResult?.let { Hint(it, error = true) }
                     OutlinedTextField(
                         value = systemPrompt,
                         onValueChange = { systemPrompt = it },
@@ -289,19 +336,12 @@ fun SettingsScreen(
                     PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
                 }
             }
-            if (aiBackend == SettingsManager.BACKEND_GROK) {
-                Section("Grok (xAI)", summary = if (grokAPIKey.isBlank()) "Key missing" else "Key ✓", startOpen = true) {
-                    SecretField(grokAPIKey, { grokAPIKey = it }, "API key", "xai-...")
-                    PlainField(grokModel, { grokModel = it }, "Model", SettingsManager.DEFAULT_GROK_MODEL)
-                }
-            }
-            if (aiBackend == SettingsManager.BACKEND_HERMES) {
-                Section("Hermes", summary = hermesServerURL.ifBlank { "Not set" }, startOpen = true) {
-                    PlainField(hermesServerURL, { hermesServerURL = it }, "Server URL", "https://hermes.example.com", KeyboardType.Uri)
-                    SecretField(hermesAPIKey, { hermesAPIKey = it }, "API key (API_SERVER_KEY)", "Server key")
-                    if (hermesServerURL.trim().startsWith("http://")) {
-                        Hint("Plain http sends your key unencrypted, and it controls Hermes' tools. Use https or a private network like Tailscale.", error = true)
-                    }
+            if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
+                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
+                    Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
+                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...")
+                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5")
+                    Hint("Claude searches the web itself and can use every phone tool (timers, calendar, notes, memory, look and do, SOS).")
                 }
             }
             if (isChat) {
@@ -310,13 +350,23 @@ fun SettingsScreen(
                         save()
                         testResult = "Testing…"
                         scope.launch {
-                            val ep = CloudChat.endpointFor(aiBackend)
-                            testResult = if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                            testResult = if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
+                                if (claudeAPIKey.isBlank()) "Add your Anthropic API key first."
+                                else runCatching {
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeText.complete("Reply with exactly: OK", "Connection test", null)
+                                    }
+                                    "Connected to Claude ($claudeModel)."
+                                }.getOrElse { "Couldn't reach Claude: ${it.message}" }
+                            } else {
+                                val ep = CloudChat.endpointFor(aiBackend)
+                                if (ep == null) "Fill in the fields above first." else CloudChat.test(ep)
+                            }
                         }
                     }) { Text("Test connection") }
                     testResult?.let { Hint(it) }
                 }
-                if (aiBackend != SettingsManager.BACKEND_HERMES) {
+                if (aiBackend == SettingsManager.BACKEND_OPENAI) { // Claude uses its own web search
                     Section("Web search", summary = if (tavilyAPIKey.isBlank()) "DuckDuckGo" else "Tavily ✓") {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
                         SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
@@ -336,15 +386,73 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().height(120.dp),
                         textStyle = MaterialTheme.typography.bodySmall,
                     )
-                    Hint("Uses your phone's speech recognition and text-to-speech.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Hint("Uses your phone's speech recognition and text-to-speech.")
+                    }
+                    OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
                 }
             }
 
+            }
+
+            if (page == "access") {
+            // ---- Captions & cues ----
+            Section("Captions & cues", summary = listOfNotNull("Captions".takeIf { captions }, "tones".takeIf { earcons }, "vibration".takeIf { haptics }).joinToString(" · ").ifEmpty { "All off" }) {
+                SwitchRow("Live captions", "Show what you and the assistant say over the camera view.", captions) { captions = it; SettingsManager.captionsEnabled = it }
+                SwitchRow("Tones", "A short sound when the assistant starts, stops, or hears the wake word (heard in the glasses).", earcons) { earcons = it; SettingsManager.earconsEnabled = it }
+                SwitchRow("Vibration", "The phone vibrates at the same moments.", haptics) { haptics = it; SettingsManager.hapticsEnabled = it }
+            }
+
+            // ---- Appearance ----
+            val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
+            val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
+            Section("Appearance", summary = when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" } + if (dynamicColor) " · wallpaper colours" else "") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
+                        androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
+                    }
+                }
+                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of OpenVision teal.", dynamicColor) { ThemeState.setDynamic(it) }
+                Hint("The camera home screen always stays dark so the video stands out.")
+            }
+
+            // ---- Assistive mode (low vision) ----
+            Section("Assistive mode", summary = if (!assistiveMode) "Off" else if (glanceSeconds > 0) "On · glance every ${glanceSeconds}s" else "On") {
+                SwitchRow("Assistive mode (blind / low vision)", "Hazards first, clock-position directions, exact text reading. Applies from the next conversation.", assistiveMode) {
+                    assistiveMode = it; SettingsManager.assistiveMode = it
+                }
+                if (assistiveMode) {
+                    Hint("Automatic glance checks (Gemini Live): every few seconds the assistant looks and mentions anything new that matters, or says \"Clear\". Uses more data.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0 to "Off", 15 to "15 s", 30 to "30 s", 60 to "60 s").forEach { (sec, label) ->
+                            androidx.compose.material3.FilterChip(selected = glanceSeconds == sec, onClick = {
+                                glanceSeconds = sec; SettingsManager.assistiveGlanceSeconds = sec
+                            }, label = { Text(label) })
+                        }
+                    }
+                }
+            }
+
+            }
+
+            if (page == "privacy") {
             // ---- Emergency contact (SOS) ----
-            Section("Emergency contact", summary = if (sosNumber.isBlank()) "Not set" else sosName.ifBlank { sosNumber }) {
+            val sosCheck = if (sosNumber.isBlank()) null else com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber, allowLandline = true)
+            Section("Emergency contact", summary = when {
+                sosNumber.isBlank() -> "Not set"
+                sosCheck is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid && sosCheck.isMobile -> sosName.ifBlank { sosCheck.national }
+                else -> "Check the number"
+            }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
                 PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
-                PlainField(sosNumber, { sosNumber = it }, "Phone number", "+27 82 123 4567", KeyboardType.Phone)
+                PlainField(sosNumber, { sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(it) }, "Cellphone number", "082 123 4567", KeyboardType.Phone)
+                when (sosCheck) {
+                    null -> {}
+                    is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Invalid -> Hint(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.errorMessage(sosCheck.reason), error = true)
+                    is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid ->
+                        if (sosCheck.isMobile) Hint("✓ ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
+                        else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
                     OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
@@ -352,6 +460,9 @@ fun SettingsScreen(
                 sosPermissionResult?.let { Hint(it) }
             }
 
+            }
+
+            if (page == "tools") {
             // ---- Read notifications aloud ----
             Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
@@ -385,6 +496,36 @@ fun SettingsScreen(
                 toolPermissionResult?.let { Hint(it) }
             }
 
+            // ---- Location reminders ----
+            Section("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
+                val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+                @Suppress("UNUSED_EXPRESSION") locationTick
+                Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
+                Hint("Where your location data goes: each reminder (text, place name, coordinates) is saved only on this phone, in OpenVision's private storage, and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history and uploads nothing. Looking up a place name sends just that name to the phone's map service (usually Google).")
+                when {
+                    !ln.hasForegroundLocation(context) -> OutlinedButton(onClick = {
+                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }) { Text("Allow precise location") }
+                    !ln.hasBackgroundLocation(context) -> {
+                        Hint("Reminders only fire while OpenVision is open. Choose \"Allow all the time\" so they work in your pocket too.")
+                        OutlinedButton(onClick = { backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text("Allow all the time") }
+                    }
+                    else -> Hint("Location: allowed all the time ✓")
+                }
+                nudges.forEach { n ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(n.message, style = MaterialTheme.typography.bodyLarge)
+                            Text("${n.place} · ${n.radiusM.toInt()} m${if (n.repeat) " · every time" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        androidx.compose.material3.TextButton(onClick = { ln.remove(context, n.id) }) { Text("Delete") }
+                    }
+                }
+            }
+
+            }
+
+            if (page == "privacy") {
             // ---- Known faces ----
             Section("Known faces", summary = "${knownFaces.size} known") {
                 Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
@@ -405,8 +546,32 @@ fun SettingsScreen(
                 SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
                     videoStreamingEnabled = it
                 }
+                var dataSaver by remember { mutableStateOf(SettingsManager.dataSaver) }
+                SwitchRow("Data saver", "Gemini Live gets one smaller frame every 3 seconds instead of one a second: roughly 85% less video data. Good on mobile data.", dataSaver) {
+                    dataSaver = it; SettingsManager.dataSaver = it
+                }
+                Hint("Say \"stop looking\" any time to pause the camera completely (nothing is sent, even to on-phone features), and \"you can look again\" to resume.")
+                val share by com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.state.collectAsStateWithLifecycle()
+                SwitchRow("Share view to a browser / OBS", "Same Wi-Fi only. Open the link in a browser, or add it in OBS as a Media Source (untick Local File) or Browser source.", share.running) {
+                    if (it) com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.start(context)
+                    else com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.stop()
+                }
+                share.error?.let { Hint(it, error = true) }
+                share.url?.let { url ->
+                    Text(url, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = {
+                            context.getSystemService(android.content.ClipboardManager::class.java)
+                                .setPrimaryClip(android.content.ClipData.newPlainText("OpenVision stream", url))
+                        }) { Text("Copy link") }
+                        Hint("${share.viewers} watching · shows frames only while the camera is running")
+                    }
+                }
             }
 
+            }
+
+            if (page == null) {
             // ---- Developer ----
             if (BuildConfig.DEBUG) {
                 Section("Developer", summary = if (developerMode) "Debug tools on" else "") {
@@ -429,6 +594,8 @@ fun SettingsScreen(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
 
+            }
+
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -447,6 +614,14 @@ fun SettingsScreen(
         )
     }
 }
+
+/** Category pages of Settings: id to title. */
+private val SETTINGS_PAGES = listOf(
+    "ai" to "AI & voice",
+    "access" to "Accessibility & display",
+    "tools" to "Phone tools & alerts",
+    "privacy" to "Safety & privacy",
+)
 
 @Composable
 private fun Section(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {

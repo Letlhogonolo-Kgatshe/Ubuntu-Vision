@@ -30,9 +30,14 @@ OpenClaw bridge, settings screen. Later VisionClaw work informed `FEATURE_ROADMA
 
 ## Models and libraries
 
+- **NLLB-200** (Meta AI, distilled 600M; ONNX export by Xenova) · CC-BY-NC 4.0 · offline translation between nine SA languages
+- **OPUS-MT** (Helsinki-NLP / Tatoeba Challenge; ONNX exports by Xenova, and `opus-mt-ve-en` converted in
+  `sa-translate`) · CC-BY 4.0
+- **ONNX Runtime** (Microsoft) for running the translation models
+- **Anthropic Java SDK** for Claude
 - **MobileNetV3 image embedder** (`app/src/main/assets/mobilenet_v3_small.tflite`) from Google MediaPipe
 - **ML Kit Face Detection** and **MediaPipe Tasks** (Google)
-- OkHttp, Gson, Jetpack Compose, CameraX
+- OkHttp, Gson, Jetpack Compose, CameraX, JUnit
 
 ## Ideas (no code used)
 

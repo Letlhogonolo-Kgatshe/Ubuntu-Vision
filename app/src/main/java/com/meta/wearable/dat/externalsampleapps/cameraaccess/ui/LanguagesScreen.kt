@@ -2,6 +2,7 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,11 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPack
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPacks
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+import za.openvision.satranslate.SaLanguage
+import za.openvision.satranslate.SaLanguages
+import za.openvision.satranslate.TranslationPack
+import za.openvision.satranslate.TranslationPacks
+import za.openvision.satranslate.Translator
 import kotlinx.coroutines.launch
 
 /** South Africa's 12 official languages: offline packs, availability, and a translation box. */
@@ -94,18 +95,6 @@ fun LanguagesScreen(onBack: () -> Unit) {
             Button(onClick = { Interpreter.open(context, them = to, you = from) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Live interpreter: ${from.name} ⇄ ${to.name}")
             }
-            if (!Interpreter.hasQfrency(context)) {
-                OutlinedButton(onClick = {
-                    runCatching {
-                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Get South African voices (Qfrency TTS)") }
-                Text(
-                    "Your phone only speaks English. Qfrency adds voices for all 11 official languages (bought per voice in its app); OpenVision uses them automatically.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             OutlinedTextField(
                 value = input, onValueChange = { input = it },
                 label = { Text("Text in ${from.name}") },
@@ -132,50 +121,63 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 }
             }
 
-            // ---- Coverage ----
-            Text("Official languages", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SaLanguages.all.forEach { lang ->
-                val (label, color) = coverage(lang, status)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(lang.name, style = MaterialTheme.typography.bodyLarge)
-                        if (lang.nativeName != lang.name) Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = color)
+            // ---- Offline models ----
+            val nllbOn = TranslationPacks.all.any { "*" in it.directions && status[it.id]?.installed == true }
+            val offlineCount = SaLanguages.all.count { coverage(it, status).second == OfflineGreen }
+            val usedMb = TranslationPacks.all.filter { status[it.id]?.installed == true }.sumOf { TranslationPacks.diskBytes(it) } / 1_000_000
+            Text("Offline models", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                "Offline now: $offlineCount of ${SaLanguages.all.count { !it.isSignLanguage }} languages" + if (usedMb > 0) " · $usedMb MB on this phone" else "",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            val main = TranslationPacks.all.filter { "*" in it.directions }
+            val extra = TranslationPacks.all.filterNot { "*" in it.directions }
+            main.forEachIndexed { n, pack ->
+                PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if (n == 0) "Recommended" else null,
+                    onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
+            }
+            Fold("More packs", "${extra.count { status[it.id]?.installed == true }} of ${extra.size} installed") {
+                Text(
+                    "Small single-direction models: use them instead of NLLB to save space, or for Tshivenda.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                extra.forEach { pack ->
+                    val covered = nllbOn && pack.directions.all { d -> d.split(">").all { c -> SaLanguages.byCode(c).nllb != null } }
+                    PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if (covered) "Not needed: NLLB covers this" else null,
+                        onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
                 }
             }
 
-            // ---- Packs ----
-            Text("Offline models", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "Downloaded once over Wi-Fi, then translation works without internet. NLLB covers 9 languages; the small OPUS-MT packs are a lighter option for single directions and can be chained through English. Tshivenda and isiNdebele use your online AI for now.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TranslationPacks.all.forEach { pack ->
-                val s = status[pack.id] ?: TranslationPacks.Status(false)
-                Column(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(pack.title, fontWeight = FontWeight.SemiBold)
-                    Text(pack.description, style = MaterialTheme.typography.bodySmall)
-                    Text("~${pack.approxMb} MB · ${pack.license}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    when {
-                        s.downloading -> {
-                            LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("${(s.progress * 100).toInt()}%", Modifier.weight(1f))
-                                TextButton(onClick = { TranslationPacks.cancel(pack) }) { Text("Cancel") }
-                            }
+            // ---- Coverage ----
+            Fold("Language coverage", "$offlineCount offline") {
+                SaLanguages.all.forEach { lang ->
+                    val (label, color) = coverage(lang, status)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(lang.name, style = MaterialTheme.typography.bodyLarge)
+                            if (lang.nativeName != lang.name) Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        s.installed -> Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Installed", color = Color(0xFF16A34A), modifier = Modifier.weight(1f))
-                            TextButton(onClick = { confirmDelete = pack }) { Text("Delete") }
-                        }
-                        else -> {
-                            s.error?.let { Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                            OutlinedButton(onClick = { confirmDownload = pack }) { Text("Download") }
-                        }
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = color)
+                    }
+                }
+            }
+
+            // ---- Voices ----
+            if (!Interpreter.hasQfrency(context)) {
+                Fold("Voices", "English only on this phone") {
+                    Text(
+                        "Translations are spoken by whichever installed voice engine has the language, otherwise shown on screen. Free: sherpa-onnx (Afrikaans, Setswana). Paid: Qfrency (all languages).",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }) { Text("Free voices") }
+                        OutlinedButton(onClick = {
+                            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        }) { Text("Qfrency") }
                     }
                 }
             }
@@ -203,14 +205,16 @@ fun LanguagesScreen(onBack: () -> Unit) {
     }
 }
 
+private val OfflineGreen = Color(0xFF16A34A)
+
 private fun coverage(lang: SaLanguage, status: Map<String, TranslationPacks.Status>): Pair<String, Color> {
-    val nllb = status["nllb"]?.installed == true
+    val nllb = TranslationPacks.all.any { "*" in it.directions && status[it.id]?.installed == true }
     val opus = status.filterKeys { it.startsWith("opus-") && it.split('-').drop(1).contains(lang.code) }.values.any { it.installed }
     return when {
         lang.isSignLanguage -> "Not supported yet" to Color(0xFF9CA3AF)
-        lang.code == "en" -> "Offline (any pack)" to Color(0xFF16A34A)
-        lang.nllb != null && nllb -> "Offline · NLLB" to Color(0xFF16A34A)
-        opus -> "Offline · OPUS-MT" to Color(0xFF16A34A)
+        lang.code == "en" && (nllb || opus) -> "Offline" to OfflineGreen
+        lang.nllb != null && nllb -> "Offline · NLLB" to OfflineGreen
+        opus -> "Offline · OPUS-MT" to OfflineGreen
         lang.nllb != null -> "Offline after NLLB download" to Color(0xFFD97706)
         else -> "Online only" to Color(0xFF2563EB)
     }
@@ -226,5 +230,53 @@ private fun LanguagePicker(selected: SaLanguage, modifier: Modifier = Modifier, 
                 DropdownMenuItem(text = { Text(l.name) }, onClick = { onPick(l); open = false })
             }
         }
+    }
+}
+
+/** One translation pack: name, short description, size, and its action on the right. */
+@Composable
+private fun PackRow(pack: TranslationPack, s: TranslationPacks.Status, tag: String?, onDownload: () -> Unit, onDelete: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(pack.title, fontWeight = FontWeight.SemiBold)
+                tag?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
+            }
+            when {
+                s.downloading -> TextButton(onClick = { TranslationPacks.cancel(pack) }) { Text("Cancel") }
+                s.installed -> TextButton(onClick = onDelete) { Text("Delete") }
+                pack.downloadable -> OutlinedButton(onClick = onDownload) { Text("Download") }
+            }
+        }
+        Text(pack.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val size = if (s.installed) "${TranslationPacks.diskBytes(pack) / 1_000_000} MB used" else "~${pack.approxMb} MB"
+        Text(
+            listOfNotNull(if (s.installed) "Installed" else null, size, pack.license,
+                if (!s.installed && !pack.downloadable) "installed from a computer" else null).joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (s.installed) OfflineGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (s.downloading) LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+        s.error?.let { Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** A tap-to-open group with a one-line summary. */
+@Composable
+private fun Fold(title: String, summary: String, content: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(if (open) "▾ " else "▸ ", color = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            Text(summary, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (open) content()
     }
 }

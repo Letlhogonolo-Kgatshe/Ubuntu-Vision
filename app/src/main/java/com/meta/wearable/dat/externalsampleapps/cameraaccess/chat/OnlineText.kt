@@ -16,8 +16,8 @@ import org.json.JSONObject
 
 /**
  * One-off text generation with the user's online AI (meeting summaries, online translation):
- * OpenAI or Grok when selected, otherwise Gemini, falling back to whichever key is set.
- * Hermes and OpenClaw are agents, so they aren't used for this.
+ * OpenAI or Claude when selected, otherwise Gemini, falling back to whichever key is set.
+ * OpenClaw is an agent, so it isn't used for this.
  */
 object OnlineText {
     // 45 s per attempt: long enough for a meeting summary, short enough that a stuck request is retried.
@@ -26,16 +26,16 @@ object OnlineText {
     val isAvailable: Boolean
         get() = SettingsManager.geminiAPIKey.isNotBlank() ||
             CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI) != null ||
-            CloudChat.endpointFor(SettingsManager.BACKEND_GROK) != null
+            SettingsManager.claudeAPIKey.isNotBlank()
 
     /** Returns the reply and the name of the model family that wrote it. */
     /** [image]: an optional photo (the camera frame) sent with the prompt. */
     suspend fun complete(system: String, prompt: String, json: Boolean = false, image: Bitmap? = null): Pair<String, String> = withContext(Dispatchers.IO) {
         val imageB64 = image?.let { jpegBase64(it) }
         val order = when (SettingsManager.aiBackend) {
-            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "grok")
-            SettingsManager.BACKEND_GROK -> listOf("grok", "gemini", "openai")
-            else -> listOf("gemini", "openai", "grok")
+            SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "claude")
+            SettingsManager.BACKEND_CLAUDE -> listOf("claude", "gemini", "openai")
+            else -> listOf("gemini", "openai", "claude")
         }
         var lastError: Exception? = null
         for (which in order) {
@@ -43,13 +43,13 @@ object OnlineText {
                 when (which) {
                     "gemini" -> if (SettingsManager.geminiAPIKey.isNotBlank()) return@withContext gemini(system, prompt, json, imageB64) to "Gemini"
                     "openai" -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "OpenAI" }
-                    "grok" -> CloudChat.endpointFor(SettingsManager.BACKEND_GROK)?.let { return@withContext CloudChat.completeText(it, system, prompt, imageB64) to "Grok" }
+                    "claude" -> if (SettingsManager.claudeAPIKey.isNotBlank()) return@withContext ClaudeText.complete(system, prompt, imageB64) to "Claude"
                 }
             } catch (e: Exception) {
                 lastError = e
             }
         }
-        throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Grok key in Settings.")
+        throw lastError ?: IllegalStateException("No online AI key is set. Add a Gemini, OpenAI or Claude key in Settings.")
     }
 
     /** Gemini text model. Google retires models; on "no longer available" we switch to the one it names. */
@@ -104,12 +104,12 @@ object OnlineText {
 
 /** Camera frame → base64 JPEG, at most 1280 px on the long side (enough to read a card or poster). */
 internal fun jpegBase64(bitmap: Bitmap): String {
-    val max = 1280f
+    val max = 1024f // ~1k image tokens instead of ~1.6k: faster upload and reply, still sharp enough to read text
     val scaled = if (bitmap.width > max || bitmap.height > max) {
         val s = max / maxOf(bitmap.width, bitmap.height)
         Bitmap.createScaledBitmap(bitmap, (bitmap.width * s).toInt(), (bitmap.height * s).toInt(), true)
     } else bitmap
     val out = ByteArrayOutputStream()
-    scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
+    scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
     return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
 }

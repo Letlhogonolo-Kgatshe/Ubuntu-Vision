@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="start_assistant"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_eye"
+        android:shortcutShortLabel="@string/shortcut_ask_short"
+        android:shortcutLongLabel="@string/shortcut_ask_long">
+        <intent
+            android:action="com.openvision.action.START_ASSISTANT"
+            android:targetPackage="com.openvision.android"
+            android:targetClass="com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity" />
+    </shortcut>
+</shortcuts>

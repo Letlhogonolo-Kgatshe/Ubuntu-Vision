@@ -32,10 +32,10 @@ fun SwitchButton(
       colors =
           ButtonDefaults.buttonColors(
               containerColor =
-                  if (isDestructive) AppColor.DestructiveBackground else AppColor.DeepBlue,
+                  if (isDestructive) AppColor.DestructiveBackground else androidx.compose.material3.MaterialTheme.colorScheme.primary,
               disabledContainerColor = Color.Gray,
               disabledContentColor = Color.DarkGray,
-              contentColor = if (isDestructive) AppColor.DestructiveForeground else Color.White,
+              contentColor = if (isDestructive) AppColor.DestructiveForeground else androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
           ),
       enabled = enabled,
   ) {

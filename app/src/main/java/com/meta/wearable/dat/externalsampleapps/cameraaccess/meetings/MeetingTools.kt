@@ -43,7 +43,7 @@ object MeetingsTool : NativeTool {
     }
 }
 
-/** Lets Gemini Live / OpenAI / Grok start meeting notes when the user asks in their own words. */
+/** Lets Gemini Live / OpenAI / Claude start meeting notes when the user asks in their own words. */
 object StartMeetingTool : NativeTool {
     override val name = "start_meeting_notes"
     override val description = "Start recording and transcribing a meeting or conversation so it can be summarised later (decisions and action items). Use when the user says things like 'take notes for this meeting' or 'record this meeting'. The conversation with you pauses while notes are taken; the user says 'stop taking notes' to finish."

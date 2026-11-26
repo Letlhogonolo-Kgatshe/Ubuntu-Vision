@@ -21,7 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Voice loop for the turn-based cloud backends (OpenAI, Grok, Hermes), like OpenVision's
+ * Voice loop for the turn-based cloud backends (OpenAI, Claude), like OpenVision's
  * VoiceAgent: listen with Android speech recognition → send the text (plus the current camera
  * frame when the user asks about what they see) → speak the reply with text-to-speech → listen again.
  *
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 class ChatVoiceSession(
     context: Context,
     private val scope: CoroutineScope,
-    private val endpoint: ChatEndpoint,
+    private val backend: ChatBackend,
     private val latestFrame: () -> Bitmap?,
 ) {
     /** WAITING_WAKE = listening, but only acting on speech that starts with the wake word. */
@@ -82,6 +82,8 @@ class ChatVoiceSession(
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
                     override fun onDone(utteranceId: String?) {
+                        // Streamed sentences ("chunk-…") are followed by more; only the final "reply-…" hands back the mic.
+                        if (utteranceId?.startsWith("chunk-") == true) return
                         main.post {
                             // Conversation mode: follow-ups for a while without the wake word.
                             followUpUntil = System.currentTimeMillis() + FOLLOW_UP_MS
@@ -89,7 +91,7 @@ class ChatVoiceSession(
                         }
                     }
                     @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) { main.post { if (active) listen() } }
+                    override fun onError(utteranceId: String?) { if (utteranceId?.startsWith("chunk-") != true) main.post { if (active) listen() } }
                 })
                 listen()
             }
@@ -157,6 +159,7 @@ class ChatVoiceSession(
             if (heard.isEmpty()) { listen(); return }
 
             val stripped = afterWakeWord(heard)
+            if (stripped != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(appContext, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.HEARD)
             val text = when {
                 stripped != null -> stripped      // "Ok Vision, what's this?" → "what's this?"
                 inConversation -> heard           // follow-up, no wake word needed
@@ -208,23 +211,46 @@ class ChatVoiceSession(
     private fun handleTurn(text: String) {
         onPhase?.invoke(Phase.THINKING)
         val image = if (wantsVision(text)) latestFrame() else null
+        var streamed = false
         turnJob = scope.launch {
             try {
-                val reply = CloudChat.reply(endpoint, text, image) { status -> main.post { onToolStatus?.invoke(status) } }
+                val reply = backend.reply(
+                    text, image,
+                    onToolRunning = { status -> main.post { onToolStatus?.invoke(status) } },
+                    // Start talking at the first sentence instead of waiting for the whole answer.
+                    onSentence = { sentence -> main.post { if (active) { streamed = true; speakChunk(sentence) } } },
+                )
                 main.post {
                     if (!active) return@post
                     onReply?.invoke(reply)
-                    speak(reply)
+                    if (streamed) finishStream() else speak(reply)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 main.post {
-                    onError?.invoke(e.message ?: "${endpoint.label} failed")
+                    onError?.invoke(e.message ?: "${backend.label} failed")
                     if (active) listen()
                 }
             }
         }
+    }
+
+    private var chunkNo = 0
+
+    private fun speakChunk(sentence: String) {
+        val engine = tts ?: return
+        if (!ttsReady) return
+        recognizer?.cancel()
+        onPhase?.invoke(Phase.SPEAKING)
+        engine.speak(sentence, TextToSpeech.QUEUE_ADD, null, "chunk-${chunkNo++}")
+    }
+
+    /** After the last streamed sentence: a tiny silent "reply" utterance whose end hands the mic back. */
+    private fun finishStream() {
+        val engine = tts
+        if (engine == null || !ttsReady) { listen(); return }
+        engine.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, "reply-${System.currentTimeMillis()}")
     }
 
     private fun speak(text: String) {
