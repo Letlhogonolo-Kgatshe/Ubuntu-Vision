@@ -18,7 +18,9 @@ class InputChecksTest {
         assertNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, " $gemini\n"))
         assertNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, "")) // not set yet
         assertNotNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, gemini.dropLast(1)))
-        assertNotNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, "sk-" + "a".repeat(36)))
+        assertNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, "AQ." + "Ab8RN6".repeat(8) + "x2")) // newer format, 53 chars
+        assertNotNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, "AIza short"))
+        assertNotNull(InputChecks.apiKeyProblem(KeyKind.GEMINI, "AQ.has!bang" + "x".repeat(30)))
     }
 
     @Test fun otherProviders() {

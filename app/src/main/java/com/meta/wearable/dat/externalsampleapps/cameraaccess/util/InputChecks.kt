@@ -19,7 +19,8 @@ object InputChecks {
         TAVILY("Tavily", "tvly-", "tvly-…"),
     }
 
-    private val KEY_CHARS = Regex("^[A-Za-z0-9_\\-]+$")
+    // Dots too: Google's newer Gemini keys look like "AQ.Ab8…" (53 characters), not the classic "AIza…" (39).
+    private val KEY_CHARS = Regex("^[A-Za-z0-9._\\-]+$")
 
     /**
      * Format of an API key. Blank is fine (the key is optional or not set yet). [strictPrefix] = false skips the prefix
@@ -29,10 +30,11 @@ object InputChecks {
         val key = cleanKey(raw)
         if (key.isEmpty()) return null
         if (!KEY_CHARS.matches(key)) return "That doesn't look like an API key: it has characters keys don't use. Copy it again."
-        if (strictPrefix && !key.startsWith(kind.prefix)) {
+        // Gemini has more than one key format, so only the classic one is checked closely.
+        if (strictPrefix && kind != KeyKind.GEMINI && !key.startsWith(kind.prefix)) {
             return "${kind.provider} keys start with \"${kind.prefix}\" (${kind.example}). Check you copied the whole ${kind.provider} key."
         }
-        if (kind == KeyKind.GEMINI && key.length != 39) return "A Gemini key is 39 characters; this one has ${key.length}. Copy it again."
+        if (kind == KeyKind.GEMINI && key.startsWith("AIza") && key.length != 39) return "A Gemini key is 39 characters; this one has ${key.length}. Copy it again."
         if (key.length < 20) return "This key looks too short (${key.length} characters). Copy it again."
         if (key.length > 300) return "This key looks too long. Copy only the key."
         return null
