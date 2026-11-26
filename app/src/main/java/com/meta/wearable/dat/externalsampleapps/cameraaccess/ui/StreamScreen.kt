@@ -170,6 +170,19 @@ fun StreamScreen(
         Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             // Top overlays (below status bar)
             Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp)) {
+                // Privacy pause banner
+                val privacyPaused by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.collectAsStateWithLifecycle()
+                if (privacyPaused) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.Text("🔒 Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
+                            androidx.compose.material3.Text("Resume", color = Color.White)
+                        }
+                    }
+                }
                 // Gemini overlay
                 if (geminiUiState.isGeminiActive) {
                     GeminiOverlay(uiState = geminiUiState)

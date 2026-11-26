@@ -160,6 +160,11 @@ object SettingsManager {
         get() = prefs.getBoolean("hapticsEnabled", true)
         set(value) = prefs.edit().putBoolean("hapticsEnabled", value).apply()
 
+    /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
+    var dataSaver: Boolean
+        get() = prefs.getBoolean("dataSaver", false)
+        set(value) = prefs.edit().putBoolean("dataSaver", value).apply()
+
     /** Assistive mode for blind / low-vision users (spatial, hazard-first descriptions). */
     var assistiveMode: Boolean
         get() = prefs.getBoolean("assistiveMode", false)

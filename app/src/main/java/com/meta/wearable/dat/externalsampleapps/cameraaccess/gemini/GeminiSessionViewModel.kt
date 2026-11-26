@@ -373,7 +373,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         _uiState.value = GeminiUiState()
     }
 
+    private fun downscale(b: Bitmap, max: Int): Bitmap {
+        if (b.width <= max && b.height <= max) return b
+        val s = max.toFloat() / maxOf(b.width, b.height)
+        return Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
+    }
+
     fun sendVideoFrameIfThrottled(bitmap: Bitmap) {
+        // Privacy pause: nothing leaves the camera, not even to on-phone features.
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) { latestFrame = null; return }
         // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
         latestFrame = bitmap
         if (!SettingsManager.videoStreamingEnabled) return
@@ -382,9 +390,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
         val now = System.currentTimeMillis()
-        if (now - lastVideoFrameTime < GeminiConfig.VIDEO_FRAME_INTERVAL_MS) return
+        // Data saver: one smaller frame every 3 s instead of one a second (~85% less video data).
+        val saver = SettingsManager.dataSaver
+        if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
-        geminiService.sendVideoFrame(bitmap)
+        geminiService.sendVideoFrame(if (saver) downscale(bitmap, 512) else bitmap)
     }
 
     fun clearError() {

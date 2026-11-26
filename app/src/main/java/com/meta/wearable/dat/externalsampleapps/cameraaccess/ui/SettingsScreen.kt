@@ -492,6 +492,11 @@ fun SettingsScreen(
                 SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
                     videoStreamingEnabled = it
                 }
+                var dataSaver by remember { mutableStateOf(SettingsManager.dataSaver) }
+                SwitchRow("Data saver", "Gemini Live gets one smaller frame every 3 seconds instead of one a second: roughly 85% less video data. Good on mobile data.", dataSaver) {
+                    dataSaver = it; SettingsManager.dataSaver = it
+                }
+                Hint("Say \"stop looking\" any time to pause the camera completely (nothing is sent, even to on-phone features), and \"you can look again\" to resume.")
             }
 
             // ---- Developer ----
