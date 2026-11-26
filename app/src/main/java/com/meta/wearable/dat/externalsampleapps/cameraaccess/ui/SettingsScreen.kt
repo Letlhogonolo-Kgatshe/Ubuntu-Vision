@@ -497,6 +497,22 @@ fun SettingsScreen(
                     dataSaver = it; SettingsManager.dataSaver = it
                 }
                 Hint("Say \"stop looking\" any time to pause the camera completely (nothing is sent, even to on-phone features), and \"you can look again\" to resume.")
+                val share by com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.state.collectAsStateWithLifecycle()
+                SwitchRow("Share view to a browser / OBS", "Same Wi-Fi only. Open the link in a browser, or add it in OBS as a Media Source (untick Local File) or Browser source.", share.running) {
+                    if (it) com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.start(context)
+                    else com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.stop()
+                }
+                share.error?.let { Hint(it, error = true) }
+                share.url?.let { url ->
+                    Text(url, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = {
+                            context.getSystemService(android.content.ClipboardManager::class.java)
+                                .setPrimaryClip(android.content.ClipData.newPlainText("OpenVision stream", url))
+                        }) { Text("Copy link") }
+                        Hint("${share.viewers} watching · shows frames only while the camera is running")
+                    }
+                }
             }
 
             // ---- Developer ----

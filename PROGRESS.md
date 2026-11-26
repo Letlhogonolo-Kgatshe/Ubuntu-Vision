@@ -35,7 +35,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | 8 | Glasses/phone camera toggle | ⬜ | |
 | 9 | Quick Settings tile + shortcut | ✅ | "Ask OpenVision" tile (edit Quick Settings to add it) and long-press app-icon shortcut: open the camera and start the assistant |
 | 10 | Temple tap pause/resume (if the SDK exposes it) | ⬜ | |
-| 11 | Stream the camera to a browser / OBS | ⬜ | |
+| 11 | Stream the camera to a browser / OBS | ✅ | Settings > Camera > Share view: MJPEG on the same Wi-Fi, secret link, up to ~15 fps; respects privacy pause. Not tested with OBS yet |
 | 12 | Layout leftovers | ⬜ | |
 
 ## Branches
