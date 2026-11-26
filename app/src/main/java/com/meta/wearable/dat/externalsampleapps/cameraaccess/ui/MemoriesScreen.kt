@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
@@ -62,65 +64,87 @@ fun MemoriesScreen(onBack: () -> Unit) {
     var confirmWipe by remember { mutableStateOf(false) }
     BackHandler(onBack = onBack)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Memory") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
-            )
-        },
-        floatingActionButton = {
-            if (enabled) FloatingActionButton(onClick = { adding = true }) { Icon(Icons.Default.Add, contentDescription = "Add a memory") }
-        },
-    ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var filter by remember { mutableStateOf<Memory.Category?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        SubHeader("Memories", onBack = onBack) {
+            if (enabled) androidx.compose.material3.Button(onClick = { adding = true }, modifier = Modifier.padding(end = 4.dp)) {
+                Icon(Icons.Default.Add, contentDescription = null); Text(" Add")
+            }
+        }
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MemorySwitch("Remember things about me", "The assistant uses these facts in every conversation, with any AI backend. Stored only on this phone.", enabled) {
+                Text(
+                    "Things OpenVision remembers about you, so you don't have to repeat them. Stored on this phone only.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                ScreenCard {
+                    MemorySwitch("Remember things about me", "Used in every conversation, with any AI.", enabled) {
                         enabled = it; SettingsManager.memoryEnabled = it
                     }
-                    if (enabled) MemorySwitch("Learn from conversations", "After each conversation, your online AI picks out lasting facts (people, places, plans, preferences). Off = only what you ask it to remember.", autoLearn) {
+                    if (enabled) MemorySwitch("Learn from conversations", "After each conversation your online AI picks out lasting facts. Off = only what you ask it to remember.", autoLearn) {
                         autoLearn = it; SettingsManager.memoryAutoLearn = it
-                    }
-                    Text(
-                        "Say \"remember that…\" to save something, \"what do you remember about…\" to ask, or \"forget…\".",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    HorizontalDivider()
-                }
-            }
-            if (items.isEmpty()) item {
-                Text("Nothing remembered yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 24.dp))
-            }
-            Memory.Category.entries.forEach { cat ->
-                val group = items.filter { it.category == cat }
-                if (group.isNotEmpty()) {
-                    item { Text(cat.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp)) }
-                    items(group, key = { it.id }) { m ->
-                        Row(Modifier.fillMaxWidth().clickable { editing = m }, verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(m.text, style = MaterialTheme.typography.bodyLarge)
-                                val origin = if (m.learned) "Learned" else "You saved"
-                                val until = m.expiresAt?.let { " · until " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) } ?: ""
-                                Text(
-                                    "$origin · " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(m.updatedAt)) + until,
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(onClick = { Memory.delete(m.id) }) { Icon(Icons.Default.Delete, contentDescription = "Delete memory") }
-                        }
                     }
                 }
             }
             if (items.isNotEmpty()) item {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    androidx.compose.material3.FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All ${items.size}") })
+                    Memory.Category.entries.filter { c -> items.any { it.category == c } }.forEach { c ->
+                        androidx.compose.material3.FilterChip(selected = filter == c, onClick = { filter = c }, label = { Text(c.label) })
+                    }
+                }
+            }
+            if (items.isEmpty()) item {
+                ScreenCard {
+                    Text("Nothing remembered yet", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Say \"remember that my sister's name is Thandi\", or tap Add.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            val shown = items.filter { filter == null || it.category == filter }
+            if (shown.isNotEmpty()) item {
+                ScreenCard(padded = false) {
+                    shown.forEachIndexed { i, m ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClickLabel = "Edit") { editing = m }
+                                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(m.text, style = MaterialTheme.typography.bodyLarge)
+                                val origin = if (m.learned) "learned" else "saved by you"
+                                val until = m.expiresAt?.let { " · until " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) } ?: ""
+                                Text(
+                                    "${m.category.label} · $origin, " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(m.updatedAt)) + until,
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            IconButton(onClick = { Memory.delete(m.id) }) { Icon(Icons.Default.Delete, contentDescription = "Forget: ${m.text.take(40)}") }
+                        }
+                        if (i < shown.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.background)
+                    }
+                }
+            }
+            if (items.isNotEmpty()) item {
+                Text(
+                    "Tip: say \"forget that…\" to remove one by voice.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 OutlinedButton(
                     onClick = { confirmWipe = true },
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 ) { Text("Forget everything") }
             }
-            item { Spacer(Modifier.height(88.dp)) }
+            item { Spacer(Modifier.height(24.dp)) }
         }
     }
 

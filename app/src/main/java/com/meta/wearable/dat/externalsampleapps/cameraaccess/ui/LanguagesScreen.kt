@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.compose.BackHandler
@@ -73,29 +75,21 @@ fun LanguagesScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Languages") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
-            )
-        },
+        topBar = { TabHeader("Languages") },
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // ---- Try it ----
-            Text("Translate", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SectionLabel("Translate")
+            ScreenCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 LanguagePicker(from, Modifier.weight(1f)) { from = it; output = null }
                 IconButton(onClick = { val f = from; from = to; to = f; output = null }) {
                     Icon(Icons.Default.SwapHoriz, contentDescription = "Swap languages")
                 }
                 LanguagePicker(to, Modifier.weight(1f)) { to = it; output = null }
-            }
-            Text(Translator.routeLabel(from, to), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = { Interpreter.open(context, them = to, you = from) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Live interpreter: ${from.name} ⇄ ${to.name}")
             }
             OutlinedTextField(
                 value = input, onValueChange = { input = it.take(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.TRANSLATE_MAX_CHARS) },
@@ -118,9 +112,28 @@ fun LanguagesScreen(onBack: () -> Unit) {
                     }
                 },
             ) { Text(if (busy) "Translating…" else "Translate") }
+            Text(Translator.routeLabel(from, to), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             output?.let {
                 SelectionContainer {
-                    Text(it, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp))
+                    Text(it, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background, RoundedCornerShape(14.dp)).padding(12.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            }
+
+            // Live interpreter as a row, like the mockup.
+            ScreenCard(padded = false) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) { Interpreter.open(context, them = to, you = from) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Default.Translate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f)) {
+                        Text("Live interpreter", style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                        Text("${from.name} ⇄ ${to.name}, out loud", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -128,7 +141,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
             val nllbOn = TranslationPacks.all.any { "*" in it.directions && status[it.id]?.installed == true }
             val offlineCount = SaLanguages.all.count { coverage(it, status).second == OfflineGreen }
             val usedMb = TranslationPacks.all.filter { status[it.id]?.installed == true }.sumOf { TranslationPacks.diskBytes(it) } / 1_000_000
-            Text("Offline models", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SectionLabel("Offline models")
             val freeMb = context.filesDir.usableSpace / 1_000_000
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)).padding(16.dp),

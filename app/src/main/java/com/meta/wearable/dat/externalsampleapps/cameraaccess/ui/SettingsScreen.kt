@@ -258,14 +258,10 @@ fun SettingsScreen(
         aiBackend == SettingsManager.BACKEND_CLAUDE
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(SETTINGS_PAGES.firstOrNull { it.first == page }?.second ?: "Settings") },
-            navigationIcon = {
-                IconButton(onClick = { save(); if (page != null) page = null else onBack() }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-        )
+        // The menu is a tab (big title, no back arrow); its pages get a back button.
+        val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
+        if (pageTitle == null) TabHeader("Settings")
+        else SubHeader(pageTitle, onBack = { save(); page = null })
 
         Column(
             modifier = Modifier
@@ -276,23 +272,13 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
-            // ---- Places (labelled rows instead of unlabelled top-bar icons) ----
-            Column(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
-            ) {
-                // Languages and History are tabs now; these two have no tab of their own.
-                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
-            }
-
             // ---- Setting categories ----
             val backendName = when (aiBackend) {
                 SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
                 SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
             }
             Column(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
                 NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search") { page = "ai" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
@@ -301,6 +287,15 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+            }
+
+            // ---- Places with no tab of their own (Languages and History are tabs) ----
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+            ) {
+                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
             }
             }
 
@@ -506,7 +501,7 @@ fun SettingsScreen(
                 androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
             }
             Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))) {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
                 PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
                     toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
                 }
