@@ -100,9 +100,15 @@ fun LanguagesScreen(onBack: () -> Unit) {
                         context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
                             android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text("Get South African voices (Qfrency TTS)") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Get South African voices (Qfrency TTS, paid)") }
+                OutlinedButton(onClick = {
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Free voices: Afrikaans & Setswana (sherpa-onnx)") }
                 Text(
-                    "Your phone only speaks English. Qfrency adds voices for all 11 official languages (bought per voice in its app); OpenVision uses them automatically.",
+                    "Your phone only speaks English. Qfrency adds voices for all 11 official languages (bought per voice in its app). Free: sherpa-onnx's Afrikaans (af_ZA) and Setswana (tn_ZA) voice engines, or eSpeak NG (robotic). OpenVision uses whichever installed engine has the language.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

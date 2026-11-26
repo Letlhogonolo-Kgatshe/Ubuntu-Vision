@@ -94,10 +94,16 @@ object Interpreter {
      */
     private fun ensureTts(c: Context) {
         if (engines.isNotEmpty()) return
-        // Every installed speech engine that might have SA voices, best first: Qfrency (all 11
-        // official languages, voices bought in its app), Google, then the phone's default.
-        val wanted = listOf(QFRENCY, "com.google.android.tts")
-            .filter { pkg -> runCatching { c.packageManager.getPackageInfo(pkg, 0) }.isSuccess }
+        // Every installed speech engine, best first: Qfrency (all 11 official languages, paid), Google,
+        // then free ones the user may add (sherpa-onnx voices for Afrikaans/Setswana, eSpeak NG...),
+        // then the phone's default. Each language uses the first engine that has a voice for it.
+        val installed = runCatching {
+            c.packageManager.queryIntentServices(android.content.Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
+                .map { it.serviceInfo.packageName }
+        }.getOrDefault(emptyList())
+        val preferred = listOf(QFRENCY, "com.google.android.tts")
+        val wanted = (preferred.filter { pkg -> runCatching { c.packageManager.getPackageInfo(pkg, 0) }.isSuccess } +
+            installed.filterNot { it in preferred }).distinct()
         val names = if (wanted.isEmpty()) listOf<String?>(null) else wanted + listOf<String?>(null)
         names.forEach { pkg ->
             lateinit var engine: TextToSpeech
@@ -275,7 +281,7 @@ object Interpreter {
         if (pick == null) {
             // No voice for this language on the phone: the big text on screen is the output.
             val hint = if (hasQfrency(c)) "Buy/download the ${lang.name} voice in the Qfrency TTS app."
-                else "Install \"Qfrency TTS\" from the Play Store for South African voices."
+                else "No ${lang.name} voice installed. See Languages > voices for free and paid options."
             _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. $hint") }
             then(); return
         }

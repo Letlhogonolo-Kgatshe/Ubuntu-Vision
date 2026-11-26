@@ -15,6 +15,19 @@ Checked 26 Nov 2026.
 | **Meta MMS-TTS** (open model) | Xitsonga only (`facebook/mms-tts-tso`) | **Yes** (could run on ONNX like the translation models) | Free (CC-BY-NC) | The other SA languages aren't published on Hugging Face. |
 | **Gemini native audio** (already in the app) | Speaks whatever Gemini Live answers in | No | Your Gemini key | Quality in SA languages varies; works today in Gemini Live without extra setup. |
 
+## Free options (checked 26 Nov 2026)
+
+| Option | SA languages | Offline? | How to get it | Notes |
+|---|---|---|---|---|
+| **sherpa-onnx TTS engine** (open source, Apache 2.0) | **Afrikaans** (`af_ZA-google-nwu`), **Setswana** (`tn_ZA-google-nwu`) | Yes | APKs on <https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html> (pick the `arm64-v8a` build) | Neural voices trained on Google/NWU open SA data. Installs as a normal Android speech engine; one APK per language. Best free quality. |
+| **eSpeak NG** (open source) | Afrikaans (`af`), Setswana (`tn`) | Yes | Play Store / F-Droid (`com.reecedunn.espeak`) | Robotic but tiny. isiZulu and isiXhosa aren't in eSpeak NG's language list. |
+| **Meta MMS-TTS** | Xitsonga only (`facebook/mms-tts-tso`) | Yes, after conversion | Hugging Face | Free for personal use (CC-BY-NC). No other SA language exists (zul, xho, nso, sot, tsn, ssw, ven, nbl all checked: not published). Could be converted to a sherpa-onnx engine here. |
+| **Azure Speech free tier** | isiZulu, Afrikaans, English (SA) | No | Azure key | ~0.5 M characters/month free. |
+
+**No free voice exists** for isiXhosa, Sepedi, Sesotho, siSwati, Tshivenda or isiNdebele; those stay on-screen
+(or Qfrency, paid). Since 26 Nov the app uses **every** installed speech engine, so any of the free engines
+above work with no setup beyond installing them.
+
 ## Recommendation
 
 1. **First, try Qfrency's Android engine** (if it's still offered): if it installs as a system speech engine,
