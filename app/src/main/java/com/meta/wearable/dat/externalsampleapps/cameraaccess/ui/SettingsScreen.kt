@@ -106,6 +106,8 @@ fun SettingsScreen(
     var wakeWordEnabled by remember { mutableStateOf(SettingsManager.wakeWordEnabled) }
     var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
     var developerMode by remember { mutableStateOf(SettingsManager.developerMode) }
+    var assistiveMode by remember { mutableStateOf(SettingsManager.assistiveMode) }
+    var glanceSeconds by remember { mutableStateOf(SettingsManager.assistiveGlanceSeconds) }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -355,6 +357,23 @@ fun SettingsScreen(
                         Hint("Uses your phone's speech recognition and text-to-speech.")
                     }
                     OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
+                }
+            }
+
+            // ---- Assistive mode (low vision) ----
+            Section("Assistive mode", summary = if (!assistiveMode) "Off" else if (glanceSeconds > 0) "On · glance every ${glanceSeconds}s" else "On") {
+                SwitchRow("Assistive mode (blind / low vision)", "Hazards first, clock-position directions, exact text reading. Applies from the next conversation.", assistiveMode) {
+                    assistiveMode = it; SettingsManager.assistiveMode = it
+                }
+                if (assistiveMode) {
+                    Hint("Automatic glance checks (Gemini Live): every few seconds the assistant looks and mentions anything new that matters, or says \"Clear\". Uses more data.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(0 to "Off", 15 to "15 s", 30 to "30 s", 60 to "60 s").forEach { (sec, label) ->
+                            androidx.compose.material3.FilterChip(selected = glanceSeconds == sec, onClick = {
+                                glanceSeconds = sec; SettingsManager.assistiveGlanceSeconds = sec
+                            }, label = { Text(label) })
+                        }
+                    }
                 }
             }
 

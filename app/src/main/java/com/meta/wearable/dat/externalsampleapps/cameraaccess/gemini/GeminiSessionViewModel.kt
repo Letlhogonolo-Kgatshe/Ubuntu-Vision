@@ -64,6 +64,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private val eventClient = OpenClawEventClient()
     private var lastVideoFrameTime: Long = 0
     private var stateObservationJob: Job? = null
+    private var glanceJob: Job? = null
 
     // Turn-based cloud backends (OpenAI / Grok / Hermes)
     private var chatSession: ChatVoiceSession? = null
@@ -208,6 +209,17 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
                 toolCallRouter?.cancelToolCalls(cancellation.ids)
             }
 
+            // Assistive mode: periodic glance checks while connected and quiet.
+            val glance = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.glanceSeconds
+            if (glance > 0) glanceJob = viewModelScope.launch {
+                while (isActive) {
+                    delay(glance * 1000L)
+                    if (geminiService.connectionState.value == GeminiConnectionState.Ready && !geminiService.isModelSpeaking.value) {
+                        geminiService.sendTextMessage(com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.GLANCE_PROMPT)
+                    }
+                }
+            }
+
             // Observe service state
             stateObservationJob = viewModelScope.launch {
                 while (isActive) {
@@ -337,6 +349,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var sessionStartedAt = 0L
 
     fun stopSession() {
+        glanceJob?.cancel(); glanceJob = null
         chatSession?.stop()
         chatSession = null
         CloudChat.clearContext()

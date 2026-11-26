@@ -129,6 +129,7 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
         val now = SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.getDefault()).format(Date())
         return listOfNotNull(
             "The current date and time is $now.",
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock().ifBlank { null },
             Memory.promptBlock().ifBlank { null },
             SettingsManager.userPrompt.trim().ifBlank { null },
         ).joinToString("\n\n")

@@ -235,7 +235,8 @@ class GeminiLiveService {
                         val toolsNote = if (SettingsManager.useOpenClaw)
                             "Besides execute, you also have on-phone tools. Use them (not execute) for timers, Pomodoro, reminders, calendar, notes and the clipboard. "
                         else ""
-                        put("text", listOf(GeminiConfig.systemInstruction, toolsNote + NativeTools.PROMPT_GUIDE, Memory.promptBlock())
+                        put("text", listOf(GeminiConfig.systemInstruction, toolsNote + NativeTools.PROMPT_GUIDE,
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock(), Memory.promptBlock())
                             .filter { it.isNotBlank() }.joinToString("\n\n"))
                     }))
                 })

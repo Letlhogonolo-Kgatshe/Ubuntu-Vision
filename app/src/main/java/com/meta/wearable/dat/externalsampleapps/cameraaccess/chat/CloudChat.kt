@@ -204,6 +204,7 @@ object CloudChat {
             NativeTools.PROMPT_GUIDE,
             "The current date and time is $now.",
         )
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }
         Memory.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }
         SettingsManager.userPrompt.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
         return parts.joinToString("\n\n")

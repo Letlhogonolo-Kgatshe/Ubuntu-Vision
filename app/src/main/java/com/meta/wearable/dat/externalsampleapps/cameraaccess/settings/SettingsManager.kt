@@ -135,6 +135,16 @@ object SettingsManager {
         set(value) = prefs.edit().putString("wakeWord", value).apply()
 
     /** Extra instructions added to the OpenAI / Grok / Hermes prompt. */
+    /** Assistive mode for blind / low-vision users (spatial, hazard-first descriptions). */
+    var assistiveMode: Boolean
+        get() = prefs.getBoolean("assistiveMode", false)
+        set(value) = prefs.edit().putBoolean("assistiveMode", value).apply()
+
+    /** Automatic glance checks in Gemini Live, every N seconds (0 = off). */
+    var assistiveGlanceSeconds: Int
+        get() = prefs.getInt("assistiveGlanceSeconds", 0)
+        set(value) = prefs.edit().putInt("assistiveGlanceSeconds", value).apply()
+
     var userPrompt: String
         get() = prefs.getString("userPrompt", null) ?: ""
         set(value) = prefs.edit().putString("userPrompt", value).apply()
