@@ -101,7 +101,12 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val intent = Intent(ContactsContract.Intents.Insert.ACTION).apply {
             type = ContactsContract.RawContacts.CONTENT_TYPE
             putExtra(ContactsContract.Intents.Insert.NAME, name)
-            c.optString("phone").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.PHONE, it) }
+            // A South African number read off the card is saved as +27…; anything else is kept as printed.
+            c.optString("phone").trim().takeIf { it.isNotBlank() }?.let { raw ->
+                val check = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(raw, allowLandline = true)
+                val phone = (check as? com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid)?.e164 ?: raw
+                putExtra(ContactsContract.Intents.Insert.PHONE, phone)
+            }
             c.optString("email").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.EMAIL, it) }
             c.optString("company").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.COMPANY, it) }
             c.optString("job_title").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.JOB_TITLE, it) }
@@ -124,6 +129,9 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val title = ev.optString("title").trim().ifBlank { return@withContext "I can see an event but can't read its title or date. Hold it closer." }
         val allDay = ev.optBoolean("all_day", false)
         val start = parseTime(ev.optString("start")) ?: return@withContext "I can read \"$title\" but not its date and time."
+        // A poster for something already over (or a misread year) shouldn't land in the calendar silently.
+        if (start < System.currentTimeMillis() - 86_400_000L) return@withContext "\"$title\" looks like it's already happened. Tell me the date if I misread it."
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return@withContext "I read the date of \"$title\" as more than two years away. Tell me the date if I misread it." }
         val end = parseTime(ev.optString("end"))?.takeIf { it > start } ?: (start + if (allDay) 86_400_000L else 60 * 60_000L)
         val location = ev.optString("location").trim()
         val details = ev.optString("details").trim()

@@ -95,8 +95,9 @@ object FaceRecognition {
     // ---------------- actions ----------------
 
     suspend fun remember(name: String): String = withContext(Dispatchers.Default) {
-        val clean = name.trim().replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        val clean = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.cleanName(name).replaceFirstChar { it.titlecase(Locale.getDefault()) }
         if (clean.isEmpty()) return@withContext "What name should I save them under?"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.nameProblem(clean)?.let { return@withContext "$it Ask what name to save them under." }
         val frame = frameProvider?.invoke() ?: return@withContext "I can't see anything right now. Start the camera and try again."
         val faces = faceEmbeddings(frame)
         when {

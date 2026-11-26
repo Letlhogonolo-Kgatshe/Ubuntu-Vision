@@ -129,7 +129,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text("Edit memory") },
-            text = { OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth()) },
+            text = { OutlinedTextField(value = text, onValueChange = { text = it.take(500) }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { Memory.edit(m.id, text); editing = null }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { editing = null }) { Text("Cancel") } },
         )
@@ -144,7 +144,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
             title = { Text("Add a memory") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("e.g. My sister's name is Thandi") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = text, onValueChange = { text = it.take(500) }, label = { Text("e.g. My sister's name is Thandi") }, modifier = Modifier.fillMaxWidth())
                     Column {
                         OutlinedButton(onClick = { menu = true }) { Text(cat.label) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

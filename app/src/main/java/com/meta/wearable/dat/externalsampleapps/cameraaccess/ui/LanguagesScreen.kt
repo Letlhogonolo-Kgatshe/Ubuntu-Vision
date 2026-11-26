@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -97,9 +98,10 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 Text("Live interpreter: ${from.name} ⇄ ${to.name}")
             }
             OutlinedTextField(
-                value = input, onValueChange = { input = it },
+                value = input, onValueChange = { input = it.take(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.TRANSLATE_MAX_CHARS) },
                 label = { Text("Text in ${from.name}") },
-                modifier = Modifier.fillMaxWidth().height(110.dp),
+                supportingText = { Text("${input.length} / ${com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.TRANSLATE_MAX_CHARS}") },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
             )
             Button(
                 enabled = input.isNotBlank() && !busy,

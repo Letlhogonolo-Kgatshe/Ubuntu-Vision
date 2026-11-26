@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.filled.Check
@@ -177,28 +178,43 @@ fun SettingsScreen(
         }
     }
 
+    // What's wrong with each typed value (null = fine). Shown under the field; a value with a problem isn't saved.
+    val officialOpenAI = openAIBaseURL.isBlank() || openAIBaseURL.contains("api.openai.com")
+    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey)
+    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI)
+    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey)
+    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey)
+    val hostError = InputChecks.hostProblem(openClawHost)
+    val portError = InputChecks.portProblem(openClawPort)
+    val baseUrlError = InputChecks.baseUrlProblem(openAIBaseURL)
+    val openAIModelError = InputChecks.modelProblem(openAIModel)
+    val claudeModelError = InputChecks.modelProblem(claudeModel)
+    val wakeWordError = if (wakeWordEnabled) InputChecks.wakeWordProblem(wakeWord) else null
+    val sosNameError = if (sosName.isBlank()) null else InputChecks.nameProblem(sosName)
+
     fun save() {
         SettingsManager.aiBackend = aiBackend
         SettingsManager.geminiVoice = geminiVoice
-        SettingsManager.openAIAPIKey = openAIAPIKey.trim()
-        SettingsManager.openAIBaseURL = openAIBaseURL.trim()
-        SettingsManager.openAIModel = openAIModel.trim()
-        SettingsManager.claudeAPIKey = claudeAPIKey.trim()
-        SettingsManager.claudeModel = claudeModel.trim()
-        SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
+        // Keys are cleaned of pasted spaces / new lines; anything with a problem keeps the last good value.
+        if (openAIKeyError == null) SettingsManager.openAIAPIKey = InputChecks.cleanKey(openAIAPIKey)
+        if (baseUrlError == null) SettingsManager.openAIBaseURL = openAIBaseURL.trim()
+        if (openAIModelError == null) SettingsManager.openAIModel = openAIModel.trim()
+        if (claudeKeyError == null) SettingsManager.claudeAPIKey = InputChecks.cleanKey(claudeAPIKey)
+        if (claudeModelError == null) SettingsManager.claudeModel = claudeModel.trim()
+        if (tavilyKeyError == null) SettingsManager.tavilyAPIKey = InputChecks.cleanKey(tavilyAPIKey)
         SettingsManager.userPrompt = userPrompt.trim()
         SettingsManager.wakeWordEnabled = wakeWordEnabled
-        SettingsManager.wakeWord = wakeWord.trim()
-        SettingsManager.geminiAPIKey = geminiAPIKey.trim()
+        if (InputChecks.wakeWordProblem(wakeWord) == null) SettingsManager.wakeWord = InputChecks.cleanName(wakeWord)
+        if (geminiKeyError == null) SettingsManager.geminiAPIKey = InputChecks.cleanKey(geminiAPIKey)
         SettingsManager.geminiSystemPrompt = systemPrompt.trim()
-        SettingsManager.openClawHost = openClawHost.trim()
-        openClawPort.trim().toIntOrNull()?.let { SettingsManager.openClawPort = it }
+        if (hostError == null) SettingsManager.openClawHost = openClawHost.trim()
+        if (portError == null) SettingsManager.openClawPort = openClawPort.trim().toInt()
         SettingsManager.openClawHookToken = openClawHookToken.trim()
         SettingsManager.openClawGatewayToken = openClawGatewayToken.trim()
         SettingsManager.videoStreamingEnabled = videoStreamingEnabled
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
         SettingsManager.developerMode = developerMode
-        SettingsManager.emergencyContactName = sosName.trim()
+        if (sosNameError == null) SettingsManager.emergencyContactName = InputChecks.cleanName(sosName)
         // Only a real SA cellphone number is saved (as +27…); an invalid entry keeps the last good one.
         when (val c = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber)) {
             is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid -> SettingsManager.emergencyContactNumber = c.e164
@@ -307,7 +323,7 @@ fun SettingsScreen(
             // ---- Backend-specific setup ----
             if (!isChat) {
                 Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
-                    SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
+                    SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey", error = geminiKeyError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box {
                             OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
@@ -319,7 +335,7 @@ fun SettingsScreen(
                         }
                         OutlinedButton(enabled = !voiceTesting, onClick = {
                             voiceTesting = true; voiceTestResult = null
-                            val key = geminiAPIKey.trim()
+                            val key = InputChecks.cleanKey(geminiAPIKey)
                             scope.launch {
                                 SettingsManager.geminiAPIKey = key
                                 voiceTestResult = VoicePreview.gemini(geminiVoice)
@@ -339,8 +355,8 @@ fun SettingsScreen(
             }
             if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
                 Section("OpenClaw gateway", summary = openClawHost.ifBlank { "Not set" }, startOpen = true) {
-                    PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri)
-                    PlainField(openClawPort, { openClawPort = it }, "Port", "18789", KeyboardType.Number)
+                    PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri, error = hostError)
+                    PlainField(openClawPort, { openClawPort = it.filter(Char::isDigit).take(5) }, "Port", "18789", KeyboardType.Number, error = portError)
                     SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
                     SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token")
                     SwitchRow("Proactive notifications", "Updates from OpenClaw spoken through the glasses.", proactiveNotificationsEnabled) {
@@ -350,16 +366,16 @@ fun SettingsScreen(
             }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
                 Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key ✓ · $openAIModel", startOpen = true) {
-                    SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...")
-                    PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
-                    PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
+                    SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...", error = openAIKeyError)
+                    PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini", error = openAIModelError)
+                    PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri, error = baseUrlError)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
                 Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
                     Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
-                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...")
-                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5")
+                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...", error = claudeKeyError)
+                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5", error = claudeModelError)
                     Hint("Claude searches the web itself and can use every phone tool (timers, calendar, notes, memory, look and do, SOS).")
                 }
             }
@@ -388,7 +404,7 @@ fun SettingsScreen(
                 if (aiBackend == SettingsManager.BACKEND_OPENAI) { // Claude uses its own web search
                     SingleControl {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
-                        SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
+                        SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...", error = tavilyKeyError)
                     }
                 }
                 Section("Voice", summary = if (wakeWordEnabled) "Wake word: $wakeWord" else "Wake word off") {
@@ -397,7 +413,7 @@ fun SettingsScreen(
                         "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it; say \"stop\" or \"goodbye\" to end them.",
                         wakeWordEnabled,
                     ) { wakeWordEnabled = it }
-                    if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision")
+                    if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision", error = wakeWordError)
                     OutlinedTextField(
                         value = userPrompt,
                         onValueChange = { userPrompt = it },
@@ -466,7 +482,7 @@ fun SettingsScreen(
                 else -> "Check the number"
             }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
-                PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
+                PlainField(sosName, { sosName = it.take(40) }, "Name", "e.g. Mom", error = sosNameError)
                 PlainField(sosNumber, { sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(it) }, "Cellphone number", "082 123 4567", KeyboardType.Phone)
                 when (sosCheck) {
                     null -> {}
@@ -750,18 +766,21 @@ private fun PlainField(
     label: String,
     placeholder: String,
     keyboardType: KeyboardType = KeyboardType.Text,
+    error: String? = null,
 ) {
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
         label = { Text(label) }, placeholder = { Text(placeholder) },
         modifier = Modifier.fillMaxWidth(), singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
     )
 }
 
 /** API keys and tokens: hidden by default, with an eye button to show them. */
 @Composable
-private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String) {
+private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String, error: String? = null) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
@@ -769,6 +788,8 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
         modifier = Modifier.fillMaxWidth(), singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
         trailingIcon = {
             IconButton(onClick = { visible = !visible }) {
                 Icon(

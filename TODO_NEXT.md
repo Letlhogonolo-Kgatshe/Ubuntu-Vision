@@ -55,6 +55,7 @@ AI frames ≤1024 px (512 data saver) at JPEG 70; page/card reading sends 1600 p
       to add): "✓ Allowed" (green) / "Not allowed" + Allow (amber) /
       "Blocked in Android settings" + Open settings; recheck on return to the screen. For phone tools, precise and
       all-the-time location, notification access, SMS for SOS
+- [ ] **SMS for SOS permission row**: add it to the Permissions card (same ✓ Allowed / Allow / Open settings states)
 
 ## Verification and validation
 
@@ -74,7 +75,7 @@ AI frames ≤1024 px (512 data saver) at JPEG 70; page/card reading sends 1600 p
   - clear inline error ("That isn't a South African number: it should be 10 digits starting with 0, e.g.
     082 123 4567"); disable Save / Allow SMS until valid; a contact picked from Contacts gets the same check
   - unit tests for valid / invalid examples
-- [ ] **All other inputs**:
+- [x] **All other inputs** (`util/InputChecks.kt`, unit-tested; errors show under each Settings field):
   - API keys: format check per provider before saving (Gemini `AIza…`, OpenAI `sk-…`, Anthropic `sk-ant-…`),
     trim spaces and new lines, then "Test connection"
   - OpenClaw host and port: a valid URL / host, port 1–65535
@@ -82,5 +83,5 @@ AI frames ≤1024 px (512 data saver) at JPEG 70; page/card reading sends 1600 p
   - Location reminder radius and timers: in range
   - Translation box: length limit, empty input disabled
   - Faces and memory names: not empty, trimmed
-- [ ] **Data from the AI** (tool arguments): validate numbers, dates and phone numbers the assistant passes to
+- [x] **Data from the AI** (tool arguments; reminders, calendar, Look and do contacts/events): validate numbers, dates and phone numbers the assistant passes to
       tools (SOS, reminders, calendar) before acting, and ask again when they're invalid

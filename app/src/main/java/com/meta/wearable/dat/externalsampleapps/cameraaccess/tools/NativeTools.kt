@@ -135,6 +135,10 @@ object NativeTools {
         }
     }
 
+    /** What's wrong with the time fields the AI passed (null = usable), so the assistant asks the user again. */
+    internal fun timeArgsProblem(args: JSONObject): String? =
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.timeArgsProblem(int(args, "hour"), int(args, "minute"), int(args, "day_offset"), int(args, "minutes_from_now"))
+
     /** hour/minute/day_offset → minutes_from_now → ISO 8601, like OpenVision's resolveDate. */
     internal fun resolveDate(args: JSONObject): Long? {
         val now = System.currentTimeMillis()
@@ -319,7 +323,9 @@ object ReminderTool : NativeTool {
     override suspend fun execute(args: JSONObject): String {
         val title = args.optString("title").trim()
         if (title.isEmpty()) return "What should I remind you about?"
+        NativeTools.timeArgsProblem(args)?.let { return it }
         val due = NativeTools.resolveDate(args)
+        due?.let { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(it) }?.let { return it }
         if (due == null) {
             NoteStore.save(NoteStore.Note(content = "Reminder: $title", tags = listOf("reminder")))
             return "Saved to your notes as a reminder: $title. Give me a time if you want an alert."
@@ -350,8 +356,11 @@ object CalendarTool : NativeTool {
             if (!NativeTools.granted(Manifest.permission.WRITE_CALENDAR)) return@withContext "I need calendar access. Open OpenVision Settings and tap Allow phone tools."
             val title = args.optString("title").trim()
             if (title.isEmpty()) return@withContext "What should I call the event?"
+            NativeTools.timeArgsProblem(args)?.let { return@withContext it }
             val start = NativeTools.resolveDate(args) ?: return@withContext "When should the event start?"
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return@withContext it }
             val (calId, calName) = writableCalendar(ctx) ?: return@withContext "I couldn't find a calendar I can add to. Check that a Google or Samsung calendar is set up on your phone."
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.durationMinutesProblem(NativeTools.int(args, "duration_minutes"))?.let { return@withContext it }
             val minutes = NativeTools.int(args, "duration_minutes") ?: 30
             val values = ContentValues().apply {
                 put(CalendarContract.Events.CALENDAR_ID, calId)

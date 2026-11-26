@@ -161,7 +161,7 @@ fun InterpreterScreen() {
             // Typed input (for languages the phone can't hear)
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
-                    value = typed, onValueChange = { typed = it },
+                    value = typed, onValueChange = { typed = it.take(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.INTERPRETER_MAX_CHARS) },
                     placeholder = { Text("Or type ${if (s.turn == Interpreter.Side.YOU) s.you.name else s.them.name}…") },
                     modifier = Modifier.weight(1f), singleLine = true,
                 )
