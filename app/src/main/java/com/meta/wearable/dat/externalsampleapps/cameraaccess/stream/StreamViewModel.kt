@@ -191,8 +191,17 @@ class StreamViewModel(
     _uiState.update { it.copy(isShareDialogVisible = false) }
   }
 
-  fun sharePhoto(bitmap: Bitmap) {
+  fun sharePhoto(original: Bitmap) {
     val context = getApplication<Application>()
+    viewModelScope.launch {
+      val bitmap = if (com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.blurFacesWhenSharing)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Privacy.blurFaces(original) }
+      else original
+      sharePhotoNow(context, bitmap)
+    }
+  }
+
+  private fun sharePhotoNow(context: Application, bitmap: Bitmap) {
     val imagesFolder = File(context.cacheDir, "images")
     try {
       imagesFolder.mkdirs()

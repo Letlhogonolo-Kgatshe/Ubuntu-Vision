@@ -84,6 +84,7 @@ object Sos {
             sms.sendMultipartTextMessage(contactNumber, null, sms.divideMessage(text), null, null)
             val who = contactName.ifBlank { contactNumber }
             _state.value = State(result = "SOS sent to $who.")
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Privacy.recordSosClip(c)
             Speaker.say("SOS sent to $who.")
         } catch (e: Exception) {
             Log.e(TAG, "SOS send failed", e)

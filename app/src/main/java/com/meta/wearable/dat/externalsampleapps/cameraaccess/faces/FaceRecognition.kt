@@ -115,6 +115,7 @@ object FaceRecognition {
         }
         save(list)
         val n = list.first { it.name.equals(clean, ignoreCase = true) }.samples.size
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Privacy.notice(appContext, "Face saved on this phone: $clean. Only add people who agreed; forget them in Settings.")
         if (n == 1) "Got it, I'll remember $clean." else "Got it, I've added another look at $clean ($n so far)."
     }
 

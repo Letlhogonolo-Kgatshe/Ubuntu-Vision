@@ -213,6 +213,7 @@ object CloudChat {
         )
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }
         Memory.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }
+        parts += com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.SaFirst.promptBlock()
         SettingsManager.userPrompt.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
         return parts.joinToString("\n\n")
     }

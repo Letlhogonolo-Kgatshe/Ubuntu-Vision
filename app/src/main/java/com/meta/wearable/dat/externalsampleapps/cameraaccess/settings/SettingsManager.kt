@@ -177,6 +177,11 @@ object SettingsManager {
         get() = prefs.getInt("calorieGoal", 2000)
         set(value) = prefs.edit().putInt("calorieGoal", value.coerceIn(800, 6000)).apply()
 
+    /** Pixelate faces in photos before sharing them (bystanders' privacy). On by default. */
+    var blurFacesWhenSharing: Boolean
+        get() = prefs.getBoolean("blurFacesWhenSharing", true)
+        set(value) = prefs.edit().putBoolean("blurFacesWhenSharing", value).apply()
+
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
         set(value) = prefs.edit().putBoolean("dataSaver", value).apply()

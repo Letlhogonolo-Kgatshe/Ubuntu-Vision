@@ -145,6 +145,7 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
             "The current date and time is $now.",
             com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock().ifBlank { null },
             Memory.promptBlock().ifBlank { null },
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.SaFirst.promptBlock(),
             SettingsManager.userPrompt.trim().ifBlank { null },
         ).joinToString("\n\n")
     }

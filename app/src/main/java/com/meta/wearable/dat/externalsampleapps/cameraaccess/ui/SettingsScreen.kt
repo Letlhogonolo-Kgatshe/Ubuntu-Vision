@@ -601,6 +601,10 @@ fun SettingsScreen(
                 SwitchRow("Data saver", "Gemini Live gets one smaller frame every 3 seconds instead of one a second: roughly 85% less video data. Good on mobile data.", dataSaver) {
                     dataSaver = it; SettingsManager.dataSaver = it
                 }
+                var blurFaces by remember { mutableStateOf(SettingsManager.blurFacesWhenSharing) }
+                SwitchRow("Blur faces when sharing photos", "People in the background can't be recognised. Done on this phone.", blurFaces) {
+                    blurFaces = it; SettingsManager.blurFacesWhenSharing = it
+                }
                 Hint("Say \"stop looking\" any time to pause the camera completely (nothing is sent, even to on-phone features), and \"you can look again\" to resume.")
                 val share by com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.state.collectAsStateWithLifecycle()
                 SwitchRow("Share view to a browser / OBS", "Same Wi-Fi only. Open the link in a browser, or add it in OBS as a Media Source (untick Local File) or Browser source.", share.running) {
