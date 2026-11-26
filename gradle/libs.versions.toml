@@ -47,6 +47,7 @@ mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", ve
 mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 anthropic-java = { group = "com.anthropic", name = "anthropic-java", version.ref = "anthropicJava" }
+atf = { group = "com.google.android.apps.common.testing.accessibility.framework", name = "accessibility-test-framework", version = "3.1.2" }
 junit = { group = "junit", name = "junit", version = "4.13.2" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version = "1.8.1" }
 

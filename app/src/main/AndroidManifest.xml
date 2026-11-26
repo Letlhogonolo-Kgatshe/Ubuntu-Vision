@@ -27,6 +27,8 @@
     <!-- SOS: text the emergency contact -->
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Works with the glasses alone, so a phone camera is optional -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Android 11+ package visibility: find the speech recogniser and text-to-speech engine -->
     <queries>

@@ -93,6 +93,7 @@ dependencies {
   androidTestImplementation(libs.androidx.ui.test.junit4)
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
+  androidTestImplementation(libs.atf)
 }
 
 /** Commit count of the current checkout (1 if git isn't available, e.g. a source zip). */
