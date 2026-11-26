@@ -18,7 +18,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
 | B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
 | C | Install Python, convert Tshivenda / isiNdebele models, add them | ⬜ | Answered: yes |
-| D | Online SA voices: recommendation + list of options | ✅ | docs/VOICES.md: waiting for your pick |
+| D | Online SA voices: recommendation + list of options | ✅ | Chose Qfrency: app now picks the engine that has each language; "Get SA voices" button. You install/buy voices |
 | E | Location nudges with background location (+ where location data is stored) | ⬜ | Answered: yes |
 | F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ✅ | docs/GLASSES_SDK_0.9.md; upgrade on hold |
 

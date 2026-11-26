@@ -94,6 +94,18 @@ fun LanguagesScreen(onBack: () -> Unit) {
             Button(onClick = { Interpreter.open(context, them = to, you = from) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Live interpreter: ${from.name} ⇄ ${to.name}")
             }
+            if (!Interpreter.hasQfrency(context)) {
+                OutlinedButton(onClick = {
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Get South African voices (Qfrency TTS)") }
+                Text(
+                    "Your phone only speaks English. Qfrency adds voices for all 11 official languages (bought per voice in its app); OpenVision uses them automatically.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             OutlinedTextField(
                 value = input, onValueChange = { input = it },
                 label = { Text("Text in ${from.name}") },

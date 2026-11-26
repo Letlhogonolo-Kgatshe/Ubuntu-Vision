@@ -93,22 +93,38 @@ object Interpreter {
      * while Google's offers more (and can download voices in Android Settings > Text-to-speech).
      */
     private fun ensureTts(c: Context) {
-        if (tts != null) return
-        val google = "com.google.android.tts"
-        val hasGoogle = runCatching { c.packageManager.getPackageInfo(google, 0) }.isSuccess
-        val listener = TextToSpeech.OnInitListener { status ->
-            main.post {
-                ttsReady = status == TextToSpeech.SUCCESS
-                if (ttsReady) {
-                    val voices = SaLanguages.all.filterNot { it.isSignLanguage }.map { l ->
-                        "${l.code}=${if (ttsLocale(l) != null) "yes" else "no"}"
+        if (engines.isNotEmpty()) return
+        // Every installed speech engine that might have SA voices, best first: Qfrency (all 11
+        // official languages, voices bought in its app), Google, then the phone's default.
+        val wanted = listOf(QFRENCY, "com.google.android.tts")
+            .filter { pkg -> runCatching { c.packageManager.getPackageInfo(pkg, 0) }.isSuccess }
+        val names = if (wanted.isEmpty()) listOf<String?>(null) else wanted + listOf<String?>(null)
+        names.forEach { pkg ->
+            lateinit var engine: TextToSpeech
+            val listener = TextToSpeech.OnInitListener { status ->
+                main.post {
+                    if (status == TextToSpeech.SUCCESS) {
+                        readyEngines += engine
+                        ttsReady = true
+                        val voices = SaLanguages.all.filterNot { it.isSignLanguage }.map { l ->
+                            "${l.code}=${if (voiceFor(engine, l) != null) "yes" else "no"}"
+                        }
+                        Log.d(TAG, "TTS engine ${pkg ?: "default"}: ${voices.joinToString(" ")}")
                     }
-                    Log.d(TAG, "TTS engine ${tts?.defaultEngine}: ${voices.joinToString(" ")}")
                 }
             }
+            engine = if (pkg != null) TextToSpeech(c, listener, pkg) else TextToSpeech(c, listener)
+            engines += engine
         }
-        tts = if (hasGoogle) TextToSpeech(c, listener, google) else TextToSpeech(c, listener)
+        tts = engines.first()
     }
+
+    const val QFRENCY = "com.qfrency.speech.tts"
+    private val engines = mutableListOf<TextToSpeech>()
+    private val readyEngines = mutableListOf<TextToSpeech>()
+
+    /** True if Qfrency (SA voices) is installed. */
+    fun hasQfrency(c: Context) = runCatching { c.packageManager.getPackageInfo(QFRENCY, 0) }.isSuccess
 
     fun close() = main.post { stop(); _state.update { it.copy(open = false) } }
 
@@ -136,14 +152,14 @@ object Interpreter {
     fun stop() = main.post {
         job?.cancel()
         recognizer?.cancel(); recognizer?.destroy(); recognizer = null
-        tts?.stop()
+        engines.forEach { it.stop() }
         clearSpeakerRoute()
         _state.update { it.copy(running = false, phase = Phase.IDLE, partial = "") }
     }
 
     /** Switch who is speaking now. */
     fun speakerIs(side: Side) = main.post {
-        tts?.stop()
+        engines.forEach { it.stop() }
         _state.update { it.copy(turn = side) }
         if (_state.value.running) listen(side)
     }
@@ -252,15 +268,18 @@ object Interpreter {
     }
 
     private fun speak(text: String, lang: SaLanguage, toSide: Side, then: () -> Unit) {
-        val engine = tts
         val c = ctx
-        if (engine == null || !ttsReady || c == null) { then(); return }
-        val locale = ttsLocale(lang)
-        if (locale == null) {
+        if (!ttsReady || c == null) { then(); return }
+        // First ready engine that has a voice for this language (Qfrency before Google before default).
+        val pick = engines.filter { it in readyEngines }.firstNotNullOfOrNull { e -> voiceFor(e, lang)?.let { e to it } }
+        if (pick == null) {
             // No voice for this language on the phone: the big text on screen is the output.
-            _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. (Install a voice in Android Settings > Text-to-speech.)") }
+            val hint = if (hasQfrency(c)) "Buy/download the ${lang.name} voice in the Qfrency TTS app."
+                else "Install \"Qfrency TTS\" from the Play Store for South African voices."
+            _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. $hint") }
             then(); return
         }
+        val (engine, locale) = pick
         recognizer?.cancel() // don't transcribe our own voice
         engine.language = locale
         if (toSide == Side.THEM) routeToLoudspeaker(c) else clearSpeakerRoute()
@@ -281,11 +300,12 @@ object Interpreter {
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
     }
 
-    /** A voice locale for [lang]: "zu-ZA" first, then plain "zu"; null if the engine has neither. */
-    private fun ttsLocale(lang: SaLanguage): Locale? {
-        val engine = tts ?: return null
-        return listOf(Locale.forLanguageTag(localeTag(lang)), Locale(lang.code))
-            .firstOrNull { engine.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+    /** A voice locale for [lang] in [engine]: "zu-ZA", then "zu", then the ISO-639-2 code ("zul"); null if none. */
+    private fun voiceFor(engine: TextToSpeech, lang: SaLanguage): Locale? {
+        val iso3 = mapOf("af" to "afr", "zu" to "zul", "xh" to "xho", "nso" to "nso", "st" to "sot", "tn" to "tsn",
+            "ss" to "ssw", "ts" to "tso", "ve" to "ven", "nr" to "nbl", "en" to "eng")[lang.code]
+        return listOfNotNull(Locale.forLanguageTag(localeTag(lang)), Locale(lang.code), iso3?.let { Locale(it, "ZA") }, iso3?.let { Locale(it) })
+            .firstOrNull { runCatching { engine.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }.getOrDefault(false) }
     }
 
     // "Them" hear the phone's loudspeaker even while glasses/headphones are connected.
