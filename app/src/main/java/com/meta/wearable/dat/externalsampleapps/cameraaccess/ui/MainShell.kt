@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -148,19 +150,27 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
                 .shadow(8.dp, RoundedCornerShape(32.dp))
                 .background(colors.surface, RoundedCornerShape(32.dp))
                 .border(1.dp, colors.outline.copy(alpha = 0.25f), RoundedCornerShape(32.dp))
+                .padding(4.dp)
                 .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Each tab takes an equal share of the pill, so the highlight always sits exactly on its tab
+            // (the fixed 68 dp boxes overflowed for "Languages" and drifted off-centre).
             MainTab.entries.forEach { t ->
                 val selected = t == tab
                 Column(
-                    Modifier.heightIn(min = 52.dp).width(68.dp)
-                        .background(if (selected) colors.primaryContainer else Color.Transparent, RoundedCornerShape(26.dp))
+                    Modifier.weight(1f).fillMaxHeight()
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(if (selected) colors.primaryContainer else Color.Transparent)
                         .selectable(selected = selected, role = Role.Tab, onClick = { onTab(t) }),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                    Text(t.label, fontSize = 11.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant)
+                    Text(
+                        t.label, fontSize = 11.sp, maxLines = 1, softWrap = false,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    )
                 }
             }
         }

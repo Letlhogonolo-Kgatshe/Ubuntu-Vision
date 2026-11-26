@@ -1,6 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +76,9 @@ fun TimerScreen(onBack: () -> Unit) {
     var speak by remember { mutableStateOf(SettingsManager.alertsSpeak) }
     var message by remember { mutableStateOf<String?>(null) }
     val top = running.firstOrNull()
+    // Finished timers from the last day, newest first, so old ones can be cleared away.
+    val finished = alerts.filter { it.kind != AlertStore.REMINDER && it.atMillis <= now }.sortedByDescending { it.atMillis }
+    var toConfirm by remember { mutableStateOf<AlertStore.Item?>(null) }
 
     Column(
         Modifier.fillMaxSize()
@@ -88,7 +92,7 @@ fun TimerScreen(onBack: () -> Unit) {
         val shown = if (top != null) {
             val left = ((top.atMillis - now) / 1000).coerceAtLeast(0)
             "%02d:%02d".format(left / 60, left % 60)
-        } else "%02d:00".format(minutes)
+        } else if (minutes >= 60) "%d:%02d:00".format(minutes / 60, minutes % 60) else "%02d:00".format(minutes)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.width(250.dp).background(Color(0xFF1A1F1D), RoundedCornerShape(28.dp)).padding(10.dp),
@@ -101,7 +105,7 @@ fun TimerScreen(onBack: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(shown, fontFamily = FontFamily.Monospace, fontSize = 64.sp, color = Color(0xFF1D2A22), letterSpacing = 2.sp)
+                    Text(shown, fontFamily = FontFamily.Monospace, fontSize = if (shown.length > 5) 46.sp else 64.sp, color = Color(0xFF1D2A22), letterSpacing = 2.sp)
                 }
             }
         }
@@ -109,12 +113,12 @@ fun TimerScreen(onBack: () -> Unit) {
         if (top != null) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(top.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = { AlertStore.cancel(context, top.id) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Cancel this timer") }
+                OutlinedButton(onClick = { toConfirm = top }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Cancel this timer") }
                 running.drop(1).forEach { t ->
                     val left = ((t.atMillis - now) / 1000).coerceAtLeast(0)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("${t.title} · %d:%02d".format(left / 60, left % 60), modifier = Modifier.weight(1f))
-                        androidx.compose.material3.TextButton(onClick = { AlertStore.cancel(context, t.id) }) { Text("Cancel") }
+                        androidx.compose.material3.TextButton(onClick = { toConfirm = t }) { Text("Cancel") }
                     }
                 }
                 Text("Or set another one below.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -124,11 +128,35 @@ fun TimerScreen(onBack: () -> Unit) {
         // Stepper
         Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalIconButton(onClick = { minutes = (minutes - 1).coerceAtLeast(1); label = null }, modifier = Modifier.size(52.dp)) { Text("−", fontSize = 26.sp) }
+            // Type any number of minutes (up to 24 hours) instead of tapping − / + many times.
+            var typed by remember(minutes) { mutableStateOf(minutes.toString()) }
             Box(
                 Modifier.weight(1f).height(52.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(26.dp)),
                 contentAlignment = Alignment.Center,
-            ) { Text("${minutes}m", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) }
-            FilledTonalIconButton(onClick = { minutes = (minutes + 1).coerceAtMost(180); label = null }, modifier = Modifier.size(52.dp)) { Text("+", fontSize = 26.sp) }
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = typed,
+                        onValueChange = { v ->
+                            typed = v.filter(Char::isDigit).take(4)
+                            typed.toIntOrNull()?.takeIf { it in 1..1440 }?.let { minutes = it; label = null }
+                        },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        ),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                        ),
+                        modifier = Modifier.width(72.dp).semantics { contentDescription = "Minutes, type a number from 1 to 1440" },
+                    )
+                    Text(" min", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            FilledTonalIconButton(onClick = { minutes = (minutes + 1).coerceAtMost(1440); label = null }, modifier = Modifier.size(52.dp)) { Text("+", fontSize = 26.sp) }
         }
 
         Button(
@@ -169,6 +197,43 @@ fun TimerScreen(onBack: () -> Unit) {
                 }
             }
         }
+        if (finished.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Recent timers", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            }
+            ScreenCard(Modifier.padding(horizontal = 16.dp), padded = false) {
+                finished.forEach { t ->
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                            Text(t.title, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                "Finished " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t.atMillis)) +
+                                    if (t.totalSeconds > 0) " · ${t.totalSeconds / 60} min" else "",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        androidx.compose.material3.IconButton(onClick = { toConfirm = t }) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Delete, contentDescription = "Delete ${t.title}")
+                        }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(110.dp))
+    }
+
+    toConfirm?.let { t ->
+        val stillRunning = t.atMillis > now
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { toConfirm = null },
+            title = { Text(if (stillRunning) "Cancel \u201c${t.title}\u201d?" else "Delete \u201c${t.title}\u201d?") },
+            text = { Text(if (stillRunning) "The timer stops and won't go off." else "It's removed from your recent timers and today's plan.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { AlertStore.cancel(context, t.id); toConfirm = null }) {
+                    Text(if (stillRunning) "Cancel timer" else "Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { toConfirm = null }) { Text("Keep") } },
+        )
     }
 }

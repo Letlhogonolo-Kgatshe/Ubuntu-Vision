@@ -78,3 +78,33 @@ object AlertStore {
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY, arr.toString())?.apply()
     }
 }
+
+/**
+ * Calendar events OpenVision added itself (by voice or Look and do). Only these can be deleted from Plan:
+ * events made in the phone's own calendar stay under the calendar app's control.
+ */
+object AppEvents {
+    private const val PREFS = "plan"
+    private const val KEY = "appEvents"
+
+    fun remember(context: Context, eventId: Long) {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        p.edit().putStringSet(KEY, (p.getStringSet(KEY, emptySet()) ?: emptySet()) + eventId.toString()).apply()
+    }
+
+    fun isOurs(context: Context, eventId: Long): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())?.contains(eventId.toString()) == true
+
+    /** Deletes one of our events from the calendar. Returns false if it couldn't (or isn't ours). */
+    fun delete(context: Context, eventId: Long): Boolean {
+        if (!isOurs(context, eventId)) return false
+        val rows = runCatching {
+            context.contentResolver.delete(
+                android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, eventId), null, null,
+            )
+        }.getOrDefault(0)
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        p.edit().putStringSet(KEY, (p.getStringSet(KEY, emptySet()) ?: emptySet()) - eventId.toString()).apply()
+        return rows > 0
+    }
+}

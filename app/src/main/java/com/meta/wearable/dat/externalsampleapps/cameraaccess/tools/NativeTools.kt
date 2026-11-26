@@ -401,8 +401,9 @@ object CalendarTool : NativeTool {
                 put(CalendarContract.Events.DTEND, start + minutes * 60_000L)
                 put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
             }
-            ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            val added = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
                 ?: return@withContext "The calendar didn't accept the event."
+            added.lastPathSegment?.toLongOrNull()?.let { AppEvents.remember(ctx, it) }
             return@withContext "Added \"$title\" ${NativeTools.friendly(start)} to $calName."
         }
 

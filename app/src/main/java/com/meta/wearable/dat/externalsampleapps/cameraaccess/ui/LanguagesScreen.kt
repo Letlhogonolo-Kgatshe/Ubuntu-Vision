@@ -239,15 +239,7 @@ private fun coverage(lang: SaLanguage, status: Map<String, TranslationPacks.Stat
 
 @Composable
 private fun LanguagePicker(selected: SaLanguage, modifier: Modifier = Modifier, onPick: (SaLanguage) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(selected.name, maxLines = 1) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            SaLanguages.all.filterNot { it.isSignLanguage }.forEach { l ->
-                DropdownMenuItem(text = { Text(l.name) }, onClick = { onPick(l); open = false })
-            }
-        }
-    }
+    LanguagePill(selected, modifier, onPick)
 }
 
 /** One translation pack: name, short description, size, and its action on the right. */

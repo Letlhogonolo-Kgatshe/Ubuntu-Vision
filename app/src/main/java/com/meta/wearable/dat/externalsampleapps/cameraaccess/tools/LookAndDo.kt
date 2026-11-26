@@ -143,7 +143,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
                 null, "${CalendarContract.Calendars.IS_PRIMARY} DESC",
             )?.use { if (it.moveToFirst()) it.getLong(0) else null }
             if (calId != null) {
-                ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, ContentValues().apply {
+                val added = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, ContentValues().apply {
                     put(CalendarContract.Events.CALENDAR_ID, calId)
                     put(CalendarContract.Events.TITLE, title)
                     put(CalendarContract.Events.DTSTART, start)
@@ -153,6 +153,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
                     if (location.isNotEmpty()) put(CalendarContract.Events.EVENT_LOCATION, location)
                     if (details.isNotEmpty()) put(CalendarContract.Events.DESCRIPTION, details)
                 })
+                added?.lastPathSegment?.toLongOrNull()?.let { AppEvents.remember(ctx, it) }
                 return@withContext "Added \"$title\" ${NativeTools.friendly(start)}${if (location.isNotEmpty()) " at $location" else ""} to your calendar."
             }
         }

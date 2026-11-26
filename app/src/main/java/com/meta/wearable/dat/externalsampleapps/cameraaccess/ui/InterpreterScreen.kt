@@ -300,14 +300,7 @@ private fun LangChooser(caption: String, selected: SaLanguage, color: Color, mod
             Box(Modifier.size(10.dp).background(color, androidx.compose.foundation.shape.CircleShape))
             Text("  $caption", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Box {
-            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(selected.name, maxLines = 1) }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                SaLanguages.all.filterNot { it.isSignLanguage }.forEach { l ->
-                    DropdownMenuItem(text = { Text(l.name) }, onClick = { onPick(l); open = false })
-                }
-            }
-        }
+        LanguagePill(selected, Modifier.fillMaxWidth(), onPick)
     }
 }
 
