@@ -45,9 +45,24 @@ object TranslationPacks {
     private val opusFiles = listOf("onnx/encoder_model_quantized.onnx", "onnx/decoder_model_quantized.onnx", "tokenizer.json")
 
     val all: List<TranslationPack> = listOf(
+        // NLLB-200 trimmed to the word pieces the nine SA languages use (tools/nllb_prune.py): 525 MB instead
+        // of 907 MB. On FLORES-200 (72 directions) 95.1% of translations are identical to the full model and
+        // the rest score 98.96 chrF. First in the list, so it's used when both NLLB packs are installed.
+        TranslationPack(
+            id = "nllb-sa",
+            title = "NLLB-200 SA edition",
+            description = "English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati and Xitsonga, any direction, in 42% less space than the full model. Translations match it 95% of the time and are otherwise close rewordings.",
+            repo = "facebook/nllb-200-distilled-600M",
+            files = listOf("onnx/encoder_model_quantized.onnx", "onnx/decoder_model_quantized.onnx", "tokenizer.json"),
+            approxMb = 525,
+            license = "CC-BY-NC 4.0 (personal / non-commercial use)",
+            directions = listOf("*"),
+            urlFor = { path -> "$MODELS_RELEASE/nllb-sa_${path.substringAfterLast('/')}" },
+            downloadable = false,
+        ),
         TranslationPack(
             id = "nllb",
-            title = "NLLB-200 (9 languages, any direction)",
+            title = "NLLB-200 full",
             description = "English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati and Xitsonga, translating directly between any two. Meta's No Language Left Behind, distilled 600M, 8-bit.",
             repo = "Xenova/nllb-200-distilled-600M",
             files = listOf("onnx/encoder_model_quantized.onnx", "onnx/decoder_model_quantized.onnx", "tokenizer.json"),

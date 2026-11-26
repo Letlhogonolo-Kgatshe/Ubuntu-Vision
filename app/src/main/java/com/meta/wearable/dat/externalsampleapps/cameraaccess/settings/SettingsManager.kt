@@ -140,10 +140,11 @@ object SettingsManager {
         get() = prefs.getString("themeMode", null) ?: "system"
         set(value) = prefs.edit().putString("themeMode", value).apply()
 
-    /** Use the wallpaper's colours (Material You) instead of OpenVision's. */
-    var dynamicColor: Boolean
-        get() = prefs.getBoolean("dynamicColor", false)
-        set(value) = prefs.edit().putBoolean("dynamicColor", value).apply()
+
+    /** Accent colour id (see ACCENTS in OpenVisionTheme.kt); "teal" = OpenVision's own. */
+    var accentColor: String
+        get() = prefs.getString("accentColor", null) ?: "teal"
+        set(value) = prefs.edit().putString("accentColor", value).apply()
 
     /** Show live captions (what you and the assistant say) over the camera view. */
     var captionsEnabled: Boolean

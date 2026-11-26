@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -104,8 +106,14 @@ fun InterpreterScreen() {
                 androidx.compose.material3.FilterChip(selected = listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.LISTEN) }, label = { Text("Listen (live)") })
                 if (listenMode) {
                     Box(Modifier.weight(1f))
-                    Text("Speak", style = MaterialTheme.typography.labelMedium)
-                    androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = { Interpreter.setSpeakInListen(it) })
+                    // "Speak" and its switch are one control for TalkBack.
+                    Row(
+                        Modifier.toggleable(value = s.speakInListen, role = Role.Switch, onValueChange = { Interpreter.setSpeakInListen(it) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Speak  ", style = MaterialTheme.typography.labelMedium)
+                        androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = null)
+                    }
                 }
             }
             Text(

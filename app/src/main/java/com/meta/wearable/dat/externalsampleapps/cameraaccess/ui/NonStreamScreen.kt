@@ -78,7 +78,7 @@ fun NonStreamScreen(
   val activity = LocalActivity.current
   val context = LocalContext.current
 
-  MaterialTheme(colorScheme = OpenVisionDark) {
+  MaterialTheme(colorScheme = openVisionCameraColors()) {
     Box(
         modifier = modifier.fillMaxSize().background(Color.Black).padding(all = 24.dp),
         contentAlignment = Alignment.Center,

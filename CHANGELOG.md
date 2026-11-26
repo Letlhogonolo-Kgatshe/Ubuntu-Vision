@@ -18,7 +18,7 @@
 - **Emergency contact checks South African numbers**: any usual format (082…, +27…, even +27 082…), shown
   with the network (Vodacom, MTN, Cell C, Telkom), saved as +27…; SOS needs a cellphone number.
 - **Captions & cues**: captions on/off, tones and vibration.
-- **Theme**: OpenVision teal in light, dark or follow phone, optional wallpaper colours.
+- **Theme**: light, dark or follow phone, with a choice of 20 accent colours (OpenVision teal by default).
 - Voices: the interpreter uses every installed text-to-speech engine.
 
 ### Changed

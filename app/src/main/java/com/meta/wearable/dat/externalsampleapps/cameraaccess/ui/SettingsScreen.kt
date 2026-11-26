@@ -1,5 +1,17 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -136,6 +148,13 @@ fun SettingsScreen(
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
+    var resumeTick by remember { mutableStateOf(0) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumeTick++ }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
     var locationTick by remember { mutableStateOf(0) }
     val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
@@ -405,14 +424,17 @@ fun SettingsScreen(
 
             // ---- Appearance ----
             val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
-            val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
-            Section("Appearance", summary = when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" } + if (dynamicColor) " · wallpaper colours" else "") {
+            val accentId by ThemeState.accent.collectAsStateWithLifecycle()
+            val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
+            Section("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
                         androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
                     }
                 }
-                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of OpenVision teal.", dynamicColor) { ThemeState.setDynamic(it) }
+                Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+                Hint("Changes buttons, switches, headings and the voice orb. Backgrounds stay the same.")
+                AccentGrid(selected = accentId) { ThemeState.setAccent(it) }
                 Hint("The camera home screen always stays dark so the video stands out.")
             }
 
@@ -463,17 +485,44 @@ fun SettingsScreen(
             }
 
             if (page == "tools") {
-            // ---- Read notifications aloud ----
-            Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
+            // ---- Permissions: each shows its real state, rechecked when you come back to the screen ----
+            val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+            @Suppress("UNUSED_EXPRESSION") locationTick
+            @Suppress("UNUSED_EXPRESSION") resumeTick
+            val toolsGranted = MainActivity.TOOL_PERMISSIONS.all {
+                androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))) {
+                PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
+                    toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                PermissionRow("Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context)) {
+                    fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                }
+                if (ln.hasForegroundLocation(context)) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context)) {
+                        backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+                if (readNotifications) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context)) {
+                        NotificationPrefs.openAccessSettings(context)
+                    }
+                }
+            }
+            toolPermissionResult?.let { Hint(it) }
+
+            // ---- Notifications ----
+            Section("Notifications", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
                     readNotifications = it
                     if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
                 }
                 if (readNotifications) {
-                    if (!NotificationPrefs.hasAccess(context)) {
-                        Hint("OpenVision needs Notification access. Turn it on for OpenVision on the next screen.", error = true)
-                        OutlinedButton(onClick = { NotificationPrefs.openAccessSettings(context) }) { Text("Grant notification access") }
-                    }
                     SwitchRow("Only while OpenVision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
                         readNotificationsOnlyWhenOpen = it
                     }
@@ -481,36 +530,23 @@ fun SettingsScreen(
                         Hint("Apps appear here after they send a notification. Leave this on for a bit, then come back to tick the ones to read.")
                     }
                     seenApps.forEach { app ->
-                        Row(Modifier.fillMaxWidth().clickable { NotificationPrefs.setAllowed(app.packageName, app.packageName !in allowedApps) }, verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = { NotificationPrefs.setAllowed(app.packageName, it) })
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(value = app.packageName in allowedApps, role = Role.Checkbox) { NotificationPrefs.setAllowed(app.packageName, it) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = null)
                             Text(app.label, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
 
-            // ---- Phone tools ----
-            Section("Phone tools", summary = "Timers, reminders, calendar, notes") {
-                Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
-                OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
-                toolPermissionResult?.let { Hint(it) }
-            }
-
             // ---- Location reminders ----
             Section("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
-                val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
-                @Suppress("UNUSED_EXPRESSION") locationTick
                 Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
-                Hint("Where your location data goes: each reminder (text, place name, coordinates) is saved only on this phone, in OpenVision's private storage, and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history and uploads nothing. Looking up a place name sends just that name to the phone's map service (usually Google).")
-                when {
-                    !ln.hasForegroundLocation(context) -> OutlinedButton(onClick = {
-                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }) { Text("Allow precise location") }
-                    !ln.hasBackgroundLocation(context) -> {
-                        Hint("Reminders only fire while OpenVision is open. Choose \"Allow all the time\" so they work in your pocket too.")
-                        OutlinedButton(onClick = { backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text("Allow all the time") }
-                    }
-                    else -> Hint("Location: allowed all the time ✓")
+                LearnMore("How your data is stored", "Reminders stay on this phone. Nothing is uploaded.") {
+                    Hint("Each reminder (text, place name, coordinates) is saved only in OpenVision's private storage and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history. Looking up a place name sends just that name to the phone's map service (usually Google).")
                 }
                 nudges.forEach { n ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -536,7 +572,10 @@ fun SettingsScreen(
                             Text(face.name, style = MaterialTheme.typography.bodyLarge)
                             Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}")
                         }
-                        TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
+                        TextButton(
+                            onClick = { FaceRecognition.forgetId(face.id) },
+                            modifier = Modifier.semantics { contentDescription = "Forget ${face.name}" },
+                        ) { Text("Forget") }
                     }
                 }
             }
@@ -666,20 +705,28 @@ private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: 
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // weight(1f) keeps long text from pushing the switch off the screen
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null) // the row handles it
     }
 }
 
 @Composable
 private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onSelect), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onSelect)
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null) // the row handles it
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(summary)
@@ -722,4 +769,77 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
             }
         },
     )
+}
+
+/** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */
+@Composable
+private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
+    val ring = MaterialTheme.colorScheme.onBackground
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ACCENTS.chunked(5).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                row.forEach { accent ->
+                    val isOn = accent.id == selected
+                    Box(
+                        Modifier.size(56.dp)
+                            .then(if (isOn) Modifier.border(3.dp, ring, CircleShape) else Modifier)
+                            .padding(5.dp)
+                            .background(accent.swatch, CircleShape)
+                            .selectable(selected = isOn, role = Role.RadioButton, onClick = { onPick(accent.id) })
+                            .semantics { contentDescription = accent.name },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isOn) {
+                            val tick = if (accent.swatch.luminance() > 0.5f) Color(0xFF0B1220) else Color.White
+                            Icon(Icons.Default.Check, contentDescription = null, tint = tick, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                }
+                repeat(5 - row.size) { Box(Modifier.size(56.dp)) }
+            }
+        }
+    }
+}
+
+/** A permission with its real state: "✓ Allowed", or an Allow button. */
+@Composable
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(subtitle)
+        }
+        if (granted) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "Allow $title" }) { Text("Allow") }
+        }
+    }
+}
+
+/** One short line, with the details folded behind it. */
+@Composable
+private fun LearnMore(title: String, summary: String, details: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = if (open) "Hide details" else "Show details") { open = !open }
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Hint(summary)
+            }
+            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
+        }
+        if (open) details()
+    }
 }

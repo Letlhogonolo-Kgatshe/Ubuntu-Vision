@@ -69,7 +69,9 @@ fun VoiceOrb(state: AgentState, onClick: () -> Unit, modifier: Modifier = Modifi
         ),
         label = "pulse",
     )
-    val color by animateColorAsState(state.color, label = "orbColor")
+    // Listening (the main state) follows the chosen accent colour; the others keep their status colours.
+    val target = if (state == AgentState.LISTENING) androidx.compose.material3.MaterialTheme.colorScheme.primary else state.color
+    val color by animateColorAsState(target, label = "orbColor")
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
