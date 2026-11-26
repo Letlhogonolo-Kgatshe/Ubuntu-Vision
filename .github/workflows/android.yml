@@ -44,7 +44,7 @@ jobs:
           # Meta's SDK is on GitHub Packages, which needs a token with read:packages.
           # Set a repository secret GPR_TOKEN (classic PAT, read:packages) if GITHUB_TOKEN isn't enough.
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest
 
       - name: Read version
         id: version
