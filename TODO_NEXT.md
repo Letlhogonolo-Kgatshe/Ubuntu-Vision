@@ -7,6 +7,17 @@
 - [ ] **Release APK test**: the CI run for 8e628f9 on develop was cancelled; rerun it, install the APK on the
       S21, smoke-test, then open the develop → master pull request
 
+## Check what was built (some features don't work as intended)
+- [ ] **UI implementation check**: a repeatable end-to-end check of every feature on the phone (a checklist plus an
+      on-device test like AccessibilityAuditTest), comparing what each screen and voice command actually does
+      with what README / CHANGELOG say. List and fix what's broken or half-done
+- [ ] **Camera screen captions cut off**: when a message is longer than the caption box, the text is clipped instead
+      of scrolling to show the latest words. Make the box follow the end of the text (auto-scroll, or show the last
+      lines), with a way to see the full reply
+- [ ] **"Stop looking" (privacy pause)**: check it really works: the voice command triggers it, the banner shows, no
+      frames reach Gemini / chat backends / faces / Look and do / Share view while paused, and "You can look again"
+      resumes. Test with each backend
+
 ## Camera quality
 Today the phone camera gives ~0.3 MP and the screen shows that same small frame stretched.
 - [ ] **Real preview**: add a CameraX `Preview` to the camera screen, so you see the camera's full live picture
