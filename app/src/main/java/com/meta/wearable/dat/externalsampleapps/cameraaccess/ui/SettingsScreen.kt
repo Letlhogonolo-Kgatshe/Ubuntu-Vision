@@ -148,6 +148,13 @@ fun SettingsScreen(
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
+    var resumeTick by remember { mutableStateOf(0) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumeTick++ }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
     var locationTick by remember { mutableStateOf(0) }
     val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
@@ -417,10 +424,9 @@ fun SettingsScreen(
 
             // ---- Appearance ----
             val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
-            val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
             val accentId by ThemeState.accent.collectAsStateWithLifecycle()
             val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
-            Section("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + (if (dynamicColor) "wallpaper colours" else accentName), startOpen = true) {
+            Section("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
                         androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
@@ -428,8 +434,7 @@ fun SettingsScreen(
                 }
                 Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
                 Hint("Changes buttons, switches, headings and the voice orb. Backgrounds stay the same.")
-                AccentGrid(selected = if (dynamicColor) null else accentId) { ThemeState.setAccent(it) }
-                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of the colour above.", dynamicColor) { ThemeState.setDynamic(it) }
+                AccentGrid(selected = accentId) { ThemeState.setAccent(it) }
                 Hint("The camera home screen always stays dark so the video stands out.")
             }
 
@@ -480,17 +485,44 @@ fun SettingsScreen(
             }
 
             if (page == "tools") {
-            // ---- Read notifications aloud ----
-            Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
+            // ---- Permissions: each shows its real state, rechecked when you come back to the screen ----
+            val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+            @Suppress("UNUSED_EXPRESSION") locationTick
+            @Suppress("UNUSED_EXPRESSION") resumeTick
+            val toolsGranted = MainActivity.TOOL_PERMISSIONS.all {
+                androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))) {
+                PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
+                    toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                PermissionRow("Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context)) {
+                    fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                }
+                if (ln.hasForegroundLocation(context)) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context)) {
+                        backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+                if (readNotifications) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context)) {
+                        NotificationPrefs.openAccessSettings(context)
+                    }
+                }
+            }
+            toolPermissionResult?.let { Hint(it) }
+
+            // ---- Notifications ----
+            Section("Notifications", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
                     readNotifications = it
                     if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
                 }
                 if (readNotifications) {
-                    if (!NotificationPrefs.hasAccess(context)) {
-                        Hint("OpenVision needs Notification access. Turn it on for OpenVision on the next screen.", error = true)
-                        OutlinedButton(onClick = { NotificationPrefs.openAccessSettings(context) }) { Text("Grant notification access") }
-                    }
                     SwitchRow("Only while OpenVision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
                         readNotificationsOnlyWhenOpen = it
                     }
@@ -510,28 +542,11 @@ fun SettingsScreen(
                 }
             }
 
-            // ---- Phone tools ----
-            Section("Phone tools", summary = "Timers, reminders, calendar, notes") {
-                Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
-                OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
-                toolPermissionResult?.let { Hint(it) }
-            }
-
             // ---- Location reminders ----
             Section("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
-                val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
-                @Suppress("UNUSED_EXPRESSION") locationTick
                 Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
-                Hint("Where your location data goes: each reminder (text, place name, coordinates) is saved only on this phone, in OpenVision's private storage, and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history and uploads nothing. Looking up a place name sends just that name to the phone's map service (usually Google).")
-                when {
-                    !ln.hasForegroundLocation(context) -> OutlinedButton(onClick = {
-                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }) { Text("Allow precise location") }
-                    !ln.hasBackgroundLocation(context) -> {
-                        Hint("Reminders only fire while OpenVision is open. Choose \"Allow all the time\" so they work in your pocket too.")
-                        OutlinedButton(onClick = { backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text("Allow all the time") }
-                    }
-                    else -> Hint("Location: allowed all the time ✓")
+                LearnMore("How your data is stored", "Reminders stay on this phone. Nothing is uploaded.") {
+                    Hint("Each reminder (text, place name, coordinates) is saved only in OpenVision's private storage and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history. Looking up a place name sends just that name to the phone's map service (usually Google).")
                 }
                 nudges.forEach { n ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -783,5 +798,48 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
                 repeat(5 - row.size) { Box(Modifier.size(56.dp)) }
             }
         }
+    }
+}
+
+/** A permission with its real state: "✓ Allowed", or an Allow button. */
+@Composable
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(subtitle)
+        }
+        if (granted) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "Allow $title" }) { Text("Allow") }
+        }
+    }
+}
+
+/** One short line, with the details folded behind it. */
+@Composable
+private fun LearnMore(title: String, summary: String, details: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = if (open) "Hide details" else "Show details") { open = !open }
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Hint(summary)
+            }
+            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
+        }
+        if (open) details()
     }
 }

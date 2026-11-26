@@ -5,8 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,19 +91,12 @@ object ThemeState {
 
     private val _mode = MutableStateFlow(SettingsManager.themeMode)
     val mode: StateFlow<String> = _mode.asStateFlow()
-    private val _dynamic = MutableStateFlow(SettingsManager.dynamicColor)
-    val dynamic: StateFlow<Boolean> = _dynamic.asStateFlow()
     private val _accent = MutableStateFlow(SettingsManager.accentColor)
     val accent: StateFlow<String> = _accent.asStateFlow()
 
     fun setMode(m: String) { SettingsManager.themeMode = m; _mode.value = m }
-    fun setDynamic(on: Boolean) { SettingsManager.dynamicColor = on; _dynamic.value = on }
 
-    /** Picking a colour turns wallpaper colours off, so the choice shows straight away. */
-    fun setAccent(id: String) {
-        SettingsManager.accentColor = id; _accent.value = id
-        if (_dynamic.value) setDynamic(false)
-    }
+    fun setAccent(id: String) { SettingsManager.accentColor = id; _accent.value = id }
 }
 
 private fun contrast(a: Color, b: Color): Float {
@@ -142,13 +133,11 @@ fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
 @Composable
 fun openVisionColors(): ColorScheme {
     val mode by ThemeState.mode.collectAsStateWithLifecycle()
-    val dynamic by ThemeState.dynamic.collectAsStateWithLifecycle()
     val accentId by ThemeState.accent.collectAsStateWithLifecycle()
     val dark = when (mode) { ThemeState.LIGHT -> false; ThemeState.DARK -> true; else -> isSystemInDarkTheme() }
     val ctx = LocalContext.current
     val accent = ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first()
     return when {
-        dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> withAccent(OpenVisionDark, accent, dark = true)
         else -> withAccent(OpenVisionLight, accent, dark = false)
     }

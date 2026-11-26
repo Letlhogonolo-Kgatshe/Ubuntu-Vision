@@ -15,7 +15,7 @@ screenshot on the S21.
 - [x] **Theme: Light / Dark / Follow phone.** A setting (Settings > Appearance) with three choices, default
       "Follow phone" (system dark mode). Proper dark colour scheme for every screen (Settings, History, Meetings,
       Languages, Memory), readable text and controls in both, and the choice remembered across launches.
-      Done: OpenVision teal palette in light and dark, plus optional wallpaper colours. Check both on the phone.
+      Done: OpenVision teal palette in light and dark, plus a choice of 20 accent colours (wallpaper colours removed).
 
 ## Home
 - [x] Settings gear didn't respond (covered by the scrolling column).
