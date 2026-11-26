@@ -103,21 +103,22 @@ object TranslationPacks {
     }
 
     /**
-     * Packs copied to the phone by hand, e.g.
-     * `adb push opus-ve-en /sdcard/Android/data/<app id>/files/translate-import/`,
-     * are moved into private storage on start.
+     * Packs copied to the phone by hand (tools/sideload.ps1) are moved into private storage on start.
+     * Files go flat into the app's own `translate-import` folder as `<pack id>__<file name>`: a sub-folder
+     * created by adb belongs to the shell user and the app can't list it.
      */
     fun importSideloaded(context: Context) {
         val inbox = context.getExternalFilesDir("translate-import") ?: return
-        all.forEach { pack ->
-            val src = File(inbox, pack.id).takeIf { it.isDirectory } ?: return@forEach
+        val files = inbox.listFiles()?.filter { it.isFile && it.name.contains("__") } ?: return
+        files.groupBy { it.name.substringBefore("__") }.forEach { (packId, group) ->
+            val pack = byId(packId) ?: return@forEach
             dir(pack).mkdirs()
-            src.walkTopDown().filter { it.isFile }.forEach { f ->
-                val target = File(dir(pack), f.name)
-                if (!f.renameTo(target)) { f.copyTo(target, overwrite = true); f.delete() }
+            group.forEach { f ->
+                val target = File(dir(pack), f.name.substringAfter("__"))
+                runCatching { if (!f.renameTo(target)) { f.copyTo(target, overwrite = true); f.delete() } }
+                    .onFailure { Log.w(TAG, "Couldn't import ${f.name}", it) }
             }
-            src.deleteRecursively()
-            Log.d(TAG, "Imported sideloaded ${pack.id}: installed=${isInstalled(pack)}")
+            Log.d(TAG, "Imported sideloaded $packId: installed=${isInstalled(pack)}")
         }
     }
 
