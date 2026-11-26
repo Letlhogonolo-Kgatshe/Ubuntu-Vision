@@ -1,0 +1,6 @@
+build/
+.gradle/
+*.onnx
+models/
+__pycache__/
+.venv/
