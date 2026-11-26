@@ -8,19 +8,19 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 ## Round 2 (26 Nov 2026, 05:00)
 | # | Item | Status | Notes |
 |---|---|---|---|
-| R1 | App version + build number in the APK | 🔨 | |
-| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | |
-| R3 | Proper README | ⬜ | |
+| R1 | App version + build number in the APK | ✅ | 0.6.0, build = commit count; shown in Settings |
+| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | Fixed gradlew permission; first green run pending |
+| R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ⬜ | |
 | R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ⬜ | |
 | R6 | Separate language repo with the SA translation engine, connected to the app | ⬜ | |
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
-| A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ⬜ | Answered: yes |
-| B | Read notifications aloud, per-app allow list in Settings | ⬜ | Answered: yes |
+| A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
+| B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
 | C | Install Python, convert Tshivenda / isiNdebele models, add them | ⬜ | Answered: yes |
-| D | Online SA voices: recommendation + list of options | ⬜ | |
+| D | Online SA voices: recommendation + list of options | ✅ | docs/VOICES.md: waiting for your pick |
 | E | Location nudges with background location (+ where location data is stored) | ⬜ | Answered: yes |
-| F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ⏭ | No glasses yet |
+| F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ✅ | docs/GLASSES_SDK_0.9.md; upgrade on hold |
 
 ## Round 1 items
 | # | Feature | Status | Notes |
