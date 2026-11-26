@@ -1,0 +1,64 @@
+# Next to-do (26 Nov 2026)
+
+## Paused (restart when ready)
+- [ ] **Smaller NLLB pack comparison**: Option 1 (Latin-only, 657 MB) and Option 2 (75,414 pieces) are built in
+      `model-convert/nllb-prune/out/`; the test run stopped at 24/144 original-model translations. Rerun the
+      job in `nllb-prune` (prune is done; run evaluate.py for orig, latin, corpus, then compare)
+- [ ] **Release APK test**: the CI run for 8e628f9 on develop was cancelled; rerun it, install the APK on the
+      S21, smoke-test, then open the develop → master pull request
+
+## Camera quality
+Today the phone camera gives ~0.3 MP and the screen shows that same small frame stretched.
+- [ ] **Real preview**: add a CameraX `Preview` to the camera screen, so you see the camera's full live picture
+      (now the screen shows the analysis frames)
+- [ ] **Higher analysis size**: request ~1280×960 or 1920×1080 for `ImageAnalysis` (it defaults to 640×480),
+      `phone/PhoneCameraManager.kt`
+- [ ] **Convert frames once**: use CameraX's RGBA output instead of YUV → JPEG → Bitmap (two JPEG passes);
+      this also fixes the row-stride bug that can smear or skew frames on some phones
+- [ ] **Keep the AI fast**: still downscale what's sent to the AI (~1024 px; data saver 512 px), but from the sharp
+      frame; consider Gemini JPEG quality 50 → 70
+- [ ] **Full-resolution stills** for Read this page and Look and do (CameraX `ImageCapture`), where detail matters
+- [ ] **Glasses** (when they arrive): try `VideoQuality.HIGH` instead of MEDIUM (`stream/StreamViewModel.kt`); check
+      battery and Bluetooth bandwidth
+
+## UX fixes from the screenshot review
+- [~] **Interpreter**: started, not committed (in the working tree, compiles):
+  - [x] "You speak" / "They speak" in the normal text colour, with a coloured dot for each side
+  - [x] Empty-state card: mic icon, three numbered steps, "Show to them (big text)" button
+  - [ ] Hide the "Not started" status line until the interpreter is running
+  - [ ] Check on the S21, then commit
+- [ ] **Settings pages**: drop the section header when a section has only one control (e.g. "Read notifications aloud");
+      keep headers that group several controls (e.g. Camera)
+- [ ] **Long hints**: one short line plus "Learn more" (start with the location-reminders privacy note)
+- [ ] **Permission rows that show their state**: "✓ Allowed" (green) / "Not allowed" + Allow (amber) /
+      "Blocked in Android settings" + Open settings; recheck on return to the screen. For phone tools, precise and
+      all-the-time location, notification access, SMS for SOS
+
+## Verification and validation
+
+> **Reuse `SaPhoneNumbers` from the Collective app** (`com.collective.app.util`, pasted 26 Nov): E.164 storage,
+> network lookup by ICASA prefix, placeholder-digit check, clear error messages. Adapt for OpenVision:
+> - Emergency contact may be a **landline** (a parent's home or work number): add an `allowLandline` option
+>   with SA area codes, keep mobile-only for SMS (SOS texts can't go to a landline: warn when it isn't mobile)
+> - Accept `+27 0XX…` (people often keep the trunk 0 after +27): drop that 0 instead of WRONG_LENGTH;
+>   `sanitizeInput` would also need 12 digits for that case
+> - Copy its unit tests, and add these cases: `+27 082…`, 060/061 shared prefixes, 087 VoIP, 0800 toll-free
+- [ ] **South African phone numbers** (emergency contact first, then anywhere a number is typed or picked):
+  - accept `0XX XXX XXXX`, `+27 XX XXX XXXX`, `27XXXXXXXXX`, with spaces, dashes or brackets
+  - store in one format (E.164, `+27XXXXXXXXX`), show it formatted (`+27 82 123 4567`)
+  - check it's a real SA number: 9 digits after +27, valid prefixes (mobile 06x/07x/08x, landline area codes
+    such as 010–018, 021–023, 027–028, 031–036, 039–041, 043–049, 051, 053–058); reject 0800/086x
+    service numbers for SOS
+  - clear inline error ("That isn't a South African number: it should be 10 digits starting with 0, e.g.
+    082 123 4567"); disable Save / Allow SMS until valid; a contact picked from Contacts gets the same check
+  - unit tests for valid / invalid examples
+- [ ] **All other inputs**:
+  - API keys: format check per provider before saving (Gemini `AIza…`, OpenAI `sk-…`, Anthropic `sk-ant-…`),
+    trim spaces and new lines, then "Test connection"
+  - OpenClaw host and port: a valid URL / host, port 1–65535
+  - Model names, wake word: not empty, sensible length
+  - Location reminder radius and timers: in range
+  - Translation box: length limit, empty input disabled
+  - Faces and memory names: not empty, trimmed
+- [ ] **Data from the AI** (tool arguments): validate numbers, dates and phone numbers the assistant passes to
+      tools (SOS, reminders, calendar) before acting, and ask again when they're invalid
