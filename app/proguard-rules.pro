@@ -64,3 +64,9 @@
 -keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.fasterxml.jackson.**
 -dontwarn kotlin.reflect.**
+
+# Anthropic SDK -> victools jsonschema-generator (structured outputs): refers to newer java.lang.reflect
+# types Android doesn't have. That path isn't used by the app.
+-dontwarn java.lang.reflect.AnnotatedParameterizedType
+-dontwarn java.lang.reflect.AnnotatedType
+-dontwarn com.github.victools.jsonschema.**
