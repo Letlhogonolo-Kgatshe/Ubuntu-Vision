@@ -1,5 +1,15 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -138,35 +148,52 @@ fun StatusPill(
     }
 }
 
+/**
+ * Live captions as a card: what you said and what OpenVision is saying. Each part follows the newest words as
+ * they stream in (no more "…" cutting a long reply off), and tapping the card shows the whole reply.
+ */
 @Composable
 fun TranscriptView(
     userTranscript: String,
     aiTranscript: String,
     modifier: Modifier = Modifier,
 ) {
+    var expanded by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .fillMaxWidth()
+            .background(Color(0xD90A0F14), RoundedCornerShape(16.dp))
+            .clickable(onClickLabel = if (expanded) "Show less" else "Show the full reply") { expanded = !expanded }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (userTranscript.isNotEmpty()) {
-            Text(
-                text = userTranscript,
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 13.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CaptionLabel("YOU", Color(0xFFB7C4C9))
+            FollowingText(userTranscript, maxHeight = if (expanded) 140.dp else 42.dp, color = Color.White.copy(alpha = 0.85f))
         }
         if (aiTranscript.isNotEmpty()) {
-            Text(
-                text = aiTranscript,
-                color = Color.White,
-                fontSize = 13.sp,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CaptionLabel("OPENVISION", androidx.compose.material3.MaterialTheme.colorScheme.primary)
+            FollowingText(aiTranscript, maxHeight = if (expanded) 320.dp else 66.dp, color = Color.White)
         }
+        Text(
+            if (expanded) "Tap to shrink" else "Tap for the full reply",
+            color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp,
+        )
+    }
+}
+
+@Composable
+private fun CaptionLabel(text: String, color: Color) {
+    Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+}
+
+/** Text in a box of at most [maxHeight] that keeps scrolled to the end while the text grows. */
+@Composable
+private fun FollowingText(text: String, maxHeight: Dp, color: Color) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+    Box(Modifier.fillMaxWidth().heightIn(max = maxHeight).verticalScroll(scroll)) {
+        Text(text = text, color = color, fontSize = 15.sp, lineHeight = 21.sp)
     }
 }
 
