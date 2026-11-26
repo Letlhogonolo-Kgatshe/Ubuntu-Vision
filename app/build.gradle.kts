@@ -22,8 +22,9 @@ android {
     applicationId = "com.openvision.android"
     minSdk = 31
     targetSdk = 34
-    versionCode = 1
-    versionName = "1.0"
+    // Build number = number of commits, so every build from a new commit is unique and increasing.
+    versionCode = gitCommitCount()
+    versionName = (project.findProperty("appVersionName") as String? ?: "0.0.0")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables { useSupportLibrary = true }
@@ -90,3 +91,9 @@ dependencies {
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
 }
+
+/** Commit count of the current checkout (1 if git isn't available, e.g. a source zip). */
+fun gitCommitCount(): Int = try {
+  val p = ProcessBuilder("git", "rev-list", "--count", "HEAD").directory(rootDir).redirectErrorStream(true).start()
+  p.inputStream.bufferedReader().readText().trim().toInt().also { p.waitFor() }
+} catch (e: Exception) { 1 }

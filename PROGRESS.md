@@ -1,33 +1,39 @@
-# Remaining features: progress
+# Remaining work: progress
 
-Worked through autonomously (started 26 Nov 2026, ~02:40), no-input items first. Items that need a
-decision from Letlhogonolo are asked in chat; if there's no answer within 30 minutes, progress is saved and
-work moves on. Check-in at 05:00.
+Worked through autonomously, no-input items first; each item is committed and pushed to the private repo.
+Questions go in chat; if there's no answer within 30 minutes, progress is saved and work moves on.
 
-Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ skipped for now · ⬜ not started
+Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · ⬜ not started
 
-## No input needed
+## Round 2 (26 Nov 2026, 05:00)
+| # | Item | Status | Notes |
+|---|---|---|---|
+| R1 | App version + build number in the APK | 🔨 | |
+| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | |
+| R3 | Proper README | ⬜ | |
+| R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ⬜ | |
+| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ⬜ | |
+| R6 | Separate language repo with the SA translation engine, connected to the app | ⬜ | |
+| R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ⬜ | |
+| A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ⬜ | Answered: yes |
+| B | Read notifications aloud, per-app allow list in Settings | ⬜ | Answered: yes |
+| C | Install Python, convert Tshivenda / isiNdebele models, add them | ⬜ | Answered: yes |
+| D | Online SA voices: recommendation + list of options | ⬜ | |
+| E | Location nudges with background location (+ where location data is stored) | ⬜ | Answered: yes |
+| F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ⏭ | No glasses yet |
+
+## Round 1 items
 | # | Feature | Status | Notes |
 |---|---|---|---|
-| 1 | Slim build: arm64-only native libs, R8 shrinking for release | ⬜ | |
-| 2 | Glasses audio: Bluetooth HFP mic/speaker at session start; phone mode on loudspeaker | ⬜ | Needs glasses to fully test |
+| 1 | Slim build: arm64-only native libs, R8 shrinking for release | ✅ | 246 MB → 145 MB debug, 78 MB release |
+| 2 | Glasses audio: HFP mic/speaker at session start; phone mode on loudspeaker | ⬜ | Needs glasses to fully test |
 | 3 | Glasses auto-reconnect + "put your glasses on" placeholder | ⬜ | Needs glasses to fully test |
-| 4 | Live captions toggle, haptics, earcons (start / thinking / done sounds) | ⬜ | |
-| 5 | Live translation mode: continuous listening, translation in your ear | ⬜ | |
-| 6 | Assistive mode (low vision): read text word for word, describe surroundings, audio cues | ⬜ | |
-| 7 | Fact-check: "check this" → verdict with sources (web search) | ⬜ | |
-| 8 | Glasses/phone camera toggle on the camera screen | ⬜ | |
-| 9 | Quick Settings tile + home-screen shortcut to start the assistant | ⬜ | |
-| 10 | Temple tap to pause/resume (if the DAT SDK exposes it) | ⬜ | |
-| 11 | Stream the camera to a browser / OBS on your Wi-Fi | ⬜ | |
-| 12 | Layout leftovers: Settings sub-screens, long meeting check | ⬜ | |
-
-## Needs input
-| # | Feature | Status | Question |
-|---|---|---|---|
-| A | SOS: "Ok Vision, help" → text a contact your location | ⬜ | Which contact? OK to request SMS permission? |
-| B | Read notifications aloud on the glasses | ⬜ | You must grant Notification access; which apps? |
-| C | Tshivenda / isiNdebele offline models | ⬜ | OK to install Python on the PC to convert models? |
-| D | Online voices for SA languages | ⬜ | Which service/key (e.g. Google Cloud TTS)? |
-| E | Location nudges (shopping list near a shop) | ⬜ | OK to request background location? |
-| F | Upgrade Meta glasses SDK 0.4 → 0.9 | ⬜ | Needs your glasses to test |
+| 4 | Live captions toggle, haptics, earcons | ⬜ | |
+| 5 | Live translation mode (continuous, in your ear) | ⬜ | |
+| 6 | Assistive mode (low vision) | ⬜ | |
+| 7 | Fact-check | ⬜ | |
+| 8 | Glasses/phone camera toggle | ⬜ | |
+| 9 | Quick Settings tile + shortcut | ⬜ | |
+| 10 | Temple tap pause/resume (if the SDK exposes it) | ⬜ | |
+| 11 | Stream the camera to a browser / OBS | ⬜ | |
+| 12 | Layout leftovers | ⬜ | |

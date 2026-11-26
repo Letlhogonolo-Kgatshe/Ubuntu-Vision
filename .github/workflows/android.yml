@@ -1,0 +1,71 @@
+name: Android build & release
+
+# Every push and pull request: compile, run lint-free checks and build the APKs.
+# When master passes: publish/update a GitHub release with the release APK, named after the app version
+# and build number (e.g. "OpenVision 0.6.0 (build 23)").
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create/update releases
+  packages: read    # download Meta's glasses SDK from GitHub Packages
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: the build number is the commit count
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Placeholder secrets (real keys are entered in the app's Settings)
+        run: |
+          cp app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/Secrets.kt.example \
+             app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/Secrets.kt
+
+      - name: Build debug + release, run unit tests
+        env:
+          # Meta's SDK is on GitHub Packages, which needs a token with read:packages.
+          # Set a repository secret GPR_TOKEN (classic PAT, read:packages) if GITHUB_TOKEN isn't enough.
+          GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest
+
+      - name: Read version
+        id: version
+        run: |
+          NAME=$(grep '^appVersionName=' gradle.properties | cut -d= -f2)
+          CODE=$(git rev-list --count HEAD)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/release/app-release.apk "OpenVision-$NAME-build$CODE.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenVision-${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}
+          path: OpenVision-*.apk
+
+      - name: Publish release (master only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}"
+          TITLE="OpenVision ${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})"
+          NOTES=$(git log -1 --pretty=%B | head -20)
+          gh release create "$TAG" OpenVision-*.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest
