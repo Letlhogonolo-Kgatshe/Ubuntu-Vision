@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -225,6 +226,7 @@ object CloudChat {
             NativeTools.PROMPT_GUIDE,
             "The current date and time is $now.",
         )
+        Memory.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }
         SettingsManager.userPrompt.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
         return parts.joinToString("\n\n")
     }

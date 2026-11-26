@@ -109,6 +109,15 @@ object SettingsManager {
         get() = prefs.getBoolean("developerMode", false)
         set(value) = prefs.edit().putBoolean("developerMode", value).apply()
 
+    /** Long-term memory on/off, and whether facts are picked up from conversations automatically. */
+    var memoryEnabled: Boolean
+        get() = prefs.getBoolean("memoryEnabled", true)
+        set(value) = prefs.edit().putBoolean("memoryEnabled", value).apply()
+
+    var memoryAutoLearn: Boolean
+        get() = prefs.getBoolean("memoryAutoLearn", true)
+        set(value) = prefs.edit().putBoolean("memoryAutoLearn", value).apply()
+
     // --- Phase 3: wake word ---
 
     /** Chat backends: only act on speech that starts with the wake word (plus follow-ups). */

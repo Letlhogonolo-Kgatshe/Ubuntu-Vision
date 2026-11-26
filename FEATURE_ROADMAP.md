@@ -52,6 +52,34 @@ Legend: **S** small (hours) · **M** medium (a day) · **L** large (several days
   and needs broad Accessibility access.
 - **Medical features** (FirstSight's stroke / heart-rate detection): not safe to ship without clinical validation.
 
+## Reminder: South Africa-first features (chosen by the owner, do these first)
+
+Context: rural mobile coverage is patchy and data is expensive, so a local buying guide calls these glasses
+"primarily urban tools" ([Evetech](https://evezone.evetech.co.za/deep-dives/best-ai-smart-glasses-to-buy-in-south-africa-2026)).
+Offline features and low data use matter more here.
+
+- [ ] **Speak any official language, in any mix**: code-switching in one sentence ("Ok Vision, ngicela ungitshele…"),
+      answers in the same language; use the UCT South African languages model where Gemini is weak.
+- [ ] **Data-saver mode**: fewer camera frames, text answers instead of live audio, offline fallback.
+- [ ] **Safety mode / SOS**: panic phrase in your own language (e.g. "Ngisize") → live location by SMS to chosen
+      contacts + records the last few minutes; "share my trip" for taxi/Uber rides that checks in if you go quiet.
+- [ ] **Rand banknote and coin recognition** for blind / low-vision users (R10–R200 notes, coins).
+- [ ] **Help with paperwork**: look at a municipal bill, SARS letter, school form or lease and get it explained
+      simply in your own language; "what do I need to bring to Home Affairs?".
+- [ ] **Visible consent and privacy**: clear recording light/sound, on-screen note when faces are stored, blur
+      bystanders in shared photos.
+- [ ] **Grocery running total**: as you add items to your physical trolley, the glasses read the price/label and
+      keep a running total in Rand ("that's R347.50 so far"); remove items by voice, set a budget and get a warning
+      when you're close, show the list at the till to check against the slip.
+
+## Reminder: everyday features
+
+- [ ] **Conversation focus and hearing boost**: turn up the voice in front of you.
+- [ ] **Hands-free WhatsApp calls**: answer, end, and video-call by voice.
+- [ ] **Where did I leave my keys?**: remember where things were from recent camera frames (opt-in, stored on the phone).
+- [ ] **Daily briefing on demand**: weather, calendar, **investments update on stock markets (JSE, NYSE, etc.)**,
+      your notes and news, in your language.
+
 ## Reminder: OpenVision features still to port
 
 - [ ] **AI running on the phone itself**, with no internet needed (on-device models, e.g. Gemma via MediaPipe; slow but workable on the S21).

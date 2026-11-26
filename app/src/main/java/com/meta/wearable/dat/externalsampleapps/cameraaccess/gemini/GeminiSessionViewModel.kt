@@ -10,6 +10,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
@@ -103,6 +104,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
         if (_uiState.value.isGeminiActive) return
+        sessionStartedAt = System.currentTimeMillis()
 
         if (SettingsManager.isChatBackend) {
             startChatSession()
@@ -327,11 +329,20 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         chatSession?.interrupt()
     }
 
+    /** When the current assistant session began (0 = none), for learning memories at the end. */
+    private var sessionStartedAt = 0L
+
     fun stopSession() {
         chatSession?.stop()
         chatSession = null
         CloudChat.clearContext()
         saveTurnToHistory()
+        // Long-term memory: pick up facts from what was said in this session (runs in the background).
+        if (sessionStartedAt > 0) {
+            val since = sessionStartedAt
+            sessionStartedAt = 0
+            Memory.learnFrom(ConversationStore.conversations.value.flatMap { it.messages }.filter { it.timestamp >= since }.sortedBy { it.timestamp })
+        }
         eventClient.disconnect()
         toolCallRouter?.cancelAll()
         toolCallRouter = null

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -90,6 +91,7 @@ fun SettingsScreen(
     var showHistory by remember { mutableStateOf(false) }
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
+    var showMemory by remember { mutableStateOf(false) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
@@ -165,6 +167,7 @@ fun SettingsScreen(
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
+    if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
         aiBackend == SettingsManager.BACKEND_GROK || aiBackend == SettingsManager.BACKEND_HERMES
@@ -192,6 +195,8 @@ fun SettingsScreen(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
             ) {
                 NavRow(Icons.Default.Translate, "Languages & interpreter", "Translate SA languages, offline models, live interpreter") { save(); showLanguages = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))

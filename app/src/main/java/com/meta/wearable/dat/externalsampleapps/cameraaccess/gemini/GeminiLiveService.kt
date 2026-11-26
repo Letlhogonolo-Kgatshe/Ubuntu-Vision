@@ -8,6 +8,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.GeminiTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolDeclarations
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
 import java.io.ByteArrayOutputStream
 import java.util.Timer
 import java.util.TimerTask
@@ -234,7 +235,8 @@ class GeminiLiveService {
                         val toolsNote = if (SettingsManager.useOpenClaw)
                             "Besides execute, you also have on-phone tools. Use them (not execute) for timers, Pomodoro, reminders, calendar, notes and the clipboard. "
                         else ""
-                        put("text", GeminiConfig.systemInstruction + "\n\n" + toolsNote + NativeTools.PROMPT_GUIDE)
+                        put("text", listOf(GeminiConfig.systemInstruction, toolsNote + NativeTools.PROMPT_GUIDE, Memory.promptBlock())
+                            .filter { it.isNotBlank() }.joinToString("\n\n"))
                     }))
                 })
                 // On-phone tools always; OpenClaw's "execute" only when that backend is selected.

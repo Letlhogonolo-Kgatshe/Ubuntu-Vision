@@ -76,3 +76,13 @@ is covered by Meta's Wearables Developer Terms.
 - Voices: on a Galaxy S21 only English has a text-to-speech voice (Samsung and Google engines), so
   translations into SA languages are shown on screen. Speech recognition accepts isiZulu and the others
   through Google (online).
+
+## Long-term memory
+
+- "Remember that my sister is Thandi" / "What do you remember about my car?" / "Forget where I parked":
+  a `memory` tool for Gemini Live, OpenClaw, OpenAI and Grok.
+- After each conversation, your online AI picks out lasting facts (people, places, plans, preferences);
+  a newer fact with the same key replaces the old one, and plans expire after their day. Turn this off
+  in Settings > Memory to keep only what you ask it to remember.
+- Relevant facts are added to every backend's instructions, so switching AI doesn't lose context.
+- Settings > Memory: view by category, edit, delete, add, or forget everything. Stored only on the phone.
