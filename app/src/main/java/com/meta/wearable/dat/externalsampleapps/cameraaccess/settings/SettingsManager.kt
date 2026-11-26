@@ -118,6 +118,15 @@ object SettingsManager {
         get() = prefs.getBoolean("memoryAutoLearn", true)
         set(value) = prefs.edit().putBoolean("memoryAutoLearn", value).apply()
 
+    /** SOS: emergency contact (name + number). */
+    var emergencyContactName: String
+        get() = prefs.getString("emergencyContactName", null) ?: ""
+        set(value) = prefs.edit().putString("emergencyContactName", value).apply()
+
+    var emergencyContactNumber: String
+        get() = prefs.getString("emergencyContactNumber", null) ?: ""
+        set(value) = prefs.edit().putString("emergencyContactNumber", value).apply()
+
     // --- Phase 3: wake word ---
 
     /** Chat backends: only act on speech that starts with the wake word (plus follow-ups). */

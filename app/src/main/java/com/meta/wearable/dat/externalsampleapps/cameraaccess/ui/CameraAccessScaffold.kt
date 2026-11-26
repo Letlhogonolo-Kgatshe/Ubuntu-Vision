@@ -106,6 +106,8 @@ fun CameraAccessScaffold(
       // Live interpreter opens over whatever screen is showing.
       val interpreter by Interpreter.state.collectAsStateWithLifecycle()
       if (interpreter.open) InterpreterScreen()
+      // SOS countdown sits above everything, including the interpreter.
+      SosOverlay()
 
       SnackbarHost(
           hostState = snackbarHostState,

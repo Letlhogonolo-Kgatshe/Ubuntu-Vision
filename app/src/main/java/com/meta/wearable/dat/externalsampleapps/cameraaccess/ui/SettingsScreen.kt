@@ -114,6 +114,27 @@ fun SettingsScreen(
     }
     val scope = rememberCoroutineScope()
     val knownFaces by FaceRecognition.known.collectAsStateWithLifecycle()
+    var sosName by remember { mutableStateOf(SettingsManager.emergencyContactName) }
+    var sosNumber by remember { mutableStateOf(SettingsManager.emergencyContactNumber) }
+    var sosPermissionResult by remember { mutableStateOf<String?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
+    }
+    // Pick a phone number from Contacts (no contacts permission needed: the picker grants this one number).
+    val contactPicker = rememberLauncherForActivityResult(object : androidx.activity.result.contract.ActivityResultContract<Unit?, android.net.Uri?>() {
+        override fun createIntent(context: android.content.Context, input: Unit?) =
+            android.content.Intent(android.content.Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+        override fun parseResult(resultCode: Int, intent: android.content.Intent?) = intent?.data
+    }) { uri ->
+        if (uri != null) {
+            context.contentResolver.query(
+                uri,
+                arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER),
+                null, null, null,
+            )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = c.getString(1) ?: "" } }
+        }
+    }
 
     fun save() {
         SettingsManager.aiBackend = aiBackend
@@ -138,6 +159,8 @@ fun SettingsScreen(
         SettingsManager.videoStreamingEnabled = videoStreamingEnabled
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
         SettingsManager.developerMode = developerMode
+        SettingsManager.emergencyContactName = sosName.trim()
+        SettingsManager.emergencyContactNumber = sosNumber.trim()
     }
 
     fun reload() {
@@ -308,6 +331,18 @@ fun SettingsScreen(
                     )
                     Hint("Uses your phone's speech recognition and text-to-speech.")
                 }
+            }
+
+            // ---- Emergency contact (SOS) ----
+            Section("Emergency contact") {
+                Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
+                PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
+                PlainField(sosNumber, { sosNumber = it }, "Phone number", "+27 82 123 4567", KeyboardType.Phone)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
+                    OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
+                }
+                sosPermissionResult?.let { Hint(it) }
             }
 
             // ---- Phone tools ----
