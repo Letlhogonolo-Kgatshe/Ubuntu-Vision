@@ -1,5 +1,11 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -412,13 +418,18 @@ fun SettingsScreen(
             // ---- Appearance ----
             val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
             val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
-            Section("Appearance", summary = when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" } + if (dynamicColor) " · wallpaper colours" else "") {
+            val accentId by ThemeState.accent.collectAsStateWithLifecycle()
+            val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
+            Section("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + (if (dynamicColor) "wallpaper colours" else accentName), startOpen = true) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
                         androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
                     }
                 }
-                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of OpenVision teal.", dynamicColor) { ThemeState.setDynamic(it) }
+                Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+                Hint("Changes buttons, switches, headings and the voice orb. Backgrounds stay the same.")
+                AccentGrid(selected = if (dynamicColor) null else accentId) { ThemeState.setAccent(it) }
+                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of the colour above.", dynamicColor) { ThemeState.setDynamic(it) }
                 Hint("The camera home screen always stays dark so the video stands out.")
             }
 
@@ -743,4 +754,34 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
             }
         },
     )
+}
+
+/** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */
+@Composable
+private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
+    val ring = MaterialTheme.colorScheme.onBackground
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ACCENTS.chunked(5).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                row.forEach { accent ->
+                    val isOn = accent.id == selected
+                    Box(
+                        Modifier.size(56.dp)
+                            .then(if (isOn) Modifier.border(3.dp, ring, CircleShape) else Modifier)
+                            .padding(5.dp)
+                            .background(accent.swatch, CircleShape)
+                            .selectable(selected = isOn, role = Role.RadioButton, onClick = { onPick(accent.id) })
+                            .semantics { contentDescription = accent.name },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isOn) {
+                            val tick = if (accent.swatch.luminance() > 0.5f) Color(0xFF0B1220) else Color.White
+                            Icon(Icons.Default.Check, contentDescription = null, tint = tick, modifier = Modifier.size(24.dp))
+                        }
+                    }
+                }
+                repeat(5 - row.size) { Box(Modifier.size(56.dp)) }
+            }
+        }
+    }
 }
