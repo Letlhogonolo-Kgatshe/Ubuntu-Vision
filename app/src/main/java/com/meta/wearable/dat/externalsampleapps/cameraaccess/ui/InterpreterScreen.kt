@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+import za.openvision.satranslate.SaLanguage
+import za.openvision.satranslate.SaLanguages
+import za.openvision.satranslate.Translator
 
 private val YouColor = Color(0xFF2563EB)
 private val ThemColor = Color(0xFF16A34A)

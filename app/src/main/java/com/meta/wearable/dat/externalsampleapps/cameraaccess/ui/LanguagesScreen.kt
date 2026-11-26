@@ -46,11 +46,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPack
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.TranslationPacks
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+import za.openvision.satranslate.SaLanguage
+import za.openvision.satranslate.SaLanguages
+import za.openvision.satranslate.TranslationPack
+import za.openvision.satranslate.TranslationPacks
+import za.openvision.satranslate.Translator
 import kotlinx.coroutines.launch
 
 /** South Africa's 12 official languages: offline packs, availability, and a translation box. */
@@ -180,7 +180,12 @@ fun LanguagesScreen(onBack: () -> Unit) {
                         }
                         else -> {
                             s.error?.let { Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                            OutlinedButton(onClick = { confirmDownload = pack }) { Text("Download") }
+                            if (pack.downloadable) {
+                                OutlinedButton(onClick = { confirmDownload = pack }) { Text("Download") }
+                            } else {
+                                Text("Not hosted online yet: installed from a computer (see sa-translate README). Online translation covers it meanwhile.",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }

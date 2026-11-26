@@ -86,6 +86,7 @@ dependencies {
   implementation(libs.mlkit.face.detection)
   implementation(libs.mediapipe.tasks.vision)
   // Offline translation (NLLB-200 / OPUS-MT, ONNX)
+  implementation(project(":satranslate"))
   implementation(libs.onnxruntime.android)
   // Claude backend (official Anthropic Java SDK)
   implementation(libs.anthropic.java)

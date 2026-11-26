@@ -1,5 +1,8 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.translate
 
+import za.openvision.satranslate.SaLanguages
+import za.openvision.satranslate.Translator
+
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools

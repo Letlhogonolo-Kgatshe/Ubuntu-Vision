@@ -15,9 +15,9 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguage
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.SaLanguages
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.translate.Translator
+import za.openvision.satranslate.SaLanguage
+import za.openvision.satranslate.SaLanguages
+import za.openvision.satranslate.Translator
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
