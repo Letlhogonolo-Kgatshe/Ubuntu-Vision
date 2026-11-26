@@ -8,6 +8,9 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -151,9 +154,44 @@ fun StreamScreen(
         // Overlays + controls
         Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             // Top overlays (below status bar)
-            Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp)) {
-                // Privacy pause banner
+            Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val privacyPaused by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.collectAsStateWithLifecycle()
+                // Status: which AI and what it's doing, which camera, data saver, and one-tap privacy.
+                val backendName = when (SettingsManager.aiBackend) {
+                    SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
+                    SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                }
+                val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StatusChip {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(8.dp).background(
+                                if (geminiUiState.isGeminiActive) MaterialTheme.colorScheme.primary else Color(0xFF9CA3AF),
+                                androidx.compose.foundation.shape.CircleShape,
+                            )
+                        )
+                        androidx.compose.material3.Text("$backendName · $activity", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (!privacyPaused) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.pause() },
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = Color(0xC70A0F14), contentColor = Color.White),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        ) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                            androidx.compose.material3.Text("  Stop looking")
+                        }
+                    }
+                }
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
+                    if (SettingsManager.dataSaver) StatusChip { androidx.compose.material3.Text("Data saver on", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
+                }
+                // Privacy pause banner
                 if (privacyPaused) {
                     androidx.compose.foundation.layout.Row(
                         Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -235,4 +273,15 @@ fun StreamScreen(
             )
         }
     }
+}
+
+/** A small dark pill over the camera view. */
+@Composable
+private fun StatusChip(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.background(Color(0xC70A0F14), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
 }

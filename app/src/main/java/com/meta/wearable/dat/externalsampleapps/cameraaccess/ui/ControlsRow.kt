@@ -1,23 +1,33 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Camera-screen controls: Stop, Look & do (scan what's in view), and Capture. The assistant is
- * started with the voice orb above.
+ * Camera screen actions as three labelled tiles (Scan, Photo, End) instead of a big Stop button and two
+ * unlabelled icons: every action says what it does, and End no longer dominates the screen.
  */
 @Composable
 fun ControlsRow(
@@ -28,23 +38,53 @@ fun ControlsRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().height(56.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SwitchButton(
-            label = "Stop",
-            onClick = onStopStream,
-            isDestructive = true,
+        ActionTile(
+            label = if (lookAndDoBusy) "Scanning…" else "Scan",
+            icon = Icons.Filled.DocumentScanner,
+            busy = lookAndDoBusy,
+            onClick = { if (!lookAndDoBusy) onLookAndDo() },
             modifier = Modifier.weight(1f),
         )
-        CircleButton(onClick = { if (!lookAndDoBusy) onLookAndDo() }) {
-            if (lookAndDoBusy) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = Color.Black)
+        ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto, modifier = Modifier.weight(1f))
+        ActionTile(
+            label = "End",
+            icon = Icons.Filled.Stop,
+            onClick = onStopStream,
+            tint = Color(0xFFFCA5A5),
+            border = Color(0x99F87171),
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ActionTile(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    busy: Boolean = false,
+    tint: Color = Color(0xFFE6EDF0),
+    border: Color = Color(0x40E6EDF0),
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(68.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0xC70A0F14),
+        contentColor = tint,
+        border = BorderStroke(1.dp, border),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            if (busy) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = tint)
             } else {
-                Icon(Icons.Filled.DocumentScanner, contentDescription = "Look and do: save a card, event, Wi-Fi or receipt", tint = Color.Black)
+                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
             }
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
-        CaptureButton(onClick = onCapturePhoto)
     }
 }

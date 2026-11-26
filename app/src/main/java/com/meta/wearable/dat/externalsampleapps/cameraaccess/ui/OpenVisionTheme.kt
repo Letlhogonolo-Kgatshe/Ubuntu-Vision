@@ -105,7 +105,7 @@ private fun contrast(a: Color, b: Color): Float {
 }
 
 /** Shifts [c] toward [toward] until it reaches 4.5:1 against [against] (readable as text). */
-private fun readableOn(c: Color, against: Color, toward: Color): Color {
+internal fun readableOn(c: Color, against: Color, toward: Color): Color {
     var x = c
     var t = 0f
     while (contrast(x, against) < 4.5f && t < 1f) { t += 0.05f; x = lerp(c, toward, t) }
@@ -166,4 +166,11 @@ fun OpenVisionTheme(content: @Composable () -> Unit) {
         }
     }
     MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** [c] shaded just enough to read as text on this theme's surfaces (status greens, ambers, blues). */
+@Composable
+fun readableStatus(c: Color): Color {
+    val bg = MaterialTheme.colorScheme.surfaceVariant
+    return readableOn(c, bg, if (bg.luminance() < 0.5f) Color.White else Color.Black)
 }

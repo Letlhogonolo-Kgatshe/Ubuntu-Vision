@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,10 +127,23 @@ fun LanguagesScreen(onBack: () -> Unit) {
             val offlineCount = SaLanguages.all.count { coverage(it, status).second == OfflineGreen }
             val usedMb = TranslationPacks.all.filter { status[it.id]?.installed == true }.sumOf { TranslationPacks.diskBytes(it) } / 1_000_000
             Text("Offline models", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "Offline now: $offlineCount of ${SaLanguages.all.count { !it.isSignLanguage }} languages" + if (usedMb > 0) " · $usedMb MB on this phone" else "",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            val freeMb = context.filesDir.usableSpace / 1_000_000
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("$offlineCount of ${SaLanguages.all.count { !it.isSignLanguage }} languages offline", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text("$usedMb MB used", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // Language packs' share of the phone's space they could use (used + free).
+                LinearProgressIndicator(
+                    progress = { if (usedMb + freeMb > 0) usedMb.toFloat() / (usedMb + freeMb) else 0f },
+                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                    trackColor = MaterialTheme.colorScheme.background,
+                )
+                Text("%.1f GB free on this phone".format(freeMb / 1000.0), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             val main = TranslationPacks.all.filter { "*" in it.directions }
             val extra = TranslationPacks.all.filterNot { "*" in it.directions }
             main.forEachIndexed { n, pack ->
@@ -157,7 +171,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                             Text(lang.name, style = MaterialTheme.typography.bodyLarge)
                             if (lang.nativeName != lang.name) Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(label, style = MaterialTheme.typography.labelMedium, color = color)
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = readableStatus(color))
                     }
                 }
             }
@@ -245,6 +259,7 @@ private fun PackRow(pack: TranslationPack, s: TranslationPacks.Status, tag: Stri
                 Text(pack.title, fontWeight = FontWeight.SemiBold)
                 tag?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
             }
+            if (s.installed) InstalledChip()
             when {
                 s.downloading -> TextButton(onClick = { TranslationPacks.cancel(pack) }) { Text("Cancel") }
                 s.installed -> TextButton(onClick = onDelete) { Text("Delete") }
@@ -254,10 +269,9 @@ private fun PackRow(pack: TranslationPack, s: TranslationPacks.Status, tag: Stri
         Text(pack.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val size = if (s.installed) "${TranslationPacks.diskBytes(pack) / 1_000_000} MB used" else "~${pack.approxMb} MB"
         Text(
-            listOfNotNull(if (s.installed) "Installed" else null, size, pack.license,
-                if (!s.installed && !pack.downloadable) "installed from a computer" else null).joinToString(" · "),
+            listOfNotNull(size, pack.license, if (!s.installed && !pack.downloadable) "installed from a computer" else null).joinToString(" · "),
             style = MaterialTheme.typography.labelSmall,
-            color = if (s.installed) OfflineGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (s.downloading) LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
         s.error?.let { Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -279,4 +293,19 @@ private fun Fold(title: String, summary: String, content: @Composable () -> Unit
         }
         if (open) content()
     }
+}
+
+/** "Installed" as a chip that passes contrast in light and dark (the plain green text was 2.6:1). */
+@Composable
+private fun InstalledChip() {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Text(
+        "Installed",
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = if (dark) Color(0xFFBBF7D0) else Color(0xFF14532D),
+        modifier = Modifier.padding(end = 8.dp)
+            .background(if (dark) Color(0xFF14532D) else Color(0xFFDCFCE7), RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
 }
