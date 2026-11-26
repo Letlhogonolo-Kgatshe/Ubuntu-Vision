@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<Memory.Item?>(null) }
     var adding by remember { mutableStateOf(false) }
     var confirmWipe by remember { mutableStateOf(false) }
+    BackHandler(onBack = onBack)
 
     Scaffold(
         topBar = {

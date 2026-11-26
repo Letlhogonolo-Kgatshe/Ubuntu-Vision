@@ -6,6 +6,12 @@ screenshot on the S21.
 ## Every screen
 - [x] Debug (bug) button no longer floats over content: hidden unless Settings > Developer > Show debug tools.
 - [x] One spacing scale on Settings (8 / 12 / 16 / 24 dp) and one section-header style.
+- [x] **BUG (fixed): back gesture closed the app.** Swiping from the screen edge (or the back button) should go back to the
+      previous screen, not exit. Cause: screens switch with state flags (`isSettingsVisible`, `showHistory`,
+      `showMeetings`, Languages, streaming…) and there's no `BackHandler`. Fix: a `BackHandler` on each sub-screen
+      (History / Meetings / Languages → Settings → previous screen; camera screen → stop stream → device screen),
+      or move to Navigation Compose. Only the first screen should exit the app.
+      Fixed with a BackHandler per screen; tested on the S21 (Camera → Home, Memory → Settings → Home).
 
 ## Home
 - [x] Settings gear didn't respond (covered by the scrolling column).

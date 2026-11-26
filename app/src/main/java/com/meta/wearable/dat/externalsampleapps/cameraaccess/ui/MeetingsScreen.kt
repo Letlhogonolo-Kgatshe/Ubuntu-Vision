@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,8 @@ fun MeetingsScreen(onBack: () -> Unit) {
     val meetings by MeetingStore.meetings.collectAsStateWithLifecycle()
     val recorder by MeetingRecorder.state.collectAsStateWithLifecycle()
     var openId by remember { mutableStateOf<String?>(null) }
+    // Back: close an open meeting first, then leave Meetings.
+    BackHandler { if (openId != null) openId = null else onBack() }
     var confirmDelete by remember { mutableStateOf<Meeting?>(null) }
     val open = meetings.firstOrNull { it.id == openId }
 

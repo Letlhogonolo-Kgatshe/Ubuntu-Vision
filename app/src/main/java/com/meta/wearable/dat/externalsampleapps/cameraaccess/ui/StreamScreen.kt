@@ -8,6 +8,7 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -80,6 +81,13 @@ fun StreamScreen(
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    // Back (gesture or button) does what Stop does, instead of closing the app.
+    BackHandler {
+        if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
+        if (webrtcUiState.isActive) webrtcViewModel.stopSession()
+        streamViewModel.stopStream()
+        wearablesViewModel.navigateToDeviceSelection()
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
 

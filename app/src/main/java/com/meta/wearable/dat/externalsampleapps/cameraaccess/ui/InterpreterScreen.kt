@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +68,8 @@ fun InterpreterScreen() {
     val s by Interpreter.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showToThem by remember { mutableStateOf(false) }
+    // Back: leave the big-text view first, then close the interpreter.
+    BackHandler { if (showToThem) showToThem = false else Interpreter.close() }
     var typed by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(s.entries.size) { if (s.entries.isNotEmpty()) listState.animateScrollToItem(s.entries.size - 1) }

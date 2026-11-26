@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +67,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var confirmDownload by remember { mutableStateOf<TranslationPack?>(null) }
     var confirmDelete by remember { mutableStateOf<TranslationPack?>(null) }
+    BackHandler(onBack = onBack)
 
     Scaffold(
         topBar = {

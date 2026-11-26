@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -164,6 +165,8 @@ fun SettingsScreen(
         developerMode = SettingsManager.developerMode
     }
 
+    // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
+    BackHandler { save(); onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }

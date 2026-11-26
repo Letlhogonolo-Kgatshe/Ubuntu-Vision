@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,8 @@ import java.util.Date
 fun HistoryScreen(onBack: () -> Unit) {
     val conversations by ConversationStore.conversations.collectAsStateWithLifecycle()
     var openId by remember { mutableStateOf<String?>(null) }
+    // Back: close an open conversation first, then leave History.
+    BackHandler { if (openId != null) openId = null else onBack() }
     var confirmClear by remember { mutableStateOf(false) }
     val open = conversations.firstOrNull { it.id == openId }
 
