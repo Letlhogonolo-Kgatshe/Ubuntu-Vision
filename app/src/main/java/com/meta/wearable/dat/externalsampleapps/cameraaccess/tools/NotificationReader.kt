@@ -68,6 +68,14 @@ class NotificationReaderService : NotificationListenerService() {
     private var lastSpoken = ""
     private var lastAt = 0L
 
+    companion object {
+        /** The connected listener, for reading call notifications (call_control). */
+        @Volatile var instance: NotificationReaderService? = null
+    }
+
+    override fun onListenerConnected() { super.onListenerConnected(); instance = this }
+    override fun onListenerDisconnected() { instance = null; super.onListenerDisconnected() }
+
     override fun onCreate() {
         super.onCreate()
         NotificationPrefs.init(this)

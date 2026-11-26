@@ -601,6 +601,11 @@ fun SettingsScreen(
                 SwitchRow("Data saver", "Gemini Live gets one smaller frame every 3 seconds instead of one a second: roughly 85% less video data. Good on mobile data.", dataSaver) {
                     dataSaver = it; SettingsManager.dataSaver = it
                 }
+                var whereThings by remember { mutableStateOf(SettingsManager.rememberWhereThingsAre) }
+                SwitchRow("Remember where things are", "Keeps small pictures from the last 10 minutes in memory (never saved or uploaded until you ask), so \"where are my keys?\" works.", whereThings) {
+                    whereThings = it; SettingsManager.rememberWhereThingsAre = it
+                    if (!it) com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.ObjectMemory.clear()
+                }
                 var blurFaces by remember { mutableStateOf(SettingsManager.blurFacesWhenSharing) }
                 SwitchRow("Blur faces when sharing photos", "People in the background can't be recognised. Done on this phone.", blurFaces) {
                     blurFaces = it; SettingsManager.blurFacesWhenSharing = it

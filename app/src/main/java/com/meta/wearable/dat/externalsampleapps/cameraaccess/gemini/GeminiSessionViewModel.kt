@@ -384,6 +384,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) { latestFrame = null; return }
         // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
         latestFrame = bitmap
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.ObjectMemory.offer(bitmap)
         if (!SettingsManager.videoStreamingEnabled) return
         // Chat backends send a frame only when the user asks about what they see.
         if (chatSession != null) return

@@ -182,6 +182,11 @@ object SettingsManager {
         get() = prefs.getBoolean("blurFacesWhenSharing", true)
         set(value) = prefs.edit().putBoolean("blurFacesWhenSharing", value).apply()
 
+    /** Keep the last ~10 minutes of small camera pictures in memory so "where are my keys?" works. Off by default. */
+    var rememberWhereThingsAre: Boolean
+        get() = prefs.getBoolean("rememberWhereThingsAre", false)
+        set(value) = prefs.edit().putBoolean("rememberWhereThingsAre", value).apply()
+
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
         set(value) = prefs.edit().putBoolean("dataSaver", value).apply()
