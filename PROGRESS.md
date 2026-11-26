@@ -12,7 +12,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | Fixed gradlew permission; first green run pending |
 | R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
-| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | 🔨 | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams. Left: OpenAI streaming |
+| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ✅ | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams; OpenAI streams too |
 | R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
 | R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ✅ | docs/FEATURE_RESEARCH.md; next: data saver, privacy pause, whole-page reader, call my helper, load-shedding |
 | A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
@@ -59,6 +59,5 @@ on every push; releases are only published from `master`.
    glasses features when the glasses arrive.
 
 ## Still open (no input needed, next up)
-- OpenAI replies: stream sentence by sentence like Claude.
 - Glasses items 2, 3, 8, 10: code waits for the glasses to test against.
 - Release APK smoke test on the S21 when it's connected.

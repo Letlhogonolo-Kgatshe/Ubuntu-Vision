@@ -43,7 +43,7 @@ interface ChatBackend {
 class OpenAICompatibleBackend(private val endpoint: ChatEndpoint) : ChatBackend {
     override val label get() = endpoint.label
     override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)?) =
-        CloudChat.reply(endpoint, text, image, onToolRunning)
+        CloudChat.reply(endpoint, text, image, onToolRunning, onSentence)
     override fun reset() = CloudChat.clearContext()
 }
 

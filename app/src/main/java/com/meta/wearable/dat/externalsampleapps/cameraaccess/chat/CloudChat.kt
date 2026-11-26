@@ -71,6 +71,7 @@ object CloudChat {
         text: String,
         image: Bitmap?,
         onToolRunning: (String?) -> Unit = {},
+        onSentence: ((String) -> Unit)? = null,
     ): String = withContext(Dispatchers.IO) {
         val client = baseClient.newBuilder().readTimeout(endpoint.timeoutSeconds, TimeUnit.SECONDS).build()
         NativeTools.setLastCommand(text)
@@ -97,6 +98,7 @@ object CloudChat {
                 body.put("tools", tools)
             }
             endpoint.maxTokens?.let { body.put("max_tokens", it) }
+            if (onSentence != null) body.put("stream", true)
 
             val request = Request.Builder()
                 .url("${endpoint.baseUrl}/chat/completions")
@@ -108,16 +110,21 @@ object CloudChat {
                 .post(body.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 
-            val (code, raw) = try {
-                client.newCall(request).execute().use { it.code to (it.body?.string() ?: "") }
+            val message: JSONObject = try {
+                client.newCall(request).execute().use { resp ->
+                    if (!resp.isSuccessful) {
+                        val raw = resp.body?.string().orEmpty()
+                        throw ChatException("${endpoint.label} error: ${errorMessage(raw) ?: "HTTP ${resp.code}"}")
+                    }
+                    if (onSentence == null) {
+                        JSONObject(resp.body?.string().orEmpty()).optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
+                    } else readStream(resp.body?.source(), onSentence)
+                } ?: throw ChatException("${endpoint.label} returned an empty reply.")
+            } catch (e: ChatException) {
+                throw e
             } catch (e: Exception) {
                 throw ChatException("${endpoint.label}: ${e.message ?: "network error"}")
             }
-            if (code !in 200..299) {
-                throw ChatException("${endpoint.label} error: ${errorMessage(raw) ?: "HTTP $code"}")
-            }
-            val message = JSONObject(raw).optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
-                ?: throw ChatException("${endpoint.label} returned an empty reply.")
 
             val toolCalls = message.optJSONArray("tool_calls")
             if (toolCalls != null && toolCalls.length() > 0) {
@@ -220,6 +227,45 @@ object CloudChat {
                 .put("properties", JSONObject().put("query", JSONObject().put("type", "string").put("description", "The search query")))
                 .put("required", JSONArray().put("query"))))
 
+
+    /**
+     * Reads an OpenAI-style SSE stream: speaks text sentence by sentence (up to the spoken-length cap) and
+     * rebuilds the final assistant message, including streamed tool_calls.
+     */
+    private fun readStream(source: okio.BufferedSource?, onSentence: (String) -> Unit): JSONObject? {
+        source ?: return null
+        val content = StringBuilder()
+        val calls = sortedMapOf<Int, JSONObject>()
+        var spokenChars = 0
+        val splitter = SentenceSplitter { s ->
+            if (spokenChars < MAX_SPOKEN_CHARS) { spokenChars += s.length; onSentence(s.replace(Regex("[*#`_]+"), "")) }
+        }
+        while (true) {
+            val line = source.readUtf8Line() ?: break
+            if (!line.startsWith("data:")) continue
+            val data = line.removePrefix("data:").trim()
+            if (data == "[DONE]") break
+            val delta = runCatching { JSONObject(data).optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("delta") }.getOrNull() ?: continue
+            delta.optString("content", "").takeIf { it.isNotEmpty() && !delta.isNull("content") }?.let { content.append(it); splitter.add(it) }
+            delta.optJSONArray("tool_calls")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val d = arr.getJSONObject(i)
+                    val c = calls.getOrPut(d.optInt("index", i)) { JSONObject().put("type", "function").put("function", JSONObject().put("name", "").put("arguments", "")) }
+                    d.optString("id").takeIf { it.isNotEmpty() }?.let { c.put("id", it) }
+                    d.optJSONObject("function")?.let { f ->
+                        val fn = c.getJSONObject("function")
+                        f.optString("name").takeIf { it.isNotEmpty() }?.let { fn.put("name", fn.getString("name") + it) }
+                        f.optString("arguments").takeIf { it.isNotEmpty() }?.let { fn.put("arguments", fn.getString("arguments") + it) }
+                    }
+                }
+            }
+        }
+        if (calls.isEmpty()) splitter.flush()
+        // Tool-call turns may have no text (null content); a plain reply keeps "" so the empty-reply check still works.
+        val msg = JSONObject().put("role", "assistant").put("content", if (content.isEmpty() && calls.isNotEmpty()) JSONObject.NULL else content.toString())
+        if (calls.isNotEmpty()) msg.put("tool_calls", JSONArray(calls.values.toList()))
+        return msg
+    }
 
     private fun capForSpeech(reply: String): String {
         val clean = reply.replace(Regex("[*#`_]+"), "").trim()
