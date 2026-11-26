@@ -48,9 +48,8 @@ on every push; releases are only published from `master`.
    Qfrency TTS for the other languages. The app uses whichever is installed.
 3. ~~isiNdebele / Tshivenda offline~~: decided, online-only (Tshivenda → English is offline via the new pack).
 4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
-5. **Tshivenda → English model hosting**: the converted files (~125 MB) can't download from a private repo.
-   Choose: (a) make `sa-translate` public and I attach them to a release, (b) upload to your Hugging Face
-   account, or (c) keep sideloading (I'll copy them to the phone over USB).
+5. ~~Tshivenda → English model hosting~~: decided 26 Nov, keep sideloading. Files are staged in
+   `model-convert/out/push/opus-ve-en`; `sa-translate/tools/sideload.ps1` copies them when the phone is on USB.
 6. **Next features that need an answer** (docs/FEATURE_RESEARCH.md): "Call my helper": who should it
    video-call? Load-shedding alerts: an EskomSePush API key and your area.
 7. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
