@@ -76,7 +76,7 @@ fun HomeScreen(
         Icon(
             painter = painterResource(id = R.drawable.camera_access_icon),
             contentDescription = "OpenVision",
-            tint = AppColor.DeepBlue,
+            tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(112.dp),
         )
         Text("OpenVision", fontSize = 30.sp, fontWeight = FontWeight.Bold)
