@@ -86,3 +86,10 @@ is covered by Meta's Wearables Developer Terms.
   in Settings > Memory to keep only what you ask it to remember.
 - Relevant facts are added to every backend's instructions, so switching AI doesn't lose context.
 - Settings > Memory: view by category, edit, delete, add, or forget everything. Stored only on the phone.
+
+## Look and do
+
+Point the camera at something and tap **Scan** (or say "save this card", "add this to my calendar",
+"connect to this Wi-Fi", "keep this receipt"): a business card opens a filled-in new contact (tap Save), a
+poster or invite becomes a calendar event, a Wi-Fi card opens Android's "save network?" dialog, and a
+receipt or anything else is saved as a note. Uses your online AI's vision on the current camera frame.
