@@ -1,12 +1,13 @@
 name: Android build & release
 
 # Every push and pull request: compile, run lint-free checks and build the APKs.
+# Pushes to develop only build and test (no release).
 # When master passes: publish/update a GitHub release with the release APK, named after the app version
 # and build number (e.g. "OpenVision 0.6.0 (build 23)").
 
 on:
   push:
-    branches: [master]
+    branches: [master, develop]
   pull_request:
   workflow_dispatch:
 
