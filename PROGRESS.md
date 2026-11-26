@@ -9,7 +9,7 @@ Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · 
 | # | Item | Status | Notes |
 |---|---|---|---|
 | R1 | App version + build number in the APK | ✅ | 0.6.0, build = commit count; shown in Settings |
-| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | 🔨 | Fixed gradlew permission; first green run pending |
+| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | ✅ | Green on develop (26 Nov, 7192edd): debug + release (R8) + unit tests. Releases still only from master |
 | R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
 | R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
 | R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ✅ | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams; OpenAI streams too |
