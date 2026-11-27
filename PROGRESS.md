@@ -1,62 +1,72 @@
-# Remaining work: progress
+# Project state (27 Nov 2026)
 
-Worked through autonomously, no-input items first; each item is committed and pushed to the private repo.
-Questions go in chat; if there's no answer within 30 minutes, progress is saved and work moves on.
+The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT.md) · layout:
+[`LAYOUT_TODO.md`](LAYOUT_TODO.md) · features: [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md) · changes:
+[`CHANGELOG.md`](CHANGELOG.md) · licences: [`LICENSES.md`](LICENSES.md) · designs: [`docs/mockups/`](docs/mockups/).
 
-Status: ✅ done · 🔨 in progress · ⏳ waiting for input · ⏭ on hold · ⬜ not started
+## Where things are
+| What | Where |
+|---|---|
+| App repo | `C:\Users\tlhog\AndroidStudioProjects\OpenVisionAndroid`, GitHub `Letlhogonolo-Kgatshe/OpenVisionAndroid` (private) |
+| Language engine | `sa-translate` repo (private), included here as a git subtree in `sa-translate/` (Gradle module `:satranslate`, package `za.openvision.satranslate`) |
+| Mockups (live, clickable) | "OpenVision app mockup" design canvas in the owner's Claude account: https://claude.ai/artifact/LnvJR6BVr4KL6sYu3mPtax (pages: v2 ideas, full app dark, full app light, explorations) |
+| Mockup images | `docs/mockups/` (1 directions, 2 full app dark, 3 light, 4 v2 ideas, 5 the app on the S21), regenerate with `tools/render_boards.py` |
+| Model conversion | `C:\Users\tlhog\AndroidStudioProjects\model-convert` (Python venv `.venv`, staged packs in `out/push/`) |
+| Releases | GitHub releases, published by CI from `master` only. Latest: **0.7.0 (build 76)** |
 
-## Round 2 (26 Nov 2026, 05:00)
-| # | Item | Status | Notes |
-|---|---|---|---|
-| R1 | App version + build number in the APK | ✅ | 0.6.0, build = commit count; shown in Settings |
-| R2 | CI workflow: build check on every push/PR; publish a GitHub release with the APK when master passes | ✅ | Green on develop (26 Nov, 7192edd): debug + release (R8) + unit tests. Releases still only from master |
-| R3 | Proper README | ✅ | Features, setup, usage, privacy table, build, CI |
-| R4 | Theme (OpenVision colours, light/dark, choice in Settings) | ✅ | Teal + saffron palette, light/dark/follow phone, optional wallpaper colours; Settings > Appearance |
-| R5 | Faster responses (warm-up, caching, smaller frames, streaming) | ✅ | Claude streams and speaks sentence by sentence; prompt caching on its instructions; camera frames 1024 px / JPEG 80 (~35% fewer image tokens). Gemini Live already streams; OpenAI streams too |
-| R6 | Separate language repo with the SA translation engine, connected to the app | ✅ | Private repo sa-translate, included as git subtree `sa-translate/` (:satranslate module); Tshivenda → English pack converted |
-| R7 | Research: Reddit wish-lists + existing repos → best / most used / unique / niche / underrated / hidden gems / friction removers | ✅ | docs/FEATURE_RESEARCH.md; next: data saver, privacy pause, whole-page reader, call my helper, load-shedding |
-| A | SOS + emergency contact in Settings (later: learned from messages / connected apps) | ✅ | Countdown + cancel + SMS with location; not sent for real in testing |
-| B | Read notifications aloud, per-app allow list in Settings | ✅ | Needs Notification access; off by default |
-| C | Tshivenda / isiNdebele | ✅ | Decided 26 Nov: online-only (MADLAD-400 too big to convert on this PC). The small Tshivenda → English OPUS-MT model may still be added offline |
-| D | Online SA voices: recommendation + list of options | ✅ | Chose Qfrency: app now picks the engine that has each language; "Get SA voices" button. You install/buy voices |
-| E | Location nudges with background location (+ where location data is stored) | ✅ | "Remind me … when I get to X / here"; Settings > Location reminders explains storage (on-phone only) and asks for "all the time" |
-| F | Glasses SDK 0.4 → 0.9: on hold; write up what it gains | ✅ | docs/GLASSES_SDK_0.9.md; upgrade on hold |
+## Branches and rules
+- Work goes to **`develop`** (or a short-lived feature branch off it, merged then deleted). Never push or merge to
+  `master`: the owner merges a `develop` → `master` release PR. Keep branches in sync and delete merged ones.
+- `develop` = **f2e1bbe** plus the docs commit that added this file; it holds everything since 0.7.0.
+- Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; author Letlhogonolo Kgatshe.
+  PR bodies end with "🤖 Generated with [Claude Code](https://claude.com/claude-code)".
+- **Mockups first**: anything that changes the UI is designed on the canvas and approved before it's built.
 
-## Round 1 items
-| # | Feature | Status | Notes |
-|---|---|---|---|
-| 1 | Slim build: arm64-only native libs, R8 shrinking for release | ✅ | 246 MB → 145 MB debug, 78 MB release |
-| 2 | Glasses audio: HFP mic/speaker at session start; phone mode on loudspeaker | ⬜ | Needs glasses to fully test |
-| 3 | Glasses auto-reconnect + "put your glasses on" placeholder | ⬜ | Needs glasses to fully test |
-| 4 | Live captions toggle, haptics, earcons | ✅ | Settings > Captions & cues: captions on/off, tones and vibration on start / stop / wake word |
-| 5 | Live translation mode (continuous, in your ear) | ✅ | Interpreter "Listen (live)" mode: one-way, into your ear or captions-only with no listening gaps; voice: "translate the lecture from isiZulu" |
-| 6 | Assistive mode (low vision) | ✅ | Settings > Assistive mode: hazard-first, clock-position, exact text reading (all backends); optional Gemini Live glance checks every 15/30/60 s |
-| 7 | Fact-check | ✅ | "Is that true?" / "fact-check that": web search + verdict (True … Can't verify) with the source, any backend |
-| 8 | Glasses/phone camera toggle | ⬜ | |
-| 9 | Quick Settings tile + shortcut | ✅ | "Ask OpenVision" tile (edit Quick Settings to add it) and long-press app-icon shortcut: open the camera and start the assistant |
-| 10 | Temple tap pause/resume (if the SDK exposes it) | ⬜ | |
-| 11 | Stream the camera to a browser / OBS | ✅ | Settings > Camera > Share view: MJPEG on the same Wi-Fi, secret link, up to ~15 fps; respects privacy pause. Not tested with OBS yet |
-| 12 | Layout leftovers | ⬜ | |
+## Build and test
+- JDK 17: `export JAVA_HOME="/c/Program Files/Java/jdk-17"`; `./gradlew :app:assembleDebug`, unit tests
+  `./gradlew :app:testDebugUnitTest` (SentenceSplitter, SaPhoneNumbers, CameraPrivacy, InputChecks).
+- Phone: Galaxy S21, package **`com.openvision.android`**; adb at `$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`
+  (prefix phone paths with `MSYS_NO_PATHCONV=1` in Git Bash). Install `adb install -r -d app-debug.apk`.
+- On-phone tests: build `:app:assembleDebugAndroidTest`, `adb install -r -t` the test APK, then
+  `adb shell am instrument -w -e class com.meta.wearable.dat.externalsampleapps.cameraaccess.ToolSmokeTest com.openvision.android.test/androidx.test.runner.AndroidJUnitRunner`
+  (10/10 pass on 27 Nov). **Never `connectedDebugAndroidTest`**: it uninstalls the app and wipes its data.
+  `AccessibilityAuditTest` is the ATF audit.
+- Debug builds allow `adb shell run-as com.openvision.android …`; release builds don't. CI release APKs are signed
+  with the repo's sample keystore, so they install over debug builds with `-r -d`.
+- Language packs are sideloaded with `sa-translate/tools/sideload.ps1`. On the phone now: **NLLB-200 SA edition**
+  (513 MB) and **OPUS-MT Tshivenda → English** (127 MB); the full NLLB pack was deleted (owner's request).
+- Editing tips: change Kotlin with small Python scripts (`model-convert/.venv/Scripts/python.exe -I`) rather than
+  heredocs with quotes; Gemini for one-off requests is `gemini-3.8-flash` with a busy fallback to another Flash model.
 
-## Branches
-From 26 Nov 2026 ~06:40 all work goes to **`develop`**; `master` is left as-is (no merges). CI builds `develop`
-on every push; releases are only published from `master`.
+## What's built (since 0.7.0, on `develop`)
+- **New look** from the approved v2 mockups: Home (stat chips, calories arc, Glasses/Timer cards, tip, My Day),
+  floating tab bar Home · Plan · Languages · More with a round ✦ talk button, Welcome on first run only.
+- **Plan** (month calendar + day sheet, add sheet, hold to delete), **Meals** (photo scan, barcode via ML Kit +
+  Open Food Facts, goal, edit), **Timer** (typed minutes, presets, recent timers, spoken alerts), **Appearance**
+  (nine colour pairs), **Photos** gallery, **Your documents** (PDF/text, search by voice).
+- **Voice tools** added: log_meal, count_money, explain_document, grocery_total, share_trip, hearing_boost,
+  call_control, find_object, daily_briefing, search_documents (plus the 0.7.0 set).
+- **SA first**: code-switching and SA panic phrases in every backend's prompt; Rand counting; paperwork in your
+  language; trolley total with budget; share my trip; SOS records a minute of audio; faces blurred when sharing.
+- **Camera**: CameraX preview, 1280×960 frames, full-resolution stills, Read tile, Try-saying chips, tool cards,
+  swipe to switch camera, reconnect + "put your glasses on"; phone mode on the loudspeaker.
+- **Validation**: `util/InputChecks.kt` (keys, host/port, names, times) and tool-argument checks.
 
-## Needs Letlhogonolo (nothing below blocks other work)
-1. ~~Claude key~~: on hold (decided 26 Nov). When ready: Settings → AI & voice → Claude, then Test connection.
-2. **Voices**: free: install the sherpa-onnx Afrikaans / Setswana engines (Languages screen button); paid:
-   Qfrency TTS for the other languages. The app uses whichever is installed.
-3. ~~isiNdebele / Tshivenda offline~~: decided, online-only (Tshivenda → English is offline via the new pack).
-4. **CI**: if a build fails to download Meta's SDK, add repo secret `GPR_TOKEN` (classic PAT, read:packages).
-5. ~~Tshivenda → English model hosting~~: decided 26 Nov, keep sideloading. Files are staged in
-   `model-convert/out/push/opus-ve-en`; `sa-translate/tools/sideload.ps1` copies them when the phone is on USB.
-6. ~~Next features~~: "Call my helper" is planned for after the glasses arrive; load-shedding alerts dropped
-   (decided 26 Nov).
-7. **Testing that needs you**: SOS (real text to your contact), notification reading (grant access),
-   Look and do with a real card/poster/Wi-Fi card, location reminders (allow location "All the time"),
-   the Quick Settings tile (add it to your tiles), OBS/browser sharing, light/dark theme on every screen,
-   glasses features when the glasses arrive.
+Code map for the new parts: `ui/MainShell.kt` (tabs, Home), `ui/PlanScreen.kt`, `ui/MealsScreen.kt`,
+`ui/TimerScreen.kt`, `ui/LibraryScreens.kt` (Photos, Documents), `ui/LanguagePill.kt`, `ui/ScreenParts.kt`,
+`food/Meals.kt`, `sa/SaFirst.kt`, `everyday/Everyday.kt`, `assist/Privacy.kt`, `assist/Extras.kt` (audio routing,
+tool cards, gallery, documents), `tools/AlertStore.kt` (timers/reminders store, `AppEvents`).
 
-## Still open (no input needed, next up)
-- Glasses items 2, 3, 8, 10: code waits for the glasses to test against.
-- Release APK smoke test on the S21 when it's connected.
+## Decisions (owner)
+- NLLB: the trimmed "SA edition" (95.1 % identical to the full model, 98.96 chrF, 525 MB) is the one to use;
+  keep sideloading the Tshivenda model; Tshivenda/isiNdebele otherwise online-only.
+- On hold: Kokoro / natural voices; "Call my helper" until the glasses arrive; on-device AI (needs the owner to
+  download Gemma and accept its licence). Dropped: load-shedding alerts; wallpaper (Material You) colours.
+- Claude backend is built; the owner adds their key when ready. Repos stay private.
+- UI direction: Home from "Glanceable home" (WHOOP/Oura), camera from "Calm glass"; inspiration from BitePal
+  (meals), Opal (timer), Structured (plan), Apple-style colour pairs.
+
+## Needs the owner
+See `TODO_NEXT.md` §2: real conversations per backend, weather in the briefing with the app open, Notification
+access for calls, SOS / share-trip with a real contact, meal photo and barcode, light theme, the glasses.
+CI: if Meta's SDK download fails, add the `GPR_TOKEN` repo secret (classic PAT, read:packages).

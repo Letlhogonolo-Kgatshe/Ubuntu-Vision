@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.Secrets
 
 object SettingsManager {
-    private const val PREFS_NAME = "openvision_settings"
+    const val PREFS_NAME = "openvision_settings"
 
     private lateinit var prefs: SharedPreferences
 
@@ -140,10 +140,11 @@ object SettingsManager {
         get() = prefs.getString("themeMode", null) ?: "system"
         set(value) = prefs.edit().putString("themeMode", value).apply()
 
-    /** Use the wallpaper's colours (Material You) instead of OpenVision's. */
-    var dynamicColor: Boolean
-        get() = prefs.getBoolean("dynamicColor", false)
-        set(value) = prefs.edit().putBoolean("dynamicColor", value).apply()
+
+    /** Accent colour id (see ACCENTS in OpenVisionTheme.kt); "teal" = OpenVision's own. */
+    var accentColor: String
+        get() = prefs.getString("accentColor", null) ?: "teal"
+        set(value) = prefs.edit().putString("accentColor", value).apply()
 
     /** Show live captions (what you and the assistant say) over the camera view. */
     var captionsEnabled: Boolean
@@ -161,6 +162,31 @@ object SettingsManager {
         set(value) = prefs.edit().putBoolean("hapticsEnabled", value).apply()
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
+    /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
+    var welcomeSeen: Boolean
+        get() = prefs.getBoolean("welcomeSeen", false)
+        set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()
+
+    /** Timers and reminders are also said out loud when they go off (Timer screen toggle). */
+    var alertsSpeak: Boolean
+        get() = prefs.getBoolean("alertsSpeak", true)
+        set(value) = prefs.edit().putBoolean("alertsSpeak", value).apply()
+
+    /** Daily calorie goal for the Meals screen and the Home arc. */
+    var calorieGoal: Int
+        get() = prefs.getInt("calorieGoal", 2000)
+        set(value) = prefs.edit().putInt("calorieGoal", value.coerceIn(800, 6000)).apply()
+
+    /** Pixelate faces in photos before sharing them (bystanders' privacy). On by default. */
+    var blurFacesWhenSharing: Boolean
+        get() = prefs.getBoolean("blurFacesWhenSharing", true)
+        set(value) = prefs.edit().putBoolean("blurFacesWhenSharing", value).apply()
+
+    /** Keep the last ~10 minutes of small camera pictures in memory so "where are my keys?" works. Off by default. */
+    var rememberWhereThingsAre: Boolean
+        get() = prefs.getBoolean("rememberWhereThingsAre", false)
+        set(value) = prefs.edit().putBoolean("rememberWhereThingsAre", value).apply()
+
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
         set(value) = prefs.edit().putBoolean("dataSaver", value).apply()

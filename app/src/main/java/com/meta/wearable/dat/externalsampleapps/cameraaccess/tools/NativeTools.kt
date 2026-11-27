@@ -61,7 +61,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
     }
 
     fun init(context: Context) {
@@ -94,7 +94,7 @@ object NativeTools {
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name $args")
         return try {
-            tool.execute(args).also { Log.d(TAG, "✔ $name: $it") }
+            tool.execute(args).also { Log.d(TAG, "✔ $name: $it"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
         } catch (e: SecurityException) {
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
         } catch (e: Exception) {
@@ -104,7 +104,7 @@ object NativeTools {
     }
 
     /** Short guidance for the system prompt. */
-    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
+    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), explain_document (explain a bill, SARS letter, school form or lease simply, in the user's language), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing (weather, today's plan and the markets; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
 
     // LLMs often turn "in 20 minutes" into a wrong clock time; trust the user's words instead.
     private fun applyRelativeTimeGuard(args: JSONObject) {
@@ -134,6 +134,10 @@ object NativeTools {
             else -> null
         }
     }
+
+    /** What's wrong with the time fields the AI passed (null = usable), so the assistant asks the user again. */
+    internal fun timeArgsProblem(args: JSONObject): String? =
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.timeArgsProblem(int(args, "hour"), int(args, "minute"), int(args, "day_offset"), int(args, "minutes_from_now"))
 
     /** hour/minute/day_offset → minutes_from_now → ISO 8601, like OpenVision's resolveDate. */
     internal fun resolveDate(args: JSONObject): Long? {
@@ -224,8 +228,12 @@ object Alerts {
 
     /** Schedules a notification at [atMillis]. Exact when the phone allows it, otherwise within a few minutes. */
     @SuppressLint("MissingPermission")
-    fun schedule(context: Context, atMillis: Long, title: String, body: String): Boolean {
+    fun schedule(
+        context: Context, atMillis: Long, title: String, body: String,
+        kind: String = AlertStore.REMINDER, totalSeconds: Int = 0,
+    ): Boolean {
         val id = UUID.randomUUID().hashCode()
+        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds))
         val intent = Intent(context, AlertReceiver::class.java)
             .putExtra("id", id).putExtra("title", title).putExtra("body", body)
         val pi = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -234,6 +242,20 @@ object Alerts {
         if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         return exact
+    }
+
+    /** A countdown timer (voice tool and Timer screen). Returns what to say, or why it couldn't start. */
+    fun startTimer(context: Context, seconds: Int, label: String?): String {
+        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
+        if (!notificationsAllowed(context)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
+        val d = NativeTools.duration(seconds)
+        schedule(
+            context, System.currentTimeMillis() + seconds * 1000L,
+            label?.let { "${it.replaceFirstChar(Char::titlecase)} timer" } ?: "Timer",
+            label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
+            kind = AlertStore.TIMER, totalSeconds = seconds,
+        )
+        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
     }
 }
 
@@ -251,6 +273,29 @@ class AlertReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
         context.getSystemService(NotificationManager::class.java).notify(intent.getIntExtra("id", 0), n)
+        // Also say it out loud (on by default; the Timer screen has the switch). Read straight from the
+        // preferences: the app may not be running, so SettingsManager may not be set up.
+        val speak = context.getSharedPreferences(com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean("alertsSpeak", true)
+        val words = intent.getStringExtra("body") ?: return
+        if (speak) {
+            val pending = goAsync()
+            val app = context.applicationContext
+            var tts: android.speech.tts.TextToSpeech? = null
+            var finished = false
+            fun finish() { if (!finished) { finished = true; tts?.shutdown(); pending.finish() } }
+            tts = android.speech.tts.TextToSpeech(app) { status ->
+                if (status != android.speech.tts.TextToSpeech.SUCCESS) { finish(); return@TextToSpeech }
+                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) = finish()
+                    @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = finish()
+                })
+                tts?.speak(words, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "alert")
+            }
+            // A broadcast may only run ~10 s.
+            Handler(Looper.getMainLooper()).postDelayed({ finish() }, 9_000)
+        }
     }
 }
 
@@ -267,17 +312,8 @@ object TimerTool : NativeTool {
 
     override suspend fun execute(args: JSONObject): String {
         val seconds = NativeTools.int(args, "seconds") ?: 0
-        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
-        val label = args.optString("label").takeIf { it.isNotBlank() }
-        val ctx = NativeTools.context
-        if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
-        val d = NativeTools.duration(seconds)
-        Alerts.schedule(
-            ctx, System.currentTimeMillis() + seconds * 1000L,
-            label?.let { "${it.replaceFirstChar(Char::titlecase)} timer" } ?: "Timer",
-            label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
-        )
-        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
+        val label = args.optString("label").takeIf { it.isNotBlank() }?.take(40)
+        return Alerts.startTimer(NativeTools.context, seconds, label)
     }
 }
 
@@ -296,8 +332,8 @@ object PomodoroTool : NativeTool {
         val ctx = NativeTools.context
         if (!Alerts.notificationsAllowed(ctx)) return "I couldn't start the Pomodoro because notifications are off. Allow them in Settings."
         val now = System.currentTimeMillis()
-        Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.")
-        Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.")
+        Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.", AlertStore.POMODORO, work * 60)
+        Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.", AlertStore.POMODORO, brk * 60)
         return "Pomodoro started: $work minutes focus, then a $brk-minute break."
     }
 }
@@ -319,7 +355,9 @@ object ReminderTool : NativeTool {
     override suspend fun execute(args: JSONObject): String {
         val title = args.optString("title").trim()
         if (title.isEmpty()) return "What should I remind you about?"
+        NativeTools.timeArgsProblem(args)?.let { return it }
         val due = NativeTools.resolveDate(args)
+        due?.let { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(it) }?.let { return it }
         if (due == null) {
             NoteStore.save(NoteStore.Note(content = "Reminder: $title", tags = listOf("reminder")))
             return "Saved to your notes as a reminder: $title. Give me a time if you want an alert."
@@ -350,8 +388,11 @@ object CalendarTool : NativeTool {
             if (!NativeTools.granted(Manifest.permission.WRITE_CALENDAR)) return@withContext "I need calendar access. Open OpenVision Settings and tap Allow phone tools."
             val title = args.optString("title").trim()
             if (title.isEmpty()) return@withContext "What should I call the event?"
+            NativeTools.timeArgsProblem(args)?.let { return@withContext it }
             val start = NativeTools.resolveDate(args) ?: return@withContext "When should the event start?"
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return@withContext it }
             val (calId, calName) = writableCalendar(ctx) ?: return@withContext "I couldn't find a calendar I can add to. Check that a Google or Samsung calendar is set up on your phone."
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.durationMinutesProblem(NativeTools.int(args, "duration_minutes"))?.let { return@withContext it }
             val minutes = NativeTools.int(args, "duration_minutes") ?: 30
             val values = ContentValues().apply {
                 put(CalendarContract.Events.CALENDAR_ID, calId)
@@ -360,8 +401,9 @@ object CalendarTool : NativeTool {
                 put(CalendarContract.Events.DTEND, start + minutes * 60_000L)
                 put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
             }
-            ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            val added = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
                 ?: return@withContext "The calendar didn't accept the event."
+            added.lastPathSegment?.toLongOrNull()?.let { AppEvents.remember(ctx, it) }
             return@withContext "Added \"$title\" ${NativeTools.friendly(start)} to $calName."
         }
 

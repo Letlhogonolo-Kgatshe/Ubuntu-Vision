@@ -5,13 +5,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
@@ -57,6 +56,26 @@ val OpenVisionDark: ColorScheme = darkColorScheme(
     outline = Color(0xFF6B7B80),
 )
 
+/** An accent the user can pick (Settings > Accessibility & display > Appearance), WhatsApp-style. */
+/**
+ * A colour pair the user can pick (Settings > Accessibility & display > Appearance): [swatch] for buttons and
+ * highlights, [tile] to tint cards and tiles. Shown as a split circle, accent on top.
+ */
+data class Accent(val id: String, val name: String, val swatch: Color, val tile: Color)
+
+/** Teal & Mist first (the default). Ids are kept from the single-colour picker so saved choices still match. */
+val ACCENTS = listOf(
+    Accent("teal", "Teal & Mist", Color(0xFF0F9488), Color(0xFFCFE9E4)),
+    Accent("coral", "Coral & Sand", Color(0xFFE56D55), Color(0xFFEFD6BE)),
+    Accent("blue", "Ocean & Sky", Color(0xFF2F7FD8), Color(0xFFBCD6F1)),
+    Accent("graphite", "Graphite & Silver", Color(0xFF4A5055), Color(0xFFBCC1C5)),
+    Accent("brown", "Copper & Mocha", Color(0xFFC77B4C), Color(0xFFB08A72)),
+    Accent("pink", "Rose & Blush", Color(0xFFE0507E), Color(0xFFF4D2DE)),
+    Accent("forest", "Forest & Sage", Color(0xFF2F8F5B), Color(0xFFCCE2D1)),
+    Accent("indigo", "Violet & Lilac", Color(0xFF7C5CE0), Color(0xFFDACFF6)),
+    Accent("gold", "Saffron & Cream", Color(0xFFE3A21A), Color(0xFFF4E4BD)),
+)
+
 /** Theme choice, applied immediately (Settings > Appearance). */
 object ThemeState {
     const val SYSTEM = "system"
@@ -65,24 +84,72 @@ object ThemeState {
 
     private val _mode = MutableStateFlow(SettingsManager.themeMode)
     val mode: StateFlow<String> = _mode.asStateFlow()
-    private val _dynamic = MutableStateFlow(SettingsManager.dynamicColor)
-    val dynamic: StateFlow<Boolean> = _dynamic.asStateFlow()
+    private val _accent = MutableStateFlow(SettingsManager.accentColor)
+    val accent: StateFlow<String> = _accent.asStateFlow()
 
     fun setMode(m: String) { SettingsManager.themeMode = m; _mode.value = m }
-    fun setDynamic(on: Boolean) { SettingsManager.dynamicColor = on; _dynamic.value = on }
+
+    fun setAccent(id: String) { SettingsManager.accentColor = id; _accent.value = id }
+}
+
+private fun contrast(a: Color, b: Color): Float {
+    val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
+    return (hi + 0.05f) / (lo + 0.05f)
+}
+
+/** Shifts [c] toward [toward] until it reaches 4.5:1 against [against] (readable as text). */
+internal fun readableOn(c: Color, against: Color, toward: Color): Color {
+    var x = c
+    var t = 0f
+    while (contrast(x, against) < 4.5f && t < 1f) { t += 0.05f; x = lerp(c, toward, t) }
+    return x
+}
+
+/**
+ * Only the primary family changes with the accent; backgrounds, surfaces and the saffron secondary stay.
+ * The accent is darkened (light theme) or lightened (dark theme) just enough to be readable as text,
+ * and its text colour is white or near-black, whichever reads better.
+ */
+fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
+    // Cards and tiles take a soft tint of the accent, so they match whichever colour is chosen
+    // (they used to be a fixed green-grey). Text on them keeps its contrast: the tint is light.
+    val tiles = if (dark) lerp(accent.tile, Color(0xFF0B0F12), 0.82f) else lerp(accent.tile, Color.White, 0.35f)
+    val tinted = base.copy(
+        surfaceVariant = tiles,
+        surfaceContainer = tiles, surfaceContainerLow = base.surface, surfaceContainerHigh = tiles,
+    )
+    val container = lerp(accent.swatch, base.background, if (dark) 0.6f else 0.8f)
+    val onContainer = readableOn(accent.swatch, container, if (dark) Color.White else Color.Black)
+    // Selected chips use the accent's container too (they were yellow whatever the accent).
+    val chips = tinted.copy(secondaryContainer = container, onSecondaryContainer = onContainer)
+    if (accent.id == "teal") return chips
+    val primary = readableOn(accent.swatch, base.background, if (dark) Color.White else Color.Black)
+    val onPrimary = if (contrast(Color.White, primary) >= contrast(Color(0xFF0B1220), primary)) Color.White else Color(0xFF0B1220)
+    return chips.copy(
+        primary = primary, onPrimary = onPrimary,
+        primaryContainer = container, onPrimaryContainer = onContainer,
+        inversePrimary = accent.swatch, surfaceTint = primary,
+    )
 }
 
 @Composable
 fun openVisionColors(): ColorScheme {
     val mode by ThemeState.mode.collectAsStateWithLifecycle()
-    val dynamic by ThemeState.dynamic.collectAsStateWithLifecycle()
+    val accentId by ThemeState.accent.collectAsStateWithLifecycle()
     val dark = when (mode) { ThemeState.LIGHT -> false; ThemeState.DARK -> true; else -> isSystemInDarkTheme() }
     val ctx = LocalContext.current
+    val accent = ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first()
     return when {
-        dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> OpenVisionDark
-        else -> OpenVisionLight
+        dark -> withAccent(OpenVisionDark, accent, dark = true)
+        else -> withAccent(OpenVisionLight, accent, dark = false)
     }
+}
+
+/** The camera home screen is always dark, in the user's accent. */
+@Composable
+fun openVisionCameraColors(): ColorScheme {
+    val accentId by ThemeState.accent.collectAsStateWithLifecycle()
+    return withAccent(OpenVisionDark, ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first(), dark = true)
 }
 
 @Composable
@@ -101,4 +168,11 @@ fun OpenVisionTheme(content: @Composable () -> Unit) {
         }
     }
     MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** [c] shaded just enough to read as text on this theme's surfaces (status greens, ambers, blues). */
+@Composable
+fun readableStatus(c: Color): Color {
+    val bg = MaterialTheme.colorScheme.surfaceVariant
+    return readableOn(c, bg, if (bg.luminance() < 0.5f) Color.White else Color.Black)
 }

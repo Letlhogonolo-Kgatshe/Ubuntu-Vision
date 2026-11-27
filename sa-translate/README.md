@@ -6,6 +6,7 @@ It powers the translator and live interpreter in [OpenVisionAndroid](https://git
 | Engine | Languages | Size |
 |---|---|---|
 | **NLLB-200** (Meta, distilled 600M, int8 ONNX) | English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati, Xitsonga: any direction | ~870 MB |
+| **NLLB-200, SA edition** (the same model trimmed to the word pieces these languages use; `tools/nllb_prune.py`) | Same nine, any direction; 95.1% identical output to the full model on FLORES-200, 98.96 chrF | ~525 MB |
 | **OPUS-MT** (Helsinki-NLP, int8 ONNX) | en↔af, en↔xh, **ve→en** (Tshivenda, converted here) | ~105–125 MB each |
 | **Online fallback** (supplied by the host app) | Everything else, incl. isiNdebele and English → Tshivenda | none |
 

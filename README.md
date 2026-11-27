@@ -57,7 +57,7 @@ Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Start 
 |---|---|
 | **Assistive mode** | For blind and low-vision users: hazards first, clock-position directions, exact text reading, optional automatic "glance checks". |
 | **Captions & cues** | Live captions, tones and vibration when the assistant starts, stops or hears the wake word. |
-| **Appearance** | OpenVision teal in light or dark (or follow the phone), optional wallpaper colours. |
+| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (OpenVision teal by default). |
 
 ### Everyday tools
 | | |

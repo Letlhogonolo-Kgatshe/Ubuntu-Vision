@@ -8,6 +8,14 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.size
 import androidx.activity.compose.BackHandler
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -77,7 +85,27 @@ fun StreamScreen(
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
     val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
+    var readBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    // Shared by the Read tile and the "Read this page" chip: a full-resolution still, read aloud.
+    fun readPage() {
+        readBusy = true
+        scope.launch {
+            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.execute(JSONObject())
+            readBusy = false
+            Speaker.say(result)
+        }
+    }
+    fun lookAndDo() {
+        lookAndDoBusy = true
+        scope.launch {
+            val result = LookAndDoTool.execute(JSONObject())
+            lookAndDoBusy = false
+            Toast.makeText(context, result, Toast.LENGTH_LONG).show()
+            Speaker.say(result)
+        }
+    }
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
@@ -85,7 +113,13 @@ fun StreamScreen(
         wearablesViewModel.navigateToDeviceSelection()
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val context = LocalContext.current
+    // The phone camera's live picture (CameraX Preview); glasses frames are drawn as images instead.
+    val previewView = remember {
+        androidx.camera.view.PreviewView(context).apply {
+            scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER
+            implementationMode = androidx.camera.view.PreviewView.ImplementationMode.COMPATIBLE
+        }
+    }
 
     // Wire Gemini VM to Stream VM for frame forwarding
     LaunchedEffect(geminiViewModel) {
@@ -107,7 +141,7 @@ fun StreamScreen(
     LaunchedEffect(isPhoneMode) {
         if (isPhoneMode) {
             geminiViewModel.streamingMode = StreamingMode.PHONE
-            streamViewModel.startPhoneCamera(lifecycleOwner)
+            streamViewModel.startPhoneCamera(lifecycleOwner, previewView.surfaceProvider)
         } else {
             geminiViewModel.streamingMode = StreamingMode.GLASSES
             streamViewModel.startStream()
@@ -131,9 +165,30 @@ fun StreamScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // Video feed
-        streamUiState.videoFrame?.let { videoFrame ->
+    var swipe by remember { mutableStateOf(0f) }
+    Box(
+        modifier = modifier.fillMaxSize().pointerInput(isPhoneMode) {
+            detectHorizontalDragGestures(
+                onDragStart = { swipe = 0f },
+                onHorizontalDrag = { _, dx -> swipe += dx },
+                onDragEnd = {
+                    if (kotlin.math.abs(swipe) > 220f) {
+                        if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
+                        streamViewModel.stopStream()
+                        if (isPhoneMode) wearablesViewModel.switchToGlasses() else wearablesViewModel.navigateToPhoneMode()
+                    }
+                },
+            )
+        },
+    ) {
+        // Video feed: the phone camera's own live picture, or the glasses' frames
+        val liveStream = stringResource(R.string.live_stream)
+        if (isPhoneMode) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { previewView },
+                modifier = Modifier.fillMaxSize().semantics { contentDescription = liveStream },
+            )
+        } else streamUiState.videoFrame?.let { videoFrame ->
             Image(
                 bitmap = videoFrame.asImageBitmap(),
                 contentDescription = stringResource(R.string.live_stream),
@@ -142,6 +197,35 @@ fun StreamScreen(
             )
         }
 
+        if (!isPhoneMode && streamUiState.videoFrame == null) {
+            androidx.compose.foundation.layout.Column(
+                Modifier.align(Alignment.Center).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                androidx.compose.material3.Text(
+                    if (streamUiState.reconnecting) "Reconnecting to your glasses…" else "Put your glasses on and unfold them",
+                    color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                androidx.compose.material3.Text(
+                    "Or swipe sideways to use the phone camera.", color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+        val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
+        card?.let { c ->
+            LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
+            androidx.compose.material3.Surface(
+                onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 110.dp, start = 16.dp, end = 16.dp).fillMaxWidth(),
+            ) {
+                androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
+                }
+            }
+        }
         if (streamUiState.streamSessionState == StreamSessionState.STARTING) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
@@ -151,9 +235,44 @@ fun StreamScreen(
         // Overlays + controls
         Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             // Top overlays (below status bar)
-            Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp)) {
-                // Privacy pause banner
+            Column(modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val privacyPaused by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.collectAsStateWithLifecycle()
+                // Status: which AI and what it's doing, which camera, data saver, and one-tap privacy.
+                val backendName = when (SettingsManager.aiBackend) {
+                    SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
+                    SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                }
+                val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StatusChip {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(8.dp).background(
+                                if (geminiUiState.isGeminiActive) MaterialTheme.colorScheme.primary else Color(0xFF9CA3AF),
+                                androidx.compose.foundation.shape.CircleShape,
+                            )
+                        )
+                        androidx.compose.material3.Text("$backendName · $activity", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (!privacyPaused) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.pause() },
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = Color(0xC70A0F14), contentColor = Color.White),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        ) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                            androidx.compose.material3.Text("  Stop looking")
+                        }
+                    }
+                }
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
+                    if (SettingsManager.dataSaver) StatusChip { androidx.compose.material3.Text("Data saver on", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
+                }
+                // Privacy pause banner
                 if (privacyPaused) {
                     androidx.compose.foundation.layout.Row(
                         Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -188,6 +307,17 @@ fun StreamScreen(
             if (meetingState.isRecording) {
                 MeetingBanner(onStop = { geminiViewModel.stopMeeting() })
             } else {
+                // While idle: a few things to try, each a real shortcut.
+                if (!geminiUiState.isGeminiActive && !readBusy && !lookAndDoBusy) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TryChip("\u201cRead this page\u201d") { readPage() }
+                        TryChip("\u201cSave this card\u201d") { lookAndDo() }
+                        TryChip("\u201cWhat's in front of me?\u201d") { geminiViewModel.startSession() }
+                    }
+                }
                 // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
                 VoiceOrb(
                     state = geminiUiState.agentState(),
@@ -208,16 +338,10 @@ fun StreamScreen(
                     wearablesViewModel.navigateToDeviceSelection()
                 },
                 onCapturePhoto = { streamViewModel.capturePhoto() },
-                onLookAndDo = {
-                    lookAndDoBusy = true
-                    scope.launch {
-                        val result = LookAndDoTool.execute(JSONObject())
-                        lookAndDoBusy = false
-                        Toast.makeText(context, result, Toast.LENGTH_LONG).show()
-                        Speaker.say(result)
-                    }
-                },
+                onLookAndDo = { lookAndDo() },
                 lookAndDoBusy = lookAndDoBusy,
+                onReadPage = { readPage() },
+                readBusy = readBusy,
             )
         }
     }
@@ -235,4 +359,31 @@ fun StreamScreen(
             )
         }
     }
+}
+
+/** A suggestion over the camera view; tapping it does what it says. */
+@Composable
+private fun TryChip(label: String, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        color = Color(0xC70A0F14),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+    ) {
+        androidx.compose.material3.Text(
+            label, color = Color.White, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+        )
+    }
+}
+
+/** A small dark pill over the camera view. */
+@Composable
+private fun StatusChip(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.background(Color(0xC70A0F14), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
 }

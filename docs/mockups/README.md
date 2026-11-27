@@ -1,0 +1,42 @@
+# OpenVision design mockups
+
+Every design version, as images. Folders 1 to 4 are rendered from the design canvas (390 × 844 phone frames);
+folder 5 is the real app on the Galaxy S21 at each step (status bar cropped). Each folder has an
+`-overview.png` contact sheet next to it.
+
+| Version | Folder | What it is |
+|---|---|---|
+| 1 · Directions | [`1-directions/`](1-directions/) | Five ideas for the camera home screen. **1 Calm glass** and **4 Glanceable home** were chosen. |
+| 2 · Full app, dark | [`2-full-app-dark/`](2-full-app-dark/) | Every screen designed from those two: Welcome, Pair, Home, Camera, Interpreter, Languages, Offline models, History, Memories, Settings and its four pages. |
+| 3 · Full app, light | [`3-full-app-light/`](3-full-app-light/) | The same screens in the light theme (the camera stays dark). |
+| 4 · v2 ideas | [`4-v2-ideas/`](4-v2-ideas/) | New Home (WHOOP + Oura), Meals and a scanned meal (BitePal), Timer (Opal), Plan (Structured), Appearance with colour pairs. |
+| 5 · On the S21 | [`5-app-on-s21/`](5-app-on-s21/) | Screenshots of each build as it was made, in order. |
+
+## What changed in each version
+
+**Before (0.7.0):** a "registered" screen with two start buttons; History, Languages and Memories hidden inside
+Settings; one long Settings menu; 20 single accent colours with fixed green-grey tiles.
+
+**1 → 2 (full app):**
+- Home becomes a dashboard: glasses card, one big *Start talking*, camera choice, Today, quick actions.
+- Bottom tabs (Home, History, Languages, Settings) replace digging through Settings.
+- Camera: a status pill with *Stop looking*, captions that follow the newest words, *Try saying* chips, and a
+  Scan / Read / Photo / End dock.
+- Settings becomes a tab with four pages; every screen gets the same big titles, round back buttons and cards.
+- A Welcome screen on first run only.
+
+**2 → 3:** a light version of every screen from the same design (one theme switch).
+
+**3 → v2:**
+- Home in the WHOOP / Oura style: today pill, round stat chips, a calories arc, Glasses and Timer cards,
+  a daily tip, *My Day*.
+- A floating pill tab bar (Home, Plan, Languages, More) with a round ✦ button to talk.
+- New: **Meals** (scan a plate or a barcode, calories and macros), **Timer** (digital display, presets),
+  **Plan** (calendar timeline), **Appearance** colour pairs (accent on top, tile colour below).
+
+**Built since (on the S21, folder 5):** accent-tinted tiles, only the two needed language packs, Interpreter
+*Take turns / Listen* switch, then typed timer minutes, an aligned tab bar, rounded language pills, Plan as a full
+month with the day in a pull-up sheet, and deleting timers, meals and app-added events with a confirmation.
+
+The live, clickable canvas is the "OpenVision app mockup" design artifact in the owner's Claude account.
+Regenerate the images with `tools/render_mockups.md`.

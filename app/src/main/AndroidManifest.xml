@@ -92,6 +92,9 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
         <receiver
+            android:name=".sa.TripReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".tools.AlertReceiver"
             android:exported="false" />
         <!-- Quick Settings tile: start the assistant from anywhere -->

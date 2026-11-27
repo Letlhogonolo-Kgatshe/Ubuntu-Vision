@@ -70,6 +70,7 @@ class StreamViewModel(
   // Frames go to the assistant (and from there to look-and-do, faces and view sharing).
   var geminiViewModel: GeminiSessionViewModel? = null
   private var phoneCameraManager: PhoneCameraManager? = null
+  private var reconnectTries = 0
 
   fun startStream() {
     videoJob?.cancel()
@@ -93,18 +94,34 @@ class StreamViewModel(
             val prevState = _uiState.value.streamSessionState
             _uiState.update { it.copy(streamSessionState = currentState) }
 
-            // navigate back when state transitioned to STOPPED
+            if (currentState == StreamSessionState.STREAMING) {
+              reconnectTries = 0
+              _uiState.update { it.copy(reconnecting = false) }
+            }
+            // The feed dropped (not ended by the user: that cancels this job first). Try again a few times
+            // before going back, showing "Reconnecting…" instead of a black screen.
             if (currentState != prevState && currentState == StreamSessionState.STOPPED) {
-              stopStream()
-              wearablesViewModel.navigateToDeviceSelection()
+              if (reconnectTries < 3) {
+                reconnectTries++
+                _uiState.update { it.copy(reconnecting = true) }
+                viewModelScope.launch {
+                  kotlinx.coroutines.delay(2500L * reconnectTries)
+                  if (_uiState.value.reconnecting) startStream()
+                }
+              } else {
+                reconnectTries = 0
+                stopStream()
+                wearablesViewModel.navigateToDeviceSelection()
+              }
             }
           }
         }
   }
 
-  fun startPhoneCamera(lifecycleOwner: LifecycleOwner) {
+  fun startPhoneCamera(lifecycleOwner: LifecycleOwner, previewSurface: androidx.camera.core.Preview.SurfaceProvider? = null) {
     val manager = PhoneCameraManager(getApplication())
     phoneCameraManager = manager
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CameraFrame.still = { manager.takeStill() }
 
     manager.onFrameCaptured = { bitmap ->
       _uiState.update { it.copy(videoFrame = bitmap) }
@@ -118,7 +135,7 @@ class StreamViewModel(
         streamSessionState = StreamSessionState.STREAMING,
       )
     }
-    manager.start(lifecycleOwner)
+    manager.start(lifecycleOwner, previewSurface)
     Log.d(TAG, "Phone camera mode started")
   }
 
@@ -134,6 +151,7 @@ class StreamViewModel(
     streamSession = null
     phoneCameraManager?.stop()
     phoneCameraManager = null
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CameraFrame.still = null
     _uiState.update { INITIAL_STATE }
   }
 
@@ -144,10 +162,16 @@ class StreamViewModel(
     }
 
     if (uiState.value.streamSessionState == StreamSessionState.STREAMING) {
-      // Phone mode: capture current video frame as photo
+      // Phone mode: a full-resolution still (the newest frame if the phone can't take one)
       if (uiState.value.streamingMode == StreamingMode.PHONE) {
-        uiState.value.videoFrame?.let { frame ->
-          _uiState.update { it.copy(capturedPhoto = frame, isShareDialogVisible = true) }
+        _uiState.update { it.copy(isCapturing = true) }
+        viewModelScope.launch {
+          val photo = phoneCameraManager?.takeStill() ?: uiState.value.videoFrame
+          photo?.let { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.save(it) }
+          _uiState.update {
+            if (photo != null) it.copy(capturedPhoto = photo, isShareDialogVisible = true, isCapturing = false)
+            else it.copy(isCapturing = false)
+          }
         }
         return
       }
@@ -184,8 +208,17 @@ class StreamViewModel(
     _uiState.update { it.copy(isShareDialogVisible = false) }
   }
 
-  fun sharePhoto(bitmap: Bitmap) {
+  fun sharePhoto(original: Bitmap) {
     val context = getApplication<Application>()
+    viewModelScope.launch {
+      val bitmap = if (com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.blurFacesWhenSharing)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Privacy.blurFaces(original) }
+      else original
+      sharePhotoNow(context, bitmap)
+    }
+  }
+
+  private fun sharePhotoNow(context: Application, bitmap: Bitmap) {
     val imagesFolder = File(context.cacheDir, "images")
     try {
       imagesFolder.mkdirs()
@@ -266,6 +299,7 @@ class StreamViewModel(
             decodeHeic(byteArray, transform)
           }
         }
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.save(capturedPhoto)
     _uiState.update { it.copy(capturedPhoto = capturedPhoto, isShareDialogVisible = true) }
   }
 

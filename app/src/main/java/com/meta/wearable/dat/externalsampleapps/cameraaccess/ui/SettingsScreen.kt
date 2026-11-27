@@ -1,5 +1,22 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -99,6 +116,8 @@ fun SettingsScreen(
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
+    var showPhotos by remember { mutableStateOf(false) }
+    var showDocuments by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
@@ -136,6 +155,13 @@ fun SettingsScreen(
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
+    var resumeTick by remember { mutableStateOf(0) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumeTick++ }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
     var locationTick by remember { mutableStateOf(0) }
     val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
@@ -158,28 +184,43 @@ fun SettingsScreen(
         }
     }
 
+    // What's wrong with each typed value (null = fine). Shown under the field; a value with a problem isn't saved.
+    val officialOpenAI = openAIBaseURL.isBlank() || openAIBaseURL.contains("api.openai.com")
+    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey)
+    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI)
+    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey)
+    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey)
+    val hostError = InputChecks.hostProblem(openClawHost)
+    val portError = InputChecks.portProblem(openClawPort)
+    val baseUrlError = InputChecks.baseUrlProblem(openAIBaseURL)
+    val openAIModelError = InputChecks.modelProblem(openAIModel)
+    val claudeModelError = InputChecks.modelProblem(claudeModel)
+    val wakeWordError = if (wakeWordEnabled) InputChecks.wakeWordProblem(wakeWord) else null
+    val sosNameError = if (sosName.isBlank()) null else InputChecks.nameProblem(sosName)
+
     fun save() {
         SettingsManager.aiBackend = aiBackend
         SettingsManager.geminiVoice = geminiVoice
-        SettingsManager.openAIAPIKey = openAIAPIKey.trim()
-        SettingsManager.openAIBaseURL = openAIBaseURL.trim()
-        SettingsManager.openAIModel = openAIModel.trim()
-        SettingsManager.claudeAPIKey = claudeAPIKey.trim()
-        SettingsManager.claudeModel = claudeModel.trim()
-        SettingsManager.tavilyAPIKey = tavilyAPIKey.trim()
+        // Keys are cleaned of pasted spaces / new lines; anything with a problem keeps the last good value.
+        if (openAIKeyError == null) SettingsManager.openAIAPIKey = InputChecks.cleanKey(openAIAPIKey)
+        if (baseUrlError == null) SettingsManager.openAIBaseURL = openAIBaseURL.trim()
+        if (openAIModelError == null) SettingsManager.openAIModel = openAIModel.trim()
+        if (claudeKeyError == null) SettingsManager.claudeAPIKey = InputChecks.cleanKey(claudeAPIKey)
+        if (claudeModelError == null) SettingsManager.claudeModel = claudeModel.trim()
+        if (tavilyKeyError == null) SettingsManager.tavilyAPIKey = InputChecks.cleanKey(tavilyAPIKey)
         SettingsManager.userPrompt = userPrompt.trim()
         SettingsManager.wakeWordEnabled = wakeWordEnabled
-        SettingsManager.wakeWord = wakeWord.trim()
-        SettingsManager.geminiAPIKey = geminiAPIKey.trim()
+        if (InputChecks.wakeWordProblem(wakeWord) == null) SettingsManager.wakeWord = InputChecks.cleanName(wakeWord)
+        if (geminiKeyError == null) SettingsManager.geminiAPIKey = InputChecks.cleanKey(geminiAPIKey)
         SettingsManager.geminiSystemPrompt = systemPrompt.trim()
-        SettingsManager.openClawHost = openClawHost.trim()
-        openClawPort.trim().toIntOrNull()?.let { SettingsManager.openClawPort = it }
+        if (hostError == null) SettingsManager.openClawHost = openClawHost.trim()
+        if (portError == null) SettingsManager.openClawPort = openClawPort.trim().toInt()
         SettingsManager.openClawHookToken = openClawHookToken.trim()
         SettingsManager.openClawGatewayToken = openClawGatewayToken.trim()
         SettingsManager.videoStreamingEnabled = videoStreamingEnabled
         SettingsManager.proactiveNotificationsEnabled = proactiveNotificationsEnabled
         SettingsManager.developerMode = developerMode
-        SettingsManager.emergencyContactName = sosName.trim()
+        if (sosNameError == null) SettingsManager.emergencyContactName = InputChecks.cleanName(sosName)
         // Only a real SA cellphone number is saved (as +27…); an invalid entry keeps the last good one.
         when (val c = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber)) {
             is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid -> SettingsManager.emergencyContactNumber = c.e164
@@ -218,19 +259,17 @@ fun SettingsScreen(
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
+    if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
+    if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
         aiBackend == SettingsManager.BACKEND_CLAUDE
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(SETTINGS_PAGES.firstOrNull { it.first == page }?.second ?: "Settings") },
-            navigationIcon = {
-                IconButton(onClick = { save(); if (page != null) page = null else onBack() }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-        )
+        // The menu is a tab (big title, no back arrow); its pages get a back button.
+        val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
+        if (pageTitle == null) TabHeader("Settings")
+        else SubHeader(pageTitle, onBack = { save(); page = null })
 
         Column(
             modifier = Modifier
@@ -241,26 +280,13 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
-            // ---- Places (labelled rows instead of unlabelled top-bar icons) ----
-            Column(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
-            ) {
-                NavRow(Icons.Default.Translate, "Languages & interpreter", "Translate SA languages, offline models, live interpreter") { save(); showLanguages = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
-                HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
-            }
-
             // ---- Setting categories ----
             val backendName = when (aiBackend) {
                 SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
                 SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
             }
             Column(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp)),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
                 NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search") { page = "ai" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
@@ -269,6 +295,21 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+            }
+
+            // ---- Places with no tab of their own (Languages and Plan are tabs) ----
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+            ) {
+                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); showDocuments = true }
             }
             }
 
@@ -288,7 +329,7 @@ fun SettingsScreen(
             // ---- Backend-specific setup ----
             if (!isChat) {
                 Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
-                    SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey")
+                    SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey", error = geminiKeyError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box {
                             OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
@@ -300,7 +341,7 @@ fun SettingsScreen(
                         }
                         OutlinedButton(enabled = !voiceTesting, onClick = {
                             voiceTesting = true; voiceTestResult = null
-                            val key = geminiAPIKey.trim()
+                            val key = InputChecks.cleanKey(geminiAPIKey)
                             scope.launch {
                                 SettingsManager.geminiAPIKey = key
                                 voiceTestResult = VoicePreview.gemini(geminiVoice)
@@ -320,8 +361,8 @@ fun SettingsScreen(
             }
             if (aiBackend == SettingsManager.BACKEND_OPENCLAW) {
                 Section("OpenClaw gateway", summary = openClawHost.ifBlank { "Not set" }, startOpen = true) {
-                    PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri)
-                    PlainField(openClawPort, { openClawPort = it }, "Port", "18789", KeyboardType.Number)
+                    PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri, error = hostError)
+                    PlainField(openClawPort, { openClawPort = it.filter(Char::isDigit).take(5) }, "Port", "18789", KeyboardType.Number, error = portError)
                     SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
                     SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token")
                     SwitchRow("Proactive notifications", "Updates from OpenClaw spoken through the glasses.", proactiveNotificationsEnabled) {
@@ -331,16 +372,16 @@ fun SettingsScreen(
             }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
                 Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key ✓ · $openAIModel", startOpen = true) {
-                    SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...")
-                    PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini")
-                    PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri)
+                    SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...", error = openAIKeyError)
+                    PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini", error = openAIModelError)
+                    PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri, error = baseUrlError)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
                 Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
                     Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
-                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...")
-                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5")
+                    SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...", error = claudeKeyError)
+                    PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5", error = claudeModelError)
                     Hint("Claude searches the web itself and can use every phone tool (timers, calendar, notes, memory, look and do, SOS).")
                 }
             }
@@ -367,9 +408,9 @@ fun SettingsScreen(
                     testResult?.let { Hint(it) }
                 }
                 if (aiBackend == SettingsManager.BACKEND_OPENAI) { // Claude uses its own web search
-                    Section("Web search", summary = if (tavilyAPIKey.isBlank()) "DuckDuckGo" else "Tavily ✓") {
+                    SingleControl {
                         Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores).")
-                        SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...")
+                        SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...", error = tavilyKeyError)
                     }
                 }
                 Section("Voice", summary = if (wakeWordEnabled) "Wake word: $wakeWord" else "Wake word off") {
@@ -378,7 +419,7 @@ fun SettingsScreen(
                         "Only answer when you start with the wake word. Follow-ups within 20 seconds don't need it; say \"stop\" or \"goodbye\" to end them.",
                         wakeWordEnabled,
                     ) { wakeWordEnabled = it }
-                    if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision")
+                    if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision", error = wakeWordError)
                     OutlinedTextField(
                         value = userPrompt,
                         onValueChange = { userPrompt = it },
@@ -405,19 +446,22 @@ fun SettingsScreen(
 
             // ---- Appearance ----
             val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
-            val dynamicColor by ThemeState.dynamic.collectAsStateWithLifecycle()
-            Section("Appearance", summary = when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" } + if (dynamicColor) " · wallpaper colours" else "") {
+            val accentId by ThemeState.accent.collectAsStateWithLifecycle()
+            val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
+            Section("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
                         androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
                     }
                 }
-                SwitchRow("Wallpaper colours", "Use your phone's Material You colours instead of OpenVision teal.", dynamicColor) { ThemeState.setDynamic(it) }
+                Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+                Hint("The top colour is for buttons and highlights; the bottom one tints cards and tiles.")
+                AccentGrid(selected = accentId) { ThemeState.setAccent(it) }
                 Hint("The camera home screen always stays dark so the video stands out.")
             }
 
             // ---- Assistive mode (low vision) ----
-            Section("Assistive mode", summary = if (!assistiveMode) "Off" else if (glanceSeconds > 0) "On · glance every ${glanceSeconds}s" else "On") {
+            SingleControl {
                 SwitchRow("Assistive mode (blind / low vision)", "Hazards first, clock-position directions, exact text reading. Applies from the next conversation.", assistiveMode) {
                     assistiveMode = it; SettingsManager.assistiveMode = it
                 }
@@ -444,7 +488,7 @@ fun SettingsScreen(
                 else -> "Check the number"
             }) {
                 Hint("Say \"Ok Vision, help\" or \"SOS\": after a 5-second countdown you can cancel, this person gets a text with your location.")
-                PlainField(sosName, { sosName = it }, "Name", "e.g. Mom")
+                PlainField(sosName, { sosName = it.take(40) }, "Name", "e.g. Mom", error = sosNameError)
                 PlainField(sosNumber, { sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(it) }, "Cellphone number", "082 123 4567", KeyboardType.Phone)
                 when (sosCheck) {
                     null -> {}
@@ -463,17 +507,44 @@ fun SettingsScreen(
             }
 
             if (page == "tools") {
-            // ---- Read notifications aloud ----
-            Section("Read notifications aloud", summary = if (!readNotifications) "Off" else "${allowedApps.size} app(s)") {
+            // ---- Permissions: each shows its real state, rechecked when you come back to the screen ----
+            val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+            @Suppress("UNUSED_EXPRESSION") locationTick
+            @Suppress("UNUSED_EXPRESSION") resumeTick
+            val toolsGranted = MainActivity.TOOL_PERMISSIONS.all {
+                androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+                PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
+                    toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                PermissionRow("Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context)) {
+                    fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                }
+                if (ln.hasForegroundLocation(context)) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context)) {
+                        backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+                if (readNotifications) {
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    PermissionRow("Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context)) {
+                        NotificationPrefs.openAccessSettings(context)
+                    }
+                }
+            }
+            toolPermissionResult?.let { Hint(it) }
+
+            // ---- Notifications ----
+            SingleControl {
                 SwitchRow("Read notifications aloud", "Through the glasses (or the phone speaker), for the apps you tick below.", readNotifications) {
                     readNotifications = it
                     if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
                 }
                 if (readNotifications) {
-                    if (!NotificationPrefs.hasAccess(context)) {
-                        Hint("OpenVision needs Notification access. Turn it on for OpenVision on the next screen.", error = true)
-                        OutlinedButton(onClick = { NotificationPrefs.openAccessSettings(context) }) { Text("Grant notification access") }
-                    }
                     SwitchRow("Only while OpenVision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
                         readNotificationsOnlyWhenOpen = it
                     }
@@ -481,36 +552,23 @@ fun SettingsScreen(
                         Hint("Apps appear here after they send a notification. Leave this on for a bit, then come back to tick the ones to read.")
                     }
                     seenApps.forEach { app ->
-                        Row(Modifier.fillMaxWidth().clickable { NotificationPrefs.setAllowed(app.packageName, app.packageName !in allowedApps) }, verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = { NotificationPrefs.setAllowed(app.packageName, it) })
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(value = app.packageName in allowedApps, role = Role.Checkbox) { NotificationPrefs.setAllowed(app.packageName, it) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = app.packageName in allowedApps, onCheckedChange = null)
                             Text(app.label, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
 
-            // ---- Phone tools ----
-            Section("Phone tools", summary = "Timers, reminders, calendar, notes") {
-                Hint("Timers and Pomodoros, reminders, calendar, location-tagged notes and the clipboard, by voice.")
-                OutlinedButton(onClick = { toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS) }) { Text("Allow phone tools") }
-                toolPermissionResult?.let { Hint(it) }
-            }
-
             // ---- Location reminders ----
             Section("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
-                val ln = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
-                @Suppress("UNUSED_EXPRESSION") locationTick
                 Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
-                Hint("Where your location data goes: each reminder (text, place name, coordinates) is saved only on this phone, in OpenVision's private storage, and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history and uploads nothing. Looking up a place name sends just that name to the phone's map service (usually Google).")
-                when {
-                    !ln.hasForegroundLocation(context) -> OutlinedButton(onClick = {
-                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }) { Text("Allow precise location") }
-                    !ln.hasBackgroundLocation(context) -> {
-                        Hint("Reminders only fire while OpenVision is open. Choose \"Allow all the time\" so they work in your pocket too.")
-                        OutlinedButton(onClick = { backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }) { Text("Allow all the time") }
-                    }
-                    else -> Hint("Location: allowed all the time ✓")
+                LearnMore("How your data is stored", "Reminders stay on this phone. Nothing is uploaded.") {
+                    Hint("Each reminder (text, place name, coordinates) is saved only in OpenVision's private storage and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history. Looking up a place name sends just that name to the phone's map service (usually Google).")
                 }
                 nudges.forEach { n ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -536,7 +594,10 @@ fun SettingsScreen(
                             Text(face.name, style = MaterialTheme.typography.bodyLarge)
                             Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}")
                         }
-                        TextButton(onClick = { FaceRecognition.forgetId(face.id) }) { Text("Forget") }
+                        TextButton(
+                            onClick = { FaceRecognition.forgetId(face.id) },
+                            modifier = Modifier.semantics { contentDescription = "Forget ${face.name}" },
+                        ) { Text("Forget") }
                     }
                 }
             }
@@ -549,6 +610,15 @@ fun SettingsScreen(
                 var dataSaver by remember { mutableStateOf(SettingsManager.dataSaver) }
                 SwitchRow("Data saver", "Gemini Live gets one smaller frame every 3 seconds instead of one a second: roughly 85% less video data. Good on mobile data.", dataSaver) {
                     dataSaver = it; SettingsManager.dataSaver = it
+                }
+                var whereThings by remember { mutableStateOf(SettingsManager.rememberWhereThingsAre) }
+                SwitchRow("Remember where things are", "Keeps small pictures from the last 10 minutes in memory (never saved or uploaded until you ask), so \"where are my keys?\" works.", whereThings) {
+                    whereThings = it; SettingsManager.rememberWhereThingsAre = it
+                    if (!it) com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.ObjectMemory.clear()
+                }
+                var blurFaces by remember { mutableStateOf(SettingsManager.blurFacesWhenSharing) }
+                SwitchRow("Blur faces when sharing photos", "People in the background can't be recognised. Done on this phone.", blurFaces) {
+                    blurFaces = it; SettingsManager.blurFacesWhenSharing = it
                 }
                 Hint("Say \"stop looking\" any time to pause the camera completely (nothing is sent, even to on-phone features), and \"you can look again\" to resume.")
                 val share by com.meta.wearable.dat.externalsampleapps.cameraaccess.stream.MjpegServer.state.collectAsStateWithLifecycle()
@@ -574,7 +644,7 @@ fun SettingsScreen(
             if (page == null) {
             // ---- Developer ----
             if (BuildConfig.DEBUG) {
-                Section("Developer", summary = if (developerMode) "Debug tools on" else "") {
+                SingleControl {
                     SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }
                 }
             }
@@ -623,6 +693,15 @@ private val SETTINGS_PAGES = listOf(
     "privacy" to "Safety & privacy",
 )
 
+/**
+ * A setting that is really one control (a switch, maybe with options that appear when it's on): no header
+ * repeating its label, the control itself leads. Sections with headers are for groups of several controls.
+ */
+@Composable
+private fun SingleControl(content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) { content() }
+}
+
 @Composable
 private fun Section(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {
     // Collapsible: tap the header. Open/closed is remembered per section; a one-line summary shows when closed.
@@ -666,20 +745,28 @@ private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: 
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // weight(1f) keeps long text from pushing the switch off the screen
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null) // the row handles it
     }
 }
 
 @Composable
 private fun BackendOption(title: String, summary: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onSelect), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onSelect)
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null) // the row handles it
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(summary)
@@ -694,18 +781,21 @@ private fun PlainField(
     label: String,
     placeholder: String,
     keyboardType: KeyboardType = KeyboardType.Text,
+    error: String? = null,
 ) {
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
         label = { Text(label) }, placeholder = { Text(placeholder) },
         modifier = Modifier.fillMaxWidth(), singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
     )
 }
 
 /** API keys and tokens: hidden by default, with an eye button to show them. */
 @Composable
-private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String) {
+private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String, error: String? = null) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
@@ -713,6 +803,8 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
         modifier = Modifier.fillMaxWidth(), singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
         trailingIcon = {
             IconButton(onClick = { visible = !visible }) {
                 Icon(
@@ -722,4 +814,79 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
             }
         },
     )
+}
+
+/** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */
+/** Colour pairs as split circles (accent on top, tile colour below), the chosen one ringed, its name shown. */
+@Composable
+private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
+    val ring = MaterialTheme.colorScheme.primary
+    val chosen = ACCENTS.firstOrNull { it.id == selected } ?: ACCENTS.first()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(chosen.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ACCENTS.forEach { pair ->
+                val isOn = pair.id == chosen.id
+                Box(
+                    Modifier.size(58.dp)
+                        .border(2.dp, if (isOn) ring else Color.Transparent, CircleShape)
+                        .padding(5.dp)
+                        .clip(CircleShape)
+                        .selectable(selected = isOn, role = Role.RadioButton, onClick = { onPick(pair.id) })
+                        .semantics { contentDescription = pair.name },
+                ) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().weight(1f).background(pair.swatch))
+                        Box(Modifier.fillMaxWidth().weight(1f).background(pair.tile))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A permission with its real state: "✓ Allowed", or an Allow button. */
+@Composable
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Hint(subtitle)
+        }
+        if (granted) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "Allow $title" }) { Text("Allow") }
+        }
+    }
+}
+
+/** One short line, with the details folded behind it. */
+@Composable
+private fun LearnMore(title: String, summary: String, details: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = if (open) "Hide details" else "Show details") { open = !open }
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Hint(summary)
+            }
+            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
+        }
+        if (open) details()
+    }
 }

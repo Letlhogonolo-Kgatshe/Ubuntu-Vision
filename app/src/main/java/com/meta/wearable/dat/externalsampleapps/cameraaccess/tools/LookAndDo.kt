@@ -23,7 +23,15 @@ import org.json.JSONObject
 /** The newest camera frame (glasses or phone), for tools that look at what the user sees. */
 object CameraFrame {
     @Volatile var provider: (() -> Bitmap?)? = null
+    /** A full-resolution photo from the phone camera, when it can take one (not the glasses yet). */
+    @Volatile var still: (suspend () -> Bitmap?)? = null
     fun latest(): Bitmap? = provider?.invoke()
+
+    /** The sharpest picture available: a full-resolution still if possible, else the newest frame. Respects "stop looking". */
+    suspend fun best(): Bitmap? {
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) return null
+        return still?.let { runCatching { it() }.getOrNull() } ?: latest()
+    }
 }
 
 /**
@@ -61,11 +69,11 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
     }
 
     override suspend fun execute(args: JSONObject): String {
-        val frame = CameraFrame.latest() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
         if (!OnlineText.isAvailable) return "Look and do needs an online AI key (Gemini, OpenAI or Claude) to read the image."
+        val frame = CameraFrame.best() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
         val intent = args.optString("intent").ifBlank { "auto" }
         val json = try {
-            val (reply, _) = OnlineText.complete(SYSTEM, prompt(intent), json = true, image = frame)
+            val (reply, _) = OnlineText.complete(SYSTEM, prompt(intent), json = true, image = frame, imageMaxPx = 1600)
             val s = reply.indexOf('{'); val e = reply.lastIndexOf('}')
             if (s !in 0 until e) return "I couldn't make sense of that. Try holding it closer and steadier."
             JSONObject(reply.substring(s, e + 1))
@@ -93,7 +101,12 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val intent = Intent(ContactsContract.Intents.Insert.ACTION).apply {
             type = ContactsContract.RawContacts.CONTENT_TYPE
             putExtra(ContactsContract.Intents.Insert.NAME, name)
-            c.optString("phone").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.PHONE, it) }
+            // A South African number read off the card is saved as +27…; anything else is kept as printed.
+            c.optString("phone").trim().takeIf { it.isNotBlank() }?.let { raw ->
+                val check = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(raw, allowLandline = true)
+                val phone = (check as? com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid)?.e164 ?: raw
+                putExtra(ContactsContract.Intents.Insert.PHONE, phone)
+            }
             c.optString("email").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.EMAIL, it) }
             c.optString("company").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.COMPANY, it) }
             c.optString("job_title").takeIf { it.isNotBlank() }?.let { putExtra(ContactsContract.Intents.Insert.JOB_TITLE, it) }
@@ -116,6 +129,9 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val title = ev.optString("title").trim().ifBlank { return@withContext "I can see an event but can't read its title or date. Hold it closer." }
         val allDay = ev.optBoolean("all_day", false)
         val start = parseTime(ev.optString("start")) ?: return@withContext "I can read \"$title\" but not its date and time."
+        // A poster for something already over (or a misread year) shouldn't land in the calendar silently.
+        if (start < System.currentTimeMillis() - 86_400_000L) return@withContext "\"$title\" looks like it's already happened. Tell me the date if I misread it."
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return@withContext "I read the date of \"$title\" as more than two years away. Tell me the date if I misread it." }
         val end = parseTime(ev.optString("end"))?.takeIf { it > start } ?: (start + if (allDay) 86_400_000L else 60 * 60_000L)
         val location = ev.optString("location").trim()
         val details = ev.optString("details").trim()
@@ -127,7 +143,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
                 null, "${CalendarContract.Calendars.IS_PRIMARY} DESC",
             )?.use { if (it.moveToFirst()) it.getLong(0) else null }
             if (calId != null) {
-                ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, ContentValues().apply {
+                val added = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, ContentValues().apply {
                     put(CalendarContract.Events.CALENDAR_ID, calId)
                     put(CalendarContract.Events.TITLE, title)
                     put(CalendarContract.Events.DTSTART, start)
@@ -137,6 +153,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
                     if (location.isNotEmpty()) put(CalendarContract.Events.EVENT_LOCATION, location)
                     if (details.isNotEmpty()) put(CalendarContract.Events.DESCRIPTION, details)
                 })
+                added?.lastPathSegment?.toLongOrNull()?.let { AppEvents.remember(ctx, it) }
                 return@withContext "Added \"$title\" ${NativeTools.friendly(start)}${if (location.isNotEmpty()) " at $location" else ""} to your calendar."
             }
         }

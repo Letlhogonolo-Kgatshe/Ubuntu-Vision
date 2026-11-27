@@ -30,8 +30,8 @@ object OnlineText {
 
     /** Returns the reply and the name of the model family that wrote it. */
     /** [image]: an optional photo (the camera frame) sent with the prompt. */
-    suspend fun complete(system: String, prompt: String, json: Boolean = false, image: Bitmap? = null): Pair<String, String> = withContext(Dispatchers.IO) {
-        val imageB64 = image?.let { jpegBase64(it) }
+    suspend fun complete(system: String, prompt: String, json: Boolean = false, image: Bitmap? = null, imageMaxPx: Int = 1024): Pair<String, String> = withContext(Dispatchers.IO) {
+        val imageB64 = image?.let { jpegBase64(it, imageMaxPx) }
         val order = when (SettingsManager.aiBackend) {
             SettingsManager.BACKEND_OPENAI -> listOf("openai", "gemini", "claude")
             SettingsManager.BACKEND_CLAUDE -> listOf("claude", "gemini", "openai")
@@ -62,12 +62,38 @@ object OnlineText {
             try {
                 return geminiOnce(system, prompt, json, imageB64)
             } catch (e: GeminiBusy) {
-                if (attempt == 2) throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
+                if (attempt == 2) {
+                    // Still busy: try once with another Flash model this key can use (lighter ones are busier less).
+                    val other = otherFlashModel()
+                    if (other != null) {
+                        val previous = geminiModel
+                        geminiModel = other
+                        try { return geminiOnce(system, prompt, json, imageB64) } catch (_: Exception) { geminiModel = previous }
+                    }
+                    throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
+                }
                 Thread.sleep(wait); wait *= 2
             }
         }
         error("unreachable")
     }
+
+    /** Another Flash model that supports generateContent for this key, "lite" first (asked from Google's model list). */
+    private fun otherFlashModel(): String? = runCatching {
+        val req = Request.Builder().url("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
+            .header("x-goog-api-key", SettingsManager.geminiAPIKey).build()
+        val models = http.newCall(req).execute().use { JSONObject(it.body?.string().orEmpty()).optJSONArray("models") } ?: return null
+        (0 until models.length()).map { models.getJSONObject(it) }
+            .filter { m ->
+                val name = m.optString("name").removePrefix("models/")
+                val methods = m.optJSONArray("supportedGenerationMethods")
+                name != geminiModel && name.contains("flash") && !name.contains("image") && !name.contains("tts") && !name.contains("live") &&
+                    !name.contains("audio") && methods != null && (0 until methods.length()).any { methods.optString(it) == "generateContent" }
+            }
+            .map { it.optString("name").removePrefix("models/") }
+            .sortedWith(compareByDescending<String> { it.contains("lite") }.thenByDescending { it })
+            .firstOrNull()
+    }.getOrNull()
 
     private class GeminiBusy : Exception()
 
@@ -102,9 +128,12 @@ object OnlineText {
     }
 }
 
-/** Camera frame → base64 JPEG, at most 1280 px on the long side (enough to read a card or poster). */
-internal fun jpegBase64(bitmap: Bitmap): String {
-    val max = 1024f // ~1k image tokens instead of ~1.6k: faster upload and reply, still sharp enough to read text
+/**
+ * Camera frame → base64 JPEG, at most [maxPx] on the long side. 1024 (~1k image tokens) keeps replies fast;
+ * reading whole pages and cards asks for 1600, where small print needs it.
+ */
+internal fun jpegBase64(bitmap: Bitmap, maxPx: Int = 1024): String {
+    val max = maxPx.toFloat()
     val scaled = if (bitmap.width > max || bitmap.height > max) {
         val s = max / maxOf(bitmap.width, bitmap.height)
         Bitmap.createScaledBitmap(bitmap, (bitmap.width * s).toInt(), (bitmap.height * s).toInt(), true)

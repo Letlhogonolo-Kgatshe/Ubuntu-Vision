@@ -1,5 +1,12 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,29 +90,44 @@ fun InterpreterScreen() {
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().imePadding()) {
-            TopAppBar(
-                title = { Text("Interpreter") },
-                navigationIcon = { IconButton(onClick = { Interpreter.close() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close") } },
-                actions = {
-                    IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them") }
-                    IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear") }
-                },
-            )
+            SubHeader("Interpreter", onBack = { Interpreter.close() }) {
+                IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them in big text") }
+                IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear the conversation") }
+            }
 
-            // Languages
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LangChooser("You speak", s.you, YouColor, Modifier.weight(1f)) { Interpreter.setLanguages(it, s.them) }
-                LangChooser("They speak", s.them, ThemColor, Modifier.weight(1f)) { Interpreter.setLanguages(s.you, it) }
+            // Languages, in one card with a swap button between them
+            ScreenCard(Modifier.padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    LangChooser("You speak", s.you, YouColor, Modifier.weight(1f)) { Interpreter.setLanguages(it, s.them) }
+                    IconButton(
+                        onClick = { Interpreter.setLanguages(s.them, s.you) },
+                        modifier = Modifier.size(44.dp).background(MaterialTheme.colorScheme.background, androidx.compose.foundation.shape.CircleShape),
+                    ) { Icon(Icons.Default.SwapHoriz, contentDescription = "Swap languages") }
+                    LangChooser("They speak", s.them, ThemColor, Modifier.weight(1f)) { Interpreter.setLanguages(s.you, it) }
+                }
             }
             // Mode: two-way conversation, or one-way live translation of what they say
             val listenMode = s.mode == Interpreter.Mode.LISTEN
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.FilterChip(selected = !listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }, label = { Text("Conversation") })
-                androidx.compose.material3.FilterChip(selected = listenMode, onClick = { Interpreter.setMode(Interpreter.Mode.LISTEN) }, label = { Text("Listen (live)") })
-                if (listenMode) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(4.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ModeSegment("Take turns", !listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }
+                ModeSegment("Listen (captions)", listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.LISTEN) }
+            }
+            if (listenMode) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f))
-                    Text("Speak", style = MaterialTheme.typography.labelMedium)
-                    androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = { Interpreter.setSpeakInListen(it) })
+                    // "Speak" and its switch are one control for TalkBack.
+                    Row(
+                        Modifier.toggleable(value = s.speakInListen, role = Role.Switch, onValueChange = { Interpreter.setSpeakInListen(it) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Speak  ", style = MaterialTheme.typography.labelMedium)
+                        androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = null)
+                    }
                 }
             }
             Text(
@@ -153,9 +175,10 @@ fun InterpreterScreen() {
             // Typed input (for languages the phone can't hear)
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
-                    value = typed, onValueChange = { typed = it },
+                    value = typed, onValueChange = { typed = it.take(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.INTERPRETER_MAX_CHARS) },
                     placeholder = { Text("Or type ${if (s.turn == Interpreter.Side.YOU) s.you.name else s.them.name}…") },
                     modifier = Modifier.weight(1f), singleLine = true,
+                    shape = RoundedCornerShape(26.dp),
                 )
                 IconButton(onClick = { Interpreter.submitTyped(s.turn, typed); typed = "" }, enabled = typed.isNotBlank()) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Translate typed text")
@@ -174,8 +197,14 @@ fun InterpreterScreen() {
                 }
                 Button(
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (s.running) Color(0xFFDC2626) else MaterialTheme.colorScheme.primary),
-                ) { Text(if (s.running) "Stop" else "Start") }
+                    modifier = Modifier.width(104.dp).height(64.dp),
+                    shape = RoundedCornerShape(32.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (s.running) Color(0xFFB91C1C) else MaterialTheme.colorScheme.primary,
+                        contentColor = if (s.running) Color.White else MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) { Text(if (s.running) "Stop" else "Start", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                 if (listenMode) {
                     Box(Modifier.weight(1f))
                 } else {
@@ -192,8 +221,12 @@ private fun EntryBubble(e: Interpreter.Entry) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
             Modifier.widthIn(max = 320.dp)
-                .background((if (mine) YouColor else ThemColor).copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                .padding(10.dp),
+                .background(
+                    MaterialTheme.colorScheme.surfaceVariant,
+                    if (mine) RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp) else RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(e.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             when {
@@ -226,12 +259,35 @@ private fun ShowToThem(s: Interpreter.State, onClose: () -> Unit) {
     }
 }
 
+/** One half of the mode switch: filled when chosen. */
+@Composable
+private fun ModeSegment(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .heightIn(min = 44.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(10.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun SideButton(label: String, active: Boolean, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
     if (active) {
-        Button(onClick = onClick, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = color)) { Text("🎙 $label") }
+        Button(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, colors = ButtonDefaults.buttonColors(containerColor = color)) {
+            Text("🎙 $label", style = MaterialTheme.typography.titleMedium)
+        }
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier) { Text(label) }
+        OutlinedButton(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, border = androidx.compose.foundation.BorderStroke(2.dp, color)) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        }
     }
 }
 
@@ -244,14 +300,7 @@ private fun LangChooser(caption: String, selected: SaLanguage, color: Color, mod
             Box(Modifier.size(10.dp).background(color, androidx.compose.foundation.shape.CircleShape))
             Text("  $caption", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Box {
-            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(selected.name, maxLines = 1) }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                SaLanguages.all.filterNot { it.isSignLanguage }.forEach { l ->
-                    DropdownMenuItem(text = { Text(l.name) }, onClick = { onPick(l); open = false })
-                }
-            }
-        }
+        LanguagePill(selected, Modifier.fillMaxWidth(), onPick)
     }
 }
 

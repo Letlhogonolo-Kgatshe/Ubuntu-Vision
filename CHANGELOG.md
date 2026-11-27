@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.8.0 (27 Nov 2026)
+
+### New
+- **New look** (from the approved mockups in `docs/mockups/`): Home with stat chips, a calories arc, Glasses
+  and Timer cards and My Day; a floating tab bar (Home, Plan, Languages, More) with a round talk button.
+- **Meals**: scan a plate or a barcode (Open Food Facts) for calories and macros; daily goal; "log my lunch".
+- **Timer**: digital display, type any minutes, presets, cancel and delete with confirmation, spoken alerts.
+- **Plan**: the month calendar with the day's timeline in a pull-up sheet; hold to delete timers, reminders,
+  meals and events OpenVision added.
+- **Appearance**: nine colour pairs (accent + tile colour).
+- **South Africa first**: mixed-language speech, Rand counting, paperwork explained in your language,
+  grocery running total, share my trip, SOS audio clip, faces blurred in shared photos.
+- **Everyday**: hearing boost, answer/decline calls by voice, "where are my keys?", daily briefing with markets.
+- **Your documents** to ask about, a **Photos** gallery, **cards** on the camera screen, swipe to switch cameras.
+- Camera: live preview, sharper frames, full-resolution stills; input and AI-argument validation.
+
+### Changed
+- Phone mode speaks on the loudspeaker; glasses mode uses the glasses' Bluetooth headset (untested until the
+  glasses arrive), with auto-reconnect.
+- Only the two needed language packs (NLLB-200 SA edition, Tshivenda); rounded language pills.
+
+### Docs
+- `LICENSES.md`; `docs/mockups/` with every design version as images; `FEATURE_ROADMAP.md` statuses.
+
 ## 0.7.0 (26 Nov 2026)
 
 ### New
@@ -18,7 +42,11 @@
 - **Emergency contact checks South African numbers**: any usual format (082…, +27…, even +27 082…), shown
   with the network (Vodacom, MTN, Cell C, Telkom), saved as +27…; SOS needs a cellphone number.
 - **Captions & cues**: captions on/off, tones and vibration.
-- **Theme**: OpenVision teal in light, dark or follow phone, optional wallpaper colours.
+- **Theme**: light, dark or follow phone, with a choice of 20 accent colours (OpenVision teal by default),
+  picked from WhatsApp-style swatches; each is shaded to stay readable as text.
+- **NLLB-200 SA edition**: the offline translation model trimmed to the word pieces South African
+  languages use, 525 MB instead of 907 MB. 95.1% of test translations match the full model exactly
+  (98.96 chrF overall). Installed from a computer for now; used ahead of the full pack when both are there.
 - Voices: the interpreter uses every installed text-to-speech engine.
 
 ### Changed
@@ -28,9 +56,15 @@
 - **Interpreter**: a three-step start card (with "Show to them"), readable "You speak / They speak" labels
   with coloured dots, and the status line only while it's running.
 - Removed the unused WebRTC "Live" streaming code and library (replaced by Share view).
-- **Offline models** section tidied: one status line (languages offline, storage used), the recommended
-  NLLB pack first, small packs folded under More packs, coverage and voices folded away. The translator
-  uses whichever NLLB pack is installed.
+- **Offline models** section tidied: a summary card (languages offline, MB used, storage bar), the
+  recommended NLLB pack first with a readable "Installed" chip, small packs folded under More packs,
+  coverage and voices folded away. The translator uses whichever NLLB pack is installed.
+- **Camera screen**: Scan / Photo / End are labelled tiles; a status row shows the AI and what it's doing,
+  the camera in use and data saver, with one-tap **Stop looking**.
+- **Phone tools & alerts**: a Permissions card where each permission shows "✓ Allowed" or an Allow button;
+  no repeated headers; the privacy note folds behind "How your data is stored".
+- **Accessibility**: switches, radio buttons and checkboxes are one control with their label for TalkBack;
+  Forget buttons say whose face. Wallpaper (Material You) colours removed in favour of the accent picker.
 
 ### Fixed
 - Release build: R8 memory in CI and a missing-class rule for the Anthropic SDK.

@@ -1,0 +1,262 @@
+package com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.location.LocationManager
+import android.media.AudioDeviceInfo
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.MediaRecorder
+import android.media.audiofx.NoiseSuppressor
+import androidx.core.content.ContextCompat
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.WebSearch
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.CalendarTool
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTool
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationReaderService
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+
+/**
+ * Hearing boost: the phone's microphone, cleaned up and turned up, played into headphones or the glasses
+ * (never the loudspeaker: that would howl). Pauses while the assistant is listening.
+ */
+object HearingBoost {
+    @Volatile private var running = false
+    @Volatile var gain = 3.0f
+        private set
+
+    val isOn get() = running
+
+    fun hasPrivateOutput(c: Context): Boolean {
+        val types = setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLE_HEADSET,
+        )
+        return c.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in types }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun start(c: Context, level: Int): String {
+        if (ContextCompat.checkSelfPermission(c, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return "I need the microphone permission for hearing boost."
+        if (!hasPrivateOutput(c)) return "Connect headphones or the glasses first: on the loudspeaker, hearing boost would squeal."
+        gain = (1f + level.coerceIn(1, 5) * 0.8f)
+        if (running) return "Hearing boost set to level ${level.coerceIn(1, 5)}."
+        running = true
+        thread(name = "hearing-boost", isDaemon = true) {
+            val rate = 16_000
+            val inSize = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(1024)
+            val rec = runCatching { AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, inSize * 2) }.getOrNull()
+            if (rec == null || rec.state != AudioRecord.STATE_INITIALIZED) { running = false; return@thread }
+            if (NoiseSuppressor.isAvailable()) runCatching { NoiseSuppressor.create(rec.audioSessionId)?.enabled = true }
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                .setBufferSizeInBytes(inSize * 2).setTransferMode(AudioTrack.MODE_STREAM)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build()
+            val buf = ShortArray(inSize / 2)
+            rec.startRecording(); track.play()
+            while (running) {
+                val n = rec.read(buf, 0, buf.size)
+                if (n <= 0) continue
+                val g = gain
+                for (i in 0 until n) buf[i] = (buf[i] * g).roundToInt().coerceIn(-32768, 32767).toShort()
+                track.write(buf, 0, n)
+            }
+            runCatching { rec.stop() }; rec.release(); runCatching { track.stop() }; track.release()
+        }
+        return "Hearing boost is on at level ${level.coerceIn(1, 5)}. Say 'stop hearing boost' to turn it off."
+    }
+
+    fun stop(): String { if (!running) return "Hearing boost is already off."; running = false; return "Hearing boost is off." }
+}
+
+object HearingBoostTool : NativeTool {
+    override val name = "hearing_boost"
+    override val description = "Conversation focus / hearing boost: plays the voices in front of the user louder and cleaner into their headphones or glasses. action 'on' (optional level 1-5) or 'off'."
+    override val parameters = NativeTools.schema(listOf("action"), "action" to ("string" to "on or off"), "level" to ("integer" to "Loudness 1 (a little) to 5 (a lot), default 3"))
+    override suspend fun execute(args: JSONObject): String =
+        if (args.optString("action").lowercase() == "off") HearingBoost.stop() else HearingBoost.start(NativeTools.context, args.optInt("level", 3))
+}
+
+/** Answer, decline or end a ringing / ongoing call (WhatsApp or the phone) through its notification buttons. */
+object CallControlTool : NativeTool {
+    override val name = "call_control"
+    override val description = "Hands-free calls: answer, decline or hang up the current incoming or ongoing call (WhatsApp, phone and most calling apps), using the call's notification. action 'answer', 'decline' or 'end'."
+    override val parameters = NativeTools.schema(listOf("action"), "action" to ("string" to "answer, decline or end"))
+
+    private val WORDS = mapOf(
+        "answer" to listOf("answer", "accept", "pick up"),
+        "decline" to listOf("decline", "reject", "dismiss"),
+        "end" to listOf("hang up", "end call", "end", "leave"),
+    )
+
+    override suspend fun execute(args: JSONObject): String {
+        val want = args.optString("action").lowercase().let { if (it == "hangup" || it == "hang up") "end" else it }
+        val words = WORDS[want] ?: return "Say answer, decline or hang up."
+        val service = NotificationReaderService.instance ?: return "Allow notification access for OpenVision (Settings, Phone tools) so I can control calls."
+        val calls = runCatching { service.activeNotifications.toList() }.getOrDefault(emptyList())
+            .filter { it.notification.category == Notification.CATEGORY_CALL || it.packageName == "com.whatsapp" }
+        for (sbn in calls) {
+            val action = sbn.notification.actions?.firstOrNull { a -> words.any { w -> a.title?.toString()?.lowercase()?.contains(w) == true } } ?: continue
+            return runCatching { action.actionIntent.send(); "Done: ${action.title}." }.getOrElse { "That call button didn't respond." }
+        }
+        return if (calls.isEmpty()) "There's no call right now." else "I can't find a ${want} button on this call."
+    }
+}
+
+/**
+ * "Where did I leave my keys?": while the camera runs (and only if the user turned it on), a small picture every
+ * 30 seconds is kept in the phone's memory (never saved to storage or uploaded until asked), last 20 only.
+ */
+object ObjectMemory {
+    private data class Shot(val at: Long, val image: Bitmap)
+    private val shots = ArrayDeque<Shot>()
+    private var lastAt = 0L
+
+    fun offer(frame: Bitmap) {
+        if (!SettingsManager.rememberWhereThingsAre || CameraPrivacy.paused.value) return
+        val now = System.currentTimeMillis()
+        if (now - lastAt < 30_000) return
+        lastAt = now
+        val s = 320f / maxOf(frame.width, frame.height)
+        val small = Bitmap.createScaledBitmap(frame, (frame.width * s).toInt().coerceAtLeast(1), (frame.height * s).toInt().coerceAtLeast(1), true)
+        synchronized(shots) { shots.addLast(Shot(now, small)); while (shots.size > 20) shots.removeFirst() }
+    }
+
+    fun clear() = synchronized(shots) { shots.clear() }
+
+    /** The kept pictures as one numbered contact sheet, oldest first. */
+    fun sheet(): Pair<Bitmap, List<Long>>? = synchronized(shots) {
+        if (shots.isEmpty()) return null
+        val cols = 4; val w = 320; val h = 240
+        val rows = (shots.size + cols - 1) / cols
+        val out = Bitmap.createBitmap(cols * w, rows * h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint().apply { color = android.graphics.Color.YELLOW; textSize = 36f; isFakeBoldText = true }
+        shots.forEachIndexed { i, s ->
+            val x = (i % cols) * w; val y = (i / cols) * h
+            canvas.drawBitmap(Bitmap.createScaledBitmap(s.image, w, h, true), x.toFloat(), y.toFloat(), null)
+            canvas.drawText("${i + 1}", x + 10f, y + 40f, paint)
+        }
+        out to shots.map { it.at }
+    }
+}
+
+object FindObjectTool : NativeTool {
+    override val name = "find_object"
+    override val description = "Where did I leave my keys / phone / glasses / wallet: looks through the last ~10 minutes of what the camera saw (only if the user turned on 'Remember where things are') and says where the thing was last seen."
+    override val parameters = NativeTools.schema(listOf("thing"), "thing" to ("string" to "What they're looking for, e.g. car keys"))
+
+    override suspend fun execute(args: JSONObject): String {
+        val thing = args.optString("thing").trim().take(60).ifBlank { return "What are you looking for?" }
+        if (!SettingsManager.rememberWhereThingsAre) return "Turn on 'Remember where things are' in Settings, Safety and privacy. Then I'll keep the last few minutes of what the camera sees, on this phone only."
+        val (sheet, times) = ObjectMemory.sheet() ?: return "I haven't kept any pictures yet. Leave the camera on for a minute first."
+        if (!OnlineText.isAvailable) return "Finding things needs your online AI key."
+        val reply = runCatching {
+            OnlineText.complete(
+                "You look through numbered snapshots from a wearer's camera (oldest = 1) to find a lost object. Be honest when it isn't visible.",
+                "Find: $thing. Reply with ONLY JSON: {\"found\":true,\"picture\":3,\"where\":\"on the kitchen counter next to the kettle\"}",
+                json = true, image = sheet, imageMaxPx = 1600,
+            ).first
+        }.getOrElse { return "I couldn't look right now: ${it.message}" }
+        val s = reply.indexOf('{'); val e = reply.lastIndexOf('}')
+        val o = if (s in 0 until e) runCatching { JSONObject(reply.substring(s, e + 1)) }.getOrNull() else null
+        if (o == null || !o.optBoolean("found")) return "I didn't see your $thing in the last few minutes."
+        val idx = (o.optInt("picture", 0) - 1).coerceIn(0, times.lastIndex)
+        val mins = ((System.currentTimeMillis() - times[idx]) / 60_000).toInt()
+        return "Your $thing was ${o.optString("where")}, ${if (mins <= 0) "just now" else "about $mins minute${if (mins == 1) "" else "s"} ago"}."
+    }
+}
+
+/** Morning (or any time) briefing: weather, today's plan, reminders, meals, and the markets. */
+object DailyBriefingTool : NativeTool {
+    override val name = "daily_briefing"
+    override val description = "A short daily briefing on demand: weather where the user is, today's calendar and reminders, timers, calories so far, and the JSE and US markets. Use for 'brief me', 'what's my day like', 'morning update', 'how are the markets'."
+    override val parameters = NativeTools.schema(emptyList(), "markets" to ("boolean" to "Include the stock markets (default true)"))
+
+    private val http by lazy { OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
+
+    override suspend fun execute(args: JSONObject): String = withContext(Dispatchers.IO) {
+        val c = NativeTools.context
+        val parts = mutableListOf<String>()
+        weather(c)?.let { parts += it }
+        parts += "Calendar: " + CalendarTool.execute(JSONObject().put("action", "today"))
+        val now = System.currentTimeMillis()
+        val hm = SimpleDateFormat("HH:mm", Locale.getDefault())
+        AlertStore.items.value.filter { it.atMillis > now && it.atMillis < MealStore.startOfDay(now) + 86_400_000L }
+            .takeIf { it.isNotEmpty() }?.let { list -> parts += "Still to come: " + list.joinToString("; ") { "${it.title} at ${hm.format(Date(it.atMillis))}" } + "." }
+        LocationNudges.items.value.takeIf { it.isNotEmpty() }?.let { parts += "Place reminders: " + it.joinToString("; ") { n -> "${n.message} at ${n.place}" } + "." }
+        MealStore.today().takeIf { it.isNotEmpty() }?.let { parts += "Food today: ${it.sumOf { m -> m.kcal }} of ${SettingsManager.calorieGoal} kcal." }
+        if (args.optBoolean("markets", true)) {
+            runCatching { WebSearch.search("JSE All Share index today and S&P 500 today and USD ZAR rand exchange rate today") }
+                .getOrNull()?.take(1200)?.let { parts += "Market search results (summarise the JSE All Share, S&P 500 and rand/dollar moves in one sentence): $it" }
+        }
+        parts.joinToString("\n")
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun weather(c: Context): String? {
+        if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
+        val lm = c.getSystemService(LocationManager::class.java)
+        val providers = buildList { if (android.os.Build.VERSION.SDK_INT >= 31) add(LocationManager.FUSED_PROVIDER); addAll(listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)) }
+        val loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+            ?: freshLocation(lm)
+            ?: return null.also { android.util.Log.w("DailyBriefing", "No location") }
+        // Open-Meteo: free, no key, only the rounded location is sent.
+        val url = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto"
+            .format(Locale.US, loc.latitude, loc.longitude)
+        return runCatching {
+            val body = http.newCall(Request.Builder().url(url).build()).execute().use { it.body?.string().orEmpty() }
+            val o = JSONObject(body)
+            val cur = o.getJSONObject("current"); val d = o.getJSONObject("daily")
+            "Weather: ${cur.getDouble("temperature_2m").roundToInt()}°C now, ${describe(cur.getInt("weather_code"))}; " +
+                "high ${d.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}°, low ${d.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°, " +
+                "${d.getJSONArray("precipitation_probability_max").optInt(0)}% chance of rain."
+        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${it.message}") }.getOrNull()
+    }
+
+    /** A quick network-based fix (up to 8 s) when Android has no recent location for the app. */
+    @SuppressLint("MissingPermission")
+    private fun freshLocation(lm: LocationManager): android.location.Location? {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null
+        val provider = if (android.os.Build.VERSION.SDK_INT >= 31 && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER
+            else LocationManager.NETWORK_PROVIDER
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var result: android.location.Location? = null
+        runCatching {
+            lm.getCurrentLocation(provider, null, java.util.concurrent.Executors.newSingleThreadExecutor()) { result = it; latch.countDown() }
+        }.onFailure { return null }
+        latch.await(8, TimeUnit.SECONDS)
+        return result
+    }
+
+    private fun describe(code: Int) = when (code) {
+        0 -> "clear"; 1, 2 -> "partly cloudy"; 3 -> "cloudy"; 45, 48 -> "foggy"; in 51..57 -> "drizzle"; in 61..67 -> "rain"
+        in 71..77 -> "snow"; in 80..82 -> "showers"; in 95..99 -> "thunderstorms"; else -> "mixed"
+    }
+}

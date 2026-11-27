@@ -75,8 +75,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     init {
         Speaker.init(application)
         MeetingRecorder.speak = { Speaker.say(it) }
-        FaceRecognition.frameProvider = { latestFrame }
-        CameraFrame.provider = { latestFrame }
+        FaceRecognition.frameProvider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
+        CameraFrame.provider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         // The interpreter needs the mic: end the assistant conversation and any meeting notes first.
         Interpreter.releaseMic = {
             if (_uiState.value.isGeminiActive) stopSession()
@@ -110,6 +110,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
         if (_uiState.value.isGeminiActive) return
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.forSession(getApplication(), glasses = streamingMode == StreamingMode.GLASSES)
         sessionStartedAt = System.currentTimeMillis()
 
         if (SettingsManager.isChatBackend) {
@@ -312,7 +313,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         endpoint.reset()
 
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
-        val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { latestFrame }
+        val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         session.onPhase = { phase ->
             _uiState.value = _uiState.value.copy(
                 connectionState = if (phase == ChatVoiceSession.Phase.STARTING) GeminiConnectionState.Connecting
@@ -353,6 +354,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun stopSession() {
         if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
         glanceJob?.cancel(); glanceJob = null
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())
         chatSession?.stop()
         chatSession = null
         CloudChat.clearContext()
@@ -384,6 +386,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) { latestFrame = null; return }
         // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
         latestFrame = bitmap
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.ObjectMemory.offer(bitmap)
         if (!SettingsManager.videoStreamingEnabled) return
         // Chat backends send a frame only when the user asks about what they see.
         if (chatSession != null) return
@@ -394,7 +397,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         val saver = SettingsManager.dataSaver
         if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
-        geminiService.sendVideoFrame(if (saver) downscale(bitmap, 512) else bitmap)
+        geminiService.sendVideoFrame(downscale(bitmap, if (saver) 512 else 1024))
     }
 
     fun clearError() {
