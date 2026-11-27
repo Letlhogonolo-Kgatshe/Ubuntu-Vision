@@ -65,25 +65,12 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       every push (HustleHub runs `npm audit`, ESLint security and Semgrep)
 
 ### Usability (from Collective, Penny Wise, Salimboji)
-- [ ] **App in SA languages**: Afrikaans and Setswana UI first (Collective did both), then isiZulu and Sesotho
-- [ ] **Reminders before events** (Collective's departure reminders): "remind me 30 min before" for calendar items
-- [ ] **A switch per kind of alert** (timers, reminders, trip check-ins, notifications aloud) in one place
-- [ ] **Offline banner** when there's no internet, saying what still works offline (translation, timers, Plan)
-- [ ] **Streaks and badges** (Penny Wise / Collective): logging meals, staying under budget, daily briefings; kept
-      light and optional
-- [ ] **Weekly charts** (Penny Wise): calories per day, grocery spend per shop
-- [ ] **Emergency numbers on the SOS screen** (Salimboji): 10111, 10177, 112, one tap to call
-- [ ] **Add to calendar from anything** (Salimboji's .ics): explain_document and Look and do offer "add the due
-      date to my calendar"
+- [ ] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place
 - [ ] **Store readiness** (Collective): POPIA privacy policy, Data safety answers, store listing, feature graphic
 
 ### Features (from SAFE, Entice Feed, Cyber Aware Chatbot, Salimboji, Smart-X)
 - [ ] **Scam check** (Cyber Aware + SA scams): "is this a scam?" on a message, notification, email or letter in
       view: SARS/bank/courier phishing, OTP requests, fake job offers; reply with the red flags and what to do
-- [ ] **Medication helper** (Salimboji): read a medicine box or script, set dose reminders, warn about clashes with
-      what's already saved, never replace a pharmacist
-- [ ] **Money help** (SAFE): explain a financial term in your language, rand exchange rate (Frankfurter/ECB, no
-      key), quick budget and debt calculators by voice; "information, not financial advice"
 - [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings for the day in the briefing and as alerts
 - [ ] **Smart suggestions** (Smart-X's "what to do next"): Home suggests the timer, interpreter pair or reminder
       you usually use at this time
@@ -93,4 +80,3 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 ## 6. On hold / decided (don't start without the owner)
 - ⏸ Kokoro / natural voices ([`docs/VOICES.md`](docs/VOICES.md)); ⏸ "Call my helper" until the glasses arrive
 - ⬜ On-device AI (Gemma): needs the owner to download the model and accept Google's licence
-- ✋ Load-shedding alerts dropped; Tshivenda/isiNdebele online-only except Tshivenda → English offline
