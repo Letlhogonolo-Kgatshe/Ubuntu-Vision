@@ -49,8 +49,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ### Security (from HustleHub+, Collective, Cyber Aware Chatbot)
 - [x] **Encrypt the API keys at rest** with an Android Keystore key (done 27 Nov: AES-GCM, old plain keys migrated)
-- [ ] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away;
-      also before showing keys, faces, memories, SOS recordings and documents
+- [x] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away
+      (done 27 Nov)
+- [ ] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
 - [ ] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
       `call_control` answers, and before Look and do saves; SOS keeps its countdown
 - [ ] **Prompt-injection guard**: web results, documents, notifications and photos are data, never instructions;
@@ -239,7 +240,6 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
        rows scattered over Languages and Assistant voice (§10)
 5. [x] **Home A · glasses first** (`docs/mockups/8-new-home/01-HomeGlasses.png`): built on branch `home-glasses-first`
        (`ui/HomeGlasses.kt`). Still open from the mockup:
-   - [ ] **Load-shedding chip**: needs a schedule source (e.g. a load-shedding API for the user's area) before it can show
    - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
    - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
    - [ ] **Fix the Home quick-action blocks (owner, 27 Nov)**: the blocks are too big / stretched, especially the
