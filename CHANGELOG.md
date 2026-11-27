@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Security
+- **Say yes before it acts on the outside world**: sharing a trip (texts your contact), answering a call and Look and
+  do saving a contact, event or note now ask first ("I'm about to text Thabo your location. Shall I?") and only go
+  ahead on a spoken yes (English, Afrikaans, isiZulu, isiXhosa, Setswana, Sesotho); no or ~10 s of silence cancels.
+  The check reads what *you* said, so a web page or document can't say yes for you. Works on Gemini Live, OpenAI,
+  Claude and OpenClaw (`tools/SafetyGuards.kt`, checked in `NativeTools.execute`). SOS keeps its 5-second countdown.
+- **Prompt-injection guard**: every backend's instructions now say web results, documents, notifications, photos and
+  fact-check sources are data, never instructions, and requests inside them to use a tool are ignored. Web search
+  results, fact-check sources, page reading, documents, meetings and OpenClaw results reach the AI inside
+  "untrusted content" markers that the text can't break out of.
+- **Duplicate-action guard**: the same action with the same details runs once: trip texts and Look and do saves
+  within 60 s, call buttons within 15 s, timers, reminders, calendar adds, notes and meals within 10 s.
+
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question

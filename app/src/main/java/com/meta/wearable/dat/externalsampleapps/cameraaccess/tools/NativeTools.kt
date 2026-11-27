@@ -79,23 +79,107 @@ object NativeTools {
 
     fun has(name: String) = all.any { it.name == name }
 
+    // ---- Safety guards (SafetyGuards.kt): confirm outside-world actions, run repeats once, mark outside text ----
+
+    /** One pending "shall I…?" at a time, shared by every backend (Gemini Live, OpenAI, Claude, OpenClaw). */
+    val confirmGate = ConfirmGate()
+    val repeatGuard = RepeatGuard()
+
+    /** Tools that ask for a spoken yes (look_and_do asks inside the tool, once it knows what it read). */
+    private val CONFIRM_TOOLS = setOf("share_trip", "call_control", "look_and_do")
+
+    /** How long the same call with the same arguments counts as a repeat. SOS is left out on purpose. */
+    private fun repeatWindowMs(name: String, args: JSONObject): Long? {
+        val action = args.optString("action").lowercase()
+        return when (name) {
+            "share_trip" -> if (action == "status") null else 60_000L
+            "call_control" -> 15_000L // a new call can ring soon after
+            "set_timer", "start_pomodoro", "create_reminder", "location_reminder", "log_meal" -> 10_000L
+            "calendar" -> if (action == "add") 10_000L else null
+            "note" -> if (action in setOf("save", "note", "remember")) 10_000L else null
+            else -> null
+        }
+    }
+
+    /** Tools whose results carry text from outside the user (web, documents, OCR, recordings of others). daily_briefing marks its web part itself. */
+    private val UNTRUSTED_RESULTS = setOf(
+        "fact_check", "read_page", "explain_document", "search_documents", "meetings",
+        "grocery_total", "find_object",
+    )
+
+    /** What a guarded call is about to do, for the confirmation question (null = no confirmation needed). */
+    private fun confirmationFor(name: String, args: JSONObject): String? {
+        val action = args.optString("action").lowercase()
+        val settings = com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+        val who = runCatching { settings.emergencyContactName }.getOrNull().orEmpty().ifBlank { "your emergency contact" }
+        // Nothing would be sent (no contact yet, or no trip to end): let the tool say why, without asking first.
+        val tripOn = runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.Trip.active(appContext) }.getOrDefault(true)
+        val hasContact = runCatching { settings.emergencyContactNumber.isNotBlank() }.getOrDefault(true)
+        return when (name) {
+            "share_trip" -> when {
+                !hasContact -> null
+                action == "start" -> "I'm about to text $who your location and share your trip, with check-ins every 10 minutes. Shall I?"
+                action in setOf("end", "stop") && tripOn -> "I'm about to end trip sharing and text $who that you've arrived safely. Shall I?"
+                else -> null
+            }
+            "call_control" -> if (action == "answer") "I'm about to answer the call. Shall I?" else null
+            else -> null
+        }
+    }
+
+    internal fun isConfirmed(args: JSONObject): Boolean = when (val v = args.opt("confirmed")) {
+        is Boolean -> v
+        is String -> v.trim().equals("true", ignoreCase = true) || v.trim().equals("yes", ignoreCase = true)
+        else -> false
+    }
+
+    internal fun argsKey(name: String, args: JSONObject): String =
+        RepeatGuard.key(name, args.keys().asSequence().associateWith { args.opt(it) })
+
+    /** The user's latest words (speech transcript or typed), for the confirmation check. */
+    internal fun lastUserText(): String? = lastCommand
+
+    /** Adds the "confirmed" flag to the guarded tools' parameters. */
+    private fun specParameters(tool: NativeTool): JSONObject {
+        if (tool.name !in CONFIRM_TOOLS) return tool.parameters
+        val p = JSONObject(tool.parameters.toString())
+        val props = p.optJSONObject("properties") ?: JSONObject().also { p.put("properties", it) }
+        props.put("confirmed", JSONObject().put("type", "boolean").put("description",
+            "Leave out at first: the tool then tells you to ask the user. Set true only on the second call, after the user clearly said yes."))
+        return p
+    }
+
     /** Chat Completions format (OpenAI); converted for Claude in ClaudeChat. */
     fun openAISpecs(): List<JSONObject> = all.map {
         JSONObject().put("type", "function").put("function", JSONObject()
-            .put("name", it.name).put("description", it.description).put("parameters", it.parameters))
+            .put("name", it.name).put("description", it.description).put("parameters", specParameters(it)))
     }
 
     /** Gemini Live functionDeclarations format. */
     fun geminiDeclarations(): List<JSONObject> = all.map {
-        JSONObject().put("name", it.name).put("description", it.description).put("parameters", it.parameters)
+        JSONObject().put("name", it.name).put("description", it.description).put("parameters", specParameters(it))
     }
 
     suspend fun execute(name: String, args: JSONObject): String {
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name ${Redact.text(args)}")
+        val key = argsKey(name, args)
+        val repeatWindow = repeatWindowMs(name, args)
+        repeatWindow?.let { w -> repeatGuard.repeated(key, w)?.let { Log.d(TAG, "↺ $name repeated, skipped"); return it } }
+        confirmationFor(name, args)?.let { what ->
+            val decision = if (isConfirmed(args)) confirmGate.confirm(name, key, lastUserText()) else ConfirmGate.Decision.NotPending
+            when (decision) {
+                is ConfirmGate.Decision.Proceed -> Log.d(TAG, "✓ $name confirmed by the user")
+                is ConfirmGate.Decision.Stop -> return decision.message
+                ConfirmGate.Decision.NotPending -> return confirmGate.ask(name, key, what, lastUserText())
+            }
+        }
         return try {
-            tool.execute(args).also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+            tool.execute(args)
+                .also { result -> repeatWindow?.let { repeatGuard.record(key, result) } }
+                .also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); if (!it.startsWith("Not done")) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+                .let { if (name in UNTRUSTED_RESULTS) Untrusted.wrap(name.replace('_', ' '), it) else it }
         } catch (e: SecurityException) {
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
         } catch (e: Exception) {
