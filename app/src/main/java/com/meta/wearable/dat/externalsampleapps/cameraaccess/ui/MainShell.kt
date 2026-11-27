@@ -125,7 +125,7 @@ fun MainShell(
     BackHandler(enabled = tab != MainTab.HOME) { onTab(MainTab.HOME) }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Box(Modifier.fillMaxSize().padding(bottom = if (tab == MainTab.HOME || tab == MainTab.PLAN) 0.dp else 112.dp)) {
+        Box(Modifier.fillMaxSize().then(if (tab == MainTab.HOME || tab == MainTab.PLAN) Modifier else Modifier.navigationBarsPadding().padding(bottom = 80.dp))) {
             when (tab) {
                 MainTab.HOME -> HomeV2(viewModel, onOpen = ::open, onTab = onTab, onTalk = ::talk)
                 MainTab.PLAN -> PlanScreen(onOpen = { o -> if (o == "meals" || o == "timer" || o.startsWith("meal:")) open(o) })

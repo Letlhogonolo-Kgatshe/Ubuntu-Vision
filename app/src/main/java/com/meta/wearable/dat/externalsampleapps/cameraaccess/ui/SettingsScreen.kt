@@ -275,8 +275,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
