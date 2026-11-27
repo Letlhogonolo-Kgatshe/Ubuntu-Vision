@@ -5,7 +5,8 @@ Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature 
 project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ## 1. Release
-- [ ] Install the CI release APK of 0.9.0 (natural voices) on the S21 over build 117 (`adb install -r`; keeps data)
+- [ ] Next release: the ML Kit size cut (§9.2) once its release build is tested on the S21 (0.9.0 build 127 is
+      146 MB because the natural voices engine added 25 MB)
 
 ## 2. Testing that needs the owner (on the S21)
 - [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): ask for a briefing, count a real
