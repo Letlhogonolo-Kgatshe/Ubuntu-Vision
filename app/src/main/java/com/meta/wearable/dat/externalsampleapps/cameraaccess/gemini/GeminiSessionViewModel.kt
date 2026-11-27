@@ -110,6 +110,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
         if (_uiState.value.isGeminiActive) return
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.forSession(getApplication(), glasses = streamingMode == StreamingMode.GLASSES)
         sessionStartedAt = System.currentTimeMillis()
 
         if (SettingsManager.isChatBackend) {
@@ -353,6 +354,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun stopSession() {
         if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
         glanceJob?.cancel(); glanceJob = null
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())
         chatSession?.stop()
         chatSession = null
         CloudChat.clearContext()

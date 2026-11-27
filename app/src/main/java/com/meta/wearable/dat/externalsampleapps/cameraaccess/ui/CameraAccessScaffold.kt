@@ -24,6 +24,9 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -149,9 +152,19 @@ fun CameraAccessScaffold(
 
       // Debug tools only when Settings > Developer options is on (they used to float over every screen).
       if (BuildConfig.DEBUG && SettingsManager.developerMode) {
+        val fabContext = androidx.compose.ui.platform.LocalContext.current
+        val prefs = remember { fabContext.getSharedPreferences("debug_fab", android.content.Context.MODE_PRIVATE) }
+        var fabX by remember { androidx.compose.runtime.mutableFloatStateOf(prefs.getFloat("x", 0f)) }
+        var fabY by remember { androidx.compose.runtime.mutableFloatStateOf(prefs.getFloat("y", 0f)) }
         FloatingActionButton(
             onClick = { viewModel.showDebugMenu() },
-            modifier = Modifier.align(Alignment.CenterEnd),
+            modifier = Modifier.align(Alignment.CenterEnd)
+                .offset { androidx.compose.ui.unit.IntOffset(fabX.toInt(), fabY.toInt()) }
+                .pointerInput(Unit) {
+                    detectDragGestures(onDragEnd = { prefs.edit().putFloat("x", fabX).putFloat("y", fabY).apply() }) { change, drag ->
+                        change.consume(); fabX += drag.x; fabY += drag.y
+                    }
+                },
         ) {
           Icon(Icons.Default.BugReport, contentDescription = "Debug Menu")
         }

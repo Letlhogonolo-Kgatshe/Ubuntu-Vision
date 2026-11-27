@@ -8,6 +8,8 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -163,7 +165,22 @@ fun StreamScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    var swipe by remember { mutableStateOf(0f) }
+    Box(
+        modifier = modifier.fillMaxSize().pointerInput(isPhoneMode) {
+            detectHorizontalDragGestures(
+                onDragStart = { swipe = 0f },
+                onHorizontalDrag = { _, dx -> swipe += dx },
+                onDragEnd = {
+                    if (kotlin.math.abs(swipe) > 220f) {
+                        if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
+                        streamViewModel.stopStream()
+                        if (isPhoneMode) wearablesViewModel.switchToGlasses() else wearablesViewModel.navigateToPhoneMode()
+                    }
+                },
+            )
+        },
+    ) {
         // Video feed: the phone camera's own live picture, or the glasses' frames
         val liveStream = stringResource(R.string.live_stream)
         if (isPhoneMode) {
@@ -180,6 +197,35 @@ fun StreamScreen(
             )
         }
 
+        if (!isPhoneMode && streamUiState.videoFrame == null) {
+            androidx.compose.foundation.layout.Column(
+                Modifier.align(Alignment.Center).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                androidx.compose.material3.Text(
+                    if (streamUiState.reconnecting) "Reconnecting to your glasses…" else "Put your glasses on and unfold them",
+                    color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                androidx.compose.material3.Text(
+                    "Or swipe sideways to use the phone camera.", color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+        val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
+        card?.let { c ->
+            LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
+            androidx.compose.material3.Surface(
+                onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 110.dp, start = 16.dp, end = 16.dp).fillMaxWidth(),
+            ) {
+                androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
+                }
+            }
+        }
         if (streamUiState.streamSessionState == StreamSessionState.STARTING) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),

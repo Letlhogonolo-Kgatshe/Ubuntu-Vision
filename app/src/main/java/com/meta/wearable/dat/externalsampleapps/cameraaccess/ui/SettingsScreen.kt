@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
@@ -114,6 +116,8 @@ fun SettingsScreen(
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
+    var showPhotos by remember { mutableStateOf(false) }
+    var showDocuments by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
@@ -255,6 +259,8 @@ fun SettingsScreen(
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
+    if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
+    if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
         aiBackend == SettingsManager.BACKEND_CLAUDE
@@ -300,6 +306,10 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); showDocuments = true }
             }
             }
 

@@ -154,6 +154,15 @@ class WearablesViewModel(application: Application) : AndroidViewModel(applicatio
     }
   }
 
+  /** From the phone camera to the glasses (swipe on the camera screen), if their camera is already allowed. */
+  fun switchToGlasses() {
+    viewModelScope.launch {
+      val granted = Wearables.checkPermissionStatus(Permission.CAMERA).getOrNull() == PermissionStatus.Granted
+      if (granted && _uiState.value.hasActiveDevice) _uiState.update { it.copy(isPhoneMode = false, isStreaming = true) }
+      else setRecentError(if (!_uiState.value.hasActiveDevice) "Your glasses aren't connected." else "Allow the glasses camera first: start from Home once.")
+    }
+  }
+
   fun navigateToPhoneMode() {
     _uiState.update { it.copy(isStreaming = true, isPhoneMode = true) }
   }

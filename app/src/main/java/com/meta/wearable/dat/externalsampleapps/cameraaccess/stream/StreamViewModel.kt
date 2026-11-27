@@ -70,6 +70,7 @@ class StreamViewModel(
   // Frames go to the assistant (and from there to look-and-do, faces and view sharing).
   var geminiViewModel: GeminiSessionViewModel? = null
   private var phoneCameraManager: PhoneCameraManager? = null
+  private var reconnectTries = 0
 
   fun startStream() {
     videoJob?.cancel()
@@ -93,10 +94,25 @@ class StreamViewModel(
             val prevState = _uiState.value.streamSessionState
             _uiState.update { it.copy(streamSessionState = currentState) }
 
-            // navigate back when state transitioned to STOPPED
+            if (currentState == StreamSessionState.STREAMING) {
+              reconnectTries = 0
+              _uiState.update { it.copy(reconnecting = false) }
+            }
+            // The feed dropped (not ended by the user: that cancels this job first). Try again a few times
+            // before going back, showing "Reconnecting…" instead of a black screen.
             if (currentState != prevState && currentState == StreamSessionState.STOPPED) {
-              stopStream()
-              wearablesViewModel.navigateToDeviceSelection()
+              if (reconnectTries < 3) {
+                reconnectTries++
+                _uiState.update { it.copy(reconnecting = true) }
+                viewModelScope.launch {
+                  kotlinx.coroutines.delay(2500L * reconnectTries)
+                  if (_uiState.value.reconnecting) startStream()
+                }
+              } else {
+                reconnectTries = 0
+                stopStream()
+                wearablesViewModel.navigateToDeviceSelection()
+              }
             }
           }
         }
@@ -151,6 +167,7 @@ class StreamViewModel(
         _uiState.update { it.copy(isCapturing = true) }
         viewModelScope.launch {
           val photo = phoneCameraManager?.takeStill() ?: uiState.value.videoFrame
+          photo?.let { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.save(it) }
           _uiState.update {
             if (photo != null) it.copy(capturedPhoto = photo, isShareDialogVisible = true, isCapturing = false)
             else it.copy(isCapturing = false)
@@ -282,6 +299,7 @@ class StreamViewModel(
             decodeHeic(byteArray, transform)
           }
         }
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.save(capturedPhoto)
     _uiState.update { it.copy(capturedPhoto = capturedPhoto, isShareDialogVisible = true) }
   }
 
