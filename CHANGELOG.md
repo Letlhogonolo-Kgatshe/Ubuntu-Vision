@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (27 Nov 2026)
 
 ### New
 - **Natural voices** (Settings → AI & voice → Assistant voice): Kokoro's Sarah, Adam and Michael speak Claude and
