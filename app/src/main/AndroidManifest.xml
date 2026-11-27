@@ -50,6 +50,8 @@
         <!-- GPU for on-device AI (LiteRT-LM); optional, so phones without OpenCL still install -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <!-- ML Kit models come from Google Play services (shared, not inside the APK); fetch them at install. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr,face,barcode" />
 
         <!-- Without Developer Mode, this key will need to be set with ID from app registered in Wearables Developer Center -->
         <meta-data
