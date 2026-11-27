@@ -234,6 +234,9 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
    - [ ] **Load-shedding chip**: needs a schedule source (e.g. a load-shedding API for the user's area) before it can show
    - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
    - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
+   - [ ] **Fix the Home quick-action blocks (owner, 27 Nov)**: the blocks are too big / stretched, especially the
+         tall Read block. Keep them simple: small quick triggers for the most important features only (no long text
+         or big emoji), and still no dead space on the screen
    - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
          starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
 
