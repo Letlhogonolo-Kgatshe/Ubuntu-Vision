@@ -180,12 +180,8 @@ object NativeTools {
         return SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ms)) + " at $time"
     }
 
-    internal fun duration(seconds: Int): String = when {
-        seconds % 3600 == 0 -> "${seconds / 3600} hour${if (seconds / 3600 == 1) "" else "s"}"
-        seconds >= 60 && seconds % 60 == 0 -> "${seconds / 60} minute${if (seconds / 60 == 1) "" else "s"}"
-        seconds > 60 -> "${seconds / 60} min ${seconds % 60} sec"
-        else -> "$seconds seconds"
-    }
+    internal fun duration(seconds: Int): String =
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.words(seconds.toLong())
 
     internal fun granted(permission: String) =
         ContextCompat.checkSelfPermission(appContext, permission) == PackageManager.PERMISSION_GRANTED
@@ -246,7 +242,9 @@ object Alerts {
 
     /** A countdown timer (voice tool and Timer screen). Returns what to say, or why it couldn't start. */
     fun startTimer(context: Context, seconds: Int, label: String?): String {
-        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
+        if (seconds !in 1..com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.MAX_SECONDS) {
+            return "A timer needs a duration between 1 second and about 19 years."
+        }
         if (!notificationsAllowed(context)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
         val d = NativeTools.duration(seconds)
         schedule(

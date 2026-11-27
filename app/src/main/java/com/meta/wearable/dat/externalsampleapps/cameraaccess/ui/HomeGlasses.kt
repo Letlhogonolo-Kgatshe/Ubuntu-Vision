@@ -240,7 +240,7 @@ internal fun HomeGlasses(
                 val rows = buildList {
                     timer?.let { t ->
                         val s = ((t.atMillis - now) / 1000).coerceAtLeast(0)
-                        add(Triple(Icons.Default.Timer, t.title.ifBlank { "Timer" }, "%d:%02d left".format(s / 60, s % 60)) to { onOpen("timer") })
+                        add(Triple(Icons.Default.Timer, t.title.ifBlank { "Timer" }, com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.short(s) + " left") to { onOpen("timer") })
                     }
                     upcoming.forEach { item ->
                         add(Triple(item.icon, item.title, item.at?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: "On arrival") to { item.open?.let { onOpen(it) } ?: onTab(MainTab.PLAN) })

@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### New
+- **Long timers**: type up to 9,999,999 minutes (about 19 years); the voice `set_timer` tool allows the same. A
+  day or longer shows the two largest units on the display ("2mo 1w") and every unit in words underneath ("2 months,
+  1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days). Home, running timers and Recent timers use the
+  same wording (`util/TimeSpan`, unit-tested).
+- **Timer "For you" presets** are now small pills (icon · name · minutes) instead of big square tiles.
 - **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-AccessAdjust.png`):
   one-tap profiles (Low vision, Blind, Seizure safe, Focus, Easy reading, Older adults) that set the ordinary
   switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
