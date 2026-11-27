@@ -19,6 +19,8 @@
   read only; `-e expect name:sha256prefix` compares keys with hashes taken before an upgrade).
 
 ### New
+- **SMS for SOS** row on the Permissions card (More → Phone tools & alerts): Allowed, Allow, or Open settings when
+  Android has stopped asking (closing the dialog with Back keeps the Allow button).
 - **Long timers**: type up to 9,999,999 minutes (about 19 years); the voice `set_timer` tool allows the same. A
   day or longer shows the two largest units on the display ("2mo 1w") and every unit in words underneath ("2 months,
   1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days). Home, running timers and Recent timers use the

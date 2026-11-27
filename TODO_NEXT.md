@@ -40,7 +40,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
         labels to icons there
       - Text size `+`/`−` move down the page as the text above them grows, so quick repeated taps miss; keep the
         row in place (scroll by the height change) or put the steppers first
-- [ ] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others
+- [x] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others (done 27 Nov)
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)
 - [ ] Update the v2 Interpreter mockup and the app's screenshots in `README.md`
