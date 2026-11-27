@@ -144,3 +144,17 @@ The owner's plan, checked against the docs. **Corrections first:**
 
 **Benefit:** works with no data or signal (load-shedding, data costs), nothing leaves the phone, no API costs.
 **Cost:** a 1.5–3.7 GB download, battery and heat, slower and weaker answers than Gemini, more app complexity.
+
+## 8. From owner testing on the S21 (27 Nov 2026)
+- [ ] **Bug: two voices at once.** Reading a news article in a Gemini Live session buffered, then Gemini's voice and
+      the natural voice (Michael) spoke over each other. Only one voice may speak at a time: when Gemini Live is
+      talking, the natural voice waits (or Read uses Gemini's voice), and starting one stops the other
+- [ ] **Bug: cards overlap on the camera screen.** The "Your day" tool card, the conversation card and the
+      "Camera paused" banner draw on top of each other; stack them instead. Also hide raw ids like
+      "Cancelled: function-call-7507…" (say "Stopped" instead)
+- [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
+      going into Settings (mockup first)
+- [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
+      memory, people and safety, languages, everyday), each one tappable to try (mockup first)
+- [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
+      meals, reminders, news…) and add your own items (mockup first)
