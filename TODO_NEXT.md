@@ -81,4 +81,37 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ## 6. On hold / decided (don't start without the owner)
 - ⏸ Kokoro / natural voices ([`docs/VOICES.md`](docs/VOICES.md)); ⏸ "Call my helper" until the glasses arrive
-- ⬜ On-device AI (Gemma): needs the owner to download the model and accept Google's licence
+- ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
+      has to agree to the download size
+
+## 7. Offline AI: Gemma 4 on the phone (researched 27 Nov 2026, not started)
+The owner's plan, checked against the docs. **Corrections first:**
+- MediaPipe's Android `LlmInference` API is **deprecated**; use its successor **LiteRT-LM** (Kotlin API, `.litertlm` files)
+- The E4B file is **3.65 GB** (not 2.5 GB); Google's own numbers are for an S26 Ultra (E4B GPU about 22 tokens/s,
+  E2B about 52). There are **no figures for the S21's Exynos 2100 / Mali-G78**: expect several times slower, and
+  the GPU path may not work at all. **Start with E2B** (under 1.5 GB of memory), try E4B only if E2B runs well
+- The glasses camera streams at most **720×1280** (not 12 MP), at 2/7/15/24/30 fps; the glasses mic over HFP is
+  **8 kHz** mono (not 16 kHz). Start HFP *before* the camera stream or audio fails silently
+- `android:largeHeap` doesn't help: the model lives in native memory, not the Java heap. Skip it
+- Already built, so not needed: the DAT SDK and developer mode, "Ok Vision" wake word (no Porcupine), TTS spoken
+  sentence by sentence, PDF text via PdfRenderer + ML Kit OCR, document chunk search
+
+**What's worth doing, in order:**
+- [ ] **Benchmark first** (half a day): run LiteRT-LM's benchmark with Gemma 4 E2B on the S21, CPU and GPU. Record
+      tokens/s, first-word time, memory and heat in `docs/ON_DEVICE_AI.md`. Go / no-go for everything below
+- [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
+      `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
+      CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background
+- [ ] **Automatic fallback**: when there's no signal or the cloud AI is busy, answer short questions offline and
+      say so ("I'm offline, so this is a shorter answer")
+- [ ] **Offline "what am I looking at"**: one frame from the glasses or phone, downscaled to 512 px, per question;
+      never continuous
+- [ ] **Heat guard**: read `PowerManager.getCurrentThermalStatus()`; at "severe" stop continuous camera use, warn,
+      and drop to one snapshot per question (cheap, worth doing even without Gemma)
+- [ ] **Smarter document search**: EmbeddingGemma (Apache 2.0, about 200 MB RAM text-only) to find document passages
+      by meaning, not just matching words. A few hundred chunks fit in a plain file with brute-force search: no
+      ObjectBox or sqlite-vec needed. Load it only while searching so it never shares memory with Gemma
+- [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps (unclear in docs)
+
+**Benefit:** works with no data or signal (load-shedding, data costs), nothing leaves the phone, no API costs.
+**Cost:** a 1.5–3.7 GB download, battery and heat, slower and weaker answers than Gemini, more app complexity.

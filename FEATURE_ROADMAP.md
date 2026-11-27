@@ -20,7 +20,7 @@ paid service · ⬜ not done yet (reason given) · ✋ not recommended
 ## Open, phone only
 | Feature | Status | Notes |
 |---|---|---|
-| On-device AI (Gemma via MediaPipe) | ⬜ | Needs the owner to download a 0.5–1.5 GB model and accept Google's Gemma licence |
+| On-device AI (Gemma 4 via LiteRT-LM) | ⬜ | Researched; benchmark E2B on the S21 first (TODO_NEXT §7) |
 | Natural Kokoro voices | ⏸ | Until the owner picks a voice approach ([`docs/VOICES.md`](docs/VOICES.md)) |
 | Starting a WhatsApp call by voice | ⬜ | WhatsApp has no public way; answering and hanging up already work |
 
