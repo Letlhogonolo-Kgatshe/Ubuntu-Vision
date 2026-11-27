@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased (on `next`)
+
+### New
+- **New look** (from the approved mockups in `docs/mockups/`): Home with stat chips, a calories arc, Glasses
+  and Timer cards and My Day; a floating tab bar (Home, Plan, Languages, More) with a round talk button.
+- **Meals**: scan a plate or a barcode (Open Food Facts) for calories and macros; daily goal; "log my lunch".
+- **Timer**: digital display, type any minutes, presets, cancel and delete with confirmation, spoken alerts.
+- **Plan**: the month calendar with the day's timeline in a pull-up sheet; hold to delete timers, reminders,
+  meals and events OpenVision added.
+- **Appearance**: nine colour pairs (accent + tile colour).
+- **South Africa first**: mixed-language speech, Rand counting, paperwork explained in your language,
+  grocery running total, share my trip, SOS audio clip, faces blurred in shared photos.
+- **Everyday**: hearing boost, answer/decline calls by voice, "where are my keys?", daily briefing with markets.
+- **Your documents** to ask about, a **Photos** gallery, **cards** on the camera screen, swipe to switch cameras.
+- Camera: live preview, sharper frames, full-resolution stills; input and AI-argument validation.
+
+### Changed
+- Phone mode speaks on the loudspeaker; glasses mode uses the glasses' Bluetooth headset (untested until the
+  glasses arrive), with auto-reconnect.
+- Only the two needed language packs (NLLB-200 SA edition, Tshivenda); rounded language pills.
+
+### Docs
+- `LICENSES.md`; `docs/mockups/` with every design version as images; `FEATURE_ROADMAP.md` statuses.
+
 ## 0.7.0 (26 Nov 2026)
 
 ### New
