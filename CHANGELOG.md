@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-AccessAdjust.png`):
+  one-tap profiles (Low vision, Blind, Seizure safe, Focus, Easy reading, Older adults) that set the ordinary
+  switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
+  applied app-wide through the theme; Dark contrast, Light contrast (7:1 accent), Mono (greyscale), Stop motion,
+  Show focus (outline on the focused control) and Mute tones tiles; a Reset button (keeps theme and colour).
+  Captions, tones, appearance and assistive mode are still on the page below.
+
 ## 0.9.0 (27 Nov 2026)
 
 ### New

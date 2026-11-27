@@ -33,6 +33,14 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] Screenshot every release on the S21 into `docs/mockups/5-app-on-s21/` (status bar cropped, no personal data)
 
 ## 4. Small fixes still open
+- [ ] **Accessibility page follow-ups** (branch `accessibility-page`; that work only touched Settings, the
+      theme and SettingsManager):
+      - Add `SettingsManager.accessibilityPromptBlock` to `assist/Assistive.promptBlock()` (one line) so the Focus
+        (short replies) and Easy reading (plain words) profiles reach Gemini Live, Claude and OpenAI
+      - Make `VoiceOrb.kt`, `VoiceScreen.kt` and `GeminiOverlayView.kt` read `LocalStopMotion` and hold still
+        (Stop motion / Seizure safe set it; Material's own small transitions still run)
+      - Check the page on the S21 in light and dark with text at 175% (not done: the phone was busy with another
+        session's test)
 - [ ] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)

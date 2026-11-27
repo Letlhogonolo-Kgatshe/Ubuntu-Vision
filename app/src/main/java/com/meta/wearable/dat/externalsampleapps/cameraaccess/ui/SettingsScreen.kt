@@ -1,6 +1,21 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
@@ -136,6 +151,14 @@ fun SettingsScreen(
     var earcons by remember { mutableStateOf(SettingsManager.earconsEnabled) }
     var haptics by remember { mutableStateOf(SettingsManager.hapticsEnabled) }
     var glanceSeconds by remember { mutableStateOf(SettingsManager.assistiveGlanceSeconds) }
+    var showA11yReset by remember { mutableStateOf(false) }
+    // Bumped after a profile or Reset changes several settings at once, so the switches below re-read them.
+    var a11yTick by remember { mutableStateOf(0) }
+    fun reloadAccess() {
+        captions = SettingsManager.captionsEnabled; earcons = SettingsManager.earconsEnabled; haptics = SettingsManager.hapticsEnabled
+        assistiveMode = SettingsManager.assistiveMode; glanceSeconds = SettingsManager.assistiveGlanceSeconds
+        AccessibilityState.refresh(); a11yTick++
+    }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -269,7 +292,9 @@ fun SettingsScreen(
         // The menu is a tab (big title, no back arrow); its pages get a back button.
         val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
         if (pageTitle == null) TabHeader("Settings")
-        else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null })
+        else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
+            if (page == "access") OutlinedButton(onClick = { showA11yReset = true }) { Text("↺ Reset") }
+        }
 
         Column(
             modifier = Modifier
@@ -439,6 +464,8 @@ fun SettingsScreen(
             if (page == "voice") VoiceSettingsPage()
 
             if (page == "access") {
+            AccessibilityControls(tick = a11yTick, onChanged = { reloadAccess() }, earcons = earcons, onEarcons = { earcons = it; SettingsManager.earconsEnabled = it })
+
             // ---- Captions & cues ----
             Section("Captions & cues", summary = listOfNotNull("Captions".takeIf { captions }, "tones".takeIf { earcons }, "vibration".takeIf { haptics }).joinToString(" · ").ifEmpty { "All off" }) {
                 SwitchRow("Live captions", "Show what you and the assistant say over the camera view.", captions) { captions = it; SettingsManager.captionsEnabled = it }
@@ -672,13 +699,25 @@ fun SettingsScreen(
         }
     }
 
+    if (showA11yReset) {
+        AlertDialog(
+            onDismissRequest = { showA11yReset = false },
+            title = { Text("Reset accessibility?") },
+            text = { Text("Profiles, text size and spacing, contrast, motion, captions, tones and assistive mode go back to the defaults. Your theme and colour are kept.") },
+            confirmButton = {
+                TextButton(onClick = { SettingsManager.resetAccessibility(); reloadAccess(); showA11yReset = false }) { Text("Reset") }
+            },
+            dismissButton = { TextButton(onClick = { showA11yReset = false }) { Text("Cancel") } },
+        )
+    }
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text("Reset all settings?") },
             text = { Text("Your keys, backend choice and preferences go back to the defaults. Conversations, notes, meetings, faces and downloaded language models are kept.") },
             confirmButton = {
-                TextButton(onClick = { SettingsManager.resetAll(); reload(); showResetDialog = false }) {
+                TextButton(onClick = { SettingsManager.resetAll(); reload(); reloadAccess(); showResetDialog = false }) {
                     Text("Reset", color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -891,5 +930,147 @@ private fun LearnMore(title: String, summary: String, details: @Composable () ->
             Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
         }
         if (open) details()
+    }
+}
+
+// ---- Accessibility page (mockup docs/mockups/8-new-home/05-AccessAdjust.png) ----
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+private class A11yTile(val icon: ImageVector, val label: String, val on: Boolean, val onToggle: (Boolean) -> Unit)
+
+/**
+ * One-tap profiles, text size / spacing steppers and colour & motion tiles. [tick] changes whenever several
+ * settings were changed at once (a profile, Reset), so this re-reads them; [onChanged] asks the page to do that.
+ */
+@Composable
+private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boolean, onEarcons: (Boolean) -> Unit) {
+    val prefs by AccessibilityState.prefs.collectAsStateWithLifecycle()
+    val profiles = remember(tick) { SettingsManager.a11yProfiles }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    fun change(block: () -> Unit) { block(); AccessibilityState.refresh(); onChanged() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("One-tap profiles")
+        A11yProfile.entries.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                pair.forEach { p ->
+                    ProfileCard(p, on = p.id in profiles, modifier = Modifier.weight(1f).fillMaxHeight()) { on ->
+                        setProfile(p, on, dark); onChanged()
+                    }
+                }
+            }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Text")
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Colour and motion")
+        val tiles = listOf(
+            A11yTile(Icons.Default.DarkMode, "Dark contrast", prefs.contrast == SettingsManager.CONTRAST_DARK) { on ->
+                change { SettingsManager.contrastMode = if (on) SettingsManager.CONTRAST_DARK else SettingsManager.CONTRAST_OFF }
+            },
+            A11yTile(Icons.Default.LightMode, "Light contrast", prefs.contrast == SettingsManager.CONTRAST_LIGHT) { on ->
+                change { SettingsManager.contrastMode = if (on) SettingsManager.CONTRAST_LIGHT else SettingsManager.CONTRAST_OFF }
+            },
+            A11yTile(Icons.Default.Contrast, "Mono", prefs.mono) { on -> change { SettingsManager.monoColours = on } },
+            A11yTile(Icons.Default.Pause, "Stop motion", prefs.stopMotion) { on -> change { SettingsManager.stopMotion = on } },
+            A11yTile(Icons.Default.CenterFocusStrong, "Show focus", prefs.showFocus) { on -> change { SettingsManager.showFocus = on } },
+            A11yTile(Icons.AutoMirrored.Filled.VolumeOff, "Mute tones", !earcons) { on -> onEarcons(!on) },
+        )
+        tiles.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                row.forEach { t -> ToggleTile(t.icon, t.label, t.on, Modifier.weight(1f).fillMaxHeight(), t.onToggle) }
+            }
+        }
+        Hint("Captions and tones also apply on the glasses. Profiles set the switches on this page; you can still change each one.")
+    }
+}
+
+@Composable
+private fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .clip(shape)
+            .background(if (on) cs.primaryContainer else cs.surfaceVariant, shape)
+            .border(2.dp, if (on) cs.primary else Color.Transparent, shape)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(profile.emoji, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(end = 10.dp).clearAndSetSemantics { })
+        Column(Modifier.weight(1f)) {
+            Text(
+                profile.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                color = if (on) cs.onPrimaryContainer else cs.onSurface,
+            )
+            Text(profile.subtitle, style = MaterialTheme.typography.bodySmall, color = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun StepperRow(title: String, labels: List<String>, step: Int, what: String, onStep: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val value = labels[step.coerceIn(labels.indices)]
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(end = 8.dp))
+        IconButton(
+            onClick = { onStep(step - 1) }, enabled = step > 0,
+            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "Less $what" },
+        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+        Text(
+            value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 76.dp).padding(horizontal = 4.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$title: $value" },
+        )
+        IconButton(
+            onClick = { onStep(step + 1) }, enabled = step < labels.lastIndex,
+            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "More $what" },
+        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+    }
+}
+
+@Composable
+private fun ToggleTile(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .clip(shape)
+            .background(if (on) cs.primaryContainer else cs.surfaceVariant, shape)
+            .border(2.dp, if (on) cs.primary else Color.Transparent, shape)
+            .toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle)
+            .heightIn(min = 88.dp)
+            .padding(horizontal = 8.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    ) {
+        Icon(icon, contentDescription = null, tint = if (on) cs.primary else cs.onSurface, modifier = Modifier.size(26.dp))
+        Text(
+            label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center, color = if (on) cs.onPrimaryContainer else cs.onSurface,
+        )
     }
 }

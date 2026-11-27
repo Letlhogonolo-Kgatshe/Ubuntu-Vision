@@ -219,6 +219,90 @@ object SettingsManager {
         get() = prefs.getInt("assistiveGlanceSeconds", 0)
         set(value) = prefs.edit().putInt("assistiveGlanceSeconds", value).apply()
 
+    // --- Accessibility page (Settings > Accessibility & display) ---
+
+    /** Text size step: 0 Default, 1 110%, 2 125%, 3 150%, 4 175%. */
+    var textSizeStep: Int
+        get() = prefs.getInt("textSizeStep", 0).coerceIn(0, 4)
+        set(value) = prefs.edit().putInt("textSizeStep", value.coerceIn(0, 4)).apply()
+
+    /** Line spacing step: 0 Default … 3 widest. */
+    var lineSpacingStep: Int
+        get() = prefs.getInt("lineSpacingStep", 0).coerceIn(0, 3)
+        set(value) = prefs.edit().putInt("lineSpacingStep", value.coerceIn(0, 3)).apply()
+
+    /** Letter spacing step: 0 Default … 3 widest. */
+    var letterSpacingStep: Int
+        get() = prefs.getInt("letterSpacingStep", 0).coerceIn(0, 3)
+        set(value) = prefs.edit().putInt("letterSpacingStep", value.coerceIn(0, 3)).apply()
+
+    /** High contrast: "off", "dark" or "light" (overrides the light/dark theme choice while on). */
+    var contrastMode: String
+        get() = prefs.getString("contrastMode", null) ?: CONTRAST_OFF
+        set(value) = prefs.edit().putString("contrastMode", value).apply()
+
+    const val CONTRAST_OFF = "off"
+    const val CONTRAST_DARK = "dark"
+    const val CONTRAST_LIGHT = "light"
+
+    /** Greyscale colours throughout the app. */
+    var monoColours: Boolean
+        get() = prefs.getBoolean("monoColours", false)
+        set(value) = prefs.edit().putBoolean("monoColours", value).apply()
+
+    /** Turn off decorative animations (pulsing orbs, transitions). */
+    var stopMotion: Boolean
+        get() = prefs.getBoolean("stopMotion", false)
+        set(value) = prefs.edit().putBoolean("stopMotion", value).apply()
+
+    /** Draw a thick outline around whatever has keyboard / switch-access focus. */
+    var showFocus: Boolean
+        get() = prefs.getBoolean("showFocus", false)
+        set(value) = prefs.edit().putBoolean("showFocus", value).apply()
+
+    /** Everything a little bigger, so buttons are easier to hit. */
+    var largerButtons: Boolean
+        get() = prefs.getBoolean("largerButtons", false)
+        set(value) = prefs.edit().putBoolean("largerButtons", value).apply()
+
+    /** Ask the assistant for short replies (Focus profile). */
+    var shortReplies: Boolean
+        get() = prefs.getBoolean("shortReplies", false)
+        set(value) = prefs.edit().putBoolean("shortReplies", value).apply()
+
+    /** Ask the assistant for plain, simple words (Easy reading profile). */
+    var plainLanguage: Boolean
+        get() = prefs.getBoolean("plainLanguage", false)
+        set(value) = prefs.edit().putBoolean("plainLanguage", value).apply()
+
+    /** One-tap profiles that are switched on (ids from A11yProfile). */
+    var a11yProfiles: Set<String>
+        get() = prefs.getStringSet("a11yProfiles", null)?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet("a11yProfiles", value).apply()
+
+    /**
+     * Extra lines for the AI instructions from the Focus / Easy reading settings ("" when both are off).
+     * Not yet added to the prompts: see TODO_NEXT (one line in assist/Assistive.promptBlock()).
+     */
+    val accessibilityPromptBlock: String
+        get() = listOfNotNull(
+            "Keep every reply very short: one or two sentences, the most important thing first. No lists unless asked.".takeIf { shortReplies },
+            "Use plain, everyday words and short sentences. Avoid jargon; if you must use a hard word, explain it.".takeIf { plainLanguage },
+        ).joinToString("\n")
+
+    /** Accessibility page keys that its Reset button clears (theme and accent colour are kept). */
+    val ACCESSIBILITY_KEYS = listOf(
+        "textSizeStep", "lineSpacingStep", "letterSpacingStep", "contrastMode", "monoColours", "stopMotion",
+        "showFocus", "largerButtons", "shortReplies", "plainLanguage", "a11yProfiles",
+        "captionsEnabled", "earconsEnabled", "hapticsEnabled", "assistiveMode", "assistiveGlanceSeconds",
+    )
+
+    /** Back to defaults for everything on the Accessibility page. Voice speed too if a profile slowed it. */
+    fun resetAccessibility() {
+        val slowed = "older" in a11yProfiles
+        prefs.edit().apply { ACCESSIBILITY_KEYS.forEach { remove(it) }; if (slowed) remove("voiceSpeed") }.apply()
+    }
+
     var userPrompt: String
         get() = prefs.getString("userPrompt", null) ?: ""
         set(value) = prefs.edit().putString("userPrompt", value).apply()
