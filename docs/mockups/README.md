@@ -12,6 +12,7 @@ folder 5 is the real app on the Galaxy S21 at each step (status bar cropped). Ea
 | 4 · v2 ideas | [`4-v2-ideas/`](4-v2-ideas/) | New Home (WHOOP + Oura), Meals and a scanned meal (BitePal), Timer (Opal), Plan (Structured), Appearance with colour pairs. |
 | 5 · On the S21 | [`5-app-on-s21/`](5-app-on-s21/) | Screenshots of each build as it was made, in order. |
 | 6 · Natural voices | [`6-natural-voices/`](6-natural-voices/) | For approval: an *Assistant voice* row in AI & voice, and a page to pick Kokoro's Sarah, Adam or Michael, hear a sample, set the speed and manage the 103 MB offline pack. |
+| 7 · From testing | [`7-from-testing/`](7-from-testing/) | For approval: a quick voice chip and sheet on the camera screen, a "What can I say?" list, choosing what the daily summary includes, and Offline & data (Data saver plus the optional packs). |
 
 ## What changed in each version
 
