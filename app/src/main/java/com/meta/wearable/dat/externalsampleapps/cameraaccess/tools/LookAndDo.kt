@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.tools
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -82,7 +83,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         }
         val ctx = NativeTools.context
         val said = json.optString("say").trim()
-        Log.d(TAG, "kind=${json.optString("kind")} say=$said")
+        Log.d(TAG, "kind=${json.optString("kind")} say=${Redact.text(said)}")
         return when (json.optString("kind").lowercase()) {
             "contact" -> addContact(ctx, json.optJSONObject("contact") ?: JSONObject(), said)
             "event" -> addEvent(ctx, json.optJSONObject("event") ?: JSONObject(), said)

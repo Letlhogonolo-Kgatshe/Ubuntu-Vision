@@ -8,6 +8,8 @@
 
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
@@ -89,14 +91,21 @@ fun StreamScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     // Shared by the Read tile and the "Read this page" chip: a full-resolution still, read aloud.
+    var readJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // Tap Read again while it's busy or speaking = stop.
     fun readPage() {
+        if (readBusy || com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) {
+            readJob?.cancel(); readBusy = false; Speaker.stop(); return
+        }
         readBusy = true
-        scope.launch {
-            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.execute(JSONObject())
+        readJob = scope.launch {
+            // On-phone text recognition first (about a second); the AI only if it finds little text.
+            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.readFast()
             readBusy = false
             Speaker.say(result)
         }
     }
+    fun stopEverything() { readJob?.cancel(); readBusy = false; Speaker.stop() }
     fun lookAndDo() {
         lookAndDoBusy = true
         scope.launch {
@@ -108,6 +117,7 @@ fun StreamScreen(
     }
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
+        stopEverything()
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
         streamViewModel.stopStream()
         wearablesViewModel.navigateToDeviceSelection()
@@ -151,6 +161,7 @@ fun StreamScreen(
     // Clean up on exit
     DisposableEffect(Unit) {
         onDispose {
+            Speaker.stop()
             if (geminiUiState.isGeminiActive) {
                 geminiViewModel.stopSession()
             }
@@ -212,20 +223,6 @@ fun StreamScreen(
                 )
             }
         }
-        val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
-        card?.let { c ->
-            LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
-            androidx.compose.material3.Surface(
-                onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 110.dp, start = 16.dp, end = 16.dp).fillMaxWidth(),
-            ) {
-                androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-                    androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
-                }
-            }
-        }
         if (streamUiState.streamSessionState == StreamSessionState.STARTING) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
@@ -278,9 +275,26 @@ fun StreamScreen(
                         Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.material3.Text("🔒 Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                        androidx.compose.material3.Text("Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
                         androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
                             androidx.compose.material3.Text("Resume", color = Color.White)
+                        }
+                    }
+                }
+                // Tool result card ("Your day", a scanned meal…): stacked under the banners, never on top of them.
+                val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
+                card?.let { c ->
+                    LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
+                    androidx.compose.material3.Surface(
+                        onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                            androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = if (geminiUiState.isGeminiActive) 3 else 6,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -323,6 +337,8 @@ fun StreamScreen(
                     state = geminiUiState.agentState(),
                     onClick = {
                         when {
+                            // Something is being read aloud: the first tap just stops it.
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking -> stopEverything()
                             !geminiUiState.isGeminiActive -> geminiViewModel.startSession()
                             // Chat backends: tap while it's talking = stop talking and listen.
                             SettingsManager.isChatBackend && geminiUiState.isModelSpeaking -> geminiViewModel.interruptChat()
@@ -333,6 +349,7 @@ fun StreamScreen(
             }
             ControlsRow(
                 onStopStream = {
+                    stopEverything()
                     if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
                     streamViewModel.stopStream()
                     wearablesViewModel.navigateToDeviceSelection()

@@ -131,6 +131,9 @@ class ClaudeBackend(apiKey: String, private val model: String) : ChatBackend {
                 TextBlockParam.builder().text(dynamicPrompt()).build(),
             ))
             .messages(messages)
+            // Also cache the conversation so far: each round of the tool loop (and the next question) re-reads it
+            // from the cache instead of paying for it again. Tools + the static prompt are cached by the block above.
+            .cacheControl(CacheControlEphemeral.builder().build())
             .addTool(WebSearchTool20260209.builder().maxUses(3L).build())
             // Server-side fallback: if a safety classifier declines, the API retries on a suitable model.
             .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")

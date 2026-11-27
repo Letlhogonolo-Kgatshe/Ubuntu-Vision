@@ -239,6 +239,7 @@ object NaturalVoice {
         generation.incrementAndGet()
         queue.clear()
         track?.let { runCatching { it.pause(); it.flush() } }
+        SpeechFloor.naturalSpeaking(false)
         _previewing.value = null
     }
 
@@ -267,7 +268,9 @@ object NaturalVoice {
             when (item) {
                 is Item.Then -> main.post { if (gen == generation.get()) item.run() }
                 is Item.Say -> {
+                    SpeechFloor.naturalSpeaking(true)
                     speakNow(gen, item)
+                    if (queue.isEmpty()) SpeechFloor.naturalSpeaking(false)
                     item.onDone?.let { done -> main.post { if (gen == generation.get()) done() } }
                 }
             }

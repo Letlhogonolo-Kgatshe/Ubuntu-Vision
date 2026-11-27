@@ -10,6 +10,17 @@ import org.json.JSONObject
  * the sharpest, and transcribes all the text in reading order, then says what's cut off and how to move.
  * Asked for by blind users who can't get assistants to read a full page.
  */
+/** The user said "stop", "quiet" or "enough" while the app was reading or speaking. */
+object StopSpeakingTool : NativeTool {
+    override val name = "stop_speaking"
+    override val description = "Stop reading aloud right away. Call it whenever the user says stop, quiet, enough, thula, yima, ema or hou op while something is being read or spoken, then say nothing."
+    override val parameters = NativeTools.schema(emptyList())
+    override suspend fun execute(args: JSONObject): String {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker.stop()
+        return "Stopped."
+    }
+}
+
 object ReadPageTool : NativeTool {
     override val name = "read_page"
     override val description = "Read a whole page, letter, menu, form, label or screen aloud word for word, in reading order. Use when the user asks to read 'this page', 'the whole thing', 'everything on it', or the rest of a document. Returns the text to read out, plus how to aim the camera if part is cut off."
@@ -17,6 +28,25 @@ object ReadPageTool : NativeTool {
         emptyList(),
         "part" to ("string" to "Optional: only this part, e.g. 'ingredients', 'the second column', 'the total'"),
     )
+
+    /** The Read button: reads on the phone straight away, and asks the AI only if the phone finds little text. */
+    suspend fun readFast(): String {
+        val frame = CameraFrame.still?.let { CameraFrame.best() } ?: CameraFrame.latest()
+            ?: return "I can't see anything right now. Start the camera, or say 'you can look again' if it's paused."
+        val text = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val r = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
+                try {
+                    val res = com.google.android.gms.tasks.Tasks.await(r.process(com.google.mlkit.vision.common.InputImage.fromBitmap(frame, 0)), 10, java.util.concurrent.TimeUnit.SECONDS)
+                    // Blocks in reading order (top to bottom, then left to right), lines joined into sentences.
+                    res.textBlocks.sortedWith(compareBy({ it.boundingBox?.top ?: 0 }, { it.boundingBox?.left ?: 0 }))
+                        .joinToString("\n\n") { b -> b.lines.joinToString(" ") { it.text } }
+                } finally { r.close() }
+            }
+        }.getOrDefault("")
+        if (text.length >= 20) return text
+        return execute(JSONObject())
+    }
 
     override suspend fun execute(args: JSONObject): String {
         if (!OnlineText.isAvailable) return "I need a Gemini, OpenAI or Claude key to read pages."

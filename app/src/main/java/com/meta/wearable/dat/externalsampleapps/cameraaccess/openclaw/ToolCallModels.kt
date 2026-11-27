@@ -80,11 +80,15 @@ sealed class ToolCallStatus {
     val displayText: String
         get() = when (this) {
             is Idle -> ""
-            is Executing -> "Running: $name..."
-            is Completed -> "Done: $name"
-            is Failed -> "Failed: $name - $error"
-            is Cancelled -> "Cancelled: $name"
+            is Executing -> if (friendly(name) == null) "Working on it…" else "Working: ${friendly(name)}…"
+            is Completed -> "Done"
+            is Failed -> "Couldn't finish that"
+            is Cancelled -> "Stopped"
         }
+
+    /** "set_timer" → "set timer"; call ids like "function-call-7507…" → null (not worth showing). */
+    private fun friendly(raw: String): String? =
+        raw.takeUnless { it.startsWith("function-call") || it.any(Char::isDigit) && it.length > 12 }?.replace('_', ' ')
 
     val isActive: Boolean
         get() = this is Executing

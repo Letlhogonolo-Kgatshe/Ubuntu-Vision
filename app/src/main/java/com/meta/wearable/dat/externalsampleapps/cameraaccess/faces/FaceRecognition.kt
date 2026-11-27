@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.faces
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -189,7 +190,8 @@ object FaceRecognition {
     private fun bestMatch(query: List<Float>): String? {
         val scored = _known.value.map { person -> person.name to person.samples.maxOf { cosine(query, it) } }
             .sortedByDescending { it.second }
-        scored.forEach { (n, s) -> Log.d(TAG, "similarity to $n: %.3f".format(s)) }
+        // Scores only: names of the people in the photo stay out of the log.
+        Log.d(TAG, "similarity scores: " + scored.joinToString { (_, s) -> "%.3f".format(s) })
         val best = scored.firstOrNull() ?: return null
         val runnerUp = scored.getOrNull(1)?.second ?: 0f
         return if (best.second >= MATCH_THRESHOLD && best.second - runnerUp >= MATCH_MARGIN) best.first else null

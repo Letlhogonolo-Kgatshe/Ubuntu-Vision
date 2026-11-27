@@ -1,6 +1,25 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
@@ -70,6 +89,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.findFragmentActivity
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -136,6 +157,14 @@ fun SettingsScreen(
     var earcons by remember { mutableStateOf(SettingsManager.earconsEnabled) }
     var haptics by remember { mutableStateOf(SettingsManager.hapticsEnabled) }
     var glanceSeconds by remember { mutableStateOf(SettingsManager.assistiveGlanceSeconds) }
+    var showA11yReset by remember { mutableStateOf(false) }
+    // Bumped after a profile or Reset changes several settings at once, so the switches below re-read them.
+    var a11yTick by remember { mutableStateOf(0) }
+    fun reloadAccess() {
+        captions = SettingsManager.captionsEnabled; earcons = SettingsManager.earconsEnabled; haptics = SettingsManager.hapticsEnabled
+        assistiveMode = SettingsManager.assistiveMode; glanceSeconds = SettingsManager.assistiveGlanceSeconds
+        AccessibilityState.refresh(); a11yTick++
+    }
     var toolPermissionResult by remember { mutableStateOf<String?>(null) }
     val toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -166,8 +195,18 @@ fun SettingsScreen(
     val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
     val backgroundLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { locationTick++ }
+    // Set once Android stops showing the SMS dialog (denied twice / "don't ask again"): the row then opens app settings.
+    // Android doesn't say so directly; a denial that comes back almost at once means no dialog was shown. (Closing
+    // the dialog with Back takes longer, so that keeps the Allow button.)
+    var smsBlocked by remember { mutableStateOf(false) }
+    var smsAskedAt by remember { mutableLongStateOf(0L) }
     val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
+        val allowed = r[android.Manifest.permission.SEND_SMS] == true
+        sosPermissionResult = if (allowed) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
+        val activity = context as? android.app.Activity
+        smsBlocked = !allowed && System.currentTimeMillis() - smsAskedAt < 500 && activity != null &&
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.SEND_SMS)
+        locationTick++
     }
     // Pick a phone number from Contacts (no contacts permission needed: the picker grants this one number).
     val contactPicker = rememberLauncherForActivityResult(object : androidx.activity.result.contract.ActivityResultContract<Unit?, android.net.Uri?>() {
@@ -186,10 +225,13 @@ fun SettingsScreen(
 
     // What's wrong with each typed value (null = fine). Shown under the field; a value with a problem isn't saved.
     val officialOpenAI = openAIBaseURL.isBlank() || openAIBaseURL.contains("api.openai.com")
-    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey)
-    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI)
-    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey)
-    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey)
+    // A saved key that can't be decrypted any more (e.g. the Keystore key was lost) shows as blank with this note.
+    fun reenter(name: String, typed: String) =
+        if (typed.isBlank() && SettingsManager.isKeyUnreadable(name)) "Your saved key couldn't be read on this phone. Enter it again." else null
+    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey) ?: reenter("geminiAPIKey", geminiAPIKey)
+    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI) ?: reenter("openAIAPIKey", openAIAPIKey)
+    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey) ?: reenter("claudeAPIKey", claudeAPIKey)
+    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey) ?: reenter("tavilyAPIKey", tavilyAPIKey)
     val hostError = InputChecks.hostProblem(openClawHost)
     val portError = InputChecks.portProblem(openClawPort)
     val baseUrlError = InputChecks.baseUrlProblem(openAIBaseURL)
@@ -269,14 +311,22 @@ fun SettingsScreen(
         // The menu is a tab (big title, no back arrow); its pages get a back button.
         val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
         if (pageTitle == null) TabHeader("Settings")
-        else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null })
+        else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
+            if (page == "access") {
+                // Big text: just the icon, so the page title keeps its room.
+                if (isLargeText()) IconButton(onClick = { showA11yReset = true }) { Icon(Icons.Default.Refresh, contentDescription = "Reset accessibility") }
+                else OutlinedButton(onClick = { showA11yReset = true }) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Reset", modifier = Modifier.padding(start = 6.dp))
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
@@ -330,7 +380,7 @@ fun SettingsScreen(
 
             // ---- Backend-specific setup ----
             if (!isChat) {
-                Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
+                Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key set · $geminiVoice", startOpen = true) {
                     SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey", error = geminiKeyError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box {
@@ -349,7 +399,7 @@ fun SettingsScreen(
                                 voiceTestResult = VoicePreview.gemini(geminiVoice)
                                 voiceTesting = false
                             }
-                        }) { Text(if (voiceTesting) "Playing…" else "▶ Test") }
+                        }) { if (!voiceTesting) Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text(if (voiceTesting) "Playing…" else "Test") }
                     }
                     voiceTestResult?.let { Hint(it, error = true) }
                     OutlinedTextField(
@@ -365,22 +415,22 @@ fun SettingsScreen(
                 Section("OpenClaw gateway", summary = openClawHost.ifBlank { "Not set" }, startOpen = true) {
                     PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri, error = hostError)
                     PlainField(openClawPort, { openClawPort = it.filter(Char::isDigit).take(5) }, "Port", "18789", KeyboardType.Number, error = portError)
-                    SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
-                    SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token")
+                    SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token", error = reenter("openClawHookToken", openClawHookToken))
+                    SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token", error = reenter("openClawGatewayToken", openClawGatewayToken))
                     SwitchRow("Proactive notifications", "Updates from OpenClaw spoken through the glasses.", proactiveNotificationsEnabled) {
                         proactiveNotificationsEnabled = it
                     }
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
-                Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key ✓ · $openAIModel", startOpen = true) {
+                Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key set · $openAIModel", startOpen = true) {
                     SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...", error = openAIKeyError)
                     PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini", error = openAIModelError)
                     PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri, error = baseUrlError)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
-                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
+                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key set · $claudeModel", startOpen = true) {
                     Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
                     SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...", error = claudeKeyError)
                     PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5", error = claudeModelError)
@@ -440,6 +490,8 @@ fun SettingsScreen(
             if (page == "voice") VoiceSettingsPage()
 
             if (page == "access") {
+            AccessibilityControls(tick = a11yTick, onChanged = { reloadAccess() }, earcons = earcons, onEarcons = { earcons = it; SettingsManager.earconsEnabled = it })
+
             // ---- Captions & cues ----
             Section("Captions & cues", summary = listOfNotNull("Captions".takeIf { captions }, "tones".takeIf { earcons }, "vibration".takeIf { haptics }).joinToString(" · ").ifEmpty { "All off" }) {
                 SwitchRow("Live captions", "Show what you and the assistant say over the camera view.", captions) { captions = it; SettingsManager.captionsEnabled = it }
@@ -483,6 +535,31 @@ fun SettingsScreen(
             }
 
             if (page == "privacy") {
+            // ---- App lock (Collective's AppLock): turning it on needs one successful check, so nobody locks themselves out ----
+            var appLock by remember { mutableStateOf(SettingsManager.appLock) }
+            var appLockError by remember { mutableStateOf<String?>(null) }
+            val canLock = remember { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context) }
+            Section("App lock", summary = if (appLock) "On" else "Off") {
+                if (canLock) {
+                    SwitchRow("Lock OpenVision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
+                        appLockError = null
+                        if (!want) { appLock = false; SettingsManager.appLock = false }
+                        else {
+                            val host = context.findFragmentActivity()
+                            if (host == null) appLockError = "Couldn't show the fingerprint check here."
+                            else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+                                activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
+                                onSuccess = { appLock = true; SettingsManager.appLock = true },
+                                onError = { appLockError = it },
+                            )
+                        }
+                    }
+                } else {
+                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first.")
+                }
+                appLockError?.let { Hint(it, error = true) }
+            }
+
             // ---- Emergency contact (SOS) ----
             val sosCheck = if (sosNumber.isBlank()) null else com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber, allowLandline = true)
             Section("Emergency contact", summary = when {
@@ -497,12 +574,12 @@ fun SettingsScreen(
                     null -> {}
                     is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Invalid -> Hint(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.errorMessage(sosCheck.reason), error = true)
                     is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid ->
-                        if (sosCheck.isMobile) Hint("✓ ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
+                        if (sosCheck.isMobile) Hint("Valid: ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
                         else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
-                    OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
+                    OutlinedButton(onClick = { smsAskedAt = System.currentTimeMillis(); sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
                 }
                 sosPermissionResult?.let { Hint(it) }
             }
@@ -538,8 +615,27 @@ fun SettingsScreen(
                         NotificationPrefs.openAccessSettings(context)
                     }
                 }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                val smsGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                PermissionRow(
+                    "SMS for SOS", "So SOS and Share my trip can text your emergency contact", smsGranted,
+                    actionLabel = if (smsBlocked) "Open settings" else "Allow",
+                ) {
+                    if (smsBlocked) {
+                        // Android won't show the dialog again: send them to OpenVision's page in Android Settings.
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    } else {
+                        smsAskedAt = System.currentTimeMillis()
+                        sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
+                }
             }
             toolPermissionResult?.let { Hint(it) }
+            sosPermissionResult?.let { Hint(it) }
 
             // ---- Notifications ----
             SingleControl {
@@ -673,13 +769,25 @@ fun SettingsScreen(
         }
     }
 
+    if (showA11yReset) {
+        AlertDialog(
+            onDismissRequest = { showA11yReset = false },
+            title = { Text("Reset accessibility?") },
+            text = { Text("Profiles, text size and spacing, contrast, motion, captions, tones and assistive mode go back to the defaults. Your theme and colour are kept.") },
+            confirmButton = {
+                TextButton(onClick = { SettingsManager.resetAccessibility(); reloadAccess(); showA11yReset = false }) { Text("Reset") }
+            },
+            dismissButton = { TextButton(onClick = { showA11yReset = false }) { Text("Cancel") } },
+        )
+    }
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text("Reset all settings?") },
             text = { Text("Your keys, backend choice and preferences go back to the defaults. Conversations, notes, meetings, faces and downloaded language models are kept.") },
             confirmButton = {
-                TextButton(onClick = { SettingsManager.resetAll(); reload(); showResetDialog = false }) {
+                TextButton(onClick = { SettingsManager.resetAll(); reload(); reloadAccess(); showResetDialog = false }) {
                     Text("Reset", color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -692,7 +800,7 @@ fun SettingsScreen(
 private val SETTINGS_PAGES = listOf(
     "ai" to "AI & voice",
     "voice" to "Assistant voice",
-    "access" to "Accessibility & display",
+    "access" to "Accessibility", // the menu row still says "Accessibility & display"
     "tools" to "Phone tools & alerts",
     "privacy" to "Safety & privacy",
 )
@@ -715,7 +823,7 @@ private fun Section(title: String, summary: String = "", startOpen: Boolean = fa
             Modifier.fillMaxWidth().clickable { open = !open; SettingsManager.setSectionOpen(title, open) }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
+            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             if (!open && summary.isNotBlank()) Hint(summary)
         }
@@ -852,9 +960,9 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
     }
 }
 
-/** A permission with its real state: "✓ Allowed", or an Allow button. */
+/** A permission with its real state: a tick and "Allowed", or an Allow (or "Open settings") button. */
 @Composable
-private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow", onAllow: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -869,7 +977,7 @@ private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onA
                 Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
         } else {
-            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "Allow $title" }) { Text("Allow") }
+            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "$actionLabel: $title" }) { Text(actionLabel) }
         }
     }
 }
@@ -889,8 +997,164 @@ private fun LearnMore(title: String, summary: String, details: @Composable () ->
                 Text(title, style = MaterialTheme.typography.bodyLarge)
                 Hint(summary)
             }
-            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
+            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
         if (open) details()
+    }
+}
+
+// ---- Accessibility page (mockup docs/mockups/8-new-home/05-AccessAdjust.png) ----
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+private class A11yTile(val icon: ImageVector, val label: String, val on: Boolean, val onToggle: (Boolean) -> Unit)
+
+/**
+ * One-tap profiles, text size / spacing steppers and colour & motion tiles. [tick] changes whenever several
+ * settings were changed at once (a profile, Reset), so this re-reads them; [onChanged] asks the page to do that.
+ */
+@Composable
+private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boolean, onEarcons: (Boolean) -> Unit) {
+    val prefs by AccessibilityState.prefs.collectAsStateWithLifecycle()
+    val profiles = remember(tick) { SettingsManager.a11yProfiles }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    fun change(block: () -> Unit) { block(); AccessibilityState.refresh(); onChanged() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("One-tap profiles")
+        A11yProfile.entries.chunked(if (isLargeText()) 1 else 2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                pair.forEach { p ->
+                    ProfileCard(p, on = p.id in profiles, modifier = Modifier.weight(1f).fillMaxHeight()) { on ->
+                        setProfile(p, on, dark); onChanged()
+                    }
+                }
+            }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Text")
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Colour and motion")
+        val tiles = listOf(
+            A11yTile(Icons.Default.DarkMode, "Dark contrast", prefs.contrast == SettingsManager.CONTRAST_DARK) { on ->
+                change { SettingsManager.contrastMode = if (on) SettingsManager.CONTRAST_DARK else SettingsManager.CONTRAST_OFF }
+            },
+            A11yTile(Icons.Default.LightMode, "Light contrast", prefs.contrast == SettingsManager.CONTRAST_LIGHT) { on ->
+                change { SettingsManager.contrastMode = if (on) SettingsManager.CONTRAST_LIGHT else SettingsManager.CONTRAST_OFF }
+            },
+            A11yTile(Icons.Default.Contrast, "Mono", prefs.mono) { on -> change { SettingsManager.monoColours = on } },
+            A11yTile(Icons.Default.Pause, "Stop motion", prefs.stopMotion) { on -> change { SettingsManager.stopMotion = on } },
+            A11yTile(Icons.Default.CenterFocusStrong, "Show focus", prefs.showFocus) { on -> change { SettingsManager.showFocus = on } },
+            A11yTile(Icons.AutoMirrored.Filled.VolumeOff, "Mute tones", !earcons) { on -> onEarcons(!on) },
+        )
+        tiles.chunked(if (isLargeText()) 2 else 3).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
+                row.forEach { t -> ToggleTile(t.icon, t.label, t.on, Modifier.weight(1f).fillMaxHeight(), t.onToggle) }
+            }
+        }
+        Hint("Captions and tones also apply on the glasses. Profiles set the switches on this page; you can still change each one.")
+    }
+}
+
+@Composable
+private fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .clip(shape)
+            .background(if (on) cs.primaryContainer else cs.surfaceVariant, shape)
+            .border(2.dp, if (on) cs.primary else Color.Transparent, shape)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(profile.icon, contentDescription = null, tint = if (on) cs.primary else cs.onSurface, modifier = Modifier.padding(end = 12.dp).size(28.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                profile.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                color = if (on) cs.onPrimaryContainer else cs.onSurface,
+            )
+            Text(profile.subtitle, style = MaterialTheme.typography.bodySmall, color = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun StepperRow(title: String, labels: List<String>, step: Int, what: String, onStep: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val value = labels[step.coerceIn(labels.indices)]
+    val label = @Composable { m: Modifier -> Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = m) }
+    val controls = @Composable {
+        IconButton(
+            onClick = { onStep(step - 1) }, enabled = step > 0,
+            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "Less $what" },
+        ) { Icon(Icons.Default.Remove, contentDescription = null) }
+        Text(
+            value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 76.dp).padding(horizontal = 4.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$title: $value" },
+        )
+        IconButton(
+            onClick = { onStep(step + 1) }, enabled = step < labels.lastIndex,
+            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "More $what" },
+        ) { Icon(Icons.Default.Add, contentDescription = null) }
+    }
+    val pad = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+    if (isLargeText()) {
+        // Big text: the label gets its own line so it doesn't break mid-word beside the buttons.
+        Column(pad, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            label(Modifier)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { controls() }
+        }
+    } else {
+        Row(pad, verticalAlignment = Alignment.CenterVertically) {
+            label(Modifier.weight(1f).padding(end = 8.dp))
+            controls()
+        }
+    }
+}
+
+/** True when text is drawn at 140% or more (the phone's font size times the Text size step). */
+@Composable
+private fun isLargeText() = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
+
+@Composable
+private fun ToggleTile(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .clip(shape)
+            .background(if (on) cs.primaryContainer else cs.surfaceVariant, shape)
+            .border(2.dp, if (on) cs.primary else Color.Transparent, shape)
+            .toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle)
+            .heightIn(min = 88.dp)
+            .padding(horizontal = 8.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    ) {
+        Icon(icon, contentDescription = null, tint = if (on) cs.primary else cs.onSurface, modifier = Modifier.size(26.dp))
+        Text(
+            label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center, color = if (on) cs.onPrimaryContainer else cs.onSurface,
+        )
     }
 }

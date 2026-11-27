@@ -61,20 +61,8 @@ object TranslationPacks {
             urlFor = { path -> "$MODELS_RELEASE/nllb-sa_${path.substringAfterLast('/')}" },
             downloadable = false,
         ),
-        // Converted in this repo (tools/convert_opus.py) from Helsinki-NLP/opus-mt-ve-en. Tshivenda isn't in NLLB,
-        // so this is the only offline Tshivenda model; with NLLB installed it reaches the other languages via English.
-        TranslationPack(
-            id = "opus-ve-en",
-            title = "OPUS-MT Tshivenda → English",
-            description = "The only offline Tshivenda model (converted from Helsinki-NLP). With NLLB installed, Tshivenda also reaches the other languages via English.",
-            repo = "Helsinki-NLP/opus-mt-ve-en",
-            files = opusFiles,
-            approxMb = 125,
-            license = "CC-BY 4.0",
-            directions = listOf("ve>en"),
-            urlFor = { path -> "$MODELS_RELEASE/opus-ve-en_${path.substringAfterLast('/')}" },
-            downloadable = false,
-        ),
+        // The OPUS-MT Tshivenda → English pack was removed (owner's request, 27 Nov 2026): Tshivenda is to be added to
+        // the NLLB SA edition itself, so one model covers all ten languages. Until then Tshivenda uses the online AI.
     )
 
     private fun opus(from: String, to: String, title: String) = TranslationPack(
@@ -100,6 +88,11 @@ object TranslationPacks {
 
     fun init(context: Context) {
         root = File(context.filesDir, "translate").apply { mkdirs() }
+        // Packs that were removed from [all] (e.g. opus-ve-en) leave their files behind: free that space.
+        root.listFiles()?.filter { it.isDirectory && byId(it.name) == null }?.forEach { stale ->
+            Log.d(TAG, "Removing retired pack ${stale.name}")
+            stale.deleteRecursively()
+        }
         importSideloaded(context)
         _status.value = all.associate { it.id to Status(installed = isInstalled(it)) }
     }

@@ -1,5 +1,53 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- **API keys encrypted at rest**: the Gemini, OpenAI, Anthropic and Tavily keys and the OpenClaw tokens are sealed
+  with AES-256-GCM using a key kept in the Android Keystore (`security/SecretBox`, `SecretStore`, `KeystoreKey`).
+  Plain-text keys from older versions are encrypted on first start and the plain copies deleted (the old Grok and
+  Hermes keys too). If a saved key can't be decrypted (e.g. Keystore key lost), it reads as empty and Settings says
+  "Your saved key couldn't be read on this phone. Enter it again." instead of crashing.
+- **Clean logs**: transcripts, tool arguments and results, OpenClaw replies, notifications and search queries are
+  logged as lengths only; the OpenClaw session key and face names are no longer logged; error messages pass through
+  `util/Redact.clean` (masks keys, tokens, `?key=` parameters and phone numbers, one line, max 200 characters).
+- **No plain HTTP to the internet**: app-wide cleartext is off (`res/xml/network_security_config.xml`). Plain
+  `http://` still works for localhost and local-network names (`.local`, `.home.arpa`, `.lan`), so an OpenClaw
+  gateway on `http://my-pc.local` keeps working; a bare LAN IP needs https or the computer's `.local` name, and
+  Settings says so. An `https://` OpenClaw host now uses `wss://` for its event socket.
+- Tests: `SecretStoreTest`, `RedactTest`, `NetworkSecurityConfigTest` (unit), `KeyStorageTest` (on the phone,
+  read only; `-e expect name:sha256prefix` compares keys with hashes taken before an upgrade).
+
+### New
+- **App lock** (More → Safety & privacy → App lock; borrowed from the owner's Collective app): off by default. When on,
+  OpenVision asks for your fingerprint, face or phone PIN on launch and after a minute away; quick switches and
+  rotation don't relock. Turning it on needs one successful check first, so nobody locks themselves out. While locked,
+  the Quick Settings tile and launcher shortcut wait and start the assistant only after unlocking. If the phone has no
+  screen lock any more, the app never stays stuck. `security/AppLock.kt`, `ui/LockScreen.kt`, unit-tested.
+- **SMS for SOS** row on the Permissions card (More → Phone tools & alerts): Allowed, Allow, or Open settings when
+  Android has stopped asking (closing the dialog with Back keeps the Allow button).
+- **Long timers**: type up to 9,999,999 minutes (about 19 years); the voice `set_timer` tool allows the same. A
+  day or longer shows the two largest units on the display ("2mo 1w") and every unit in words underneath ("2 months,
+  1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days). Home, running timers and Recent timers use the
+  same wording (`util/TimeSpan`, unit-tested).
+- **Timer "For you" presets** are now small pills (icon · name · minutes) instead of big square tiles.
+- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-AccessAdjust.png`):
+  one-tap profiles (Low vision, Blind, Seizure safe, Focus, Easy reading, Older adults) that set the ordinary
+  switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
+  applied app-wide through the theme; Dark contrast, Light contrast (7:1 accent), Mono (greyscale), Stop motion,
+  Show focus (outline on the focused control) and Mute tones tiles; a Reset button (keeps theme and colour).
+  Focus and Easy reading also ask the assistant (every backend) for short replies and plain words. At 140%+
+  text the page switches to one column of profiles, two of tiles and stacked steppers. Icons, no emoji.
+  Captions, tones, appearance and assistive mode are still on the page below.
+
+### Changed
+- **Home puts the glasses first** (approved mockup "Home A"): a greeting, the glasses card with one big *Ask what
+  you're looking at* button, quick Read / Translate / Count R / Safety (SOS and share my trip), and Today (timer, next
+  events and reminders). Calories are no longer on Home: Meals is in Plan.
+- **Material icons everywhere, no emoji**: Plan, Home, Meals, Timer, Interpreter, Languages, the camera screen,
+  voices and Settings now use Material 3 icons instead of emoji and text symbols (sparkle, chevrons, ticks, play,
+  plus / minus). "Key ✓" in Settings reads "Key set".
+
 ## 0.9.0 (27 Nov 2026)
 
 ### New

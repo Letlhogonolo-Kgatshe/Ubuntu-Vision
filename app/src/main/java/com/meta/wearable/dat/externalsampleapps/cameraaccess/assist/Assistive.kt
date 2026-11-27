@@ -27,5 +27,7 @@ object Assistive {
 - If you can't see well (dark, blurry, too close), say so and suggest how to aim the camera.
 - Never claim something is safe to cross or walk into; describe what you see and let the user decide."""
 
-    fun promptBlock(): String = if (enabled) PROMPT else ""
+    /** Assistive mode plus the Accessibility page's reply style (Focus: short replies, Easy reading: plain words). */
+    fun promptBlock(): String = listOf(if (enabled) PROMPT else "", SettingsManager.accessibilityPromptBlock)
+        .filter { it.isNotBlank() }.joinToString("\n\n")
 }

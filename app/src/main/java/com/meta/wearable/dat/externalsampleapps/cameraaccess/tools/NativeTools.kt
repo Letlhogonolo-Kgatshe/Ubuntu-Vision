@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.tools
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -61,7 +62,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
     }
 
     fun init(context: Context) {
@@ -92,9 +93,9 @@ object NativeTools {
     suspend fun execute(name: String, args: JSONObject): String {
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
-        Log.d(TAG, "▶ $name $args")
+        Log.d(TAG, "▶ $name ${Redact.text(args)}")
         return try {
-            tool.execute(args).also { Log.d(TAG, "✔ $name: $it"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+            tool.execute(args).also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
         } catch (e: SecurityException) {
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
         } catch (e: Exception) {
@@ -180,12 +181,8 @@ object NativeTools {
         return SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ms)) + " at $time"
     }
 
-    internal fun duration(seconds: Int): String = when {
-        seconds % 3600 == 0 -> "${seconds / 3600} hour${if (seconds / 3600 == 1) "" else "s"}"
-        seconds >= 60 && seconds % 60 == 0 -> "${seconds / 60} minute${if (seconds / 60 == 1) "" else "s"}"
-        seconds > 60 -> "${seconds / 60} min ${seconds % 60} sec"
-        else -> "$seconds seconds"
-    }
+    internal fun duration(seconds: Int): String =
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.words(seconds.toLong())
 
     internal fun granted(permission: String) =
         ContextCompat.checkSelfPermission(appContext, permission) == PackageManager.PERMISSION_GRANTED
@@ -246,7 +243,9 @@ object Alerts {
 
     /** A countdown timer (voice tool and Timer screen). Returns what to say, or why it couldn't start. */
     fun startTimer(context: Context, seconds: Int, label: String?): String {
-        if (seconds !in 1..86400) return "A timer needs a duration between 1 second and 24 hours."
+        if (seconds !in 1..com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.MAX_SECONDS) {
+            return "A timer needs a duration between 1 second and about 19 years."
+        }
         if (!notificationsAllowed(context)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
         val d = NativeTools.duration(seconds)
         schedule(

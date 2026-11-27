@@ -1,5 +1,14 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.ThumbDown
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -215,7 +224,7 @@ fun MealThumb(m: Meal, sizeDp: Int) {
         contentAlignment = Alignment.Center,
     ) {
         if (bmp != null) Image(bmp.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        else Text(if (m.source == "barcode") "▦" else "🍽", fontSize = (sizeDp / 2.4).sp)
+        else Icon(if (m.source == "barcode") Icons.Default.QrCode2 else Icons.Default.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size((sizeDp / 2.2).dp))
     }
 }
 
@@ -286,7 +295,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                 Box(
                     Modifier.align(Alignment.BottomStart).padding(start = 24.dp).size(48.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Text("✦", color = MaterialTheme.colorScheme.onPrimary, fontSize = 22.sp) }
+                ) { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp)) }
             }
 
             Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -304,8 +313,8 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.background)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Is this estimate right?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        RateButton("👍", "Good estimate", meal.rating == 1) { MealStore.update(meal.copy(rating = if (meal.rating == 1) 0 else 1)) }
-                        RateButton("👎", "Wrong estimate", meal.rating == -1) { MealStore.update(meal.copy(rating = if (meal.rating == -1) 0 else -1)); editing = true }
+                        RateButton(Icons.Default.ThumbUp, "Good estimate", meal.rating == 1) { MealStore.update(meal.copy(rating = if (meal.rating == 1) 0 else 1)) }
+                        RateButton(Icons.Default.ThumbDown, "Wrong estimate", meal.rating == -1) { MealStore.update(meal.copy(rating = if (meal.rating == -1) 0 else -1)); editing = true }
                     }
                 }
                 if (meal.ingredients.isNotEmpty()) {
@@ -328,7 +337,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).height(52.dp),
             shape = RoundedCornerShape(26.dp),
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface),
-        ) { Text("✓  Done", fontWeight = FontWeight.Bold) }
+        ) { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.padding(end = 8.dp)); Text("Done", fontWeight = FontWeight.Bold) }
     }
 
     if (editing) EditMealDialog(meal, onDismiss = { editing = false }) { MealStore.update(it); editing = false }
@@ -344,12 +353,12 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun RateButton(emoji: String, label: String, on: Boolean, onClick: () -> Unit) {
+private fun RateButton(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape)
             .clickable(onClickLabel = label, onClick = onClick).semantics { contentDescription = label + if (on) ", chosen" else "" },
         contentAlignment = Alignment.Center,
-    ) { Text(emoji, fontSize = 18.sp) }
+    ) { Icon(icon, contentDescription = null, tint = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable

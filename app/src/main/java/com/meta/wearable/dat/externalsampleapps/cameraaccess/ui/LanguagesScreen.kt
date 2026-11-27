@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.foundation.layout.heightIn
@@ -106,7 +107,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                             val r = Translator.translate(input, from, to)
                             "${r.text}\n\n— ${r.engine}"
                         } catch (e: Exception) {
-                            "⚠ ${e.message}"
+                            "Couldn't translate: ${e.message}"
                         }
                         busy = false
                     }
@@ -159,7 +160,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 )
                 Text("%.1f GB free on this phone".format(freeMb / 1000.0), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // Just the two packs that are needed: NLLB SA edition (nine languages) and Tshivenda.
+            // One pack: the NLLB SA edition (nine languages; Tshivenda to be added to it).
             TranslationPacks.all.forEach { pack ->
                 PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if ("*" in pack.directions) "Recommended" else null,
                     onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
@@ -282,7 +283,7 @@ private fun Fold(title: String, summary: String, content: @Composable () -> Unit
             Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (open) "▾ " else "▸ ", color = MaterialTheme.colorScheme.primary)
+            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 6.dp))
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             Text(summary, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

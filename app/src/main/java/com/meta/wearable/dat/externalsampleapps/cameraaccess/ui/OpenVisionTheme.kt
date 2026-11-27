@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,11 +96,11 @@ private fun contrast(a: Color, b: Color): Float {
     return (hi + 0.05f) / (lo + 0.05f)
 }
 
-/** Shifts [c] toward [toward] until it reaches 4.5:1 against [against] (readable as text). */
-internal fun readableOn(c: Color, against: Color, toward: Color): Color {
+/** Shifts [c] toward [toward] until it reaches [target] (4.5:1 = readable as text) against [against]. */
+internal fun readableOn(c: Color, against: Color, toward: Color, target: Float = 4.5f): Color {
     var x = c
     var t = 0f
-    while (contrast(x, against) < 4.5f && t < 1f) { t += 0.05f; x = lerp(c, toward, t) }
+    while (contrast(x, against) < target && t < 1f) { t += 0.05f; x = lerp(c, toward, t) }
     return x
 }
 
@@ -136,20 +135,31 @@ fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
 fun openVisionColors(): ColorScheme {
     val mode by ThemeState.mode.collectAsStateWithLifecycle()
     val accentId by ThemeState.accent.collectAsStateWithLifecycle()
-    val dark = when (mode) { ThemeState.LIGHT -> false; ThemeState.DARK -> true; else -> isSystemInDarkTheme() }
-    val ctx = LocalContext.current
-    val accent = ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first()
-    return when {
-        dark -> withAccent(OpenVisionDark, accent, dark = true)
-        else -> withAccent(OpenVisionLight, accent, dark = false)
+    val a11y by AccessibilityState.prefs.collectAsStateWithLifecycle()
+    // Dark / Light contrast (Accessibility page) override the theme choice while on.
+    val dark = when {
+        a11y.contrast == SettingsManager.CONTRAST_DARK -> true
+        a11y.contrast == SettingsManager.CONTRAST_LIGHT -> false
+        mode == ThemeState.LIGHT -> false
+        mode == ThemeState.DARK -> true
+        else -> isSystemInDarkTheme()
     }
+    val accent = ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first()
+    var scheme = if (dark) withAccent(OpenVisionDark, accent, dark = true) else withAccent(OpenVisionLight, accent, dark = false)
+    if (a11y.contrast != SettingsManager.CONTRAST_OFF) scheme = highContrast(scheme, dark)
+    if (a11y.mono) scheme = scheme.greyscale()
+    return scheme
 }
 
 /** The camera home screen is always dark, in the user's accent. */
 @Composable
 fun openVisionCameraColors(): ColorScheme {
     val accentId by ThemeState.accent.collectAsStateWithLifecycle()
-    return withAccent(OpenVisionDark, ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first(), dark = true)
+    val a11y by AccessibilityState.prefs.collectAsStateWithLifecycle()
+    var scheme = withAccent(OpenVisionDark, ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first(), dark = true)
+    if (a11y.contrast != SettingsManager.CONTRAST_OFF) scheme = highContrast(scheme, dark = true)
+    if (a11y.mono) scheme = scheme.greyscale()
+    return scheme
 }
 
 @Composable
@@ -167,7 +177,24 @@ fun OpenVisionTheme(content: @Composable () -> Unit) {
             }
         }
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    // Accessibility page: text size as a font scale (on top of the phone's own), line / letter spacing in the
+    // type scale, "larger buttons" as a slightly bigger layout, plus the focus ring and stop-motion flag.
+    val a11y by AccessibilityState.prefs.collectAsStateWithLifecycle()
+    val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+    val density = androidx.compose.ui.unit.Density(
+        density = baseDensity.density * (if (a11y.largerButtons) AccessibilityPrefs.LARGER_BUTTONS_SCALE else 1f),
+        fontScale = baseDensity.fontScale * a11y.textScale,
+    )
+    MaterialTheme(colorScheme = colors, typography = accessibleTypography(androidx.compose.material3.Typography(), a11y)) {
+        val ripple = androidx.compose.foundation.LocalIndication.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides density,
+            LocalStopMotion provides a11y.stopMotion,
+            androidx.compose.foundation.LocalIndication provides
+                if (a11y.showFocus) FocusRingIndication(ripple, colors.primary) else ripple,
+            content = content,
+        )
+    }
 }
 
 /** [c] shaded just enough to read as text on this theme's surfaces (status greens, ambers, blues). */

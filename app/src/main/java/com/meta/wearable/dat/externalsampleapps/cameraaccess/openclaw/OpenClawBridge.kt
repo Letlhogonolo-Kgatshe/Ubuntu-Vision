@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiConfig
 import java.util.concurrent.TimeUnit
@@ -72,13 +73,13 @@ class OpenClawBridge {
             }
         } catch (e: Exception) {
             _connectionState.value = OpenClawConnectionState.Unreachable(e.message ?: "Unknown error")
-            Log.d(TAG, "Gateway unreachable: ${e.message}")
+            Log.d(TAG, "Gateway unreachable: ${Redact.clean(e.message)}")
         }
     }
 
     fun resetSession() {
         conversationHistory.clear()
-        Log.d(TAG, "Session reset (key retained: $sessionKey)")
+        Log.d(TAG, "Session reset (session key kept)")
     }
 
     suspend fun delegateTask(
@@ -131,7 +132,7 @@ class OpenClawBridge {
             response.close()
 
             if (statusCode !in 200..299) {
-                Log.d(TAG, "Chat failed: HTTP $statusCode - ${responseBody.take(200)}")
+                Log.d(TAG, "Chat failed: HTTP $statusCode (${Redact.text(responseBody)})")
                 _lastToolCallStatus.value = ToolCallStatus.Failed(toolName, "HTTP $statusCode")
                 return@withContext ToolResult.Failure("Agent returned HTTP $statusCode")
             }
@@ -147,7 +148,7 @@ class OpenClawBridge {
                     put("role", "assistant")
                     put("content", content)
                 })
-                Log.d(TAG, "Agent result: ${content.take(200)}")
+                Log.d(TAG, "Agent result: ${Redact.text(content)}")
                 _lastToolCallStatus.value = ToolCallStatus.Completed(toolName)
                 return@withContext ToolResult.Success(content)
             }
@@ -156,11 +157,11 @@ class OpenClawBridge {
                 put("role", "assistant")
                 put("content", responseBody)
             })
-            Log.d(TAG, "Agent raw: ${responseBody.take(200)}")
+            Log.d(TAG, "Agent raw: ${Redact.text(responseBody)}")
             _lastToolCallStatus.value = ToolCallStatus.Completed(toolName)
             return@withContext ToolResult.Success(responseBody)
         } catch (e: Exception) {
-            Log.e(TAG, "Agent error: ${e.message}")
+            Log.e(TAG, "Agent error: ${Redact.clean(e.message)}")
             _lastToolCallStatus.value = ToolCallStatus.Failed(toolName, e.message ?: "Unknown")
             return@withContext ToolResult.Failure("Agent error: ${e.message}")
         }

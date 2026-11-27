@@ -135,8 +135,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         }
 
         geminiService.onAudioReceived = { data ->
-            audioManager.playAudio(data)
+            // One voice at a time: while the app speaks, Gemini's audio is dropped.
+            if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
         }
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = { audioManager.stopPlayback() }
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
@@ -352,6 +355,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var sessionStartedAt = 0L
 
     fun stopSession() {
+        // Ending the session also ends anything the app is reading aloud.
+        Speaker.stop()
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = false
         if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
         glanceJob?.cancel(); glanceJob = null
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())
@@ -368,6 +374,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         eventClient.disconnect()
         toolCallRouter?.cancelAll()
         toolCallRouter = null
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = null
         audioManager.stopCapture()
         geminiService.disconnect()
         stateObservationJob?.cancel()

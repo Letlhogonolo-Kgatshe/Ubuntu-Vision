@@ -1,5 +1,5 @@
 # Copies a converted translation pack to a phone over USB.
-# Usage: .\sideload.ps1 -Pack opus-ve-en -From C:\Users\tlhog\AndroidStudioProjects\model-convert\out\push\opus-ve-en
+# Usage: .\sideload.ps1 -Pack nllb-sa -From C:\Users\tlhog\AndroidStudioProjects\model-convert\out\push\nllb-sa
 #
 # Debug builds: copied straight into the app's private storage with run-as (shows as installed after a restart).
 # Release builds: run-as isn't allowed, so files go flat into the app's import folder as "<pack>__<file>"

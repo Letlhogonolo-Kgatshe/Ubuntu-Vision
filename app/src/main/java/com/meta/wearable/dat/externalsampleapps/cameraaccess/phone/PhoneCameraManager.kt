@@ -23,15 +23,18 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 /**
  * The phone's back camera, three ways at once:
  * - **Preview**: the camera's full live picture on screen (when a [Preview.SurfaceProvider] is given)
- * - **Analysis**: ~1280×960 frames, converted once from RGBA (no JPEG round-trip), ~10 a second, for the AI
+ * - **Analysis**: ~1280×960 frames, converted once from RGBA (no JPEG round-trip), 4 a second, for the AI
  *   and on-phone features ([onFrameCaptured])
  * - **Stills**: full-resolution photos ([takeStill]) for reading pages, Look and do and the Photo button
  */
 class PhoneCameraManager(private val context: Context) {
     companion object {
         private const val TAG = "PhoneCameraManager"
-        /** Analysis frames we keep per second; more only burns battery (the AI gets ≤1 a second). */
-        private const val FRAME_INTERVAL_MS = 100L
+        /**
+         * Analysis frames we keep: 4 a second (was 10). The AI gets at most 1 a second and on-phone features look at
+         * the latest one, so more only burns battery and heat. Resolution stays at 1280×960 so text in frames stays readable.
+         */
+        private const val FRAME_INTERVAL_MS = 250L
         /** Stills are scaled to at most this long side: plenty for text, without 12 MP bitmaps in memory. */
         private const val STILL_MAX_PX = 2048
     }

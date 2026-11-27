@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,7 +95,7 @@ fun MeetingsScreen(onBack: () -> Unit) {
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     items(meetings, key = { it.id }) { m ->
                         Column(Modifier.fillMaxWidth().clickable { openId = m.id }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            Text(if (m.isRecording) "● Recording…" else m.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1,
+                            Text(if (m.isRecording) "Recording…" else m.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1,
                                 color = if (m.isRecording) Color(0xFFDC2626) else MaterialTheme.colorScheme.onSurface)
                             Text(
                                 SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(m.startedAt)) +
@@ -150,7 +151,12 @@ private fun MeetingDetail(m: Meeting, isSummarizing: Boolean) {
                 item {
                     Section("Action items") {
                         if (s.actionItems.isEmpty()) Text("None recorded.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        s.actionItems.forEach { Text("☐ ${it.spoken}") }
+                        s.actionItems.forEach {
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.Top) {
+                                Icon(Icons.Default.CheckBoxOutlineBlank, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
+                                Text(it.spoken)
+                            }
+                        }
                     }
                 }
                 m.summarizedBy?.let { item { Text("Summary by $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }

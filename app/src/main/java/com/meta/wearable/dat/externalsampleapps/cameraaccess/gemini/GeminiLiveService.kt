@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
@@ -97,7 +98,7 @@ class GeminiLiveService {
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val msg = t.message ?: "Unknown error"
-                Log.e(TAG, "WebSocket failure: $msg")
+                Log.e(TAG, "WebSocket failure: ${Redact.clean(msg)}")
                 _connectionState.value = GeminiConnectionState.Error(msg)
                 _isModelSpeaking.value = false
                 resolveConnect(false)
@@ -105,7 +106,7 @@ class GeminiLiveService {
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                Log.d(TAG, "WebSocket closing: $code $reason")
+                Log.d(TAG, "WebSocket closing: $code ${Redact.clean(reason)}")
                 _connectionState.value = GeminiConnectionState.Disconnected
                 _isModelSpeaking.value = false
                 resolveConnect(false)
@@ -113,7 +114,7 @@ class GeminiLiveService {
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                Log.d(TAG, "WebSocket closed: $code $reason")
+                Log.d(TAG, "WebSocket closed: $code ${Redact.clean(reason)}")
                 _connectionState.value = GeminiConnectionState.Disconnected
                 _isModelSpeaking.value = false
             }
@@ -346,7 +347,7 @@ class GeminiLiveService {
                                     }
                                 }
                             } else if (part.has("text")) {
-                                Log.d(TAG, part.getString("text"))
+                                Log.d(TAG, "Text part ${Redact.text(part.getString("text"))}")
                             }
                         }
                     }
@@ -362,7 +363,7 @@ class GeminiLiveService {
                     val transcription = serverContent.getJSONObject("inputTranscription")
                     val transcriptText = transcription.optString("text", "")
                     if (transcriptText.isNotEmpty()) {
-                        Log.d(TAG, "You: $transcriptText")
+                        Log.d(TAG, "You: ${Redact.text(transcriptText)}")
                         lastUserSpeechEnd = System.currentTimeMillis()
                         responseLatencyLogged = false
                         onInputTranscription?.invoke(transcriptText)
@@ -373,13 +374,13 @@ class GeminiLiveService {
                     val transcription = serverContent.getJSONObject("outputTranscription")
                     val transcriptText = transcription.optString("text", "")
                     if (transcriptText.isNotEmpty()) {
-                        Log.d(TAG, "AI: $transcriptText")
+                        Log.d(TAG, "AI: ${Redact.text(transcriptText)}")
                         onOutputTranscription?.invoke(transcriptText)
                     }
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error parsing message: ${e.message}")
+            Log.e(TAG, "Error parsing message: ${Redact.clean(e.message)}")
         }
     }
 }

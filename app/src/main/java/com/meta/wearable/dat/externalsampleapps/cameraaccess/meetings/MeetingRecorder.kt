@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -97,7 +98,7 @@ object MeetingRecorder {
                 if (speakRecap) speak?.invoke(MeetingLogic.spokenRecap(summary))
                 meeting.copy(summary = summary, summarizedBy = by, summaryError = null)
             } catch (e: Exception) {
-                Log.w(TAG, "Summary failed: ${e.message}")
+                Log.w(TAG, "Summary failed: ${Redact.clean(e.message)}")
                 if (speakRecap) speak?.invoke("Notes saved, but I couldn't write the summary: ${e.message}")
                 meeting.copy(summaryError = e.message ?: "Summary failed")
             }
