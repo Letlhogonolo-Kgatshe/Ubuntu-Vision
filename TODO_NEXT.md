@@ -84,12 +84,13 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
       has to agree to the download size
 
-## 7. Offline AI: Gemma 4 on the phone (researched 27 Nov 2026, not started)
+## 7. Offline AI: Gemma 4 on the phone (researched and benchmarked 27 Nov 2026: **go**)
 The owner's plan, checked against the docs. **Corrections first:**
 - MediaPipe's Android `LlmInference` API is **deprecated**; use its successor **LiteRT-LM** (Kotlin API, `.litertlm` files)
 - The E4B file is **3.65 GB** (not 2.5 GB); Google's own numbers are for an S26 Ultra (E4B GPU about 22 tokens/s,
-  E2B about 52). There are **no figures for the S21's Exynos 2100 / Mali-G78**: expect several times slower, and
-  the GPU path may not work at all. **Start with E2B** (under 1.5 GB of memory), try E4B only if E2B runs well
+  E2B about 52). **Measured on the S21** ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md)): E2B runs at about
+  14 tokens/s on CPU (1.8 GB) and 16–17 on the Mali GPU (2.5 GB), first word in 0.4–3 s, no heat warnings.
+  **Stay on E2B**: E4B won't fit next to the rest of the app
 - The glasses camera streams at most **720×1280** (not 12 MP), at 2/7/15/24/30 fps; the glasses mic over HFP is
   **8 kHz** mono (not 16 kHz). Start HFP *before* the camera stream or audio fails silently
 - `android:largeHeap` doesn't help: the model lives in native memory, not the Java heap. Skip it
@@ -97,8 +98,9 @@ The owner's plan, checked against the docs. **Corrections first:**
   sentence by sentence, PDF text via PdfRenderer + ML Kit OCR, document chunk search
 
 **What's worth doing, in order:**
-- [ ] **Benchmark first** (half a day): run LiteRT-LM's benchmark with Gemma 4 E2B on the S21, CPU and GPU. Record
-      tokens/s, first-word time, memory and heat in `docs/ON_DEVICE_AI.md`. Go / no-go for everything below
+- [x] **Benchmark first**: done 27 Nov 2026 (`GemmaBenchmarkTest`, results in `docs/ON_DEVICE_AI.md`). Go.
+      Notes for the build: litertlm-android 0.19.1 (0.20.0 needs a newer AGP), callback API (the Flow API needs
+      newer coroutines), first GPU load takes 41 s once, then 4 s
 - [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
       `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
       CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background

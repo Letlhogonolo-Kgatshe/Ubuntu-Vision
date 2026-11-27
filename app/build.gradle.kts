@@ -96,6 +96,13 @@ dependencies {
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.atf)
+  // Gemma 4 speed test only (GemmaBenchmarkTest); not in the app itself yet
+  androidTestImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+}
+
+// LiteRT-LM is built with a newer Kotlin than this project; only the test code reads it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  if (name.contains("AndroidTest")) compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
 }
 
 /** Commit count of the current checkout (1 if git isn't available, e.g. a source zip). */
