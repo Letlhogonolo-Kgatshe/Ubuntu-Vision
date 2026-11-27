@@ -5,8 +5,7 @@ Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature 
 project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ## 1. Release
-- [ ] **Release PR `develop` → `master`** (0.8.0) once the owner has tried the new build; CI publishes the GitHub
-      release from `master`. Bump the version, then smoke-test the CI release APK on the S21 (`adb install -r -d`).
+- [ ] Install the CI release APK of 0.9.0 (natural voices) on the S21 over build 117 (`adb install -r`; keeps data)
 
 ## 2. Testing that needs the owner (on the S21)
 - [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): ask for a briefing, count a real
@@ -17,13 +16,12 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] **Share my trip and SOS**: they send real texts to the emergency contact; try once with someone who knows
 - [ ] **Meal scan and barcode** with the phone camera; **Photos** and **Your documents** (import a PDF)
 - [ ] **Timer alert spoken aloud** with the screen off
+- [ ] **A Claude reply in the natural voice** (AI & voice → Claude, then ✦): should answer in the chosen voice
 - [ ] **Light theme and every colour pair** on the new screens (Home, Plan, Meals, Timer)
 - [ ] **Glasses** (when they arrive): HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, battery,
       DAT SDK 0.9 upgrade if streaming fails ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Mockups and design (canvas: "OpenVision app mockup" design artifact; images in `docs/mockups/`)
-- [x] Five directions, full app dark + light, v2 ideas (Home, Meals, Meal, Timer, Plan, Appearance), rendered to
-      `docs/mockups/` with overview sheets; real-app screenshots per build in `docs/mockups/5-app-on-s21/`
 - [ ] **Keep the canvas in step with the app**: the v2 boards still show the old Plan (week strip, no month view),
       the timer without typed minutes, and the dropdown without pills; update them, then re-render
       (`tools/render_boards.py`) and add a `6-…` folder for each new version
@@ -35,7 +33,6 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ## 4. Small fixes still open
 - [ ] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others
-- [ ] **Accessibility audit** (`AccessibilityAuditTest`) re-run on the new screens; fix what it finds
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)
 - [ ] Update the v2 Interpreter mockup and the app's screenshots in `README.md`
@@ -80,8 +77,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       result; clearable
 
 ## 6. On hold / decided (don't start without the owner)
-- ✅ Natural voices (Kokoro: Sarah, Adam, Michael) built 27 Nov; still to check on the unlocked S21: the Assistant voice
-      page and a spoken Claude reply. ⏸ "Call my helper" until the glasses arrive
+- ⏸ "Call my helper" until the glasses arrive
 - ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
       has to agree to the download size
 
@@ -99,12 +95,11 @@ The owner's plan, checked against the docs. **Corrections first:**
   sentence by sentence, PDF text via PdfRenderer + ML Kit OCR, document chunk search
 
 **What's worth doing, in order:**
-- [x] **Benchmark first**: done 27 Nov 2026 (`GemmaBenchmarkTest`, results in `docs/ON_DEVICE_AI.md`). Go.
-      Notes for the build: litertlm-android 0.19.1 (0.20.0 needs a newer AGP), callback API (the Flow API needs
-      newer coroutines), first GPU load takes 41 s once, then 4 s
 - [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
       `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
-      CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background
+      CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background. Build notes from the
+      benchmark: litertlm-android 0.19.1 (0.20.0 needs a newer AGP), callback API (the Flow API needs newer
+      coroutines), first GPU load 41 s once, then 4 s
 - [ ] **Faster offline replies** (from the S21 benchmark; the delay you notice is the start, not the reply speed):
   - [ ] Keep the GPU cache (`cache/gemma-*` files, about 1.4 GB): first GPU load 41 s without it, 4 s with it.
         Never clear it with the app's other caches
