@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### New
+- **App lock** (More → Safety & privacy → App lock; borrowed from the owner's Collective app): off by default. When on,
+  OpenVision asks for your fingerprint, face or phone PIN on launch and after a minute away; quick switches and
+  rotation don't relock. Turning it on needs one successful check first, so nobody locks themselves out. While locked,
+  the Quick Settings tile and launcher shortcut wait and start the assistant only after unlocking. If the phone has no
+  screen lock any more, the app never stays stuck. `security/AppLock.kt`, `ui/LockScreen.kt`, unit-tested.
 - **SMS for SOS** row on the Permissions card (More → Phone tools & alerts): Allowed, Allow, or Open settings when
   Android has stopped asking (closing the dialog with Back keeps the Allow button).
 - **Long timers**: type up to 9,999,999 minutes (about 19 years); the voice `set_timer` tool allows the same. A

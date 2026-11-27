@@ -15,7 +15,16 @@ import android.Manifest.permission.INTERNET
 import android.Manifest.permission.RECORD_AUDIO
 import android.os.Bundle
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.AppLock
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.LockState
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.LockScreen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
@@ -38,7 +47,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-class MainActivity : ComponentActivity() {
+// FragmentActivity (a ComponentActivity) because the app lock's BiometricPrompt needs one.
+class MainActivity : FragmentActivity() {
   companion object {
     val PERMISSIONS: Array<String> = arrayOf(
         BLUETOOTH, BLUETOOTH_CONNECT, INTERNET, RECORD_AUDIO, CAMERA,
@@ -119,16 +129,35 @@ class MainActivity : ComponentActivity() {
       pendingToolPermissionRequest = true
     }
 
+    // Decide about the app lock before acting on the launch intent, so a locked app doesn't start the assistant.
+    AppLock.onForeground(lockEnabled())
     handleLaunchIntent(intent)
 
     setContent {
       com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
-        CameraAccessScaffold(
-            viewModel = viewModel,
-            onRequestWearablesPermission = ::requestWearablesPermission,
-        )
+        val lock by AppLock.state.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize()) {
+          CameraAccessScaffold(
+              viewModel = viewModel,
+              onRequestWearablesPermission = ::requestWearablesPermission,
+          )
+          if (lock != LockState.UNLOCKED) LockScreen()
+        }
       }
     }
+  }
+
+  /** On in settings, and the phone still has a fingerprint, face or screen lock (otherwise it could never open). */
+  private fun lockEnabled() = SettingsManager.appLock && Biometrics.isAvailable(this)
+
+  override fun onStart() {
+    super.onStart()
+    AppLock.onForeground(lockEnabled())
+  }
+
+  override fun onStop() {
+    super.onStop()
+    AppLock.onBackground()
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
@@ -139,9 +168,12 @@ class MainActivity : ComponentActivity() {
   /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
   private fun handleLaunchIntent(intent: android.content.Intent?) {
     if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
-    LaunchRequest.request()
-    if (viewModel.uiState.value.isSettingsVisible) viewModel.hideSettings()
-    if (!viewModel.uiState.value.isStreaming) viewModel.navigateToPhoneMode()
+    // While locked, wait: the assistant starts once the owner has unlocked.
+    AppLock.afterUnlock {
+      LaunchRequest.request()
+      if (viewModel.uiState.value.isSettingsVisible) viewModel.hideSettings()
+      if (!viewModel.uiState.value.isStreaming) viewModel.navigateToPhoneMode()
+    }
   }
 
   private var pendingToolPermissionRequest = false

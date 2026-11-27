@@ -119,6 +119,11 @@ object SettingsManager {
         get() = prefs.getBoolean("readNotificationsOnlyWhenOpen", true)
         set(value) = prefs.edit().putBoolean("readNotificationsOnlyWhenOpen", value).apply()
 
+    /** App lock (security/AppLock): fingerprint, face or phone PIN on launch and after a minute away. Off by default. */
+    var appLock: Boolean
+        get() = prefs.getBoolean("appLock", false)
+        set(value) = prefs.edit().putBoolean("appLock", value).apply()
+
     /** Which Settings sections are expanded (remembered between visits). */
     fun isSectionOpen(title: String, default: Boolean) = prefs.getBoolean("sectionOpen:$title", default)
     fun setSectionOpen(title: String, open: Boolean) = prefs.edit().putBoolean("sectionOpen:$title", open).apply()

@@ -90,6 +90,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.findFragmentActivity
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -531,6 +532,31 @@ fun SettingsScreen(
             }
 
             if (page == "privacy") {
+            // ---- App lock (Collective's AppLock): turning it on needs one successful check, so nobody locks themselves out ----
+            var appLock by remember { mutableStateOf(SettingsManager.appLock) }
+            var appLockError by remember { mutableStateOf<String?>(null) }
+            val canLock = remember { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context) }
+            Section("App lock", summary = if (appLock) "On" else "Off") {
+                if (canLock) {
+                    SwitchRow("Lock OpenVision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
+                        appLockError = null
+                        if (!want) { appLock = false; SettingsManager.appLock = false }
+                        else {
+                            val host = context.findFragmentActivity()
+                            if (host == null) appLockError = "Couldn't show the fingerprint check here."
+                            else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+                                activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
+                                onSuccess = { appLock = true; SettingsManager.appLock = true },
+                                onError = { appLockError = it },
+                            )
+                        }
+                    }
+                } else {
+                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first.")
+                }
+                appLockError?.let { Hint(it, error = true) }
+            }
+
             // ---- Emergency contact (SOS) ----
             val sosCheck = if (sosNumber.isBlank()) null else com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.check(sosNumber, allowLandline = true)
             Section("Emergency contact", summary = when {
