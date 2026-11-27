@@ -131,8 +131,6 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         audioManager.onAudioCaptured = lambda@{ data ->
             // Phone mode: mute mic while model speaks to prevent echo
             if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
-            // The app is reading something aloud: don't let Gemini hear (and answer) it.
-            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             geminiService.sendAudio(data)
         }
 
@@ -141,6 +139,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
         }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = { audioManager.stopPlayback() }
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
@@ -356,6 +355,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     private var sessionStartedAt = 0L
 
     fun stopSession() {
+        // Ending the session also ends anything the app is reading aloud.
+        Speaker.stop()
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = false
         if (_uiState.value.isGeminiActive) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.STOP)
         glanceJob?.cancel(); glanceJob = null
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())

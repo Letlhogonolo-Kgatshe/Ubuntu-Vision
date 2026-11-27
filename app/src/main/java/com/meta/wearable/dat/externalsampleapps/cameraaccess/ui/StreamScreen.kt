@@ -89,14 +89,21 @@ fun StreamScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     // Shared by the Read tile and the "Read this page" chip: a full-resolution still, read aloud.
+    var readJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // Tap Read again while it's busy or speaking = stop.
     fun readPage() {
+        if (readBusy || com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) {
+            readJob?.cancel(); readBusy = false; Speaker.stop(); return
+        }
         readBusy = true
-        scope.launch {
-            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.execute(JSONObject())
+        readJob = scope.launch {
+            // On-phone text recognition first (about a second); the AI only if it finds little text.
+            val result = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ReadPageTool.readFast()
             readBusy = false
             Speaker.say(result)
         }
     }
+    fun stopEverything() { readJob?.cancel(); readBusy = false; Speaker.stop() }
     fun lookAndDo() {
         lookAndDoBusy = true
         scope.launch {
@@ -108,6 +115,7 @@ fun StreamScreen(
     }
     // Back (gesture or button) does what Stop does, instead of closing the app.
     BackHandler {
+        stopEverything()
         if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
         streamViewModel.stopStream()
         wearablesViewModel.navigateToDeviceSelection()
@@ -151,6 +159,7 @@ fun StreamScreen(
     // Clean up on exit
     DisposableEffect(Unit) {
         onDispose {
+            Speaker.stop()
             if (geminiUiState.isGeminiActive) {
                 geminiViewModel.stopSession()
             }
@@ -325,6 +334,8 @@ fun StreamScreen(
                     state = geminiUiState.agentState(),
                     onClick = {
                         when {
+                            // Something is being read aloud: the first tap just stops it.
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking -> stopEverything()
                             !geminiUiState.isGeminiActive -> geminiViewModel.startSession()
                             // Chat backends: tap while it's talking = stop talking and listen.
                             SettingsManager.isChatBackend && geminiUiState.isModelSpeaking -> geminiViewModel.interruptChat()
@@ -335,6 +346,7 @@ fun StreamScreen(
             }
             ControlsRow(
                 onStopStream = {
+                    stopEverything()
                     if (geminiUiState.isGeminiActive) geminiViewModel.stopSession()
                     streamViewModel.stopStream()
                     wearablesViewModel.navigateToDeviceSelection()
