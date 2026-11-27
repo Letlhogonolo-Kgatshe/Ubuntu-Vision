@@ -129,6 +129,17 @@ The owner's plan, checked against the docs. **Corrections first:**
 - [ ] **Smarter document search**: EmbeddingGemma (Apache 2.0, about 200 MB RAM text-only) to find document passages
       by meaning, not just matching words. A few hundred chunks fit in a plain file with brute-force search: no
       ObjectBox or sqlite-vec needed. Load it only while searching so it never shares memory with Gemma
+- [ ] **Offline Wikipedia** (for facts, not speed): Gemma E2B knows little about South Africa, so look up the matching
+      article and give Gemma a few paragraphs for "who / what / where" questions only (each lookup adds ~0.5–1 s).
+      Kiwix ZIM files (checked 27 Nov 2026 on download.kiwix.org):
+  - [ ] Start with English "top" intros (`wikipedia_en_top_mini`, 283 MB) plus the SA-language ones, about 350 MB:
+        Afrikaans 456 MB (no pictures), Setswana 29 MB, isiZulu 24 MB, Sepedi 14 MB, isiXhosa 9.6 MB, Sesotho
+        5.6 MB, Xitsonga 4.4 MB, siSwati 3.7 MB, Tshivenda 2.6 MB (no isiNdebele Wikipedia exists). Bigger options:
+        English top without pictures 2.6 GB, all English without pictures 49 GB
+  - [ ] Later: our own South Africa set (articles in Wikipedia's South Africa categories), much smaller and more useful
+  - [ ] Check licences first: Kiwix's libkiwix / libzim are GPL, so check they fit the app's licence or read the
+        ZIM files another way; Wikipedia text is CC BY-SA, so credit it in Credits / LICENSES.md
+  - [ ] Optional download in Settings (Wi-Fi only, shows the size), searched on the phone, works offline
 - [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps (unclear in docs)
 
 **Benefit:** works with no data or signal (load-shedding, data costs), nothing leaves the phone, no API costs.
