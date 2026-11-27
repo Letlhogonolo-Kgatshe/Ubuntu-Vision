@@ -105,6 +105,21 @@ The owner's plan, checked against the docs. **Corrections first:**
 - [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
       `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
       CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background
+- [ ] **Faster offline replies** (from the S21 benchmark; the delay you notice is the start, not the reply speed):
+  - [ ] Keep the GPU cache (`cache/gemma-*` files, about 1.4 GB): first GPU load 41 s without it, 4 s with it.
+        Never clear it with the app's other caches
+  - [ ] Keep Gemma loaded while the app is in use: load it in the background when the camera or ✦ opens; unload
+        only when the app goes to the background
+  - [ ] GPU by default (first word 0.4–0.9 s against 0.65–1.7 s on CPU, about 15% faster); CPU when memory is tight
+  - [ ] Short prompts: a much shorter offline system prompt, one conversation kept going (so earlier turns aren't
+        re-read), documents and memories only when the question needs them (a 580-token prompt = 1.5 s first word)
+  - [ ] Short answers: "one or two spoken sentences" in the prompt, and a cap on reply length
+  - [ ] Speculative decoding (Google: up to about 1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP /
+        Kotlin; check it on the S21
+  - [ ] Speak sooner: start the voice on the first short phrase rather than a whole sentence (Kokoro takes ~2.8 s
+        for a short first sentence); option to use the phone's faster voice for offline answers
+  - [ ] Free memory: never hold Gemma (1.8–2.6 GB) and the NLLB translator at once (about 2.5 GB free when idle)
+  - [ ] Stay on E2B: E4B would be about 3× slower and probably won't fit in memory
 - [ ] **Automatic fallback**: when there's no signal or the cloud AI is busy, answer short questions offline and
       say so ("I'm offline, so this is a shorter answer")
 - [ ] **Offline "what am I looking at"**: one frame from the glasses or phone, downscaled to 512 px, per question;
