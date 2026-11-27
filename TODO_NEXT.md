@@ -67,6 +67,8 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 ### Usability (from Collective, Penny Wise, Salimboji)
 - [ ] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place
 - [ ] **Store readiness** (Collective): POPIA privacy policy, Data safety answers, store listing, feature graphic
+- [ ] reduce thee size offor you in plan page , make the tiles smaller in pill form
+- [ ] fix the timer to adjust, if  i enter 99999 minutes , it should show the years, months, weeks, days, hours, minutes, seconds appropriate for the time specified 
 
 ### Features (from SAFE, Entice Feed, Cyber Aware Chatbot, Salimboji, Smart-X)
 - [ ] **Scam check** (Cyber Aware + SA scams): "is this a scam?" on a message, notification, email or letter in
