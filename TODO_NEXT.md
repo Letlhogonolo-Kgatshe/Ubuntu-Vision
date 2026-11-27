@@ -245,7 +245,7 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
    - [ ] **Owner, 27 Nov: the Home quick-action tiles are redundant and add no value.** Remove them and replace
          that part of the Home dashboard with something more useful (mockup first, for approval). This replaces the old
          "fix the blocks" item; the `home-tiles-wip` branch can be dropped
-   - [ ] **Mockup ideas for the new Home dashboard**: several options on the canvas (new page) for what replaces the
+   - [x] **Mockup ideas for the new Home dashboard** (done 28 Nov: canvas page "v6", images in `docs/mockups/9-home-v6/`; waiting for the owner to pick A, B, C or a mix): several options on the canvas (new page) for what replaces the
          tiles, saved to `docs/mockups/`; owner picks one before anything is built
    - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
          starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
