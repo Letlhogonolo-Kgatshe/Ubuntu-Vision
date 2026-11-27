@@ -229,6 +229,13 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
 4. [ ] **Offline & data** page: Data saver (on mobile data / always / never) and one list of the optional packs (natural
        voices, offline translator, offline brain, offline Wikipedia) with sizes, Download / Remove; replaces the pack
        rows scattered over Languages and Assistant voice (§10)
+5. [x] **Home A · glasses first** (`docs/mockups/8-new-home/01-HomeGlasses.png`): built on branch `home-glasses-first`
+       (`ui/HomeGlasses.kt`). Still open from the mockup:
+   - [ ] **Load-shedding chip**: needs a schedule source (e.g. a load-shedding API for the user's area) before it can show
+   - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
+   - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
+   - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
+         starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
 
 ## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
 - [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first

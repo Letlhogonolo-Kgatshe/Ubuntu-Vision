@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Home puts the glasses first** (approved mockup "Home A"): a greeting, the glasses card with one big *Ask what
+  you're looking at* button, quick Read / Translate / Count R / Safety (SOS and share my trip), and Today (timer, next
+  events and reminders). Calories are no longer on Home: Meals is in Plan.
+
 ## 0.9.0 (27 Nov 2026)
 
 ### New
