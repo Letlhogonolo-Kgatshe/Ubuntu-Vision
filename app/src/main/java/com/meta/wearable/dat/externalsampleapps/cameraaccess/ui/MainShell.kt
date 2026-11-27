@@ -167,7 +167,7 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
                 ) {
                     Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
                     Text(
-                        t.label, fontSize = 11.sp, maxLines = 1, softWrap = false,
+                        t.label, fontSize = 10.sp, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     )
