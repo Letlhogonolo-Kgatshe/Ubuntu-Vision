@@ -182,3 +182,17 @@ The owner's plan, checked against the docs. **Corrections first:**
 15. [ ] **Faster CI**: Gradle cache between runs, debug-only build on develop pushes (now 13–17 min)
 16. [ ] **Rewrite Meta's sample InstrumentationTest** for the new screens (it looks for "Start streaming" and the old
         home tip), so every on-phone test passes again
+
+## 10. Small app, optional offline packs, Data saver (SA data costs and load-shedding)
+Meta AI and a Claude Pro subscription can't be called from OpenVision (DAT gives no Meta AI access and Meta AI is
+often unavailable in SA; Pro is for Claude's own apps, the app uses an API key). So the cloud AI already connected
+(Gemini / Claude keys) does the heavy work when there's signal, and big offline packs are opt-in downloads.
+1. [ ] **Offline packs page** (Settings, mockup first): one list of optional downloads, each with size, Wi-Fi only,
+       resumable, Remove: Natural voices (330 MB, exists), Offline translator (NLLB, ~600 MB), Offline brain
+       (Gemma 4 E2B, 2.6 GB), Offline Wikipedia (§7). The app itself stays around 100 MB
+2. [ ] **Cloud when online, pack when offline**: translation and answers go to the connected cloud AI when there's
+       signal; the downloaded pack takes over with no signal or no data (translator already falls back the other
+       way: make the order a setting)
+3. [ ] **"Data saver" switch**: on mobile data prefer on-phone work (packs, offline voice, smaller photos, no video
+       to the AI); on Wi-Fi use the cloud freely. Auto-detect Wi-Fi vs mobile data; show a small "Data saver" chip
+4. [ ] Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
