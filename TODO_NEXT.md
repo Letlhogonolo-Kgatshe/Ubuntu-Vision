@@ -229,3 +229,8 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
 4. [ ] **Offline & data** page: Data saver (on mobile data / always / never) and one list of the optional packs (natural
        voices, offline translator, offline brain, offline Wikipedia) with sizes, Download / Remove; replaces the pack
        rows scattered over Languages and Assistant voice (§10)
+
+## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
+- [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first
+- [ ] Before renaming: check app-store and trademark clashes ("Ubuntu" is also Canonical's Linux trademark)
+- [ ] Rename in the app (label, welcome, prompts "Ok Vision" stays), README, store listing; keep package id
