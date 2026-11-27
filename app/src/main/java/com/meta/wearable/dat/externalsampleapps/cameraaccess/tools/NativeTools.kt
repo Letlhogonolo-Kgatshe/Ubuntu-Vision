@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.tools
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -92,9 +93,9 @@ object NativeTools {
     suspend fun execute(name: String, args: JSONObject): String {
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
-        Log.d(TAG, "▶ $name $args")
+        Log.d(TAG, "▶ $name ${Redact.text(args)}")
         return try {
-            tool.execute(args).also { Log.d(TAG, "✔ $name: $it"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+            tool.execute(args).also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
         } catch (e: SecurityException) {
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
         } catch (e: Exception) {

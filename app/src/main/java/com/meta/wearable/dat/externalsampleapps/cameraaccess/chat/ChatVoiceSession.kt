@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -141,7 +142,7 @@ class ChatVoiceSession(
             recognizer?.startListening(intent)
             onPhase?.invoke(if (inConversation) Phase.LISTENING else Phase.WAITING_WAKE)
         } catch (e: Exception) {
-            Log.e(TAG, "startListening failed: ${e.message}")
+            Log.e(TAG, "startListening failed: ${Redact.clean(e.message)}")
             main.postDelayed({ listen() }, 1000)
         }
     }

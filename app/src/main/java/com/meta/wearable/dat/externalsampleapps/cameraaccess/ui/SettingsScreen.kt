@@ -225,10 +225,13 @@ fun SettingsScreen(
 
     // What's wrong with each typed value (null = fine). Shown under the field; a value with a problem isn't saved.
     val officialOpenAI = openAIBaseURL.isBlank() || openAIBaseURL.contains("api.openai.com")
-    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey)
-    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI)
-    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey)
-    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey)
+    // A saved key that can't be decrypted any more (e.g. the Keystore key was lost) shows as blank with this note.
+    fun reenter(name: String, typed: String) =
+        if (typed.isBlank() && SettingsManager.isKeyUnreadable(name)) "Your saved key couldn't be read on this phone. Enter it again." else null
+    val geminiKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.GEMINI, geminiAPIKey) ?: reenter("geminiAPIKey", geminiAPIKey)
+    val openAIKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.OPENAI, openAIAPIKey, strictPrefix = officialOpenAI) ?: reenter("openAIAPIKey", openAIAPIKey)
+    val claudeKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.ANTHROPIC, claudeAPIKey) ?: reenter("claudeAPIKey", claudeAPIKey)
+    val tavilyKeyError = InputChecks.apiKeyProblem(InputChecks.KeyKind.TAVILY, tavilyAPIKey) ?: reenter("tavilyAPIKey", tavilyAPIKey)
     val hostError = InputChecks.hostProblem(openClawHost)
     val portError = InputChecks.portProblem(openClawPort)
     val baseUrlError = InputChecks.baseUrlProblem(openAIBaseURL)
@@ -412,8 +415,8 @@ fun SettingsScreen(
                 Section("OpenClaw gateway", summary = openClawHost.ifBlank { "Not set" }, startOpen = true) {
                     PlainField(openClawHost, { openClawHost = it }, "Host", "http://your-computer.local", KeyboardType.Uri, error = hostError)
                     PlainField(openClawPort, { openClawPort = it.filter(Char::isDigit).take(5) }, "Port", "18789", KeyboardType.Number, error = portError)
-                    SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token")
-                    SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token")
+                    SecretField(openClawHookToken, { openClawHookToken = it }, "Hook token", "Hook token", error = reenter("openClawHookToken", openClawHookToken))
+                    SecretField(openClawGatewayToken, { openClawGatewayToken = it }, "Gateway token", "Gateway auth token", error = reenter("openClawGatewayToken", openClawGatewayToken))
                     SwitchRow("Proactive notifications", "Updates from OpenClaw spoken through the glasses.", proactiveNotificationsEnabled) {
                         proactiveNotificationsEnabled = it
                     }

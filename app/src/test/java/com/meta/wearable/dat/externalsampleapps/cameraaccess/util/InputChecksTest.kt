@@ -35,10 +35,12 @@ class InputChecksTest {
     }
 
     @Test fun hostsAndPorts() {
-        listOf("my-pc.local", "http://my-pc.local", "https://gateway.example.com", "192.168.1.20", "http://10.0.0.5/").forEach {
+        listOf("my-pc.local", "http://my-pc.local", "https://gateway.example.com", "https://192.168.1.20", "http://localhost", "http://nas.home.arpa").forEach {
             assertNull(it, InputChecks.hostProblem(it))
         }
-        listOf("my pc", "ftp://x.com", "http://my-pc.local:18789", "http://x.com/path", "http://").forEach {
+        listOf("my pc", "ftp://x.com", "http://my-pc.local:18789", "http://x.com/path", "http://",
+            // Plain http to anything but this phone / .local / home-network names is blocked by the network config.
+            "192.168.1.20", "http://10.0.0.5/", "http://gateway.example.com", "http://evil.local.example.com").forEach {
             assertNotNull(it, InputChecks.hostProblem(it))
         }
         assertNull(InputChecks.portProblem("18789"))
@@ -52,6 +54,8 @@ class InputChecksTest {
         assertNull(InputChecks.baseUrlProblem("https://api.openai.com/v1"))
         assertNull(InputChecks.baseUrlProblem(""))
         assertNotNull(InputChecks.baseUrlProblem("api.openai.com/v1"))
+        assertNotNull(InputChecks.baseUrlProblem("http://api.example.com/v1"))
+        assertNull(InputChecks.baseUrlProblem("http://my-pc.local:1234/v1"))
         assertNull(InputChecks.modelProblem("gpt-4o-mini"))
         assertNull(InputChecks.modelProblem("meta-llama/Llama-3.1-8B:free"))
         assertNotNull(InputChecks.modelProblem("gpt 4o"))

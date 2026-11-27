@@ -48,9 +48,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 ## 5. Ideas from the owner's other apps (worth doing here)
 
 ### Security (from HustleHub+, Collective, Cyber Aware Chatbot)
-- [ ] **Encrypt the API keys at rest** with an Android Keystore key (they're plain text in app preferences today)
+- [x] **Encrypt the API keys at rest** with an Android Keystore key (done 27 Nov: AES-GCM, old plain keys migrated)
 - [x] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away
-      (done 27 Nov, branch `app-lock`)
+      (done 27 Nov)
 - [ ] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
 - [ ] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
       `call_control` answers, and before Look and do saves; SOS keeps its countdown
@@ -58,10 +58,11 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       tool results that ask the AI to call another tool are ignored; say so in every backend's prompt
 - [ ] **Duplicate-action guard** (HustleHub's double-booking lock): the same tool with the same arguments within
       10 s runs once (no double timers, double texts or double meals)
-- [ ] **Clean logs**: never log keys, tokens, phone numbers or message text (OpenClaw logs its session key today);
-      strip line breaks from logged values
-- [ ] **Network**: turn off app-wide cleartext HTTP; allow plain HTTP only for the user's OpenClaw host on the
-      local network (network security config), everything else HTTPS
+- [x] **Clean logs**: never log keys, tokens, phone numbers or message text (OpenClaw logs its session key today);
+      strip line breaks from logged values (done 27 Nov: `util/Redact`)
+- [x] **Network**: turn off app-wide cleartext HTTP; allow plain HTTP only for the user's OpenClaw host on the
+      local network (network security config), everything else HTTPS (done 27 Nov: localhost and .local / .home.arpa /
+      .lan names only; bare LAN IPs need https or a .local name)
 - [ ] **"Delete all my data"** (Collective's account deletion): one button that wipes conversations, memories,
       faces, meals, photos, documents, SOS clips and settings, with a clear confirmation
 - [ ] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
