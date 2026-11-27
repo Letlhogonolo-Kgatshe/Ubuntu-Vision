@@ -223,8 +223,10 @@ object DailyBriefingTool : NativeTool {
         if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
         val lm = c.getSystemService(LocationManager::class.java)
-        val loc = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
-            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } ?: return null
+        val providers = buildList { if (android.os.Build.VERSION.SDK_INT >= 31) add(LocationManager.FUSED_PROVIDER); addAll(listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)) }
+        val loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+            ?: freshLocation(lm)
+            ?: return null.also { android.util.Log.w("DailyBriefing", "No location") }
         // Open-Meteo: free, no key, only the rounded location is sent.
         val url = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto"
             .format(Locale.US, loc.latitude, loc.longitude)
@@ -235,7 +237,22 @@ object DailyBriefingTool : NativeTool {
             "Weather: ${cur.getDouble("temperature_2m").roundToInt()}°C now, ${describe(cur.getInt("weather_code"))}; " +
                 "high ${d.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}°, low ${d.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°, " +
                 "${d.getJSONArray("precipitation_probability_max").optInt(0)}% chance of rain."
-        }.getOrNull()
+        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${it.message}") }.getOrNull()
+    }
+
+    /** A quick network-based fix (up to 8 s) when Android has no recent location for the app. */
+    @SuppressLint("MissingPermission")
+    private fun freshLocation(lm: LocationManager): android.location.Location? {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null
+        val provider = if (android.os.Build.VERSION.SDK_INT >= 31 && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) LocationManager.FUSED_PROVIDER
+            else LocationManager.NETWORK_PROVIDER
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var result: android.location.Location? = null
+        runCatching {
+            lm.getCurrentLocation(provider, null, java.util.concurrent.Executors.newSingleThreadExecutor()) { result = it; latch.countDown() }
+        }.onFailure { return null }
+        latch.await(8, TimeUnit.SECONDS)
+        return result
     }
 
     private fun describe(code: Int) = when (code) {

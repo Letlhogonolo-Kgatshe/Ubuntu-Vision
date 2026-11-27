@@ -133,7 +133,7 @@ object Documents {
         File(dir, "$id.txt").writeText(text.take(2_000_000))
         File(dir, "$id.name").writeText(name)
         refresh()
-        return "Added $name (${text.length / 1000} k characters)."
+        return "Added $name (" + (if (text.length < 1000) "${text.length} characters" else "${text.length / 1000} k characters") + ")."
     }
 
     fun delete(id: String) { File(dir, "$id.txt").delete(); File(dir, "$id.name").delete(); refresh() }

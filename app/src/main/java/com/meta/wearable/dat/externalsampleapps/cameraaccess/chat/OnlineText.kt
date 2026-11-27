@@ -62,12 +62,38 @@ object OnlineText {
             try {
                 return geminiOnce(system, prompt, json, imageB64)
             } catch (e: GeminiBusy) {
-                if (attempt == 2) throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
+                if (attempt == 2) {
+                    // Still busy: try once with another Flash model this key can use (lighter ones are busier less).
+                    val other = otherFlashModel()
+                    if (other != null) {
+                        val previous = geminiModel
+                        geminiModel = other
+                        try { return geminiOnce(system, prompt, json, imageB64) } catch (_: Exception) { geminiModel = previous }
+                    }
+                    throw IllegalStateException("Gemini is busy right now (high demand). Try again in a minute.")
+                }
                 Thread.sleep(wait); wait *= 2
             }
         }
         error("unreachable")
     }
+
+    /** Another Flash model that supports generateContent for this key, "lite" first (asked from Google's model list). */
+    private fun otherFlashModel(): String? = runCatching {
+        val req = Request.Builder().url("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
+            .header("x-goog-api-key", SettingsManager.geminiAPIKey).build()
+        val models = http.newCall(req).execute().use { JSONObject(it.body?.string().orEmpty()).optJSONArray("models") } ?: return null
+        (0 until models.length()).map { models.getJSONObject(it) }
+            .filter { m ->
+                val name = m.optString("name").removePrefix("models/")
+                val methods = m.optJSONArray("supportedGenerationMethods")
+                name != geminiModel && name.contains("flash") && !name.contains("image") && !name.contains("tts") && !name.contains("live") &&
+                    !name.contains("audio") && methods != null && (0 until methods.length()).any { methods.optString(it) == "generateContent" }
+            }
+            .map { it.optString("name").removePrefix("models/") }
+            .sortedWith(compareByDescending<String> { it.contains("lite") }.thenByDescending { it })
+            .firstOrNull()
+    }.getOrNull()
 
     private class GeminiBusy : Exception()
 
