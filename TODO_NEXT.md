@@ -199,16 +199,15 @@ often unavailable in SA; Pro is for Claude's own apps, the app uses an API key).
 4. [ ] Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
 
 ## 11. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan, 27 Nov 2026)
-The OPUS-MT Tshivenda → English pack is removed from the app (the app deletes its files on the next start).
-Tshivenda now uses the online AI until it is part of the SA edition. NLLB-200 has no Tshivenda, so it has to be taught.
+Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no Tshivenda, so it has to be taught.
 1. [ ] **Data**: Tshivenda ↔ English parallel text with licences that allow it (e.g. Autshumato / SADiLaR resources,
        government texts, Bible translations, OPUS corpora; check each licence; JW300 is not reusable). Hold back a
-       test set. Optional: extra synthetic pairs made with the OPUS-MT ve-en model (CC-BY 4.0) as a teacher
+       test set
 2. [ ] **Tokenizer**: check that the SA edition's word pieces cover Tshivenda letters (ḓ ḽ ṅ ṋ ṱ); add the missing
        pieces and a new `ven_Latn` language token
 3. [ ] **Fine-tune** NLLB-200 distilled 600M (needs a cloud GPU, e.g. Colab / a rented GPU): Tshivenda ↔ English
        plus a share of the existing nine languages in every batch so they don't get worse
-4. [ ] **Check quality**: Tshivenda chrF / BLEU on the held-back set (compare with OPUS-MT ve-en), and re-run
+4. [ ] **Check quality**: Tshivenda chrF / BLEU on the held-back set, and re-run
        `tools/nllb_evaluate.py` on FLORES-200 for the nine languages: they must stay at today's scores
 5. [ ] **Clean up the model** (only what the app needs):
    - [ ] Re-prune the vocabulary to the word pieces the ten SA languages use (`tools/nllb_prune.py`)
@@ -219,3 +218,14 @@ Tshivenda now uses the online AI until it is part of the SA edition. NLLB-200 ha
    - [ ] Try 4-bit weights for the decoder (MatMulNBits) if quality holds: about half the size again
 6. [ ] **Ship as one pack** "NLLB-200 SA edition" (ten languages), host the files (sa-translate release), update
        `TranslationPacks`, LICENSES.md (NLLB CC-BY-NC 4.0 + the data licences) and the Languages screen coverage
+
+## 12. Approved mockups to build (owner approved 27 Nov 2026; boards on the canvas "v4" page, images in `docs/mockups/7-from-testing/`)
+1. [ ] **Quick voice chip and sheet** on the camera screen: "Michael · 1.2×" chip next to the status; the sheet switches
+       voice (Sarah, Adam, Michael, Phone) and speed, with "Hear it" and "All voice settings ›"
+2. [ ] **"What can I say?"** page: search, groups (Seeing, Time, Notes, Safety, Languages, Everyday), each command
+       tappable to run it; open it from More and from the camera screen
+3. [ ] **Daily summary** page: switch weather, calendar, reminders and timers, meals, markets, news on or off, reorder,
+       and add your own items; `daily_briefing` reads these settings
+4. [ ] **Offline & data** page: Data saver (on mobile data / always / never) and one list of the optional packs (natural
+       voices, offline translator, offline brain, offline Wikipedia) with sizes, Download / Remove; replaces the pack
+       rows scattered over Languages and Assistant voice (§10)
