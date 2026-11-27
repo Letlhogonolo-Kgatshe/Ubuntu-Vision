@@ -243,7 +243,7 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
    - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
    - [ ] **Fix the Home quick-action blocks (owner, 27 Nov)**: the blocks are too big / stretched, especially the
          tall Read block. Keep them simple: small quick triggers for the most important features only (no long text
-         or big emoji), and still no dead space on the screen
+         or big emoji), and still no dead space on the screen (parked 27 Nov: a first try, four small one-word tiles, is on branch `home-tiles-wip`)
    - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
          starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
 
