@@ -118,6 +118,10 @@ fun MainShell(
         overlay == "meals" -> { MealsScreen(onBack = { overlay = null }, onOpenMeal = { overlay = "meal:$it" }); return }
         overlay?.startsWith("meal:") == true -> { MealDetailScreen(overlay!!.removePrefix("meal:"), onBack = { overlay = "meals" }); return }
         overlay == "memories" -> { MemoriesScreen(onBack = { overlay = null }); return }
+        // Opened from Home's recent items.
+        overlay == "history" -> { HistoryScreen(onBack = { overlay = null }); return }
+        overlay == "meetings" -> { MeetingsScreen(onBack = { overlay = null }); return }
+        overlay == "photos" -> { GalleryScreen(onBack = { overlay = null }); return }
         overlay == "timer" -> {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 TimerScreen(onBack = { overlay = null })

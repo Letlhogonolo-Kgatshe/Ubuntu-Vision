@@ -77,6 +77,15 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.Trip
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Sos
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
+import androidx.compose.material3.Button
+import androidx.compose.ui.text.style.TextOverflow
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.MessageRole
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NoteStore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -84,7 +93,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Home A · glasses first (owner-approved mockup `docs/mockups/8-new-home/01-HomeGlasses.png`): a greeting, the
- * glasses as the hero with one big "Ask" button, four quick actions, and Today. No calories here: Meals lives in Plan.
+ * glasses as the hero with one big "Ask" button; then (mockup "Home 6B") your last question and answer, recent
+ * notes / photos / meetings, and what's next. No calories here: Meals lives in Plan.
  * Battery isn't shown: the glasses SDK doesn't report it, and we never show a made-up number.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,7 +114,6 @@ internal fun HomeGlasses(
     val alerts by AlertStore.items.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    var safetyOpen by remember { mutableStateOf(false) }
 
     val connected = uiState.hasActiveDevice
     val paired = uiState.isRegistered
@@ -180,130 +189,94 @@ internal fun HomeGlasses(
                 )
             }
 
-            // ---- Quick actions: Collective-style bento (tall Read block, Translate block, pill of round buttons) ----
-            val packs by za.openvision.satranslate.TranslationPacks.status.collectAsStateWithLifecycle()
-            val offlineLangs = if (packs["nllb-sa"]?.installed == true) 9 else 0
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BentoBlock(
-                    label = "Read", color = blockColors().read, onClick = onOpenCamera,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    description = "Read a page: opens the camera",
+            // ---- Pick up where you left off (owner-approved mockup "Home 6B", docs/mockups/9-home-v6/02-HomeRecent.png) ----
+            SectionLabel("Pick up where you left off")
+            val conversations by ConversationStore.conversations.collectAsStateWithLifecycle()
+            val last = remember(conversations) {
+                conversations.sortedByDescending { it.lastActivityAt }.firstNotNullOfOrNull { c ->
+                    val q = c.messages.lastOrNull { it.role == MessageRole.USER && it.text.isNotBlank() }
+                    val a = c.messages.lastOrNull { it.role == MessageRole.ASSISTANT && it.text.isNotBlank() }
+                    if (q != null && a != null) Triple(q, a, c) else null
+                }
+            }
+            if (last != null) {
+                val (q, a, _) = last
+                Column(
+                    Modifier.fillMaxWidth().background(colors.surfaceVariant, RoundedCornerShape(24.dp)).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = blockColors().content, modifier = Modifier.size(30.dp))
-                    Text("Read a page", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = blockColors().content)
-                    Text("Letters, menus, SARS forms", style = MaterialTheme.typography.bodyMedium, color = blockColors().content.copy(alpha = 0.8f))
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = blockColors().content)
-                }
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BentoBlock(
-                        label = "Translate", color = blockColors().translate, onClick = { onTab(MainTab.LANGUAGES) },
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = true), description = "Translate: opens Languages",
-                    ) {
-                        Text(if (offlineLangs > 0) "$offlineLangs languages offline" else "11 languages online", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = blockColors().content)
-                        Text("isiZulu, Sesotho, Afrikaans and more", style = MaterialTheme.typography.bodySmall, color = blockColors().content.copy(alpha = 0.8f), maxLines = 2)
+                    Text("You asked · " + whenLabel(q.timestamp), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text("“${q.text.trim()}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(a.text.trim(), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        Button(onClick = onTalk, modifier = Modifier.heightIn(min = 48.dp)) { Text("Continue", fontWeight = FontWeight.Bold) }
+                        OutlinedButton(onClick = { Speaker.say(a.text) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Hear it again") }
                     }
-                    // Pill of round quick buttons (Collective's QuickActionsPill).
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(blockColors().actions).padding(8.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                    ) {
-                        RoundAction(Icons.Filled.Payments, "Count money", onTalk)
-                        RoundAction(Icons.Filled.HealthAndSafety, "Safety: SOS and share my trip") { safetyOpen = true }
-                        RoundAction(Icons.Filled.CalendarMonth, "Open Plan") { onTab(MainTab.PLAN) }
+                }
+            } else {
+                Surface(
+                    onClick = onTalk, shape = RoundedCornerShape(24.dp), color = colors.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Nothing to pick up yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Ask something and your last question and answer show here.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                     }
                 }
             }
 
-            // ---- Try saying ----
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("Try saying")
-                // One row of chips you can swipe sideways; each starts the assistant.
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("“Read this letter to me”", "“How much money is this?”", "“Translate into isiZulu”", "“What's on today?”").forEach { phrase ->
-                        Row(
-                            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
-                                .background(colors.surfaceVariant).clickable(onClickLabel = "Start talking", onClick = onTalk).padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+            // Recent things you saved: notes, photos and meetings, newest first (up to four).
+            val photos by PhotoGallery.photos.collectAsStateWithLifecycle()
+            val meetings by MeetingStore.meetings.collectAsStateWithLifecycle()
+            val recent = remember(photos, meetings, conversations) {
+                buildList {
+                    NoteStore.recent(4).forEach { add(RecentItem("NOTE", it.content.trim().take(40), it.createdAt, "memories", 0)) }
+                    photos.take(4).forEach { add(RecentItem("PHOTO", "Photo", it.lastModified(), "photos", 1)) }
+                    meetings.filter { !it.isRecording }.take(4).forEach { add(RecentItem("MEETING", it.title, it.startedAt, "meetings", 2)) }
+                }.sortedByDescending { it.at }.take(4)
+            }
+            recent.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { r ->
+                        Surface(
+                            onClick = { onOpen(r.open) }, shape = RoundedCornerShape(20.dp), color = colors.surfaceVariant,
+                            modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                         ) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(end = 8.dp).size(16.dp))
-                            Text(phrase, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(r.kind, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = recentTone(r.tone))
+                                Text(r.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(whenLabel(r.at), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
                         }
                     }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
 
-            // ---- Today ----
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionLabel("Today")
-            ScreenCard(padded = false) {
-                val rows = buildList {
-                    timer?.let { t ->
-                        val s = ((t.atMillis - now) / 1000).coerceAtLeast(0)
-                        add(Triple(Icons.Default.Timer, t.title.ifBlank { "Timer" }, com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.short(s) + " left") to { onOpen("timer") })
-                    }
-                    upcoming.forEach { item ->
-                        add(Triple(item.icon, item.title, item.at?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: "On arrival") to { item.open?.let { onOpen(it) } ?: onTab(MainTab.PLAN) })
-                    }
-                }
-                if (rows.isEmpty()) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onTab(MainTab.PLAN) }.padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("Nothing else today. Tap to plan something.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                    }
-                }
-                rows.forEachIndexed { i, (r, open) ->
-                    if (i > 0) HorizontalDivider(Modifier.padding(start = 52.dp))
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = open).padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(r.first, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(end = 12.dp).size(22.dp))
-                        Text(r.second, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
-                        Text(r.third, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                    }
-                }
-            }
-            }
-        }
-    }
-
-    if (safetyOpen) {
-        val sos by Sos.state.collectAsStateWithLifecycle()
-        var tripMsg by remember { mutableStateOf<String?>(null) }
-        ModalBottomSheet(onDismissRequest = { safetyOpen = false }) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Safety", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(
-                    if (Sos.isConfigured) "Emergency contact: ${Sos.contactName.ifBlank { Sos.contactNumber }}"
-                    else "Add an emergency contact in More → Safety & privacy first.",
-                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+            // ---- Next up: the running timer, else the next thing today ----
+            val next: Triple<ImageVector, String, String>? = timer?.let { t ->
+                val s = ((t.atMillis - now) / 1000).coerceAtLeast(0)
+                Triple(Icons.Default.Timer, t.title.ifBlank { "Timer" }, TimeSpan.short(s) + " left")
+            } ?: upcoming.firstOrNull { it.at == null || it.at >= now }?.let { item ->
+                Triple(
+                    Icons.Default.CalendarMonth,
+                    item.title + (item.at?.let { " · " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: ""),
+                    item.at?.let { "in " + TimeSpan.words(((it - now) / 60_000).coerceAtLeast(1) * 60) } ?: "on arrival",
                 )
-                if (sos.counting) {
-                    Surface(onClick = { Sos.cancel() }, shape = RoundedCornerShape(28.dp), color = colors.errorContainer, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(16.dp)) {
-                            Text("Sending SOS in ${sos.secondsLeft} s · tap to cancel", color = colors.onErrorContainer, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                } else {
-                    Surface(
-                        onClick = { tripMsg = Sos.trigger(context, "from Home") }, enabled = Sos.isConfigured,
-                        shape = RoundedCornerShape(28.dp), color = Color(0xFFDE3831), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                            .semantics { contentDescription = "SOS: texts your location to your emergency contact after a 5 second countdown you can cancel" },
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(16.dp)) {
-                            Text("SOS · 5 s countdown, cancel any time", color = Color.White, fontWeight = FontWeight.Bold)
-                        }
-                    }
+            }
+            Surface(
+                onClick = { if (timer != null) onOpen("timer") else onTab(MainTab.PLAN) },
+                shape = RoundedCornerShape(26.dp), color = colors.primaryContainer,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(next?.first ?: Icons.Default.CalendarMonth, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.padding(end = 10.dp).size(20.dp))
+                    Text(
+                        if (next != null) "Next: " + next.second else "Nothing else today. Tap to plan something.",
+                        style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    next?.let { Text(it.third, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = colors.onPrimaryContainer) }
                 }
-                val tripOn = Trip.active(context)
-                OutlinedButton(
-                    onClick = { tripMsg = if (tripOn) Trip.end(context) else Trip.start(context, "") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                ) { Text(if (tripOn) "End my trip (tell my contact I arrived)" else "Share my trip (location every 10 min)") }
-                tripMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
             }
         }
     }
@@ -320,37 +293,28 @@ private fun HeroChip(icon: ImageVector, text: String, modifier: Modifier) {
     }
 }
 
-/** Collective's home block colours: pastel on light, deep tones on dark, one readable content colour. */
-private data class BlockColors(val read: Color, val translate: Color, val actions: Color, val content: Color, val chip: Color)
+/** One saved thing on Home: a note, photo or meeting, and which screen it opens. */
+private data class RecentItem(val kind: String, val title: String, val at: Long, val open: String, val tone: Int)
 
+/** Label colours per kind that keep 4.5:1 on the card in both themes. */
 @Composable
-private fun blockColors(): BlockColors = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
-    BlockColors(read = Color(0xFFFFC56B), translate = Color(0xFFA9CCFF), actions = Color(0xFFF2B8E6), content = Color(0xFF1A1625), chip = Color.White.copy(alpha = 0.6f))
-} else {
-    BlockColors(read = Color(0xFF4A3410), translate = Color(0xFF1B3354), actions = Color(0xFF45213F), content = Color(0xFFF5F3FA), chip = Color.White.copy(alpha = 0.12f))
-}
-
-/** A rounded colour block with a pill label on top (Collective's BookingsBlock / TransportBlock). */
-@Composable
-private fun BentoBlock(label: String, color: Color, onClick: () -> Unit, modifier: Modifier, description: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(color)
-            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Surface(shape = RoundedCornerShape(50), color = blockColors().chip) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = blockColors().content, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
-        }
-        Spacer(Modifier.height(2.dp))
-        content()
+private fun recentTone(tone: Int): Color {
+    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    return when (tone) {
+        0 -> if (light) Color(0xFF8A4B0A) else Color(0xFFF5B66B)
+        1 -> if (light) Color(0xFF2F5DA8) else Color(0xFF9DBDF5)
+        else -> if (light) Color(0xFF7A3E8E) else Color(0xFFDDA8F0)
     }
 }
 
-/** One round button in the actions pill. */
-@Composable
-private fun RoundAction(icon: ImageVector, description: String, onClick: () -> Unit) {
-    FilledIconButton(
-        onClick = onClick, modifier = Modifier.size(48.dp),
-        colors = IconButtonDefaults.filledIconButtonColors(containerColor = blockColors().chip, contentColor = blockColors().content),
-    ) { Icon(icon, contentDescription = description) }
+/** "08:14" today, "Yesterday", a weekday this week, else "3 Nov". */
+private fun whenLabel(at: Long): String {
+    val day = 24 * 3600_000L
+    val today = MealStore.startOfDay(System.currentTimeMillis())
+    return when {
+        at >= today -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(at))
+        at >= today - day -> "Yesterday"
+        at >= today - 6 * day -> SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(at))
+        else -> SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(at))
+    }
 }

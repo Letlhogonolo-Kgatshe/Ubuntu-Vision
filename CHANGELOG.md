@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
+  the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
+  and the answer (Continue, Hear it again), up to four recent notes, photos and meetings (tap to open them), and one
+  *Next* row (the running timer, else the next thing today). SOS stays on voice ("help") and in Safety & privacy.
+
 ## 0.10.0 (27 Nov 2026)
 
 ### Security

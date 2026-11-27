@@ -5,7 +5,7 @@ Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature 
 project state is in [`PROGRESS.md`](PROGRESS.md).
 
 ## 1. Release
-- [ ] Next release: the ML Kit size cut (§9.2) once its release build is tested on the S21 (0.9.0 build 127 is
+- [x] Next release: the ML Kit size cut (released as 0.10.0 build 167, 28 Nov) (§9.2) once its release build is tested on the S21 (0.9.0 build 127 is
       146 MB because the natural voices engine added 25 MB)
 
 ## 2. Testing that needs the owner (on the S21)
@@ -242,7 +242,7 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
        (`ui/HomeGlasses.kt`). Still open from the mockup:
    - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
    - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
-   - [ ] **Owner, 27 Nov: the Home quick-action tiles are redundant and add no value.** Remove them and replace
+   - [x] **Owner, 27 Nov: the Home quick-action tiles are redundant and add no value.** (done 28 Nov: option B built) Remove them and replace
          that part of the Home dashboard with something more useful (mockup first, for approval). This replaces the old
          "fix the blocks" item; the `home-tiles-wip` branch can be dropped
    - [x] **Mockup ideas for the new Home dashboard** (done 28 Nov: canvas page "v6", images in `docs/mockups/9-home-v6/`; waiting for the owner to pick A, B, C or a mix): several options on the canvas (new page) for what replaces the
