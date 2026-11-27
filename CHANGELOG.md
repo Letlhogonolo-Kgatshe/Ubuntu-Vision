@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (on `next`)
+## 0.8.0 (27 Nov 2026)
 
 ### New
 - **New look** (from the approved mockups in `docs/mockups/`): Home with stat chips, a calories arc, Glasses
