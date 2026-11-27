@@ -3,6 +3,8 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
 import android.content.Context
 import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
 import java.util.Locale
 
@@ -24,6 +26,12 @@ object Speaker {
                     .build()
             )
             tts?.language = Locale.getDefault()
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) = SpeechFloor.phoneFinished()
+                @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = SpeechFloor.phoneFinished()
+                override fun onStop(utteranceId: String?, interrupted: Boolean) = SpeechFloor.phoneFinished()
+            })
             if (ready) synchronized(pending) { pending.forEach { say(it) }; pending.clear() }
         }
     }
@@ -34,6 +42,7 @@ object Speaker {
         val engine = tts
         if (engine == null || !ready) { synchronized(pending) { pending += text }; return }
         engine.setSpeechRate(com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.voiceSpeed)
-        engine.speak(text, TextToSpeech.QUEUE_ADD, null, "say-${System.nanoTime()}")
+        SpeechFloor.phoneStarted()
+        if (engine.speak(text, TextToSpeech.QUEUE_ADD, null, "say-${System.nanoTime()}") != TextToSpeech.SUCCESS) SpeechFloor.phoneFinished()
     }
 }

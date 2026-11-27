@@ -212,20 +212,6 @@ fun StreamScreen(
                 )
             }
         }
-        val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
-        card?.let { c ->
-            LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
-            androidx.compose.material3.Surface(
-                onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 110.dp, start = 16.dp, end = 16.dp).fillMaxWidth(),
-            ) {
-                androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-                    androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 6)
-                }
-            }
-        }
         if (streamUiState.streamSessionState == StreamSessionState.STARTING) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
@@ -281,6 +267,22 @@ fun StreamScreen(
                         androidx.compose.material3.Text("🔒 Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
                         androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
                             androidx.compose.material3.Text("Resume", color = Color.White)
+                        }
+                    }
+                }
+                // Tool result card ("Your day", a scanned meal…): stacked under the banners, never on top of them.
+                val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
+                card?.let { c ->
+                    LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
+                    androidx.compose.material3.Surface(
+                        onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                            androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = if (geminiUiState.isGeminiActive) 3 else 6,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                 }

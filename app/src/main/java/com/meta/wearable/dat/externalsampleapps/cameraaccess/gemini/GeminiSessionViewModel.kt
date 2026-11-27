@@ -131,12 +131,16 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         audioManager.onAudioCaptured = lambda@{ data ->
             // Phone mode: mute mic while model speaks to prevent echo
             if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
+            // The app is reading something aloud: don't let Gemini hear (and answer) it.
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             geminiService.sendAudio(data)
         }
 
         geminiService.onAudioReceived = { data ->
-            audioManager.playAudio(data)
+            // One voice at a time: while the app speaks, Gemini's audio is dropped.
+            if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
         }
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = { audioManager.stopPlayback() }
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
@@ -368,6 +372,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         eventClient.disconnect()
         toolCallRouter?.cancelAll()
         toolCallRouter = null
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = null
         audioManager.stopCapture()
         geminiService.disconnect()
         stateObservationJob?.cancel()
