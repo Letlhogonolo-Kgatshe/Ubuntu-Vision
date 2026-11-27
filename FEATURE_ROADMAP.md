@@ -91,6 +91,22 @@ Researched 26 Nov 2026, worked through 27 Nov 2026. Most of these repos have **n
 - [x] `LICENSES.md` states the licence of every part
 - [x] GitHub repositories are private
 
+## New ideas from the owner's other apps (added 27 Nov 2026)
+
+Details and checkboxes are in [`TODO_NEXT.md`](TODO_NEXT.md) §5. Mock up first, then build after approval.
+
+| Idea | From | Size | Why here |
+|---|---|---|---|
+| Scam check ("is this a scam?") on messages, emails and letters | Cyber Aware Chatbot | S–M | SARS, bank and courier phishing are common; the camera and notifications already reach the text |
+| Medication helper: read the box, dose reminders, clash warnings | Salimboji | M | Builds on read_page, reminders and memory |
+| Money help: terms in your language, rand rate, budget/debt calculators | SAFE | S | Voice version of SAFE's tools; information, not advice |
+| Weather alerts (rain, heat) | Entice Feed | S | Open-Meteo is already used by the briefing |
+| Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now |
+| "What OpenVision did" activity log | Cyber Aware Chatbot | S | Transparency for every tool the assistant ran |
+| App UI in Afrikaans, Setswana, then more | Collective | M | The assistant speaks SA languages; the screens should too |
+| App lock, encrypted keys, delete/export all data | Collective, HustleHub+, Ascend | M | Security and POPIA |
+| Streaks, badges, weekly charts | Penny Wise, Collective | S–M | For Meals and the grocery budget |
+
 ## Also noted from VisionClaw's history
 
 - iOS moved to DAT SDK 0.9 because 0.4 "can't stream from 0.9 devices". Android is still on 0.4.0. If streaming
