@@ -15,6 +15,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingLogic
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -48,6 +49,8 @@ class ChatVoiceSession(
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; decided when the session starts. */
+    private var natural = false
     private var active = false
     private var turnJob: Job? = null
     private var consecutiveErrors = 0
@@ -68,6 +71,8 @@ class ChatVoiceSession(
         }
         active = true
         onPhase?.invoke(Phase.STARTING)
+        NaturalVoice.init(appContext)
+        natural = NaturalVoice.isActive
         tts = TextToSpeech(appContext) { status ->
             main.post {
                 ttsReady = status == TextToSpeech.SUCCESS
@@ -79,6 +84,7 @@ class ChatVoiceSession(
                         .build()
                 )
                 tts?.language = Locale.getDefault()
+                tts?.setSpeechRate(SettingsManager.voiceSpeed)
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
                     override fun onDone(utteranceId: String?) {
@@ -106,6 +112,7 @@ class ChatVoiceSession(
         recognizer?.cancel()
         recognizer?.destroy()
         recognizer = null
+        if (natural) NaturalVoice.stop()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -116,6 +123,7 @@ class ChatVoiceSession(
     fun interrupt() = main.post {
         if (!active) return@post
         turnJob?.cancel()
+        if (natural) NaturalVoice.stop()
         tts?.stop()
         listen()
     }
@@ -238,7 +246,19 @@ class ChatVoiceSession(
 
     private var chunkNo = 0
 
+    /** The reply has been spoken: follow-ups need no wake word for a while, and the mic opens again. */
+    private fun afterReply() {
+        followUpUntil = System.currentTimeMillis() + FOLLOW_UP_MS
+        if (active) listen()
+    }
+
     private fun speakChunk(sentence: String) {
+        if (natural) {
+            recognizer?.cancel()
+            onPhase?.invoke(Phase.SPEAKING)
+            NaturalVoice.say(sentence)
+            return
+        }
         val engine = tts ?: return
         if (!ttsReady) return
         recognizer?.cancel()
@@ -248,12 +268,19 @@ class ChatVoiceSession(
 
     /** After the last streamed sentence: a tiny silent "reply" utterance whose end hands the mic back. */
     private fun finishStream() {
+        if (natural) { NaturalVoice.then(::afterReply); return }
         val engine = tts
         if (engine == null || !ttsReady) { listen(); return }
         engine.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, "reply-${System.currentTimeMillis()}")
     }
 
     private fun speak(text: String) {
+        if (natural) {
+            recognizer?.cancel()
+            onPhase?.invoke(Phase.SPEAKING)
+            NaturalVoice.say(text, flush = true) { afterReply() }
+            return
+        }
         val engine = tts
         if (engine == null || !ttsReady) { listen(); return }
         recognizer?.cancel() // don't transcribe our own voice

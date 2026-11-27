@@ -6,6 +6,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.jetbrains.kotlin.android)
@@ -49,7 +52,11 @@ android {
   buildFeatures { compose = true }
   androidResources { noCompress += "tflite" } // MediaPipe memory-maps the model
   composeOptions { kotlinCompilerExtensionVersion = "1.5.1" }
-  packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
+  packaging {
+    resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // Only arm64 ships (abiFilters); sherpa-onnx's other-ABI copies of ONNX Runtime would clash before filtering.
+    jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**") }
+  }
   signingConfigs {
     getByName("debug") {
       storeFile = file("sample.keystore")
@@ -90,13 +97,42 @@ dependencies {
   implementation(project(":satranslate"))
   testImplementation(libs.junit)
   implementation(libs.onnxruntime.android)
+  // Natural voices (Kokoro) through sherpa-onnx; this build links its own ONNX Runtime, so it doesn't clash with the one above.
+  // The AAR isn't on Maven: downloadSherpaOnnx fetches it into app/libs (checked by SHA-256).
+  implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar"))
+  implementation(libs.commons.compress)
   // Claude backend (official Anthropic Java SDK)
   implementation(libs.anthropic.java)
   androidTestImplementation(libs.androidx.ui.test.junit4)
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.atf)
+  // Gemma 4 speed test only (GemmaBenchmarkTest); not in the app itself yet
+  androidTestImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
 }
+
+// LiteRT-LM is built with a newer Kotlin than this project; only the test code reads it.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  if (name.contains("AndroidTest")) compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+}
+
+val SHERPA_AAR = "sherpa-onnx-static-link-onnxruntime-2.0.3.aar"
+
+val downloadSherpaOnnx by tasks.registering {
+  val target = file("libs/$SHERPA_AAR")
+  outputs.file(target)
+  doLast {
+    if (target.exists()) return@doLast
+    target.parentFile.mkdirs()
+    val url = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/$SHERPA_AAR").toURL()
+    val tmp = file("libs/$SHERPA_AAR.part")
+    url.openStream().use { input: java.io.InputStream -> tmp.outputStream().use { out -> input.copyTo(out) } }
+    val sha = MessageDigest.getInstance("SHA-256").digest(tmp.readBytes()).joinToString("") { "%02x".format(it) }
+    check(sha == "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4") { "sherpa-onnx AAR checksum mismatch: $sha" }
+    tmp.renameTo(target)
+  }
+}
+tasks.named("preBuild") { dependsOn(downloadSherpaOnnx) }
 
 /** Commit count of the current checkout (1 if git isn't available, e.g. a source zip). */
 fun gitCommitCount(): Int = try {

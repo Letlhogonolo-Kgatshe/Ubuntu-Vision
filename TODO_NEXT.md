@@ -80,5 +80,81 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       result; clearable
 
 ## 6. On hold / decided (don't start without the owner)
-- ⏸ Kokoro / natural voices ([`docs/VOICES.md`](docs/VOICES.md)); ⏸ "Call my helper" until the glasses arrive
-- ⬜ On-device AI (Gemma): needs the owner to download the model and accept Google's licence
+- ✅ Natural voices (Kokoro: Sarah, Adam, Michael) built 27 Nov; still to check on the unlocked S21: the Assistant voice
+      page and a spoken Claude reply. ⏸ "Call my helper" until the glasses arrive
+- ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
+      has to agree to the download size
+
+## 7. Offline AI: Gemma 4 on the phone (researched and benchmarked 27 Nov 2026: **go**)
+The owner's plan, checked against the docs. **Corrections first:**
+- MediaPipe's Android `LlmInference` API is **deprecated**; use its successor **LiteRT-LM** (Kotlin API, `.litertlm` files)
+- The E4B file is **3.65 GB** (not 2.5 GB); Google's own numbers are for an S26 Ultra (E4B GPU about 22 tokens/s,
+  E2B about 52). **Measured on the S21** ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md)): E2B runs at about
+  14 tokens/s on CPU (1.8 GB) and 16–17 on the Mali GPU (2.5 GB), first word in 0.4–3 s, no heat warnings.
+  **Stay on E2B**: E4B won't fit next to the rest of the app
+- The glasses camera streams at most **720×1280** (not 12 MP), at 2/7/15/24/30 fps; the glasses mic over HFP is
+  **8 kHz** mono (not 16 kHz). Start HFP *before* the camera stream or audio fails silently
+- `android:largeHeap` doesn't help: the model lives in native memory, not the Java heap. Skip it
+- Already built, so not needed: the DAT SDK and developer mode, "Ok Vision" wake word (no Porcupine), TTS spoken
+  sentence by sentence, PDF text via PdfRenderer + ML Kit OCR, document chunk search
+
+**What's worth doing, in order:**
+- [x] **Benchmark first**: done 27 Nov 2026 (`GemmaBenchmarkTest`, results in `docs/ON_DEVICE_AI.md`). Go.
+      Notes for the build: litertlm-android 0.19.1 (0.20.0 needs a newer AGP), callback API (the Flow API needs
+      newer coroutines), first GPU load takes 41 s once, then 4 s
+- [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
+      `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
+      CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background
+- [ ] **Faster offline replies** (from the S21 benchmark; the delay you notice is the start, not the reply speed):
+  - [ ] Keep the GPU cache (`cache/gemma-*` files, about 1.4 GB): first GPU load 41 s without it, 4 s with it.
+        Never clear it with the app's other caches
+  - [ ] Keep Gemma loaded while the app is in use: load it in the background when the camera or ✦ opens; unload
+        only when the app goes to the background
+  - [ ] GPU by default (first word 0.4–0.9 s against 0.65–1.7 s on CPU, about 15% faster); CPU when memory is tight
+  - [ ] Short prompts: a much shorter offline system prompt, one conversation kept going (so earlier turns aren't
+        re-read), documents and memories only when the question needs them (a 580-token prompt = 1.5 s first word)
+  - [ ] Short answers: "one or two spoken sentences" in the prompt, and a cap on reply length
+  - [ ] Speculative decoding (Google: up to about 1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP /
+        Kotlin; check it on the S21
+  - [ ] Speak sooner: start the voice on the first short phrase rather than a whole sentence (Kokoro takes ~2.8 s
+        for a short first sentence); option to use the phone's faster voice for offline answers
+  - [ ] Free memory: never hold Gemma (1.8–2.6 GB) and the NLLB translator at once (about 2.5 GB free when idle)
+  - [ ] Stay on E2B: E4B would be about 3× slower and probably won't fit in memory
+- [ ] **Automatic fallback**: when there's no signal or the cloud AI is busy, answer short questions offline and
+      say so ("I'm offline, so this is a shorter answer")
+- [ ] **Offline "what am I looking at"**: one frame from the glasses or phone, downscaled to 512 px, per question;
+      never continuous
+- [ ] **Heat guard**: read `PowerManager.getCurrentThermalStatus()`; at "severe" stop continuous camera use, warn,
+      and drop to one snapshot per question (cheap, worth doing even without Gemma)
+- [ ] **Smarter document search**: EmbeddingGemma (Apache 2.0, about 200 MB RAM text-only) to find document passages
+      by meaning, not just matching words. A few hundred chunks fit in a plain file with brute-force search: no
+      ObjectBox or sqlite-vec needed. Load it only while searching so it never shares memory with Gemma
+- [ ] **Offline Wikipedia** (for facts, not speed): Gemma E2B knows little about South Africa, so look up the matching
+      article and give Gemma a few paragraphs for "who / what / where" questions only (each lookup adds ~0.5–1 s).
+      Kiwix ZIM files (checked 27 Nov 2026 on download.kiwix.org):
+  - [ ] Start with English "top" intros (`wikipedia_en_top_mini`, 283 MB) plus the SA-language ones, about 350 MB:
+        Afrikaans 456 MB (no pictures), Setswana 29 MB, isiZulu 24 MB, Sepedi 14 MB, isiXhosa 9.6 MB, Sesotho
+        5.6 MB, Xitsonga 4.4 MB, siSwati 3.7 MB, Tshivenda 2.6 MB (no isiNdebele Wikipedia exists). Bigger options:
+        English top without pictures 2.6 GB, all English without pictures 49 GB
+  - [ ] Later: our own South Africa set (articles in Wikipedia's South Africa categories), much smaller and more useful
+  - [ ] Check licences first: Kiwix's libkiwix / libzim are GPL, so check they fit the app's licence or read the
+        ZIM files another way; Wikipedia text is CC BY-SA, so credit it in Credits / LICENSES.md
+  - [ ] Optional download in Settings (Wi-Fi only, shows the size), searched on the phone, works offline
+- [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps (unclear in docs)
+
+**Benefit:** works with no data or signal (load-shedding, data costs), nothing leaves the phone, no API costs.
+**Cost:** a 1.5–3.7 GB download, battery and heat, slower and weaker answers than Gemini, more app complexity.
+
+## 8. From owner testing on the S21 (27 Nov 2026)
+- [ ] **Bug: two voices at once.** Reading a news article in a Gemini Live session buffered, then Gemini's voice and
+      the natural voice (Michael) spoke over each other. Only one voice may speak at a time: when Gemini Live is
+      talking, the natural voice waits (or Read uses Gemini's voice), and starting one stops the other
+- [ ] **Bug: cards overlap on the camera screen.** The "Your day" tool card, the conversation card and the
+      "Camera paused" banner draw on top of each other; stack them instead. Also hide raw ids like
+      "Cancelled: function-call-7507…" (say "Stopped" instead)
+- [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
+      going into Settings (mockup first)
+- [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
+      memory, people and safety, languages, everyday), each one tappable to try (mockup first)
+- [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
+      meals, reminders, news…) and add your own items (mockup first)

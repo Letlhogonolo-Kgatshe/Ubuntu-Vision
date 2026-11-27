@@ -167,6 +167,24 @@ object SettingsManager {
         get() = prefs.getBoolean("welcomeSeen", false)
         set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()
 
+    /** Who speaks replies for OpenAI / Claude and one-off messages: natural (Kokoro) or the phone's voice. */
+    var voiceMode: String
+        get() = prefs.getString("voiceMode", null) ?: VOICE_NATURAL
+        set(value) = prefs.edit().putString("voiceMode", value).apply()
+
+    /** Natural voice: sarah, adam or michael. */
+    var naturalVoice: String
+        get() = prefs.getString("naturalVoice", null) ?: "sarah"
+        set(value) = prefs.edit().putString("naturalVoice", value).apply()
+
+    var voiceSpeed: Float
+        get() = prefs.getFloat("voiceSpeed", 1.0f)
+        set(value) = prefs.edit().putFloat("voiceSpeed", value.coerceIn(0.5f, 2f)).apply()
+
+    const val VOICE_NATURAL = "natural"
+    const val VOICE_PHONE = "phone"
+    const val VOICE_GEMINI = "gemini"
+
     /** Timers and reminders are also said out loud when they go off (Timer screen toggle). */
     var alertsSpeak: Boolean
         get() = prefs.getBoolean("alertsSpeak", true)

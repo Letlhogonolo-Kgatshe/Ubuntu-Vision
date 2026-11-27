@@ -254,7 +254,7 @@ fun SettingsScreen(
     }
 
     // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
-    BackHandler { save(); if (page != null) page = null else onBack() }
+    BackHandler { save(); if (page == "voice") page = "ai" else if (page != null) page = null else onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
@@ -269,7 +269,7 @@ fun SettingsScreen(
         // The menu is a tab (big title, no back arrow); its pages get a back button.
         val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
         if (pageTitle == null) TabHeader("Settings")
-        else SubHeader(pageTitle, onBack = { save(); page = null })
+        else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null })
 
         Column(
             modifier = Modifier
@@ -325,6 +325,8 @@ fun SettingsScreen(
                 BackendOption("Claude", "Anthropic's Claude: web search, all phone tools, and photos of what you see. Speak, then it answers.",
                     aiBackend == SettingsManager.BACKEND_CLAUDE) { aiBackend = SettingsManager.BACKEND_CLAUDE }
             }
+
+            AssistantVoiceRow { save(); page = "voice" }
 
             // ---- Backend-specific setup ----
             if (!isChat) {
@@ -430,11 +432,12 @@ fun SettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Hint("Uses your phone's speech recognition and text-to-speech.")
                     }
-                    OutlinedButton(onClick = { VoicePreview.phone() }) { Text("▶ Test phone voice") }
                 }
             }
 
             }
+
+            if (page == "voice") VoiceSettingsPage()
 
             if (page == "access") {
             // ---- Captions & cues ----
@@ -688,6 +691,7 @@ fun SettingsScreen(
 /** Category pages of Settings: id to title. */
 private val SETTINGS_PAGES = listOf(
     "ai" to "AI & voice",
+    "voice" to "Assistant voice",
     "access" to "Accessibility & display",
     "tools" to "Phone tools & alerts",
     "privacy" to "Safety & privacy",

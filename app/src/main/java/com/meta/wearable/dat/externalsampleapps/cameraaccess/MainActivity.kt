@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
     // Initialize settings with app context
     SettingsManager.init(this)
     ConversationStore.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.init(this)
     NativeTools.init(this)
     MeetingStore.init(this)
     FaceRecognition.init(this)

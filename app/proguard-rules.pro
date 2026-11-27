@@ -69,3 +69,7 @@
 -dontwarn java.lang.reflect.AnnotatedParameterizedType
 -dontwarn java.lang.reflect.AnnotatedType
 -dontwarn com.github.victools.jsonschema.**
+
+# Natural voices (sherpa-onnx): the native code reads these classes' fields and calls the callback by name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keepclassmembers class * implements kotlin.jvm.functions.Function1 { public java.lang.Integer invoke(float[]); }
