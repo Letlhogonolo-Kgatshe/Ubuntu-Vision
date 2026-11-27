@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Security
+- **API keys encrypted at rest**: the Gemini, OpenAI, Anthropic and Tavily keys and the OpenClaw tokens are sealed
+  with AES-256-GCM using a key kept in the Android Keystore (`security/SecretBox`, `SecretStore`, `KeystoreKey`).
+  Plain-text keys from older versions are encrypted on first start and the plain copies deleted (the old Grok and
+  Hermes keys too). If a saved key can't be decrypted (e.g. Keystore key lost), it reads as empty and Settings says
+  "Your saved key couldn't be read on this phone. Enter it again." instead of crashing.
+- **Clean logs**: transcripts, tool arguments and results, OpenClaw replies, notifications and search queries are
+  logged as lengths only; the OpenClaw session key and face names are no longer logged; error messages pass through
+  `util/Redact.clean` (masks keys, tokens, `?key=` parameters and phone numbers, one line, max 200 characters).
+- **No plain HTTP to the internet**: app-wide cleartext is off (`res/xml/network_security_config.xml`). Plain
+  `http://` still works for localhost and local-network names (`.local`, `.home.arpa`, `.lan`), so an OpenClaw
+  gateway on `http://my-pc.local` keeps working; a bare LAN IP needs https or the computer's `.local` name, and
+  Settings says so. An `https://` OpenClaw host now uses `wss://` for its event socket.
+- Tests: `SecretStoreTest`, `RedactTest`, `NetworkSecurityConfigTest` (unit), `KeyStorageTest` (on the phone,
+  read only; `-e expect name:sha256prefix` compares keys with hashes taken before an upgrade).
+
 ### New
 - **Long timers**: type up to 9,999,999 minutes (about 19 years); the voice `set_timer` tool allows the same. A
   day or longer shows the two largest units on the display ("2mo 1w") and every unit in words underneath ("2 months,

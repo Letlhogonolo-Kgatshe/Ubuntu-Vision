@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
@@ -136,7 +137,7 @@ object CloudChat {
                     val args = runCatching { JSONObject(fn?.optString("arguments") ?: "{}") }.getOrDefault(JSONObject())
                     val result = if (name == "web_search") {
                         val query = args.optString("query")
-                        Log.d(TAG, "web_search: $query")
+                        Log.d(TAG, "web_search: ${Redact.text(query)}")
                         onToolRunning("Searching: $query")
                         WebSearch.search(query).ifEmpty { "No results found for \"$query\"." }
                     } else if (NativeTools.has(name)) {

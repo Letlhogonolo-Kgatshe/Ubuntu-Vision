@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,7 +27,7 @@ class ToolCallRouter(
         val callId = call.id
         val callName = call.name
 
-        Log.d(TAG, "Received: $callName (id: $callId) args: ${call.args}")
+        Log.d(TAG, "Received: $callName (id: $callId) args: ${Redact.text(call.args)}")
 
         // Circuit breaker: stop sending tool calls after repeated failures
         if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
@@ -44,7 +45,7 @@ class ToolCallRouter(
             val result = bridge.delegateTask(task = taskDesc, toolName = callName)
 
             if (!coroutineContext[Job]!!.isCancelled) {
-                Log.d(TAG, "Result for $callName (id: $callId): $result")
+                Log.d(TAG, "Result for $callName (id: $callId): ${Redact.text(result)}")
 
                 when (result) {
                     is ToolResult.Success -> consecutiveFailures = 0

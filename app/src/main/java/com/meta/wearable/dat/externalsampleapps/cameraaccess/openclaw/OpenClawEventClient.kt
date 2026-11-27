@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -53,13 +54,16 @@ class OpenClawEventClient {
     }
 
     private fun establishConnection() {
-        val host = GeminiConfig.openClawHost
+        val configured = GeminiConfig.openClawHost
+        val host = configured
             .replace("http://", "")
             .replace("https://", "")
         val port = GeminiConfig.openClawPort
-        val url = "ws://$host:$port"
+        // An https gateway gets an encrypted socket (wss); plain ws only for http hosts on the local network.
+        val scheme = if (configured.startsWith("https://", ignoreCase = true)) "wss" else "ws"
+        val url = "$scheme://$host:$port"
 
-        Log.d(TAG, "Connecting to $url")
+        Log.d(TAG, "Connecting to ${Redact.clean(url)}")
 
         val request = Request.Builder().url(url).build()
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
@@ -72,13 +76,13 @@ class OpenClawEventClient {
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                Log.e(TAG, "WebSocket failure: ${t.message}")
+                Log.e(TAG, "WebSocket failure: ${Redact.clean(t.message)}")
                 isConnected = false
                 scheduleReconnect()
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                Log.d(TAG, "WebSocket closing: $code $reason")
+                Log.d(TAG, "WebSocket closing: $code ${Redact.clean(reason)}")
                 isConnected = false
                 scheduleReconnect()
             }
@@ -101,12 +105,12 @@ class OpenClawEventClient {
                     } else {
                         val error = json.optJSONObject("error")
                         val msg = error?.optString("message", "unknown") ?: "unknown"
-                        Log.e(TAG, "Connect failed: $msg")
+                        Log.e(TAG, "Connect failed: ${Redact.clean(msg)}")
                     }
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Parse error: ${e.message}")
+            Log.e(TAG, "Parse error: ${Redact.clean(e.message)}")
         }
     }
 
@@ -162,7 +166,7 @@ class OpenClawEventClient {
         val silent = payload.optBoolean("silent", false)
         if (silent) return
 
-        Log.d(TAG, "Heartbeat notification: ${preview.take(100)}")
+        Log.d(TAG, "Heartbeat notification: ${Redact.text(preview)}")
         onNotification?.invoke("[Notification from your assistant] $preview")
     }
 
@@ -175,7 +179,7 @@ class OpenClawEventClient {
         }
         if (summary.isEmpty()) return
 
-        Log.d(TAG, "Cron notification: ${summary.take(100)}")
+        Log.d(TAG, "Cron notification: ${Redact.text(summary)}")
         onNotification?.invoke("[Scheduled update] $summary")
     }
 

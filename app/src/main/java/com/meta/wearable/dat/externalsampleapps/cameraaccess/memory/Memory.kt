@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.memory
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
@@ -152,7 +153,7 @@ object Memory {
                 val (reply, _) = OnlineText.complete(LEARN_SYSTEM, learnPrompt(transcript, known), json = true)
                 apply(reply)
             } catch (e: Exception) {
-                Log.w(TAG, "Learning skipped: ${e.message}")
+                Log.w(TAG, "Learning skipped: ${Redact.clean(e.message)}")
             }
         }
     }

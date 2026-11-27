@@ -83,7 +83,7 @@ class ToolSmokeTest {
         AlertStore.cancel(ctx, item.id)
         assertTrue(AlertStore.items.value.none { it.id == item.id })
         // Invalid input from the AI is refused, not scheduled.
-        assertTrue(Alerts.startTimer(ctx, 0, null).contains("between 1 second and 24 hours"))
+        assertTrue(Alerts.startTimer(ctx, 0, null).contains("between 1 second"))
     }
 
     @Test fun documentsSearch(): Unit = runBlocking {
