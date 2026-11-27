@@ -197,3 +197,25 @@ often unavailable in SA; Pro is for Claude's own apps, the app uses an API key).
 3. [ ] **"Data saver" switch**: on mobile data prefer on-phone work (packs, offline voice, smaller photos, no video
        to the AI); on Wi-Fi use the cloud freely. Auto-detect Wi-Fi vs mobile data; show a small "Data saver" chip
 4. [ ] Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
+
+## 11. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan, 27 Nov 2026)
+The OPUS-MT Tshivenda → English pack is removed from the app (the app deletes its files on the next start).
+Tshivenda now uses the online AI until it is part of the SA edition. NLLB-200 has no Tshivenda, so it has to be taught.
+1. [ ] **Data**: Tshivenda ↔ English parallel text with licences that allow it (e.g. Autshumato / SADiLaR resources,
+       government texts, Bible translations, OPUS corpora; check each licence; JW300 is not reusable). Hold back a
+       test set. Optional: extra synthetic pairs made with the OPUS-MT ve-en model (CC-BY 4.0) as a teacher
+2. [ ] **Tokenizer**: check that the SA edition's word pieces cover Tshivenda letters (ḓ ḽ ṅ ṋ ṱ); add the missing
+       pieces and a new `ven_Latn` language token
+3. [ ] **Fine-tune** NLLB-200 distilled 600M (needs a cloud GPU, e.g. Colab / a rented GPU): Tshivenda ↔ English
+       plus a share of the existing nine languages in every batch so they don't get worse
+4. [ ] **Check quality**: Tshivenda chrF / BLEU on the held-back set (compare with OPUS-MT ve-en), and re-run
+       `tools/nllb_evaluate.py` on FLORES-200 for the nine languages: they must stay at today's scores
+5. [ ] **Clean up the model** (only what the app needs):
+   - [ ] Re-prune the vocabulary to the word pieces the ten SA languages use (`tools/nllb_prune.py`)
+   - [ ] Drop the ~190 unused language tokens (keep eng, afr, zul, xho, nso, sot, tsn, ssw, tso, ven)
+   - [ ] Strip training-only parts and metadata from the ONNX files; slim `tokenizer.json` to what the app reads
+   - [ ] **Decoder with past key/values (merged decoder)**: today every new word re-runs the decoder over the
+         whole sentence; reusing past results makes long translations several times faster
+   - [ ] Try 4-bit weights for the decoder (MatMulNBits) if quality holds: about half the size again
+6. [ ] **Ship as one pack** "NLLB-200 SA edition" (ten languages), host the files (sa-translate release), update
+       `TranslationPacks`, LICENSES.md (NLLB CC-BY-NC 4.0 + the data licences) and the Languages screen coverage

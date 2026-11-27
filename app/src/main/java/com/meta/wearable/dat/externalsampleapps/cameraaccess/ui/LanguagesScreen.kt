@@ -159,7 +159,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 )
                 Text("%.1f GB free on this phone".format(freeMb / 1000.0), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // Just the two packs that are needed: NLLB SA edition (nine languages) and Tshivenda.
+            // One pack: the NLLB SA edition (nine languages; Tshivenda to be added to it).
             TranslationPacks.all.forEach { pack ->
                 PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if ("*" in pack.directions) "Recommended" else null,
                     onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })

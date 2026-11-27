@@ -61,8 +61,8 @@ python -m venv .venv; .venv\Scripts\pip install torch --index-url https://downlo
 ```
 
 Converted files are not committed (they're large). Until they're hosted, put them on a phone with
-`adb push models\opus-mt-ve-en\<files> /sdcard/Android/data/com.openvision.android/files/translate-import/opus-ve-en/`
-(flat: `encoder_model_quantized.onnx`, `decoder_model_quantized.onnx`, `tokenizer.json`), or run `tools/sideload.ps1 -Pack opus-ve-en -From <folder>`; the app imports
+`adb push models\<pack>\<files> /sdcard/Android/data/com.openvision.android/files/translate-import/` (OPUS-MT Tshivenda is no longer an app pack)
+(flat: `encoder_model_quantized.onnx`, `decoder_model_quantized.onnx`, `tokenizer.json`), or run `tools/sideload.ps1 -Pack nllb-sa -From <folder>`; the app imports
 them on start.
 
 ## Licences

@@ -34,7 +34,8 @@ The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT
 - Debug builds allow `adb shell run-as com.openvision.android …`; release builds don't. CI release APKs are signed
   with the repo's sample keystore, so they install over debug builds with `-r -d`.
 - Language packs are sideloaded with `sa-translate/tools/sideload.ps1`. On the phone now: **NLLB-200 SA edition**
-  (513 MB) and **OPUS-MT Tshivenda → English** (127 MB); the full NLLB pack was deleted (owner's request).
+  (513 MB). The full NLLB pack and the OPUS-MT Tshivenda → English pack were removed (owner's requests); Tshivenda
+  is to be added into the NLLB SA edition (TODO_NEXT §11).
 - Editing tips: change Kotlin with small Python scripts (`model-convert/.venv/Scripts/python.exe -I`) rather than
   heredocs with quotes; Gemini for one-off requests is `gemini-3.8-flash` with a busy fallback to another Flash model.
 

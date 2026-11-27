@@ -211,7 +211,7 @@ private fun HomeV2(viewModel: WearablesViewModel, onOpen: (String) -> Unit, onTa
     val timerText = timer?.let { val s = ((it.atMillis - now) / 1000).coerceAtLeast(0); "%d:%02d".format(s / 60, s % 60) }
     val dayItems = remember(meals, alerts) { planItems(context, MealStore.startOfDay(System.currentTimeMillis())) }
     val reminders = dayItems.count { it.key.startsWith("alert:") && !it.detail.startsWith("Timer") || it.key.startsWith("place:") }
-    val offline = (if (packs["nllb-sa"]?.installed == true) 9 else 0) + (if (packs["opus-ve-en"]?.installed == true) 1 else 0)
+    val offline = if (packs["nllb-sa"]?.installed == true) 9 else 0
     val tipPrefs = remember { context.getSharedPreferences("home", android.content.Context.MODE_PRIVATE) }
     val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
     var tipHidden by remember { mutableStateOf(tipPrefs.getString("tipHidden", "") == dayKey) }
