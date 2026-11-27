@@ -89,6 +89,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -193,8 +194,18 @@ fun SettingsScreen(
     val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
     val backgroundLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { locationTick++ }
+    // Set once Android stops showing the SMS dialog (denied twice / "don't ask again"): the row then opens app settings.
+    // Android doesn't say so directly; a denial that comes back almost at once means no dialog was shown. (Closing
+    // the dialog with Back takes longer, so that keeps the Allow button.)
+    var smsBlocked by remember { mutableStateOf(false) }
+    var smsAskedAt by remember { mutableLongStateOf(0L) }
     val sosPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        sosPermissionResult = if (r[android.Manifest.permission.SEND_SMS] == true) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
+        val allowed = r[android.Manifest.permission.SEND_SMS] == true
+        sosPermissionResult = if (allowed) "SMS allowed: SOS can send texts." else "SMS not allowed: SOS can't send texts."
+        val activity = context as? android.app.Activity
+        smsBlocked = !allowed && System.currentTimeMillis() - smsAskedAt < 500 && activity != null &&
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.SEND_SMS)
+        locationTick++
     }
     // Pick a phone number from Contacts (no contacts permission needed: the picker grants this one number).
     val contactPicker = rememberLauncherForActivityResult(object : androidx.activity.result.contract.ActivityResultContract<Unit?, android.net.Uri?>() {
@@ -539,7 +550,7 @@ fun SettingsScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
-                    OutlinedButton(onClick = { sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
+                    OutlinedButton(onClick = { smsAskedAt = System.currentTimeMillis(); sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
                 }
                 sosPermissionResult?.let { Hint(it) }
             }
@@ -575,8 +586,27 @@ fun SettingsScreen(
                         NotificationPrefs.openAccessSettings(context)
                     }
                 }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                val smsGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                PermissionRow(
+                    "SMS for SOS", "So SOS and Share my trip can text your emergency contact", smsGranted,
+                    actionLabel = if (smsBlocked) "Open settings" else "Allow",
+                ) {
+                    if (smsBlocked) {
+                        // Android won't show the dialog again: send them to OpenVision's page in Android Settings.
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    } else {
+                        smsAskedAt = System.currentTimeMillis()
+                        sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
+                }
             }
             toolPermissionResult?.let { Hint(it) }
+            sosPermissionResult?.let { Hint(it) }
 
             // ---- Notifications ----
             SingleControl {
@@ -901,9 +931,9 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
     }
 }
 
-/** A permission with its real state: a tick and "Allowed", or an Allow button. */
+/** A permission with its real state: a tick and "Allowed", or an Allow (or "Open settings") button. */
 @Composable
-private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow", onAllow: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -918,7 +948,7 @@ private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onA
                 Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
         } else {
-            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "Allow $title" }) { Text("Allow") }
+            androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "$actionLabel: $title" }) { Text(actionLabel) }
         }
     }
 }
