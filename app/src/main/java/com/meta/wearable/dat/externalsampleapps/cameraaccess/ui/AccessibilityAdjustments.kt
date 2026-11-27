@@ -16,6 +16,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Blind
+import androidx.compose.material.icons.filled.DoNotDisturbOn
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
@@ -83,13 +91,13 @@ val LocalStopMotion = staticCompositionLocalOf { false }
  * A profile is a bundle of ordinary settings. Turning one on sets them; turning it off puts each back to its
  * default unless another active profile still wants it. The settings stay individually adjustable.
  */
-enum class A11yProfile(val id: String, val title: String, val subtitle: String, val emoji: String) {
-    LOW_VISION("lowvision", "Low vision", "Bigger text, high contrast", "🔍"),
-    BLIND("blind", "Blind", "Speaks everything, describes scenes", "🦯"),
-    SEIZURE_SAFE("seizure", "Seizure safe", "No flashing, calm motion", "⚡"),
-    FOCUS("focus", "Focus", "Fewer distractions, short replies", "🎯"),
-    EASY_READING("easyreading", "Easy reading", "Plain words, readable font", "📖"),
-    OLDER_ADULTS("older", "Older adults", "Larger buttons, slower speech", "🧓"),
+enum class A11yProfile(val id: String, val title: String, val subtitle: String, val icon: ImageVector) {
+    LOW_VISION("lowvision", "Low vision", "Bigger text, high contrast", Icons.Default.ZoomIn),
+    BLIND("blind", "Blind", "Speaks everything, describes scenes", Icons.Default.Blind),
+    SEIZURE_SAFE("seizure", "Seizure safe", "No flashing, calm motion", Icons.Default.FlashOff),
+    FOCUS("focus", "Focus", "Fewer distractions, short replies", Icons.Default.DoNotDisturbOn),
+    EASY_READING("easyreading", "Easy reading", "Plain words, readable font", Icons.AutoMirrored.Filled.MenuBook),
+    OLDER_ADULTS("older", "Older adults", "Larger buttons, slower speech", Icons.Default.TouchApp),
     ;
 
     /** The settings this profile turns on. [dark]: which high-contrast look Low vision picks. */

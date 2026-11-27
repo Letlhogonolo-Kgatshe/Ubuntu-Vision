@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -14,6 +13,7 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -293,7 +293,14 @@ fun SettingsScreen(
         val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
         if (pageTitle == null) TabHeader("Settings")
         else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
-            if (page == "access") OutlinedButton(onClick = { showA11yReset = true }) { Text("↺ Reset") }
+            if (page == "access") {
+                // Big text: just the icon, so the page title keeps its room.
+                if (isLargeText()) IconButton(onClick = { showA11yReset = true }) { Icon(Icons.Default.Refresh, contentDescription = "Reset accessibility") }
+                else OutlinedButton(onClick = { showA11yReset = true }) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Reset", modifier = Modifier.padding(start = 6.dp))
+                }
+            }
         }
 
         Column(
@@ -730,7 +737,7 @@ fun SettingsScreen(
 private val SETTINGS_PAGES = listOf(
     "ai" to "AI & voice",
     "voice" to "Assistant voice",
-    "access" to "Accessibility & display",
+    "access" to "Accessibility", // the menu row still says "Accessibility & display"
     "tools" to "Phone tools & alerts",
     "privacy" to "Safety & privacy",
 )
@@ -958,7 +965,7 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
 
     Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
         GroupLabel("One-tap profiles")
-        A11yProfile.entries.chunked(2).forEach { pair ->
+        A11yProfile.entries.chunked(if (isLargeText()) 1 else 2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
                 pair.forEach { p ->
                     ProfileCard(p, on = p.id in profiles, modifier = Modifier.weight(1f).fillMaxHeight()) { on ->
@@ -994,7 +1001,7 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
             A11yTile(Icons.Default.CenterFocusStrong, "Show focus", prefs.showFocus) { on -> change { SettingsManager.showFocus = on } },
             A11yTile(Icons.AutoMirrored.Filled.VolumeOff, "Mute tones", !earcons) { on -> onEarcons(!on) },
         )
-        tiles.chunked(3).forEach { row ->
+        tiles.chunked(if (isLargeText()) 2 else 3).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
                 row.forEach { t -> ToggleTile(t.icon, t.label, t.on, Modifier.weight(1f).fillMaxHeight(), t.onToggle) }
             }
@@ -1016,7 +1023,7 @@ private fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, o
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(profile.emoji, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(end = 10.dp).clearAndSetSemantics { })
+        Icon(profile.icon, contentDescription = null, tint = if (on) cs.primary else cs.onSurface, modifier = Modifier.padding(end = 12.dp).size(28.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 profile.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
@@ -1031,11 +1038,8 @@ private fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, o
 private fun StepperRow(title: String, labels: List<String>, step: Int, what: String, onStep: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val value = labels[step.coerceIn(labels.indices)]
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(end = 8.dp))
+    val label = @Composable { m: Modifier -> Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = m) }
+    val controls = @Composable {
         IconButton(
             onClick = { onStep(step - 1) }, enabled = step > 0,
             modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "Less $what" },
@@ -1050,7 +1054,24 @@ private fun StepperRow(title: String, labels: List<String>, step: Int, what: Str
             modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "More $what" },
         ) { Text("+", style = MaterialTheme.typography.titleLarge) }
     }
+    val pad = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+    if (isLargeText()) {
+        // Big text: the label gets its own line so it doesn't break mid-word beside the buttons.
+        Column(pad, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            label(Modifier)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { controls() }
+        }
+    } else {
+        Row(pad, verticalAlignment = Alignment.CenterVertically) {
+            label(Modifier.weight(1f).padding(end = 8.dp))
+            controls()
+        }
+    }
 }
+
+/** True when text is drawn at 140% or more (the phone's font size times the Text size step). */
+@Composable
+private fun isLargeText() = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
 
 @Composable
 private fun ToggleTile(icon: ImageVector, label: String, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {

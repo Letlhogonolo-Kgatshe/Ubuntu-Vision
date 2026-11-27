@@ -36,8 +36,13 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] **Accessibility page follow-ups** (branch `accessibility-page`):
       - Make `VoiceOrb.kt`, `VoiceScreen.kt` and `GeminiOverlayView.kt` read `LocalStopMotion` and hold still
         (Stop motion / Seizure safe set it; Material's own small transitions still run)
-      - Check the page on the S21 in light and dark with text at 175% (not done: the phone was busy with another
-        session's test)
+      - Tab bar at big text (`MainShell.kt`): "Languages" is clipped from 125% up; cap the label size or drop
+        labels to icons there
+      - Text size `+`/`−` move down the page as the text above them grows, so quick repeated taps miss; keep the
+        row in place (scroll by the height change) or put the steppers first
+- [ ] **No emoji anywhere** (owner, 27 Nov 2026): swap the remaining ones for Material icons. Still in Plan
+      (📅 ⏱ 🔔 🍽 📍 ☕), Meals (🍽 👍 👎), Timer presets (🍅 ☕ 🍝 🌙, 🔊), Interpreter (🎙), camera screen (🔒) and
+      Home (📍 in `MainShell.kt`)
 - [ ] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)
