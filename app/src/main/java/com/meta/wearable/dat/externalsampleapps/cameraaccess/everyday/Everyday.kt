@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -237,7 +238,7 @@ object DailyBriefingTool : NativeTool {
             "Weather: ${cur.getDouble("temperature_2m").roundToInt()}°C now, ${describe(cur.getInt("weather_code"))}; " +
                 "high ${d.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}°, low ${d.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°, " +
                 "${d.getJSONArray("precipitation_probability_max").optInt(0)}% chance of rain."
-        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${it.message}") }.getOrNull()
+        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${Redact.clean(it.message)}") }.getOrNull()
     }
 
     /** A quick network-based fix (up to 8 s) when Android has no recent location for the app. */

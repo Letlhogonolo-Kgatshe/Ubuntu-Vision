@@ -51,8 +51,24 @@ object InputChecks {
         if (uri.host.isNullOrBlank()) return "That isn't a valid address. Try something like http://my-pc.local or 192.168.1.20"
         if (uri.port != -1) return "Put the port in the Port box, not in the host."
         if (!uri.path.isNullOrEmpty() && uri.path != "/") return "Just the host, without a path after it."
+        if (uri.scheme.equals("http", ignoreCase = true) && !plainHttpAllowed(uri.host)) return PLAIN_HTTP_PROBLEM
         return null
     }
+
+    /**
+     * Names plain http:// may reach; everything else must use https. Same list as res/xml/network_security_config.xml
+     * (Android blocks the rest anyway; this just explains it in Settings). Exact names, then suffixes (".local" etc.).
+     */
+    val PLAIN_HTTP_EXACT = setOf("localhost", "127.0.0.1", "10.0.2.2")
+    val PLAIN_HTTP_SUFFIXES = setOf("local", "home.arpa", "lan")
+
+    fun plainHttpAllowed(host: String?): Boolean {
+        val h = host?.trim()?.trimEnd('.')?.lowercase() ?: return false
+        return h in PLAIN_HTTP_EXACT || PLAIN_HTTP_SUFFIXES.any { h == it || h.endsWith(".$it") }
+    }
+
+    private const val PLAIN_HTTP_PROBLEM =
+        "Plain http:// only works for this phone or a .local name (like http://my-pc.local). Use https://, or your computer's .local name."
 
     fun portProblem(raw: String): String? {
         val s = raw.trim()
@@ -69,6 +85,7 @@ object InputChecks {
         if (uri == null || uri.scheme?.lowercase() !in setOf("http", "https") || uri.host.isNullOrBlank()) {
             return "Enter a full web address starting with https://, e.g. https://api.openai.com/v1"
         }
+        if (uri.scheme.equals("http", ignoreCase = true) && !plainHttpAllowed(uri.host)) return PLAIN_HTTP_PROBLEM
         return null
     }
 

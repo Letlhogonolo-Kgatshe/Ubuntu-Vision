@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.chat
 
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
 import android.text.Html
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
@@ -62,7 +63,7 @@ object WebSearch {
                 parts.joinToString("\n").take(2600).ifEmpty { null }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Tavily error: ${e.message}"); null
+            Log.w(TAG, "Tavily error: ${Redact.clean(e.message)}"); null
         }
     }
 
@@ -102,7 +103,7 @@ object WebSearch {
                 .joinToString("\n")
         }
     } catch (e: Exception) {
-        Log.w(TAG, "DuckDuckGo error: ${e.message}"); ""
+        Log.w(TAG, "DuckDuckGo error: ${Redact.clean(e.message)}"); ""
     }
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")

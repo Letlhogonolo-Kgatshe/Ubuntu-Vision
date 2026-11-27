@@ -2,7 +2,11 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.Secrets
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.KeystoreKey
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.SecretBox
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.SecretStore
 
 object SettingsManager {
     const val PREFS_NAME = "openvision_settings"
@@ -12,13 +16,34 @@ object SettingsManager {
     /** Secrets.kt placeholders ("YOUR_...") count as empty, so Settings fields start blank. */
     private fun real(value: String) = if (value.contains("YOUR_")) "" else value
 
+    /** API keys and tokens: encrypted with an Android Keystore key (see security/SecretStore). */
+    private lateinit var secrets: SecretStore
+
+    /** Preference names that hold API keys or tokens. Grok and Hermes are gone but their old keys are encrypted too. */
+    private val SECRET_NAMES = listOf(
+        "geminiAPIKey", "claudeAPIKey", "openAIAPIKey", "tavilyAPIKey", "openClawHookToken", "openClawGatewayToken",
+    )
+    private val LEGACY_SECRET_NAMES = listOf("grokAPIKey", "hermesAPIKey")
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!::secrets.isInitialized) {
+            secrets = SecretStore(prefs, SecretBox(KeystoreKey::get)) { Log.w("SettingsManager", it) }
+        }
+        // Older versions kept the keys in plain text: encrypt them, then delete the plain copies. Safe to repeat.
+        runCatching { secrets.migrate(SECRET_NAMES + LEGACY_SECRET_NAMES) }
+            .onFailure { Log.w("SettingsManager", "Key migration skipped: ${it.javaClass.simpleName}") }
     }
 
+    /** True when a saved key couldn't be decrypted on this phone (Settings asks for it again). */
+    fun isKeyUnreadable(name: String) = secrets.isUnreadable(name)
+
+    private fun secret(name: String): String? = secrets.get(name)
+    private fun setSecret(name: String, value: String) = secrets.set(name, value)
+
     var geminiAPIKey: String
-        get() = prefs.getString("geminiAPIKey", null) ?: real(Secrets.geminiAPIKey)
-        set(value) = prefs.edit().putString("geminiAPIKey", value).apply()
+        get() = secret("geminiAPIKey") ?: real(Secrets.geminiAPIKey)
+        set(value) = setSecret("geminiAPIKey", value)
 
     /** Custom prompt if the user set one; otherwise the default for the chosen backend. */
     var geminiSystemPrompt: String
@@ -60,8 +85,8 @@ object SettingsManager {
 
     /** Anthropic API key and model for the Claude backend. */
     var claudeAPIKey: String
-        get() = prefs.getString("claudeAPIKey", null) ?: ""
-        set(value) = prefs.edit().putString("claudeAPIKey", value).apply()
+        get() = secret("claudeAPIKey") ?: ""
+        set(value) = setSecret("claudeAPIKey", value)
 
     var claudeModel: String
         get() = prefs.getString("claudeModel", null)?.ifBlank { null } ?: "claude-opus-5-5"
@@ -70,8 +95,8 @@ object SettingsManager {
     // --- Phase 2: cloud chat backends + web search ---
 
     var openAIAPIKey: String
-        get() = prefs.getString("openAIAPIKey", null) ?: ""
-        set(value) = prefs.edit().putString("openAIAPIKey", value).apply()
+        get() = secret("openAIAPIKey") ?: ""
+        set(value) = setSecret("openAIAPIKey", value)
 
     /** Any OpenAI-compatible server works here (OpenRouter, Groq, a local server...). */
     var openAIBaseURL: String
@@ -84,8 +109,8 @@ object SettingsManager {
 
     /** Optional: better live results for web search (https://app.tavily.com). Blank = DuckDuckGo. */
     var tavilyAPIKey: String
-        get() = prefs.getString("tavilyAPIKey", null) ?: ""
-        set(value) = prefs.edit().putString("tavilyAPIKey", value).apply()
+        get() = secret("tavilyAPIKey") ?: ""
+        set(value) = setSecret("tavilyAPIKey", value)
 
     /** Shows the debug (mock device) button. Off by default. */
     var developerMode: Boolean
@@ -327,12 +352,12 @@ You can't send messages, browse the web or control other apps. If asked, say tha
         set(value) = prefs.edit().putInt("openClawPort", value).apply()
 
     var openClawHookToken: String
-        get() = prefs.getString("openClawHookToken", null) ?: real(Secrets.openClawHookToken)
-        set(value) = prefs.edit().putString("openClawHookToken", value).apply()
+        get() = secret("openClawHookToken") ?: real(Secrets.openClawHookToken)
+        set(value) = setSecret("openClawHookToken", value)
 
     var openClawGatewayToken: String
-        get() = prefs.getString("openClawGatewayToken", null) ?: real(Secrets.openClawGatewayToken)
-        set(value) = prefs.edit().putString("openClawGatewayToken", value).apply()
+        get() = secret("openClawGatewayToken") ?: real(Secrets.openClawGatewayToken)
+        set(value) = setSecret("openClawGatewayToken", value)
 
 
     var videoStreamingEnabled: Boolean
@@ -345,6 +370,7 @@ You can't send messages, browse the web or control other apps. If asked, say tha
 
     fun resetAll() {
         prefs.edit().clear().apply()
+        secrets.forget()
     }
 
     const val DEFAULT_SYSTEM_PROMPT = """You are an AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera and have a voice conversation. Keep responses concise and natural.
