@@ -142,10 +142,10 @@ The owner's plan, checked against the docs. **Corrections first:**
 **Cost:** a 1.5–3.7 GB download, battery and heat, slower and weaker answers than Gemini, more app complexity.
 
 ## 8. From owner testing on the S21 (27 Nov 2026)
-- [ ] **Bug: two voices at once.** Reading a news article in a Gemini Live session buffered, then Gemini's voice and
+- [x] **Bug: two voices at once.** (fixed 27 Nov: SpeechFloor; check on the S21) Reading a news article in a Gemini Live session buffered, then Gemini's voice and
       the natural voice (Michael) spoke over each other. Only one voice may speak at a time: when Gemini Live is
       talking, the natural voice waits (or Read uses Gemini's voice), and starting one stops the other
-- [ ] **Bug: cards overlap on the camera screen.** The "Your day" tool card, the conversation card and the
+- [x] **Bug: cards overlap on the camera screen.** (fixed 27 Nov; check on the S21) The "Your day" tool card, the conversation card and the
       "Camera paused" banner draw on top of each other; stack them instead. Also hide raw ids like
       "Cancelled: function-call-7507…" (say "Stopped" instead)
 - [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
@@ -156,13 +156,13 @@ The owner's plan, checked against the docs. **Corrections first:**
       meals, reminders, news…) and add your own items (mockup first)
 
 ## 9. Efficiency: faster, lighter, less battery and data (planned 27 Nov 2026), in this order
-1. [ ] **One shared voice manager** instead of five TextToSpeech instances (replies, alerts, interpreter, Speaker,
+1. [~] **One shared voice manager** (first step done: SpeechFloor keeps one voice at a time; merging the five engines still open) instead of five TextToSpeech instances (replies, alerts, interpreter, Speaker,
        natural voice): one queue, only one voice at a time. Also fixes the "two voices at once" bug (§8)
-2. [ ] **ML Kit from Google Play services** (text, faces, barcodes): ~24 MB smaller. *In progress: change made on
+2. [x] **ML Kit from Google Play services** (text, faces, barcodes): ~24 MB smaller. *In progress: change made on
        develop, release build and phone test pending*
-3. [ ] **Lighter camera analysis**: 640×480 at 2–5 fps normally (now 1280×960 at ~10 fps); full detail only for
+3. [x] **Lighter camera analysis** (done: 4 fps, resolution kept so text in frames stays readable): 640×480 at 2–5 fps normally (now 1280×960 at ~10 fps); full detail only for
        reading text, scanning and photos
-4. [ ] **Claude prompt caching**: cache the long system prompt and tool list, so replies start sooner and each request
+4. [x] **Claude prompt caching** (tools + instructions were cached; now the conversation too): cache the long system prompt and tool list, so replies start sooner and each request
        costs much less
 5. [ ] **Baseline profile** (androidx.profileinstaller + a generated profile): usually 20–30% faster startup and
        smoother scrolling
