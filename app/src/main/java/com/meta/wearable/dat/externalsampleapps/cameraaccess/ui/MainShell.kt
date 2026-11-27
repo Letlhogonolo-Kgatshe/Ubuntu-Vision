@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Canvas
@@ -183,7 +184,7 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
             border = androidx.compose.foundation.BorderStroke(1.5.dp, colors.primary),
             modifier = Modifier.size(64.dp).semantics { contentDescription = "Talk to OpenVision" },
         ) {
-            Box(contentAlignment = Alignment.Center) { Text("✦", color = colors.primary, fontSize = 26.sp) }
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp)) }
         }
     }
 }

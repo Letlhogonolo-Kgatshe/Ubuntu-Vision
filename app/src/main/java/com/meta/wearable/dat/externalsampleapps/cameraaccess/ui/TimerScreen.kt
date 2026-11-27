@@ -1,5 +1,17 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.RamenDining
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.background
@@ -53,13 +65,13 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Alerts
 import kotlinx.coroutines.delay
 
-private data class Preset(val name: String, val minutes: Int, val icon: String, val color: Color)
+private data class Preset(val name: String, val minutes: Int, val icon: ImageVector, val color: Color)
 
 private val PRESETS = listOf(
-    Preset("Pomodoro", 25, "🍅", Color(0xFF4A2A26)),
-    Preset("Rooibos", 4, "☕", Color(0xFF3A2E22)),
-    Preset("Pasta", 10, "🍝", Color(0xFF2F3A26)),
-    Preset("Power nap", 20, "🌙", Color(0xFF232C3F)),
+    Preset("Pomodoro", 25, Icons.Default.HourglassTop, Color(0xFF4A2A26)),
+    Preset("Rooibos", 4, Icons.Default.LocalCafe, Color(0xFF3A2E22)),
+    Preset("Pasta", 10, Icons.Default.RamenDining, Color(0xFF2F3A26)),
+    Preset("Power nap", 20, Icons.Default.Bedtime, Color(0xFF232C3F)),
 )
 
 /** Opal-style timer: a digital display, a minutes stepper, Start, and presets. Shows running timers too. */
@@ -127,7 +139,7 @@ fun TimerScreen(onBack: () -> Unit) {
 
         // Stepper
         Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FilledTonalIconButton(onClick = { minutes = (minutes - 1).coerceAtLeast(1); label = null }, modifier = Modifier.size(52.dp)) { Text("−", fontSize = 26.sp) }
+            FilledTonalIconButton(onClick = { minutes = (minutes - 1).coerceAtLeast(1); label = null }, modifier = Modifier.size(52.dp)) { Icon(Icons.Default.Remove, contentDescription = "One minute less") }
             // Type any number of minutes (up to 24 hours) instead of tapping − / + many times.
             var typed by remember(minutes) { mutableStateOf(minutes.toString()) }
             Box(
@@ -156,14 +168,14 @@ fun TimerScreen(onBack: () -> Unit) {
                     Text(" min", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            FilledTonalIconButton(onClick = { minutes = (minutes + 1).coerceAtMost(1440); label = null }, modifier = Modifier.size(52.dp)) { Text("+", fontSize = 26.sp) }
+            FilledTonalIconButton(onClick = { minutes = (minutes + 1).coerceAtMost(1440); label = null }, modifier = Modifier.size(52.dp)) { Icon(Icons.Default.Add, contentDescription = "One minute more") }
         }
 
         Button(
             onClick = { message = Alerts.startTimer(context, minutes * 60, label) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp),
             shape = RoundedCornerShape(28.dp),
-        ) { Text("▶  Start" + (label?.let { " $it" } ?: ""), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        ) { Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 8.dp)); Text("Start" + (label?.let { " $it" } ?: ""), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 24.dp)) }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -172,10 +184,10 @@ fun TimerScreen(onBack: () -> Unit) {
                 shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.semantics { contentDescription = "Say it out loud when done: " + if (speak) "on" else "off" },
             ) {
-                Text(
-                    "🔊 Say it out loud: " + if (speak) "Yes" else "No",
-                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (speak) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                    Text("Say it out loud: " + if (speak) "Yes" else "No", style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
 
@@ -188,7 +200,7 @@ fun TimerScreen(onBack: () -> Unit) {
                     modifier = Modifier.size(150.dp),
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Text(p.icon, fontSize = 28.sp)
+                        Icon(p.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
                         Column {
                             Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("${p.minutes} min", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))

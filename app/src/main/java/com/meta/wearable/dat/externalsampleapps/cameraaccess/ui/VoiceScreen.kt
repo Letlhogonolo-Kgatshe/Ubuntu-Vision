@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -118,7 +119,7 @@ fun VoiceSettingsPage() {
         )
 
         if (mode == SettingsManager.VOICE_PHONE) {
-            OutlinedButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview.phone() }) { Text("▶ Test phone voice") }
+            OutlinedButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview.phone() }) { Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Test phone voice") }
         }
 
         // ---- voices ----
@@ -220,8 +221,8 @@ private fun Avatar(voice: NaturalVoice.Voice?, size: Int) {
         Modifier.size(size.dp).clip(CircleShape).background(voice?.let { VOICE_TINTS[it.id] } ?: MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
-        Text(voice?.name?.take(1) ?: "☎", color = if (voice != null) Color(0xFF0B0F12) else MaterialTheme.colorScheme.onSecondaryContainer,
-            fontWeight = FontWeight.Bold, fontSize = (size * 0.4f).sp)
+        if (voice != null) Text(voice.name.take(1), color = Color(0xFF0B0F12), fontWeight = FontWeight.Bold, fontSize = (size * 0.4f).sp)
+        else Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size((size * 0.5f).dp))
     }
 }
 

@@ -16,6 +16,9 @@
 - **Home puts the glasses first** (approved mockup "Home A"): a greeting, the glasses card with one big *Ask what
   you're looking at* button, quick Read / Translate / Count R / Safety (SOS and share my trip), and Today (timer, next
   events and reminders). Calories are no longer on Home: Meals is in Plan.
+- **Material icons everywhere, no emoji**: Plan, Home, Meals, Timer, Interpreter, Languages, the camera screen,
+  voices and Settings now use Material 3 icons instead of emoji and text symbols (sparkle, chevrons, ticks, play,
+  plus / minus). "Key ✓" in Settings reads "Key set".
 
 ## 0.9.0 (27 Nov 2026)
 

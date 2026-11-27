@@ -1,5 +1,9 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
@@ -361,7 +365,7 @@ fun SettingsScreen(
 
             // ---- Backend-specific setup ----
             if (!isChat) {
-                Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key ✓ · $geminiVoice", startOpen = true) {
+                Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key set · $geminiVoice", startOpen = true) {
                     SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey", error = geminiKeyError)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box {
@@ -380,7 +384,7 @@ fun SettingsScreen(
                                 voiceTestResult = VoicePreview.gemini(geminiVoice)
                                 voiceTesting = false
                             }
-                        }) { Text(if (voiceTesting) "Playing…" else "▶ Test") }
+                        }) { if (!voiceTesting) Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text(if (voiceTesting) "Playing…" else "Test") }
                     }
                     voiceTestResult?.let { Hint(it, error = true) }
                     OutlinedTextField(
@@ -404,14 +408,14 @@ fun SettingsScreen(
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_OPENAI) {
-                Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key ✓ · $openAIModel", startOpen = true) {
+                Section("OpenAI", summary = if (openAIAPIKey.isBlank()) "Key missing" else "Key set · $openAIModel", startOpen = true) {
                     SecretField(openAIAPIKey, { openAIAPIKey = it }, "API key", "sk-...", error = openAIKeyError)
                     PlainField(openAIModel, { openAIModel = it }, "Model", "gpt-4o-mini", error = openAIModelError)
                     PlainField(openAIBaseURL, { openAIBaseURL = it }, "Base URL", "https://api.openai.com/v1", KeyboardType.Uri, error = baseUrlError)
                 }
             }
             if (aiBackend == SettingsManager.BACKEND_CLAUDE) {
-                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key ✓ · $claudeModel", startOpen = true) {
+                Section("Claude", summary = if (claudeAPIKey.isBlank()) "Key missing" else "Key set · $claudeModel", startOpen = true) {
                     Hint("Your Anthropic API key from console.anthropic.com (Settings → API keys). Stored only on this phone.")
                     SecretField(claudeAPIKey, { claudeAPIKey = it }, "Anthropic API key", "sk-ant-...", error = claudeKeyError)
                     PlainField(claudeModel, { claudeModel = it }, "Model", "claude-opus-5-5", error = claudeModelError)
@@ -530,7 +534,7 @@ fun SettingsScreen(
                     null -> {}
                     is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Invalid -> Hint(com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.errorMessage(sosCheck.reason), error = true)
                     is com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PhoneCheck.Valid ->
-                        if (sosCheck.isMobile) Hint("✓ ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
+                        if (sosCheck.isMobile) Hint("Valid: ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
                         else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -760,7 +764,7 @@ private fun Section(title: String, summary: String = "", startOpen: Boolean = fa
             Modifier.fillMaxWidth().clickable { open = !open; SettingsManager.setSectionOpen(title, open) }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
+            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             if (!open && summary.isNotBlank()) Hint(summary)
         }
@@ -897,7 +901,7 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
     }
 }
 
-/** A permission with its real state: "✓ Allowed", or an Allow button. */
+/** A permission with its real state: a tick and "Allowed", or an Allow button. */
 @Composable
 private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onAllow: () -> Unit) {
     Row(
@@ -934,7 +938,7 @@ private fun LearnMore(title: String, summary: String, details: @Composable () ->
                 Text(title, style = MaterialTheme.typography.bodyLarge)
                 Hint(summary)
             }
-            Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.primary)
+            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
         if (open) details()
     }
@@ -1043,7 +1047,7 @@ private fun StepperRow(title: String, labels: List<String>, step: Int, what: Str
         IconButton(
             onClick = { onStep(step - 1) }, enabled = step > 0,
             modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "Less $what" },
-        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+        ) { Icon(Icons.Default.Remove, contentDescription = null) }
         Text(
             value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = 76.dp).padding(horizontal = 4.dp)
@@ -1052,7 +1056,7 @@ private fun StepperRow(title: String, labels: List<String>, step: Int, what: Str
         IconButton(
             onClick = { onStep(step + 1) }, enabled = step < labels.lastIndex,
             modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "More $what" },
-        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        ) { Icon(Icons.Default.Add, contentDescription = null) }
     }
     val pad = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
     if (isLargeText()) {

@@ -231,7 +231,7 @@ private fun EntryBubble(e: Interpreter.Entry) {
             Text(e.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             when {
                 e.translation != null -> Text(e.translation, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                e.error != null -> Text("⚠ ${e.error}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                e.error != null -> Text("Couldn't translate: ${e.error}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 else -> Text("…", style = MaterialTheme.typography.bodyLarge)
             }
             e.engine?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -282,7 +282,8 @@ private fun SideButton(label: String, active: Boolean, color: Color, modifier: M
     val shape = RoundedCornerShape(20.dp)
     if (active) {
         Button(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, colors = ButtonDefaults.buttonColors(containerColor = color)) {
-            Text("🎙 $label", style = MaterialTheme.typography.titleMedium)
+            Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(20.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium)
         }
     } else {
         OutlinedButton(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, border = androidx.compose.foundation.BorderStroke(2.dp, color)) {

@@ -1,5 +1,9 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -41,7 +45,7 @@ fun LanguagePill(selected: SaLanguage, modifier: Modifier = Modifier, onPick: (S
     Box(modifier) {
         OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(50)) {
             Text(selected.name, maxLines = 1, fontWeight = FontWeight.SemiBold)
-            Text("  ▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Default.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
         }
         // This Material version takes the menu's corners from the theme's smallest shape.
         MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(24.dp))) {
@@ -67,7 +71,7 @@ fun LanguagePill(selected: SaLanguage, modifier: Modifier = Modifier, onPick: (S
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                     )
-                    if (chosen) Text("✓", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    if (chosen) Icon(Icons.Default.Check, contentDescription = "Chosen", tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
         }

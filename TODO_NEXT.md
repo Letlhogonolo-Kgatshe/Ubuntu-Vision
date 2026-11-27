@@ -40,9 +40,6 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
         labels to icons there
       - Text size `+`/`−` move down the page as the text above them grows, so quick repeated taps miss; keep the
         row in place (scroll by the height change) or put the steppers first
-- [ ] **No emoji anywhere** (owner, 27 Nov 2026): swap the remaining ones for Material icons. Still in Plan
-      (📅 ⏱ 🔔 🍽 📍 ☕), Meals (🍽 👍 👎), Timer presets (🍅 ☕ 🍝 🌙, 🔊), Interpreter (🎙), camera screen (🔒) and
-      Home (📍 in `MainShell.kt`)
 - [ ] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)

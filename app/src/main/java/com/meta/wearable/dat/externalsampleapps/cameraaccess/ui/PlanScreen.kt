@@ -1,5 +1,18 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.ui.graphics.luminance
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -83,7 +96,7 @@ data class PlanItem(
     val end: Long? = null,
     val title: String,
     val detail: String,
-    val icon: String,
+    val icon: ImageVector,
     val color: Color,
     val open: String? = null,
     val allDay: Boolean = false,
@@ -124,14 +137,14 @@ fun planItems(context: Context, dayStart: Long): List<PlanItem> {
                         "event:$eventId:$begin", if (allDay) dayStart else begin, if (allDay) null else end,
                         c.getString(1) ?: "(no title)",
                         (if (allDay) "All day" else "${hm.format(Date(begin))} – ${hm.format(Date(end))} ($mins min)") + if (ours) " · added by OpenVision" else " · calendar",
-                        "📅", EventColor, allDay = allDay, deletable = ours,
+                        Icons.Default.Event, EventColor, allDay = allDay, deletable = ours,
                     )
                 }
             }
         }
     }
     MealStore.onDay(dayStart).forEach { m ->
-        items += PlanItem("meal:${m.id}", m.at, title = m.name, detail = "${m.label} · ${m.kcal} kcal", icon = "🍽", color = MealColor, open = "meal:${m.id}", deletable = true)
+        items += PlanItem("meal:${m.id}", m.at, title = m.name, detail = "${m.label} · ${m.kcal} kcal", icon = Icons.Default.Restaurant, color = MealColor, open = "meal:${m.id}", deletable = true)
     }
     val now = System.currentTimeMillis()
     AlertStore.items.value.filter { it.atMillis in dayStart until dayEnd }.forEach { a ->
@@ -143,13 +156,13 @@ fun planItems(context: Context, dayStart: Long): List<PlanItem> {
                 timer -> "Timer · done"
                 else -> "${hm.format(Date(a.atMillis))} · reminder"
             },
-            icon = if (timer) "⏱" else "🔔", color = if (timer) TimerColor else ReminderColor,
+            icon = if (timer) Icons.Default.Timer else Icons.Default.NotificationsActive, color = if (timer) TimerColor else ReminderColor,
             open = if (timer) "timer" else null, deletable = true,
         )
     }
     if (dayStart == MealStore.startOfDay(now)) {
         LocationNudges.items.value.forEach { n ->
-            items += PlanItem("place:${n.id}", null, title = n.message, detail = "When you get to ${n.place}", icon = "📍", color = PlaceColor)
+            items += PlanItem("place:${n.id}", null, title = n.message, detail = "When you get to ${n.place}", icon = Icons.Default.Place, color = PlaceColor)
         }
     }
     return items.sortedWith(compareBy<PlanItem> { it.at == null }.thenBy { it.at ?: 0L })
@@ -260,7 +273,7 @@ fun PlanScreen(onOpen: (String) -> Unit) {
                     val gapFrom = lastEnd
                     if (!item.allDay && item.at != null && gapFrom != null && item.at - gapFrom >= 3 * 3_600_000L) {
                         Text(
-                            "☕ ${(item.at - gapFrom) / 3_600_000} h free",
+                            "${(item.at - gapFrom) / 3_600_000} h free",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 64.dp, top = 2.dp, bottom = 14.dp),
                         )
@@ -289,8 +302,8 @@ fun PlanScreen(onOpen: (String) -> Unit) {
                         },
                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f).semantics { heading() },
                     )
-                    IconButton(onClick = { monthOffset-- }) { Text("‹", fontSize = 26.sp, modifier = Modifier.semantics { contentDescription = "Previous month" }) }
-                    IconButton(onClick = { monthOffset++ }) { Text("›", fontSize = 26.sp, modifier = Modifier.semantics { contentDescription = "Next month" }) }
+                    IconButton(onClick = { monthOffset-- }) { Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month") }
+                    IconButton(onClick = { monthOffset++ }) { Icon(Icons.Default.ChevronRight, contentDescription = "Next month") }
                 }
                 // Weekday names
                 Row(Modifier.fillMaxWidth()) {
@@ -348,7 +361,7 @@ fun PlanScreen(onOpen: (String) -> Unit) {
                     "Add to " + if (day == today) "today" else SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(day)),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp),
                 )
-                AddOption("📅", EventColor, "Calendar event", "Opens your calendar with this day filled in") {
+                AddOption(Icons.Default.Event, EventColor, "Calendar event", "Opens your calendar with this day filled in") {
                     adding = false
                     val start = day + 9 * 3_600_000L
                     runCatching {
@@ -359,8 +372,8 @@ fun PlanScreen(onOpen: (String) -> Unit) {
                         )
                     }
                 }
-                AddOption("⏱", TimerColor, "Timer", "Set a countdown") { adding = false; onOpen("timer") }
-                AddOption("🍽", MealColor, "Meal", "Scan your plate or a barcode") { adding = false; onOpen("meals") }
+                AddOption(Icons.Default.Timer, TimerColor, "Timer", "Set a countdown") { adding = false; onOpen("timer") }
+                AddOption(Icons.Default.Restaurant, MealColor, "Meal", "Scan your plate or a barcode") { adding = false; onOpen("meals") }
                 Text(
                     "Tip: say “remind me to call Mom at 5” or “add dentist on Friday at 9”.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -396,20 +409,20 @@ fun PlanScreen(onOpen: (String) -> Unit) {
             onClick = { adding = true }, shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 104.dp).semantics { contentDescription = "Add to this day" },
-        ) { Text("+", fontSize = 28.sp) }
+        ) { Icon(Icons.Default.Add, contentDescription = null) }
     }
 }
 
 @Composable
-private fun AddOption(icon: String, color: Color, title: String, subtitle: String, onClick: () -> Unit) {
+private fun AddOption(icon: ImageVector, color: Color, title: String, subtitle: String, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.heightIn(min = 68.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(42.dp).background(color, CircleShape), contentAlignment = Alignment.Center) { Text(icon, fontSize = 18.sp) }
+            Box(Modifier.size(42.dp).background(color, CircleShape), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = iconOn(color), modifier = Modifier.size(22.dp)) }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 20.sp)
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -432,13 +445,13 @@ private fun TimelineRow(item: PlanItem, done: Boolean, onToggle: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            if (item.allDay) "All day" else item.at?.let { hm.format(Date(it)) } ?: "📍",
+            if (item.allDay) "All day" else item.at?.let { hm.format(Date(it)) } ?: "Arrive",
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(48.dp),
         )
         Box(
             Modifier.width(40.dp).height(if (tall) 88.dp else 40.dp).background(item.color, RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
-        ) { Text(item.icon, fontSize = 18.sp) }
+        ) { Icon(item.icon, contentDescription = null, tint = iconOn(item.color), modifier = Modifier.size(22.dp)) }
         Column(Modifier.weight(1f)) {
             Text(item.detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
@@ -454,7 +467,10 @@ private fun TimelineRow(item: PlanItem, done: Boolean, onToggle: (Boolean) -> Un
             Box(
                 Modifier.size(26.dp).border(2.dp, item.color, CircleShape).background(if (done) item.color else Color.Transparent, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { if (done) Text("✓", color = Color.White, fontSize = 13.sp) }
+            ) { if (done) Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp)) }
         }
     }
 }
+
+/** Dark or white icon, whichever reads on the coloured circle behind it. */
+internal fun iconOn(bg: Color): Color = if (bg.luminance() > 0.5f) Color(0xFF1A1625) else Color.White

@@ -1,5 +1,10 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Timer
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -153,17 +158,18 @@ internal fun HomeGlasses(
                 }
                 if (connected) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HeroChip("📷 Camera ready", Modifier.weight(1f))
-                        HeroChip("🎧 Open-ear audio", Modifier.weight(1f))
+                        HeroChip(Icons.Default.PhotoCamera, "Camera ready", Modifier.weight(1f))
+                        HeroChip(Icons.Default.Headphones, "Open-ear audio", Modifier.weight(1f))
                     }
                 }
                 Surface(
                     onClick = onTalk, shape = RoundedCornerShape(30.dp), color = colors.primary,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 18.dp)) {
+                    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 18.dp)) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.padding(end = 10.dp).size(20.dp))
                         Text(
-                            if (connected) "✦  Ask what you're looking at" else "✦  Ask with the phone camera",
+                            if (connected) "Ask what you're looking at" else "Ask with the phone camera",
                             color = colors.onPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp,
                         )
                     }
@@ -183,7 +189,7 @@ internal fun HomeGlasses(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     description = "Read a page: opens the camera",
                 ) {
-                    Text("📖", fontSize = 26.sp)
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = blockColors().content, modifier = Modifier.size(30.dp))
                     Text("Read a page", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = blockColors().content)
                     Text("Letters, menus, SARS forms", style = MaterialTheme.typography.bodyMedium, color = blockColors().content.copy(alpha = 0.8f))
                     Spacer(Modifier.weight(1f))
@@ -220,7 +226,7 @@ internal fun HomeGlasses(
                                 .background(colors.surfaceVariant).clickable(onClickLabel = "Start talking", onClick = onTalk).padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("✦ ", color = colors.primary)
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(end = 8.dp).size(16.dp))
                             Text(phrase, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                         }
                     }
@@ -234,10 +240,10 @@ internal fun HomeGlasses(
                 val rows = buildList {
                     timer?.let { t ->
                         val s = ((t.atMillis - now) / 1000).coerceAtLeast(0)
-                        add(Triple("⏱", t.title.ifBlank { "Timer" }, "%d:%02d left".format(s / 60, s % 60)) to { onOpen("timer") })
+                        add(Triple(Icons.Default.Timer, t.title.ifBlank { "Timer" }, "%d:%02d left".format(s / 60, s % 60)) to { onOpen("timer") })
                     }
                     upcoming.forEach { item ->
-                        add(Triple(item.icon, item.title, item.at?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: "📍") to { item.open?.let { onOpen(it) } ?: onTab(MainTab.PLAN) })
+                        add(Triple(item.icon, item.title, item.at?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: "On arrival") to { item.open?.let { onOpen(it) } ?: onTab(MainTab.PLAN) })
                     }
                 }
                 if (rows.isEmpty()) {
@@ -254,7 +260,7 @@ internal fun HomeGlasses(
                         Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = open).padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(r.first + "  ", fontSize = 18.sp)
+                        Icon(r.first, contentDescription = null, tint = colors.primary, modifier = Modifier.padding(end = 12.dp).size(22.dp))
                         Text(r.second, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
                         Text(r.third, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                     }
@@ -304,11 +310,14 @@ internal fun HomeGlasses(
 }
 
 @Composable
-private fun HeroChip(text: String, modifier: Modifier) {
-    Box(
+private fun HeroChip(icon: ImageVector, text: String, modifier: Modifier) {
+    Row(
         modifier.heightIn(min = 36.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f), RoundedCornerShape(18.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1) }
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(16.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    }
 }
 
 /** Collective's home block colours: pastel on light, deep tones on dark, one readable content colour. */
