@@ -3,9 +3,14 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +25,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +51,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -90,15 +105,21 @@ internal fun HomeGlasses(
     val paired = uiState.isRegistered
     val timer = alerts.filter { it.kind != AlertStore.REMINDER && it.atMillis > now }.minByOrNull { it.atMillis }
     val dayItems = remember(meals, alerts) { planItems(context, MealStore.startOfDay(System.currentTimeMillis())) }
-    val upcoming = dayItems.filter { !it.key.startsWith("meal:") && (it.at == null || it.at >= now - 30 * 60_000L) }.take(3)
+    val upcoming = dayItems.filter { !it.key.startsWith("meal:") && (it.at == null || it.at >= now - 30 * 60_000L) }.take(4)
 
-    Box(Modifier.fillMaxSize()) {
+    // The page fills the screen exactly: the quick-action blocks take whatever height is left (no dead space at the
+    // bottom), and on a short screen it scrolls instead.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val screenHeight = maxHeight
         Box(
             Modifier.fillMaxWidth().height(460.dp)
                 .background(Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.18f), Color.Transparent), center = Offset(800f, 120f), radius = 900f)),
         )
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = screenHeight)
+                .statusBarsPadding().navigationBarsPadding()
+                // 88 dp at the bottom = the floating tab bar (64 dp + 12 dp above and below), so nothing hides under it.
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -153,15 +174,61 @@ internal fun HomeGlasses(
                 )
             }
 
-            // ---- Quick actions ----
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickAction("📖", "Read", "Open the camera to read a page", Modifier.weight(1f), onOpenCamera)
-                QuickAction("🌍", "Translate", "Open Languages", Modifier.weight(1f)) { onTab(MainTab.LANGUAGES) }
-                QuickAction("💵", "Count R", "Ask OpenVision to count money", Modifier.weight(1f), onTalk)
-                QuickAction("🛟", "Safety", "SOS and share my trip", Modifier.weight(1f)) { safetyOpen = true }
+            // ---- Quick actions: Collective-style bento (tall Read block, Translate block, pill of round buttons) ----
+            val packs by za.openvision.satranslate.TranslationPacks.status.collectAsStateWithLifecycle()
+            val offlineLangs = if (packs["nllb-sa"]?.installed == true) 9 else 0
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BentoBlock(
+                    label = "Read", color = blockColors().read, onClick = onOpenCamera,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    description = "Read a page: opens the camera",
+                ) {
+                    Text("📖", fontSize = 26.sp)
+                    Text("Read a page", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = blockColors().content)
+                    Text("Letters, menus, SARS forms", style = MaterialTheme.typography.bodyMedium, color = blockColors().content.copy(alpha = 0.8f))
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = blockColors().content)
+                }
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BentoBlock(
+                        label = "Translate", color = blockColors().translate, onClick = { onTab(MainTab.LANGUAGES) },
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = true), description = "Translate: opens Languages",
+                    ) {
+                        Text(if (offlineLangs > 0) "$offlineLangs languages offline" else "11 languages online", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = blockColors().content)
+                        Text("isiZulu, Sesotho, Afrikaans and more", style = MaterialTheme.typography.bodySmall, color = blockColors().content.copy(alpha = 0.8f), maxLines = 2)
+                    }
+                    // Pill of round quick buttons (Collective's QuickActionsPill).
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(blockColors().actions).padding(8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                    ) {
+                        RoundAction(Icons.Filled.Payments, "Count money", onTalk)
+                        RoundAction(Icons.Filled.HealthAndSafety, "Safety: SOS and share my trip") { safetyOpen = true }
+                        RoundAction(Icons.Filled.CalendarMonth, "Open Plan") { onTab(MainTab.PLAN) }
+                    }
+                }
+            }
+
+            // ---- Try saying ----
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel("Try saying")
+                // One row of chips you can swipe sideways; each starts the assistant.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("“Read this letter to me”", "“How much money is this?”", "“Translate into isiZulu”", "“What's on today?”").forEach { phrase ->
+                        Row(
+                            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+                                .background(colors.surfaceVariant).clickable(onClickLabel = "Start talking", onClick = onTalk).padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("✦ ", color = colors.primary)
+                            Text(phrase, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                        }
+                    }
+                }
             }
 
             // ---- Today ----
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel("Today")
             ScreenCard(padded = false) {
                 val rows = buildList {
@@ -193,7 +260,7 @@ internal fun HomeGlasses(
                     }
                 }
             }
-            Spacer(Modifier.navigationBarsPadding().height(96.dp))
+            }
         }
     }
 
@@ -244,14 +311,37 @@ private fun HeroChip(text: String, modifier: Modifier) {
     ) { Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1) }
 }
 
+/** Collective's home block colours: pastel on light, deep tones on dark, one readable content colour. */
+private data class BlockColors(val read: Color, val translate: Color, val actions: Color, val content: Color, val chip: Color)
+
 @Composable
-private fun QuickAction(icon: String, label: String, description: String, modifier: Modifier, onClick: () -> Unit) {
+private fun blockColors(): BlockColors = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
+    BlockColors(read = Color(0xFFFFC56B), translate = Color(0xFFA9CCFF), actions = Color(0xFFF2B8E6), content = Color(0xFF1A1625), chip = Color.White.copy(alpha = 0.6f))
+} else {
+    BlockColors(read = Color(0xFF4A3410), translate = Color(0xFF1B3354), actions = Color(0xFF45213F), content = Color(0xFFF5F3FA), chip = Color.White.copy(alpha = 0.12f))
+}
+
+/** A rounded colour block with a pill label on top (Collective's BookingsBlock / TransportBlock). */
+@Composable
+private fun BentoBlock(label: String, color: Color, onClick: () -> Unit, modifier: Modifier, description: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.heightIn(min = 84.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick).padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier.clip(RoundedCornerShape(24.dp)).background(color)
+            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(icon, fontSize = 24.sp)
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Surface(shape = RoundedCornerShape(50), color = blockColors().chip) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = blockColors().content, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+        }
+        Spacer(Modifier.height(2.dp))
+        content()
     }
+}
+
+/** One round button in the actions pill. */
+@Composable
+private fun RoundAction(icon: ImageVector, description: String, onClick: () -> Unit) {
+    FilledIconButton(
+        onClick = onClick, modifier = Modifier.size(48.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = blockColors().chip, contentColor = blockColors().content),
+    ) { Icon(icon, contentDescription = description) }
 }
