@@ -158,3 +158,32 @@ The owner's plan, checked against the docs. **Corrections first:**
       memory, people and safety, languages, everyday), each one tappable to try (mockup first)
 - [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
       meals, reminders, news…) and add your own items (mockup first)
+
+## 9. Efficiency: faster, lighter, less battery and data (planned 27 Nov 2026), in this order
+1. [ ] **One shared voice manager** instead of five TextToSpeech instances (replies, alerts, interpreter, Speaker,
+       natural voice): one queue, only one voice at a time. Also fixes the "two voices at once" bug (§8)
+2. [ ] **ML Kit from Google Play services** (text, faces, barcodes): ~24 MB smaller. *In progress: change made on
+       develop, release build and phone test pending*
+3. [ ] **Lighter camera analysis**: 640×480 at 2–5 fps normally (now 1280×960 at ~10 fps); full detail only for
+       reading text, scanning and photos
+4. [ ] **Claude prompt caching**: cache the long system prompt and tool list, so replies start sooner and each request
+       costs much less
+5. [ ] **Baseline profile** (androidx.profileinstaller + a generated profile): usually 20–30% faster startup and
+       smoother scrolling
+6. [ ] **Fake-glasses kit only in test builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug
+       source set
+7. [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones (camera
+       tools only while the camera is on, etc.)
+8. [ ] **Smaller photos to the AI**: compress more for simple questions; full size only for documents
+9. [ ] **One shared OkHttp client** for the whole app (voices, chat, previews, downloads): reused connections
+10. [ ] **One heavy model at a time**: Kokoro voices, the NLLB translator and (later) Gemma never loaded together;
+        each unloads when idle (the voices already do)
+11. [ ] **Save in the background**: history, memories, meals and meetings written off the main thread; long history
+        loaded page by page
+12. [ ] **Lighter wake word**: a small on-device wake-word engine instead of a looping SpeechRecognizer, or tap-to-talk
+        by default on battery
+13. [ ] **Replace MediaPipe** (face embeddings only) with a small ONNX face model on the existing ONNX Runtime: ~18 MB
+14. [ ] **One ONNX Runtime**: sherpa-onnx (voices) and the translator share one copy if versions match: up to ~17 MB
+15. [ ] **Faster CI**: Gradle cache between runs, debug-only build on develop pushes (now 13–17 min)
+16. [ ] **Rewrite Meta's sample InstrumentationTest** for the new screens (it looks for "Start streaming" and the old
+        home tip), so every on-phone test passes again
