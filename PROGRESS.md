@@ -60,7 +60,7 @@ tool cards, gallery, documents), `tools/AlertStore.kt` (timers/reminders store, 
 ## Decisions (owner)
 - NLLB: the trimmed "SA edition" (95.1 % identical to the full model, 98.96 chrF, 525 MB) is the one to use;
   keep sideloading the Tshivenda model; Tshivenda/isiNdebele otherwise online-only.
-- On hold: Kokoro / natural voices; "Call my helper" until the glasses arrive. On-device AI: Gemma 4 E2B benchmarked on the S21
+- Natural voices (Kokoro) built 27 Nov (`voice/`). On hold: "Call my helper" until the glasses arrive. On-device AI: Gemma 4 E2B benchmarked on the S21
   (27 Nov 2026: 14 tokens/s CPU, 16–17 GPU, `docs/ON_DEVICE_AI.md`): go, not built yet (TODO_NEXT §7). Dropped: load-shedding alerts; wallpaper (Material You) colours.
 - Claude backend is built; the owner adds their key when ready. Repos stay private.
 - UI direction: Home from "Glanceable home" (WHOOP/Oura), camera from "Calm glass"; inspiration from BitePal

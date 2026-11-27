@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Natural voices** (Settings → AI & voice → Assistant voice): Kokoro's Sarah, Adam and Michael speak Claude and
+  OpenAI replies and spoken messages on the phone, offline. A 330 MB pack downloads once; samples, speed
+  (0.8–1.4×), or keep the phone's voice. English only; translations keep the phone's voice for that language.
+  Numbers, rand, times, short capitals and South African names are read out (dictionary + letter rules).
+  On the S21 speech is made about as fast as it plays (the smaller int8 model was 1.6× too slow).
+
 ## 0.8.0 (27 Nov 2026)
 
 ### New

@@ -80,7 +80,8 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       result; clearable
 
 ## 6. On hold / decided (don't start without the owner)
-- ⏸ Kokoro / natural voices ([`docs/VOICES.md`](docs/VOICES.md)); ⏸ "Call my helper" until the glasses arrive
+- ✅ Natural voices (Kokoro: Sarah, Adam, Michael) built 27 Nov; still to check on the unlocked S21: the Assistant voice
+      page and a spoken Claude reply. ⏸ "Call my helper" until the glasses arrive
 - ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
       has to agree to the download size
 
