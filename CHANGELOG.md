@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (27 Nov 2026)
 
 ### Security
 - **API keys encrypted at rest**: the Gemini, OpenAI, Anthropic and Tavily keys and the OpenClaw tokens are sealed
@@ -47,6 +47,8 @@
 - **Material icons everywhere, no emoji**: Plan, Home, Meals, Timer, Interpreter, Languages, the camera screen,
   voices and Settings now use Material 3 icons instead of emoji and text symbols (sparkle, chevrons, ticks, play,
   plus / minus). "Key ✓" in Settings reads "Key set".
+- **Smaller app**: ML Kit text reading, faces and barcodes now come from Google Play services instead of being bundled
+  (about 30 MB smaller). The models download once through Play services on first use.
 
 ## 0.9.0 (27 Nov 2026)
 
