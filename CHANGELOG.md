@@ -8,6 +8,7 @@
   switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
   applied app-wide through the theme; Dark contrast, Light contrast (7:1 accent), Mono (greyscale), Stop motion,
   Show focus (outline on the focused control) and Mute tones tiles; a Reset button (keeps theme and colour).
+  Focus and Easy reading also ask the assistant (every backend) for short replies and plain words.
   Captions, tones, appearance and assistive mode are still on the page below.
 
 ## 0.9.0 (27 Nov 2026)

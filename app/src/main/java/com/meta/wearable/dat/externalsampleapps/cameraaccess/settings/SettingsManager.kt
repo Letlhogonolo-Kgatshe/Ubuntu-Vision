@@ -282,7 +282,7 @@ object SettingsManager {
 
     /**
      * Extra lines for the AI instructions from the Focus / Easy reading settings ("" when both are off).
-     * Not yet added to the prompts: see TODO_NEXT (one line in assist/Assistive.promptBlock()).
+     * Added to every backend's instructions through assist/Assistive.promptBlock().
      */
     val accessibilityPromptBlock: String
         get() = listOfNotNull(
