@@ -43,7 +43,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others (done 27 Nov)
 - [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
       (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)
-- [ ] Update the v2 Interpreter mockup and the app's screenshots in `README.md`
+- [x] Update the v2 Interpreter mockup and the app's screenshots in `README.md` (screenshots done 28 Nov: `docs/mockups/10-app-0.11/`; Interpreter mockup still old)
 
 ## 5. Ideas from the owner's other apps (worth doing here)
 
