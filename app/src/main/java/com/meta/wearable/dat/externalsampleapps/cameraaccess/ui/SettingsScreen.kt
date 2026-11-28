@@ -27,6 +27,9 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Schedule
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertSwitches
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PermissionOff
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -181,6 +184,10 @@ fun SettingsScreen(
     var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
     var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
+    var alertsSpeak by remember { mutableStateOf(SettingsManager.alertsSpeak) }
+    // Which permission row's "Turn off" dialog is open, and what happened after it (shown under the card).
+    var turnOffRow by remember { mutableStateOf<PermissionOff.Row?>(null) }
+    var turnOffResult by remember { mutableStateOf<String?>(null) }
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
@@ -596,22 +603,39 @@ fun SettingsScreen(
             }
             Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-                PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
+                PermissionRow(
+                    "Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted,
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.TOOLS), onTurnOff = { turnOffRow = PermissionOff.Row.TOOLS },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                ) {
                     toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                PermissionRow("Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context)) {
+                PermissionRow(
+                    "Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context),
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION), onTurnOff = { turnOffRow = PermissionOff.Row.PRECISE_LOCATION },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                ) {
                     fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
                 if (ln.hasForegroundLocation(context)) {
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    PermissionRow("Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context)) {
+                    PermissionRow(
+                        "Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context),
+                        pendingOff = PermissionOff.isPending(PermissionOff.Row.BACKGROUND_LOCATION) || PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION),
+                        onTurnOff = { turnOffRow = PermissionOff.Row.BACKGROUND_LOCATION },
+                        onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                    ) {
                         backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                     }
                 }
-                if (readNotifications) {
+                // Also shown while access is still on after "Read notifications aloud" was switched off, so it can be taken back.
+                if (readNotifications || NotificationPrefs.hasAccess(context)) {
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    PermissionRow("Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context)) {
+                    PermissionRow(
+                        "Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context),
+                        onTurnOff = { turnOffRow = PermissionOff.Row.NOTIFICATION_ACCESS },
+                    ) {
                         NotificationPrefs.openAccessSettings(context)
                     }
                 }
@@ -621,6 +645,8 @@ fun SettingsScreen(
                 PermissionRow(
                     "SMS for SOS", "So SOS and Share my trip can text your emergency contact", smsGranted,
                     actionLabel = if (smsBlocked) "Open settings" else "Allow",
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.SMS), onTurnOff = { turnOffRow = PermissionOff.Row.SMS },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
                 ) {
                     if (smsBlocked) {
                         // Android won't show the dialog again: send them to OpenVision's page in Android Settings.
@@ -636,6 +662,35 @@ fun SettingsScreen(
             }
             toolPermissionResult?.let { Hint(it) }
             sosPermissionResult?.let { Hint(it) }
+            turnOffResult?.let { Hint(it) }
+            turnOffRow?.let { row ->
+                TurnOffDialog(
+                    row = row,
+                    onDismiss = { turnOffRow = null },
+                    onDone = { result -> turnOffRow = null; turnOffResult = result; locationTick++ },
+                )
+            }
+
+            // ---- Alerts: one switch per kind. Off = no notification and no voice for that kind. ----
+            Text("Alerts", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SingleControl {
+                var timersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.TIMER)) }
+                var remindersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.REMINDER)) }
+                var placesOn by remember { mutableStateOf(AlertSwitches.isOn(context, AlertSwitches.PLACE)) }
+                SwitchRow("Timers and Pomodoro", "Off = they still count down on the Timer screen, but don't ring or speak.", timersOn) {
+                    timersOn = it; AlertSwitches.set(context, AlertSwitches.KEY_TIMERS, it)
+                }
+                SwitchRow("Reminders at a time", "\"Remind me to call Mom at 5pm\"", remindersOn) {
+                    remindersOn = it; AlertSwitches.set(context, AlertSwitches.KEY_REMINDERS, it)
+                }
+                SwitchRow("Location reminders", "\"...when I get to Checkers\"", placesOn) {
+                    placesOn = it; AlertSwitches.set(context, AlertSwitches.KEY_PLACES, it)
+                }
+                SwitchRow("Say timers and reminders out loud", "As well as the notification. Same as \"Say it out loud\" on the Timer screen.", alertsSpeak) {
+                    alertsSpeak = it; SettingsManager.alertsSpeak = it
+                }
+                Hint("Trip check-ins always show: they are part of your safety.")
+            }
 
             // ---- Notifications ----
             SingleControl {
@@ -960,9 +1015,16 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
     }
 }
 
-/** A permission with its real state: a tick and "Allowed", or an Allow (or "Open settings") button. */
+/**
+ * A permission with its real state: a tick and "Allowed" with a "Turn off" button, or an Allow (or "Open settings")
+ * button. [pendingOff]: Android has been asked to revoke it when the app closes, so it is still allowed until then.
+ */
 @Composable
-private fun PermissionRow(title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow", onAllow: () -> Unit) {
+private fun PermissionRow(
+    title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow",
+    pendingOff: Boolean = false, onTurnOff: (() -> Unit)? = null, onCloseNow: (() -> Unit)? = null,
+    onAllow: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -971,15 +1033,88 @@ private fun PermissionRow(title: String, subtitle: String, granted: Boolean, act
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
-        if (granted) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (granted && pendingOff) {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Text(" Off when closed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (onCloseNow != null) {
+                    TextButton(onClick = onCloseNow, modifier = Modifier.semantics { contentDescription = "Close OpenVision now to turn off $title" }) { Text("Close now") }
+                }
+            }
+        } else if (granted) {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                if (onTurnOff != null) {
+                    TextButton(onClick = onTurnOff, modifier = Modifier.semantics { contentDescription = "Turn off: $title" }) { Text("Turn off") }
+                }
             }
         } else {
             androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "$actionLabel: $title" }) { Text(actionLabel) }
         }
     }
+}
+
+/**
+ * Confirms taking a permission back and says honestly when it happens: runtime permissions on Android 13+ go
+ * when OpenVision closes (offering to close it now); special access and Android 12 open Android's own settings.
+ */
+@Composable
+private fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone: (String?) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val name = when (row) {
+        PermissionOff.Row.TOOLS -> "notifications and calendar"
+        PermissionOff.Row.PRECISE_LOCATION -> "precise location"
+        PermissionOff.Row.BACKGROUND_LOCATION -> "location all the time"
+        PermissionOff.Row.NOTIFICATION_ACCESS -> "notification access"
+        PermissionOff.Row.SMS -> "SMS"
+    }
+    val effect = when (row) {
+        PermissionOff.Row.TOOLS -> "Timers, reminders and Pomodoro can't alert you, and the assistant can't read or add calendar events. Approximate location stays (the daily briefing uses it for weather)."
+        PermissionOff.Row.PRECISE_LOCATION -> "Location reminders and place-tagged notes stop, and \"all the time\" goes with it. Approximate location stays for the weather."
+        PermissionOff.Row.BACKGROUND_LOCATION -> "Location reminders then only work while OpenVision is open."
+        PermissionOff.Row.NOTIFICATION_ACCESS -> "OpenVision stops reading your notifications aloud and can't answer or end calls by voice."
+        PermissionOff.Row.SMS -> "SOS and Share my trip can't text your emergency contact any more. Think twice: this is your safety net."
+    }
+    val inApp = PermissionOff.canRevokeInApp(row)
+    val how = when {
+        inApp -> "Android turns it off when OpenVision is closed, not straight away. Until then it stays allowed."
+        row == PermissionOff.Row.NOTIFICATION_ACCESS -> "Android only lets you change this in its own settings: switch OpenVision off on the next screen."
+        else -> "This phone's Android version only lets you change this in its own settings: open Permissions and choose Don't allow."
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Turn off $name?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(effect)
+                Text(how)
+                // Exact alarms are special access: only Android's "Alarms & reminders" page can take them back.
+                if (row == PermissionOff.Row.TOOLS && PermissionOff.exactAlarmsAllowed(context)) {
+                    Hint("On-time alarms (\"Alarms & reminders\") are separate special access.")
+                    TextButton(onClick = { PermissionOff.openAlarmAccess(context); onDone(null) }) { Text("Open alarm settings") }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                when {
+                    row == PermissionOff.Row.NOTIFICATION_ACCESS -> {
+                        PermissionOff.openNotificationAccess(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationReaderService::class.java)
+                        onDone(null)
+                    }
+                    inApp && PermissionOff.requestOnClose(context, row) ->
+                        onDone("${name.replaceFirstChar(Char::titlecase)} will be turned off when OpenVision closes. Tap Close now, or just leave the app.")
+                    else -> { PermissionOff.openAppSettings(context); onDone(null) }
+                }
+            }) { Text(if (inApp) "Turn off" else "Open settings") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 /** One short line, with the details folded behind it. */

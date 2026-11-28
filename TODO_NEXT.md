@@ -72,7 +72,8 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       every push (HustleHub runs `npm audit`, ESLint security and Semgrep)
 
 ### Usability (from Collective, Penny Wise, Salimboji)
-- [ ] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place
+- [x] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place (done 28 Nov, branch `alert-switches`)
+- [x] **Turn permissions off again** (owner, 28 Nov): "Turn off" on each allowed row of the Permissions card; Android 13+ revokes when the app closes, special access opens Android's settings (done 28 Nov, branch `alert-switches`)
 - [ ] **Store readiness** (Collective): POPIA privacy policy, Data safety answers, store listing, feature graphic
 - [x] reduce thee size offor you in plan page , make the tiles smaller in pill form (done 27 Nov: small pills, icon · name · minutes)
 - [x] fix the timer to adjust, if  i enter 99999 minutes , it should show the years, months, weeks, days, hours, minutes, seconds appropriate for the time specified (done 27 Nov: up to 9,999,999 min; 99999 shows "2mo 1w" and "2 months, 1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days)
