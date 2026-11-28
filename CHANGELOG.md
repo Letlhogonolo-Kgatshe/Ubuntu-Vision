@@ -3,6 +3,14 @@
 ## Unreleased
 
 ### Added
+- **Grocery trolley screen** (approved mockup, 28 Nov; More → Grocery trolley): the running total in rand against a
+  budget (left or over), every item with its price (repeats grouped, take one off), add an item by hand, Scan an item
+  and Check my change (open the camera with what to say), and Start a new shop. Same list as the voice trolley.
+- **Device health tile on Home** (approved mockup, 28 Nov), in place of the photo tiles: cool / warm / hot with the
+  battery temperature, what OpenVision does about it, battery % and glasses. Tap for the full sentence. Photos stay in
+  More → Photos.
+- **Meals week chart** (approved mockup, 28 Nov): a bar per day for the last seven days against your goal line, over
+  the goal in amber, with the week's average; tap a bar for that day's total.
 - **Welcome tour for new users** (approved mockup, 28 Nov): six skippable steps on first install, before Home:
   welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
   and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a

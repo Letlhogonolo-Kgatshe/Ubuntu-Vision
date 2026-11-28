@@ -260,19 +260,20 @@ internal fun HomeGlasses(
                 }
             }
 
-            // Recent things you saved: notes, photos and meetings, newest first (up to four).
-            val photos by PhotoGallery.photos.collectAsStateWithLifecycle()
+            // Device health first (owner's approved mockup, 28 Nov: it replaced the Photo tile), then recent notes and
+            // meetings, newest first. Photos stay in More → Photos.
             val meetings by MeetingStore.meetings.collectAsStateWithLifecycle()
-            val recent = remember(photos, meetings, conversations) {
+            val recent = remember(meetings, conversations) {
                 buildList {
                     NoteStore.recent(4).forEach { add(RecentItem("NOTE", it.content.trim().take(40), it.createdAt, "memories", 0)) }
-                    photos.take(4).forEach { add(RecentItem("PHOTO", "Photo", it.lastModified(), "photos", 1, it)) }
                     meetings.filter { !it.isRecording }.take(4).forEach { add(RecentItem("MEETING", it.title, it.startedAt, "meetings", 2)) }
                 }.sortedByDescending { it.at }
-            }.take(if (screenHeight >= 960.dp) 4 else 2) // one row on a phone like the S21, so Next stays above the tab bar
-            recent.chunked(2).forEach { pair ->
+            }.take(if (screenHeight >= 960.dp) 3 else 1) // one row on a phone like the S21, so Next stays above the tab bar
+            val tiles: List<RecentItem?> = listOf<RecentItem?>(null) + recent // null = the Device health tile
+            tiles.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { r ->
+                        if (r == null) { DeviceHealthTile(connected, Modifier.weight(1f)); return@forEach }
                         Surface(
                             onClick = { onOpen(r.open) }, shape = RoundedCornerShape(20.dp), color = colors.surfaceVariant,
                             modifier = Modifier.weight(1f).heightIn(min = 76.dp),
@@ -375,4 +376,46 @@ private fun whenLabel(at: Long): String {
         at >= today - 6 * day -> SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(at))
         else -> SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(at))
     }
+}
+
+/**
+ * Home's Device health tile: how warm the phone is and what OpenVision does about it, the battery and the glasses.
+ * Read every minute; tap for the full sentence.
+ */
+@Composable
+private fun DeviceHealthTile(glassesConnected: Boolean, modifier: Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val level by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.collectAsStateWithLifecycle()
+    var reading by remember { androidx.compose.runtime.mutableStateOf(com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.DeviceHealth.read(context)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) { kotlinx.coroutines.delay(60_000); reading = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.DeviceHealth.read(context) }
+    }
+    val s = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.DeviceHealth.describe(level, reading, glassesConnected)
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val (bg, ink) = when (s.level) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL ->
+            if (light) Color(0xFFDCFCE7) to Color(0xFF166534) else Color(0xFF14532D) to Color(0xFFBBF7D0)
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.WARM ->
+            if (light) Color(0xFFFEF3C7) to Color(0xFF92400E) else Color(0xFF78350F) to Color(0xFFFDE68A)
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT ->
+            if (light) Color(0xFFFEE2E2) to Color(0xFF991B1B) else Color(0xFF7F1D1D) to Color(0xFFFECACA)
+    }
+    Surface(
+        onClick = { open = true }, shape = RoundedCornerShape(20.dp), color = bg,
+        modifier = modifier.heightIn(min = 76.dp)
+            .semantics { contentDescription = "Device health: ${s.headline}. ${s.doing} ${s.details}" },
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("DEVICE HEALTH", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = ink)
+            Text(s.headline, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+            Text(s.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    if (open) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text("Device health: ${s.headline}") },
+        text = { Text(s.doing + "\n\n" + s.details + ". OpenVision slows the camera when the phone gets warm, and pauses it when it's hot.") },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text("OK") } },
+    )
 }

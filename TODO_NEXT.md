@@ -44,6 +44,8 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       Google chip; if your key is free tier, check that it falls back to free search (log: "Google Search refused")
 - [ ] **Welcome tour**: More, Settings, "Replay the welcome tour": all six steps with TalkBack and large text; Skip
       and Back; "Try it now" opens the phone camera
+- [ ] **Trolley, Device health tile, Meals week chart**: add and remove items, budget over/left, Scan opens the
+      camera; the tile's colour when the phone is warm; tap each day's bar
 - [ ] **Light theme, every colour pair, large text and TalkBack** on the new screens (screen-by-screen list in
       [`LAYOUT_TODO.md`](LAYOUT_TODO.md))
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
@@ -63,11 +65,8 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes (no presets), Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
-- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO), Meals week chart, Grocery trolley,
+- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO; mockup on the app tour canvas, not approved yet),
       Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen
-- [ ] **Idea for the new dashboard (owner, 28 Nov)**: one tile is a **heat check / device health** tile: phone
-      temperature from `HeatGuard` (cool / warm / hot and what OpenVision is doing about it), plus battery and glasses
-      connection. Mockup first
 - [ ] `tools/render_boards.py`: write images with the descriptive names from `docs/mockups/README.md`
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 

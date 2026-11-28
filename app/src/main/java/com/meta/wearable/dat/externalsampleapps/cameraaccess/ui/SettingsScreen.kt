@@ -71,6 +71,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ManageHistory
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Accessibility
@@ -157,6 +158,7 @@ fun SettingsScreen(
     var showHistory by remember { mutableStateOf(false) }
     var showActivityLog by remember { mutableStateOf(false) }
     var showMeetings by remember { mutableStateOf(false) }
+    var showTrolley by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
     var showPhotos by remember { mutableStateOf(false) }
@@ -352,6 +354,7 @@ fun SettingsScreen(
     if (showActivityLog) { ActivityLogScreen(onBack = { showActivityLog = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
+    if (showTrolley) { TrolleyScreen(onBack = { showTrolley = false }, onOpenCamera = onTalk); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
     if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
     if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
@@ -394,6 +397,7 @@ fun SettingsScreen(
                     "memory" -> PS.open(context, "To see what the assistant remembers") { showMemory = true }
                     "documents" -> PS.open(context, "To see your documents") { showDocuments = true }
                     "meetings" -> showMeetings = true
+                    "trolley" -> showTrolley = true
                     "photos" -> showPhotos = true
                     "commands" -> showCommands = true
                     "welcomeTour" -> WelcomeTourState.replay()
@@ -474,6 +478,8 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.ShoppingCart, "Grocery trolley", "Running total in rand against your budget") { save(); showTrolley = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
