@@ -243,17 +243,13 @@ object DailyBriefingTool : NativeTool {
         val loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
             ?: freshLocation(lm)
             ?: return null.also { android.util.Log.w("DailyBriefing", "No location") }
-        // Open-Meteo: free, no key, only the rounded location is sent.
-        val url = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto"
-            .format(Locale.US, loc.latitude, loc.longitude)
-        return runCatching {
-            val body = http.newCall(Request.Builder().url(url).build()).execute().use { it.body?.string().orEmpty() }
-            val o = JSONObject(body)
-            val cur = o.getJSONObject("current"); val d = o.getJSONObject("daily")
-            "Weather: ${cur.getDouble("temperature_2m").roundToInt()}°C now, ${describe(cur.getInt("weather_code"))}; " +
-                "high ${d.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}°, low ${d.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°, " +
-                "${d.getJSONArray("precipitation_probability_max").optInt(0)}% chance of rain."
-        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${Redact.clean(it.message)}") }.getOrNull()
+        // Open-Meteo: free, no key, only the rounded location is sent. The rounded location is kept for the morning
+        // weather-warning check (Android gives no location in the background).
+        WeatherAlerts.remember(c, loc.latitude, loc.longitude)
+        val f = WeatherAlerts.fetch(loc.latitude, loc.longitude) ?: return null
+        val hourNow = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        return "Weather: ${f.nowC}°C now, ${describe(f.code)}; high ${f.day.maxC.roundToInt()}°, low ${f.day.minC.roundToInt()}°, " +
+            "${f.rainPercent}% chance of rain." + (WeatherWarnings.briefingLine(f.day, hourNow)?.let { " $it" } ?: "")
     }
 
     /** A quick network-based fix (up to 8 s) when Android has no recent location for the app. */

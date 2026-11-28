@@ -117,6 +117,9 @@
         <receiver
             android:name=".tools.AlertReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".everyday.WeatherAlertReceiver"
+            android:exported="false" />
         <!-- Quick Settings tile: start the assistant from anywhere -->
         <service
             android:name=".AssistantTileService"

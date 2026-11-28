@@ -29,7 +29,7 @@ class SettingsIndexTest {
 
     @Test fun everyEntryPointsSomewhereReal() {
         val screen = File("src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/ui/SettingsScreen.kt").readText()
-        val pages = setOf("ai", "voice", "access", "tools", "privacy")
+        val pages = setOf("ai", "voice", "access", "tools", "privacy", "data")
         val screens = setOf("history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary")
         SettingsIndex.entries.forEach { e ->
             assertTrue("${e.title}: page or screen", (e.page in pages) xor (e.opens in screens))

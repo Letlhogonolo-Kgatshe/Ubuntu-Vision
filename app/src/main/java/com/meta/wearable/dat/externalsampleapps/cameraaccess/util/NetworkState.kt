@@ -32,4 +32,20 @@ object NetworkState {
      */
     fun dataSaverActive(manual: Boolean, autoOnMobile: Boolean, onMobileData: Boolean): Boolean =
         manual || (autoOnMobile && onMobileData)
+
+    /** The three choices on Settings > Offline & data, stored as the two switches above (no migration needed). */
+    enum class SaverMode(val label: String) { ON_MOBILE("On mobile data"), ALWAYS("Always"), NEVER("Never") }
+
+    fun modeOf(manual: Boolean, autoOnMobile: Boolean): SaverMode = when {
+        manual -> SaverMode.ALWAYS
+        autoOnMobile -> SaverMode.ON_MOBILE
+        else -> SaverMode.NEVER
+    }
+
+    /** (manual, autoOnMobile) for a choice. */
+    fun switchesFor(mode: SaverMode): Pair<Boolean, Boolean> = when (mode) {
+        SaverMode.ALWAYS -> true to true
+        SaverMode.ON_MOBILE -> false to true
+        SaverMode.NEVER -> false to false
+    }
 }

@@ -112,6 +112,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Restore
@@ -430,6 +431,8 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, back up or delete my data") { page = "privacy" }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.CloudDownload, "Offline & data", "Data saver, natural voices, offline translator and brain") { page = "data" }
             }
 
             // ---- Places with no tab of their own (Languages and Plan are tabs) ----
@@ -581,7 +584,8 @@ fun SettingsScreen(
 
             }
 
-            if (page == "voice") VoiceSettingsPage()
+            if (page == "voice") VoiceSettingsPage(onManageDownloads = { save(); page = "data" })
+            if (page == "data") OfflineDataPage()
 
             if (page == "access") {
             AccessibilityControls(tick = a11yTick, onChanged = { reloadAccess() }, earcons = earcons, onEarcons = { earcons = it; SettingsManager.earconsEnabled = it })
@@ -797,6 +801,10 @@ fun SettingsScreen(
                 SwitchRow("Location reminders", "\"...when I get to Checkers\"", placesOn) {
                     placesOn = it; AlertSwitches.set(context, AlertSwitches.KEY_PLACES, it)
                 }
+                var weatherOn by remember { mutableStateOf(AlertSwitches.isOn(context, AlertSwitches.WEATHER)) }
+                SwitchRow("Weather warnings", "Rain, storms, heat or cold today: one alert at about 06:30, only when it matters. Uses the area from your last briefing.", weatherOn) {
+                    weatherOn = it; AlertSwitches.set(context, AlertSwitches.KEY_WEATHER, it)
+                }
                 SwitchRow("Say timers and reminders out loud", "As well as the notification. Same as \"Say it out loud\" on the Timer screen.", alertsSpeak) {
                     alertsSpeak = it; SettingsManager.alertsSpeak = it
                 }
@@ -882,14 +890,7 @@ fun SettingsScreen(
                 SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
                     videoStreamingEnabled = it
                 }
-                var dataSaver by remember { mutableStateOf(SettingsManager.dataSaver) }
-                SwitchRow("Data saver", "Always: Gemini Live gets one smaller frame every 3 seconds instead of one a second, roughly 85% less video data.", dataSaver) {
-                    dataSaver = it; SettingsManager.dataSaver = it
-                }
-                var dataSaverOnMobile by remember { mutableStateOf(SettingsManager.dataSaverOnMobile) }
-                if (!dataSaver) SwitchRow("Data saver on mobile data", "Switches itself on when you're not on Wi-Fi, and off again on Wi-Fi.", dataSaverOnMobile) {
-                    dataSaverOnMobile = it; SettingsManager.dataSaverOnMobile = it
-                }
+                TextButton(onClick = { save(); page = "data" }) { Text("Data saver is in Offline & data") }
                 var whereThings by remember { mutableStateOf(SettingsManager.rememberWhereThingsAre) }
                 SwitchRow("Remember where things are", "Keeps small pictures from the last 10 minutes in memory (never saved or uploaded until you ask), so \"where are my keys?\" works.", whereThings) {
                     whereThings = it; SettingsManager.rememberWhereThingsAre = it
@@ -1283,6 +1284,7 @@ private val SETTINGS_PAGES = listOf(
     "access" to "Accessibility", // the menu row still says "Accessibility & display"
     "tools" to "Phone tools & alerts",
     "privacy" to "Safety & privacy",
+    "data" to "Offline & data",
 )
 
 /**

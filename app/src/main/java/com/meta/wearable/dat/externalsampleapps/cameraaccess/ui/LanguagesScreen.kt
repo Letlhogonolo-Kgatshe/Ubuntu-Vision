@@ -73,7 +73,9 @@ fun LanguagesScreen(onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var confirmDownload by remember { mutableStateOf<TranslationPack?>(null) }
     var confirmDelete by remember { mutableStateOf<TranslationPack?>(null) }
+    var showData by remember { mutableStateOf(false) }
     BackHandler(onBack = onBack)
+    if (showData) { OfflineDataScreen(onBack = { showData = false }); return }
 
     Scaffold(
         topBar = { TabHeader("Languages") },
@@ -160,11 +162,10 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 )
                 Text("%.1f GB free on this phone".format(freeMb / 1000.0), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // One pack: the NLLB SA edition (nine languages; Tshivenda to be added to it).
-            TranslationPacks.all.forEach { pack ->
-                PackRow(pack, status[pack.id] ?: TranslationPacks.Status(false), if ("*" in pack.directions) "Recommended" else null,
-                    onDownload = { confirmDownload = pack }, onDelete = { confirmDelete = pack })
-            }
+            // Downloads live on Offline & data now (approved mockup v4): one place for every pack.
+            ManageDownloadsRow(
+                if (nllbOn) "Offline translator downloaded" else "Offline translator not downloaded · about ${TranslationPacks.all.firstOrNull { "*" in it.directions }?.approxMb ?: 525} MB",
+            ) { showData = true }
 
             // ---- Coverage ----
             Fold("Language coverage", "$offlineCount offline") {

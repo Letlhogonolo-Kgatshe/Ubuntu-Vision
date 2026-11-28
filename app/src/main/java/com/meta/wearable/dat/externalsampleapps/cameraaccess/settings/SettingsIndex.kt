@@ -10,7 +10,7 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.settings
 object SettingsIndex {
     data class Entry(
         val title: String,
-        /** Breadcrumb shown under the title, e.g. "AI & voice › Gemini". */
+        /** Breadcrumb shown under the title, e.g. "AI & voice › Gemini". Pages: ai, voice, access, tools, privacy, data. */
         val where: String,
         val page: String? = null,
         val section: String? = null,
@@ -24,6 +24,7 @@ object SettingsIndex {
     private const val TOOLS = "Phone tools & alerts"
     private const val PRIVACY = "Safety & privacy"
     private const val MORE = "Settings"
+    private const val DATA = "Offline & data"
 
     val entries: List<Entry> = listOf(
         // ---- AI & voice ----
@@ -47,7 +48,7 @@ object SettingsIndex {
         Entry("Assistive mode", ACCESS, "access", keywords = "blind low vision hazards clock directions glance checks"),
         // ---- Phone tools & alerts ----
         Entry("Permissions", "$TOOLS › Permissions", "tools", keywords = "allow turn off revoke notifications calendar alarms location sms access"),
-        Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch"),
+        Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch weather warnings rain storm heat cold"),
         Entry("Read notifications aloud", "$TOOLS › Notifications", "tools", keywords = "notifications whatsapp messages read aloud apps"),
         Entry("Location reminders", "$TOOLS › Location reminders", "tools", "Location reminders", keywords = "place arrive when I get to geofence"),
         Entry("Daily summary", "$TOOLS › Daily summary", opens = "dailySummary", keywords = "briefing brief me morning weather calendar markets news what's on today"),
@@ -56,7 +57,10 @@ object SettingsIndex {
         Entry("Emergency contact", "$PRIVACY › Emergency contact", "privacy", "Emergency contact", keywords = "sos help emergency share my trip sms text number contact"),
         Entry("SOS recordings", "$PRIVACY › SOS recordings", "privacy", "SOS recordings", keywords = "sos audio clips recordings"),
         Entry("Known faces", "$PRIVACY › Known faces", "privacy", "Known faces", keywords = "faces people recognise who is this forget"),
-        Entry("Camera and data saver", "$PRIVACY › Camera", "privacy", "Camera", keywords = "video send video data saver mobile data blur faces remember where things are keys obs browser share view"),
+        Entry("Camera", "$PRIVACY › Camera", "privacy", "Camera", keywords = "video send video blur faces remember where things are keys obs browser share view"),
+        // ---- Offline & data ----
+        Entry("Data saver", DATA, "data", keywords = "mobile data wifi wi-fi save data always never video quality cheaper"),
+        Entry("Downloads and offline packs", DATA, "data", keywords = "download remove offline pack natural voices kokoro translator nllb translation offline brain gemma storage space load-shedding no signal"),
         Entry("Back up or restore my data", "$PRIVACY › Back up my data", "privacy", "Back up my data", keywords = "backup export restore passphrase file move phone"),
         Entry("Delete all my data", "$PRIVACY › Delete all my data", "privacy", "Delete all my data", keywords = "wipe erase reset remove everything privacy popia"),
         // ---- Screens of their own (from the Settings menu) ----

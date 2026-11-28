@@ -58,6 +58,7 @@ object DeleteMyData {
     internal fun quiet(c: Context) {
         runCatching { AlertStore.items.value.forEach { AlertStore.cancel(c, it.id) } }.onFailure { Log.w(TAG, "alarms: ${it.javaClass.simpleName}") }
         runCatching { LocationNudges.items.value.forEach { LocationNudges.remove(c, it.id) } }.onFailure { Log.w(TAG, "nudges: ${it.javaClass.simpleName}") }
+        runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.forget(c) }.onFailure { Log.w(TAG, "weather: ${it.javaClass.simpleName}") }
         runCatching { Trip.stopSilently(c) }.onFailure { Log.w(TAG, "trip: ${it.javaClass.simpleName}") }
         runCatching { c.getSystemService(NotificationManager::class.java).cancelAll() }
         // The notification reader is bound by Android and would bring the app's process back mid-wipe (it notes which

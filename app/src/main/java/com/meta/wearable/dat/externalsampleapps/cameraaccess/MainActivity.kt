@@ -109,6 +109,8 @@ class MainActivity : FragmentActivity() {
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.init(this)
+    // Re-arm the morning weather check (alarms are lost on reboot); does nothing until a briefing saved an area.
+    runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.schedule(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this)
     // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
     za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
