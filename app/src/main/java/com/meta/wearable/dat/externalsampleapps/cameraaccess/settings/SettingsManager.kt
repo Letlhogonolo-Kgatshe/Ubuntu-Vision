@@ -391,9 +391,23 @@ object SettingsManager {
         prefs.edit().apply { ACCESSIBILITY_KEYS.forEach { remove(it) }; if (slowed) remove("voiceSpeed") }.apply()
     }
 
+    /**
+     * "Your instructions". Starts filled with every ready-made line (owner, 28 Nov). Once, the first time it's read after
+     * this update, every line that's missing is added below what the user already wrote (their own lines stay first).
+     * Deleting lines afterwards keeps them deleted.
+     */
     var userPrompt: String
-        get() = prefs.getString("userPrompt", null) ?: ""
-        set(value) = prefs.edit().putString("userPrompt", value).apply()
+        get() {
+            if (!prefs.getBoolean(USER_PROMPT_FILLED, false)) {
+                val saved = prefs.getString("userPrompt", null).orEmpty()
+                val v = com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.InstructionIdeas.fillIn(saved)
+                prefs.edit().putString("userPrompt", v).putBoolean(USER_PROMPT_FILLED, true).apply()
+                return v
+            }
+            return prefs.getString("userPrompt", null) ?: ""
+        }
+        set(value) = prefs.edit().putString("userPrompt", value).putBoolean(USER_PROMPT_FILLED, true).apply()
+    private const val USER_PROMPT_FILLED = "userPromptIdeasFilledV2"
 
     /** "Your instructions" for prompts that don't add them themselves (Gemini Live); "" when there are none. */
     val userPromptBlock: String

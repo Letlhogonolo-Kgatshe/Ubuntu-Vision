@@ -8,6 +8,24 @@ object InstructionIdeas {
     data class Idea(val label: String, val line: String)
     data class Group(val title: String, val ideas: List<Idea>)
 
+    /** The three main pills' lines (the "My name" pill needs the user's name, so it isn't here). */
+    fun mainLines(language: String): List<String> = listOf(
+        "Keep answers short: one or two sentences unless I ask for more.",
+        "Answer in $language.",
+        "I have low vision: describe what you see in detail, including colours, text and where things are.",
+    )
+
+    /**
+     * What "Your instructions" starts with (owner, 28 Nov: "add the instructions in the text field already for all
+     * cases"): the main lines and every idea, one per line, ready to edit or delete.
+     */
+    fun defaultText(language: String = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "English" }): String =
+        (mainLines(language) + GROUPS.flatMap { g -> g.ideas.map { it.line } }).joinToString("\n")
+
+    /** [current] with every default line it doesn't have yet added below it (its own lines stay first, nothing doubled). */
+    fun fillIn(current: String, language: String = java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "English" }): String =
+        defaultText(language).lines().fold(current) { acc, line -> addLine(acc, line) }
+
     val GROUPS = listOf(
         Group("Reading", listOf(
             Idea("Word for word", "When you read a document, letter or label, read it word for word first, then sum it up in one sentence."),

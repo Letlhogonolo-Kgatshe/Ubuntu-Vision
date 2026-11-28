@@ -16,6 +16,25 @@ class InstructionsTest {
         assertEquals(long, addLine(long, "Answer in English."))
     }
 
+    @Test fun defaultTextHasEveryLineAndFits() {
+        val text = InstructionIdeas.defaultText("English")
+        assertTrue(text.length <= MAX_USER_INSTRUCTIONS)
+        assertTrue(text.startsWith("Keep answers short"))
+        assertTrue(text.contains("Answer in English."))
+        InstructionIdeas.GROUPS.flatMap { it.ideas }.forEach { assertTrue(it.label, text.contains(it.line)) }
+        println("Default instructions: ${text.length} of $MAX_USER_INSTRUCTIONS characters")
+    }
+
+    @Test fun fillInKeepsTheUsersLinesFirst() {
+        val mine = "Call me\nKeep answers short: one or two sentences unless I ask for more.\nI'm vegetarian."
+        val filled = InstructionIdeas.fillIn(mine, "English")
+        assertTrue(filled.startsWith(mine))
+        assertEquals(1, Regex("Keep answers short").findAll(filled).count())
+        InstructionIdeas.GROUPS.flatMap { it.ideas }.forEach { assertTrue(it.label, filled.contains(it.line)) }
+        assertEquals(InstructionIdeas.defaultText("English"), InstructionIdeas.fillIn("", "English"))
+        assertEquals(filled, InstructionIdeas.fillIn(filled, "English"))
+    }
+
     @Test fun ideasAreDistinctAndAllFitTogether() {
         val ideas = InstructionIdeas.GROUPS.flatMap { it.ideas }
         assertEquals(ideas.size, ideas.map { it.line }.toSet().size)
