@@ -64,6 +64,37 @@ object NotificationPrefs {
     }
 }
 
+/**
+ * The last few notifications from apps the user allowed, kept in memory only (never saved), so
+ * "is this a scam?" can check the message that just came in. Cleared after 30 minutes.
+ */
+object RecentNotifications {
+    data class Item(val app: String, val title: String, val text: String, val at: Long)
+
+    private const val KEEP = 5
+    private const val MAX_AGE_MS = 30 * 60_000L
+    private val items = ArrayDeque<Item>()
+
+    @Synchronized
+    fun add(app: String, title: String, text: String, now: Long = System.currentTimeMillis()) {
+        if (title.isEmpty() && text.isEmpty()) return
+        if (items.firstOrNull()?.let { it.app == app && it.title == title && it.text == text } == true) return
+        items.addFirst(Item(app, title, text.take(2000), now))
+        while (items.size > KEEP) items.removeLast()
+    }
+
+    /** The newest one, optionally from an app whose name contains [app]. */
+    @Synchronized
+    fun latest(app: String? = null, now: Long = System.currentTimeMillis()): Item? {
+        items.removeAll { now - it.at > MAX_AGE_MS }
+        val q = app?.trim().orEmpty()
+        return items.firstOrNull { q.isEmpty() || it.app.contains(q, ignoreCase = true) }
+    }
+
+    @Synchronized
+    fun clear() = items.clear()
+}
+
 class NotificationReaderService : NotificationListenerService() {
     private var lastSpoken = ""
     private var lastAt = 0L
@@ -90,7 +121,14 @@ class NotificationReaderService : NotificationListenerService() {
         val label = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
         NotificationPrefs.noteSeen(pkg, label)
 
-        if (!SettingsManager.readNotifications || pkg !in NotificationPrefs.allowed.value) return
+        if (pkg !in NotificationPrefs.allowed.value) return
+        val extras0 = n.extras
+        RecentNotifications.add(
+            label,
+            extras0.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty(),
+            (extras0.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras0.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty(),
+        )
+        if (!SettingsManager.readNotifications) return
         // By default only while OpenVision's camera screen is open (CameraFrame has a provider then).
         if (SettingsManager.readNotificationsOnlyWhenOpen && CameraFrame.provider == null) return
 

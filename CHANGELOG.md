@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Security
+- **Scam check**: "is this a scam?" on a message, letter, email or your last notification (read by the camera,
+  from apps you allowed, or read out by you). The phone checks for red flags first (links that aren't the real SARS,
+  bank or courier site, shortened links, OTP or PIN requests, "account blocked" threats, rush, fees, "hi mum, new
+  number", guaranteed returns, prizes, SIM swap and dial codes), then the AI gives a verdict (likely scam, suspicious
+  or looks fine), the red flags and what to do. Works without an AI key too. New `scam_check` tool on every backend.
 - **Say yes before it acts on the outside world**: sharing a trip (texts your contact), answering a call and Look and
   do saving a contact, event or note now ask first ("I'm about to text Thabo your location. Shall I?") and only go
   ahead on a spoken yes (English, Afrikaans, isiZulu, isiXhosa, Setswana, Sesotho); no or ~10 s of silence cancels.

@@ -111,6 +111,7 @@ object VoiceCommands {
         CommandGroup.SAFETY to listOf(
             VoiceCommand("Help, SOS", "Texts your emergency contact after a 5 second countdown", "sos"),
             VoiceCommand("Share my trip", "Sends your location every 10 minutes", "share_trip"),
+            VoiceCommand("Is this a scam?", "Checks a message, letter or your last notification", "scam_check"),
             VoiceCommand("Stop looking", "Pauses the camera until you say \"you can look again\"", "camera_privacy"),
         ),
         CommandGroup.PHONE to listOf(

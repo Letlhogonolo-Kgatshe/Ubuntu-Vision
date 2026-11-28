@@ -83,8 +83,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] fix the timer to adjust, if  i enter 99999 minutes , it should show the years, months, weeks, days, hours, minutes, seconds appropriate for the time specified (done 27 Nov: up to 9,999,999 min; 99999 shows "2mo 1w" and "2 months, 1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days)
 
 ### Features (from SAFE, Entice Feed, Cyber Aware Chatbot, Salimboji, Smart-X)
-- [ ] **Scam check** (Cyber Aware + SA scams): "is this a scam?" on a message, notification, email or letter in
+- [x] **Scam check** (Cyber Aware + SA scams): "is this a scam?" on a message, notification, email or letter in
       view: SARS/bank/courier phishing, OTP requests, fake job offers; reply with the red flags and what to do
+      (done 28 Nov: `tools/ScamRules.kt` local red flags + `scam_check` tool; result card still to design)
 - [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings for the day in the briefing and as alerts
 - [ ] **Smart suggestions** (Smart-X's "what to do next"): Home suggests the timer, interpreter pair or reminder
       you usually use at this time
