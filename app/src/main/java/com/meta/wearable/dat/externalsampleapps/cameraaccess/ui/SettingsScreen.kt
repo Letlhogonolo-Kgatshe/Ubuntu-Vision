@@ -102,6 +102,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.filled.Download
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
@@ -305,7 +308,7 @@ fun SettingsScreen(
     if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
-        aiBackend == SettingsManager.BACKEND_CLAUDE
+        aiBackend == SettingsManager.BACKEND_CLAUDE || aiBackend == SettingsManager.BACKEND_OFFLINE
 
     Column(modifier = modifier.fillMaxSize()) {
         // The menu is a tab (big title, no back arrow); its pages get a back button.
@@ -333,7 +336,7 @@ fun SettingsScreen(
             // ---- Setting categories ----
             val backendName = when (aiBackend) {
                 SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
-                SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
             }
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
@@ -374,7 +377,11 @@ fun SettingsScreen(
                     aiBackend == SettingsManager.BACKEND_OPENAI) { aiBackend = SettingsManager.BACKEND_OPENAI }
                 BackendOption("Claude", "Anthropic's Claude: web search, all phone tools, and photos of what you see. Speak, then it answers.",
                     aiBackend == SettingsManager.BACKEND_CLAUDE) { aiBackend = SettingsManager.BACKEND_CLAUDE }
+                BackendOption("Offline brain", "Gemma 4 on this phone: answers with no internet and no key. Text questions only for now, no camera or phone tools. One ${OfflineText.size(OfflineBrain.MODEL_BYTES)} download on Wi-Fi.",
+                    aiBackend == SettingsManager.BACKEND_OFFLINE) { aiBackend = SettingsManager.BACKEND_OFFLINE }
             }
+
+            OfflineBrainSection(chosen = aiBackend == SettingsManager.BACKEND_OFFLINE)
 
             AssistantVoiceRow { save(); page = "voice" }
 
@@ -438,7 +445,7 @@ fun SettingsScreen(
                 }
             }
             if (isChat) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (aiBackend != SettingsManager.BACKEND_OFFLINE) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         save()
                         testResult = "Testing…"
@@ -1157,4 +1164,77 @@ private fun ToggleTile(icon: ImageVector, label: String, on: Boolean, modifier: 
             textAlign = TextAlign.Center, color = if (on) cs.onPrimaryContainer else cs.onSurface,
         )
     }
+}
+
+/**
+ * The offline brain (Gemma 4 on the phone): download / remove with the size, how it runs, and the automatic
+ * fallback for the cloud backends. Open when it's the chosen AI; a closed section otherwise.
+ */
+@Composable
+private fun OfflineBrainSection(chosen: Boolean) {
+    val pack by OfflineBrain.pack.collectAsStateWithLifecycle()
+    val brain by OfflineBrain.brain.collectAsStateWithLifecycle()
+    var saveMemory by remember { mutableStateOf(SettingsManager.offlineSaveMemory) }
+    var fallback by remember { mutableStateOf(SettingsManager.offlineFallback) }
+    var confirmDownload by remember { mutableStateOf(false) }
+    var confirmRemove by remember { mutableStateOf(false) }
+    val size = OfflineText.size(OfflineBrain.MODEL_BYTES)
+    val status = when (val p = pack) {
+        OfflineBrain.Pack.Missing -> "Not downloaded · $size"
+        is OfflineBrain.Pack.Downloading -> "Downloading ${OfflineText.size(p.done)} of ${OfflineText.size(p.total)}"
+        is OfflineBrain.Pack.Paused -> "Paused at ${OfflineText.size(p.done)} of $size"
+        OfflineBrain.Pack.Verifying -> "Checking the download…"
+        OfflineBrain.Pack.Ready -> when (val b = brain) {
+            is OfflineBrain.Brain.Loading -> if (b.firstGpu) "Getting the offline brain ready (about a minute, once)…" else "Loading…"
+            is OfflineBrain.Brain.Loaded -> "Ready · running on the ${b.backend}"
+            is OfflineBrain.Brain.Failed -> b.message
+            OfflineBrain.Brain.Unloaded -> "Downloaded · $size"
+        }
+        is OfflineBrain.Pack.Failed -> p.message
+    }
+    Section("Offline brain", summary = status, startOpen = chosen) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Gemma 4 E2B", style = MaterialTheme.typography.bodyLarge)
+                Hint(status, error = pack is OfflineBrain.Pack.Failed || brain is OfflineBrain.Brain.Failed)
+                (pack as? OfflineBrain.Pack.Paused)?.let { Hint(it.reason) }
+                (pack as? OfflineBrain.Pack.Downloading)?.let {
+                    androidx.compose.material3.LinearProgressIndicator(progress = { it.done.toFloat() / it.total }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                }
+                if (pack == OfflineBrain.Pack.Verifying || brain is OfflineBrain.Brain.Loading) {
+                    androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                }
+            }
+            when (pack) {
+                OfflineBrain.Pack.Ready -> OutlinedButton(onClick = { confirmRemove = true }) { Text("Remove") }
+                is OfflineBrain.Pack.Downloading -> OutlinedButton(onClick = { OfflineBrain.pauseDownload() }) { Text("Pause") }
+                OfflineBrain.Pack.Verifying -> {}
+                is OfflineBrain.Pack.Paused -> OutlinedButton(onClick = { OfflineBrain.download() }) { Text("Resume") }
+                else -> OutlinedButton(onClick = { confirmDownload = true }) {
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Download")
+                }
+            }
+        }
+        Hint("Answers spoken questions with no internet, in one or two sentences, in your chosen voice. Speech recognition uses the phone's offline mode: download your language in the Google app's offline speech settings.")
+        SwitchRow("Save memory", "Run on the processor instead of the graphics chip: the first word comes a little later, but it uses about 0.7 GB less memory.", saveMemory) {
+            saveMemory = it; SettingsManager.offlineSaveMemory = it
+        }
+        if (!chosen) SwitchRow("Answer offline when there's no signal", "With a cloud AI chosen: short questions get a short offline answer when there's no internet or the AI is busy, and it says so.", fallback) {
+            fallback = it; SettingsManager.offlineFallback = it
+        }
+    }
+    if (confirmDownload) AlertDialog(
+        onDismissRequest = { confirmDownload = false },
+        title = { Text("Download the offline brain?") },
+        text = { Text("Gemma 4 is $size. It downloads on Wi-Fi only, never on mobile data, can be paused and resumed, and can be removed here any time. It needs about ${OfflineText.size(OfflineBrain.MODEL_BYTES + 1_500_000_000L)} of free space, including its speed-up cache.") },
+        confirmButton = { TextButton(onClick = { confirmDownload = false; OfflineBrain.download() }) { Text("Download") } },
+        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("Not now") } },
+    )
+    if (confirmRemove) AlertDialog(
+        onDismissRequest = { confirmRemove = false },
+        title = { Text("Remove the offline brain?") },
+        text = { Text("This frees ${OfflineText.size(OfflineBrain.bytesOnPhone())}. Getting it back means downloading $size again on Wi-Fi.") },
+        confirmButton = { TextButton(onClick = { confirmRemove = false; OfflineBrain.remove() }) { Text("Remove") } },
+        dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Keep") } },
+    )
 }

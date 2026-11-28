@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+- **Offline brain** (TODO_NEXT §7, `offline/OfflineBrain.kt`): Gemma 4 E2B on the phone with LiteRT-LM 0.19.1, a
+  fourth AI choice in Settings, AI & voice. One 2.6 GB download after you agree (Wi-Fi only, pausable and resumable,
+  checked by SHA-256, removable), then it answers spoken questions with no internet in one or two sentences, in the
+  chosen voice (phone or natural), with the phone's offline speech recognition. Text questions only for now (no camera
+  or phone tools). Speed: GPU by default with a CPU fallback (and a *Save memory* switch for CPU only), the GPU cache
+  kept outside the app's cache folder, a short offline prompt, one conversation kept going, replies capped at 128
+  tokens; loaded in the background when the camera screen opens, unloaded when it closes or the app goes to the
+  background; never held together with the NLLB translator.
+- **Automatic fallback**: with OpenAI or Claude, short questions get a short offline answer when there's no signal or
+  the AI is busy ("I'm offline, so this is a shorter answer."); with Gemini Live and no internet, the session starts on
+  the offline brain. On by default once the model is downloaded; switch in the Offline brain section.
+
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
