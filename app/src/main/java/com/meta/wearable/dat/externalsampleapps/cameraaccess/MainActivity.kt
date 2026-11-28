@@ -99,6 +99,12 @@ class MainActivity : FragmentActivity() {
     com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.init(this)
+    if (intent?.getBooleanExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED, false) == true) {
+      // Just restored from a backup: alarms live outside the app's files, so arm the saved ones again.
+      runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Alerts.rearm(this) }
+      android.widget.Toast.makeText(this, "Your backup was restored", android.widget.Toast.LENGTH_LONG).show()
+      intent.removeExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED)
+    }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this)

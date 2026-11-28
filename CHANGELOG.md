@@ -3,6 +3,15 @@
 ## Unreleased
 
 ### Security
+- **Back up my data / Restore from a backup** (Settings → Safety & privacy): one encrypted file with your
+  conversations, memories, faces, notes, meetings, meals, photos, documents, SOS clips, timers and reminders,
+  location reminders, daily summary choices, emergency contact and settings (API keys only if you switch on "Include
+  my API keys"; never the downloaded packs). Locked with a passphrase you choose (strength hint, can't be recovered):
+  PBKDF2 + AES-256-GCM in 1 MiB chunks with a versioned header. You pick where it goes (Downloads, Google Drive...)
+  with Android's file picker; nothing goes over the network. Restore checks the whole file first (a wrong passphrase
+  or damaged file changes nothing), asks before replacing your data, asks for your fingerprint, face or PIN (so does
+  backing up), keeps your packs and this phone's keys (unless the backup has its own), restarts the app and re-arms
+  timers and reminders. POPIA privacy policy and Data safety notes updated (data portability).
 - **Scam check**: "is this a scam?" on a message, letter, email or your last notification (read by the camera,
   from apps you allowed, or read out by you). The phone checks for red flags first (links that aren't the real SARS,
   bank or courier site, shortened links, OTP or PIN requests, "account blocked" threats, rush, fees, "hi mum, new

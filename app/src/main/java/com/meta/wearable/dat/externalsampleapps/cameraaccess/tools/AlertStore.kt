@@ -19,7 +19,7 @@ object AlertStore {
     const val REMINDER = "reminder"
     const val POMODORO = "pomodoro"
 
-    data class Item(val id: Int, val kind: String, val title: String, val atMillis: Long, val totalSeconds: Int = 0)
+    data class Item(val id: Int, val kind: String, val title: String, val atMillis: Long, val totalSeconds: Int = 0, val body: String = "")
 
     private const val PREFS = "alerts"
     private const val KEY = "items"
@@ -65,7 +65,7 @@ object AlertStore {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
-                Item(o.getInt("id"), o.getString("kind"), o.getString("title"), o.getLong("at"), o.optInt("total"))
+                Item(o.getInt("id"), o.getString("kind"), o.getString("title"), o.getLong("at"), o.optInt("total"), o.optString("body"))
             }
         }.getOrDefault(emptyList())
     }
@@ -73,7 +73,7 @@ object AlertStore {
     private fun save() {
         val arr = JSONArray()
         _items.value.forEach {
-            arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("title", it.title).put("at", it.atMillis).put("total", it.totalSeconds))
+            arr.put(JSONObject().put("id", it.id).put("kind", it.kind).put("title", it.title).put("at", it.atMillis).put("total", it.totalSeconds).put("body", it.body))
         }
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY, arr.toString())?.apply()
     }

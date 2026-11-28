@@ -109,6 +109,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Restore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
@@ -141,6 +143,8 @@ fun SettingsScreen(
     var proactiveNotificationsEnabled by remember { mutableStateOf(SettingsManager.proactiveNotificationsEnabled) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showDeleteAll by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
+    var showRestore by remember { mutableStateOf(false) }
     var aiBackend by remember { mutableStateOf(SettingsManager.aiBackend) }
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
@@ -363,7 +367,7 @@ fun SettingsScreen(
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, delete all my data") { page = "privacy" }
+                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, back up or delete my data") { page = "privacy" }
             }
 
             // ---- Places with no tab of their own (Languages and Plan are tabs) ----
@@ -817,6 +821,19 @@ fun SettingsScreen(
                 }
             }
 
+            // ---- Back up / restore (POPIA: the owner can take a copy of their data) ----
+            Section("Back up my data", summary = "An encrypted file you keep") {
+                Hint("Saves your conversations, memories, known faces, notes, meetings, meals, photos, documents, timers and reminders, and settings in one file locked with a passphrase you choose. You pick where it goes. Restore it on this phone or a new one.")
+                OutlinedButton(onClick = { showBackup = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Back up my data", modifier = Modifier.padding(start = 8.dp))
+                }
+                OutlinedButton(onClick = { showRestore = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Restore from a backup", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+
             // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
             Section("Delete all my data", summary = "Everything on this phone") {
                 Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, your API keys and settings. The app then starts again as if new.")
@@ -875,6 +892,8 @@ fun SettingsScreen(
     }
 
     if (showDeleteAll) DeleteAllDialog(onDismiss = { showDeleteAll = false })
+    if (showBackup) BackupDialog(onDismiss = { showBackup = false })
+    if (showRestore) RestoreDialog(onDismiss = { showRestore = false })
 
     if (showResetDialog) {
         AlertDialog(
@@ -959,6 +978,204 @@ private fun DeleteAllDialog(onDismiss: () -> Unit) {
             TextButton(onClick = { error = null; wipe() }) { Text("Delete everything", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Runs [go] after the phone's own check (fingerprint, face or PIN), or straight away if the phone has none. */
+private fun withPhoneCheck(context: android.content.Context, title: String, onError: (String) -> Unit, go: () -> Unit) {
+    val host = context.findFragmentActivity()
+    if (host == null) { onError("Couldn't start from here. Close Settings and try again."); return }
+    if (com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context)) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+            activity = host, title = title, subtitle = "Check it's you first", onSuccess = go, onError = onError,
+        )
+    } else {
+        go() // no fingerprint, face or screen lock on this phone: the dialog is the check
+    }
+}
+
+/**
+ * "Back up my data": a passphrase (typed twice, with a strength hint and the warning that it can't be recovered),
+ * the opt-in for API keys, then the phone's check and Android's "save as" picker. [BackupRestore] writes the file.
+ */
+@Composable
+private fun BackupDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var pass by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    var includeKeys by remember { mutableStateOf(false) }
+    var working by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val strength = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupCrypto.strength(pass)
+    val tooShort = strength == com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupCrypto.Strength.TOO_SHORT
+    val mismatch = again.isNotEmpty() && again != pass
+    val save = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.MIME),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        working = true
+        scope.launch {
+            val chars = pass.toCharArray()
+            try {
+                val m = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.export(context, uri, chars, includeKeys)
+                done = "Saved ${m.fileCount} files" + (if (m.includesKeys) ", with your API keys." else ".") +
+                    " Keep the file and your passphrase somewhere safe."
+                pass = ""; again = ""
+            } catch (e: Exception) {
+                error = "Couldn't save the backup. Nothing was changed on this phone. (${e.message ?: e.javaClass.simpleName})"
+            } finally {
+                chars.fill(' ')
+                working = false
+            }
+        }
+    }
+    fun close() { pass = ""; again = ""; onDismiss() }
+    AlertDialog(
+        onDismissRequest = { if (!working) close() },
+        icon = { Icon(Icons.Default.Backup, contentDescription = null) },
+        title = { Text(if (done != null) "Backup saved" else "Back up my data") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val finished = done
+                when {
+                    finished != null -> Text(finished)
+                    working -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                        Text("Backing up… this can take a minute with many photos.")
+                    }
+                    else -> {
+                        Text("One encrypted file with your conversations, memories, known faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders, daily summary choices, emergency contact and settings. Downloaded packs aren't included.")
+                        SecretField(pass, { pass = it; error = null }, "Passphrase", "At least 8 characters; a few words is best")
+                        if (pass.isNotEmpty()) Hint(strength.label, error = tooShort)
+                        SecretField(again, { again = it; error = null }, "Type it again", "", error = if (mismatch) "The two don't match" else null)
+                        Text("If you forget this passphrase, the backup can't be opened by you, by us or by anyone. It can't be recovered or reset.", fontWeight = FontWeight.SemiBold)
+                        SwitchRow(
+                            "Include my API keys",
+                            if (includeKeys) "Anyone with the file and the passphrase could use your keys." else "Off: you type your keys again after restoring on another phone.",
+                            includeKeys,
+                        ) { includeKeys = it }
+                        Hint("Next you choose where the file goes: Downloads, Google Drive, a USB stick. OpenVision itself sends nothing anywhere.")
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            when {
+                done != null -> TextButton(onClick = { close() }) { Text("Done") }
+                !working -> TextButton(
+                    enabled = !tooShort && again == pass,
+                    onClick = {
+                        error = null
+                        withPhoneCheck(context, "Back up my data", onError = { error = it }) {
+                            save.launch(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.suggestedName())
+                        }
+                    },
+                ) { Text("Choose where to save") }
+            }
+        },
+        dismissButton = { if (done == null && !working) TextButton(onClick = { close() }) { Text("Cancel") } },
+    )
+}
+
+/**
+ * "Restore from a backup": pick the file, type its passphrase (the whole backup is decrypted and checked before
+ * anything changes), then confirm replacing the current data and pass the phone's check. The app then restarts.
+ */
+@Composable
+private fun RestoreDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var uri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var pass by remember { mutableStateOf("") }
+    var working by remember { mutableStateOf(false) }
+    var ready by remember { mutableStateOf<com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupContents.Manifest?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
+        if (picked != null) { uri = picked; error = null }
+    }
+    fun close() {
+        pass = ""
+        if (ready != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.discard(context)
+        onDismiss()
+    }
+    fun open() {
+        val u = uri ?: return
+        working = true
+        error = null
+        scope.launch {
+            val chars = pass.toCharArray()
+            try {
+                ready = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.prepare(context, u, chars)
+                pass = ""
+            } catch (e: com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupContents.BadContents) {
+                error = "This file isn't a backup OpenVision can restore. Nothing was changed."
+            } catch (e: java.io.IOException) {
+                // BackupCrypto's own messages (wrong passphrase, damaged, not a backup, too new) say nothing changed.
+                error = if (e.javaClass.name.contains("BackupCrypto")) e.message else "Couldn't read that file. Nothing was changed."
+            } catch (e: Exception) {
+                error = "Couldn't read that file. Nothing was changed."
+            } finally {
+                chars.fill(' ')
+                working = false
+            }
+        }
+    }
+    val m = ready
+    AlertDialog(
+        onDismissRequest = { if (!working) close() },
+        icon = { Icon(Icons.Default.Restore, contentDescription = null) },
+        title = { Text(if (m != null) "Replace your data?" else "Restore from a backup") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    working -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                        Text("Unlocking and checking the backup…")
+                    }
+                    m != null -> {
+                        val made = if (m.createdMillis > 0) {
+                            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(m.createdMillis))
+                        } else {
+                            "an unknown date"
+                        }
+                        Text("Backup from $made, ${m.fileCount} files" + (if (m.includesKeys) ", with API keys." else ", without API keys."))
+                        Text("Everything OpenVision keeps on this phone now (conversations, memories, faces, notes, meetings, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
+                        Hint(if (m.includesKeys) "The backup's API keys replace the ones on this phone." else "Your API keys on this phone stay as they are.")
+                        Hint("Downloaded packs stay. The app closes and opens again.")
+                        Text("This can't be undone. Back up first if you want to keep today's data.", fontWeight = FontWeight.SemiBold)
+                    }
+                    else -> {
+                        Text("Brings back a backup made with Back up my data. You'll be asked before anything on this phone is replaced.")
+                        OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(if (uri == null) "Choose backup file" else "Choose another file", modifier = Modifier.padding(start = 8.dp))
+                        }
+                        if (uri != null) {
+                            Hint("File chosen")
+                            SecretField(pass, { pass = it; error = null }, "Passphrase", "The one you chose when backing up")
+                        }
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            when {
+                working -> Unit
+                m != null -> TextButton(onClick = {
+                    error = null
+                    withPhoneCheck(context, "Restore from a backup", onError = { error = it }) {
+                        val host = context.findFragmentActivity()
+                        if (host != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.start(host)
+                    }
+                }) { Text("Replace my data", color = MaterialTheme.colorScheme.error) }
+                else -> TextButton(enabled = uri != null && pass.isNotEmpty(), onClick = { open() }) { Text("Unlock") }
+            }
+        },
+        dismissButton = { if (!working) TextButton(onClick = { close() }) { Text("Cancel") } },
     )
 }
 

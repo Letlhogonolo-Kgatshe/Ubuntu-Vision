@@ -22,6 +22,8 @@ policy will then apply under the new name.
   are listed in section 5.
 - You can delete your data in the app, all of it at once with **Delete all my data** (Settings → Safety & privacy),
   or by uninstalling the app (section 8).
+- You can take a copy of your data with **Back up my data**: one file encrypted with a passphrase you choose, saved
+  where you pick. We never receive it (section 8).
 
 ## 2. Who is responsible (the "responsible party")
 
@@ -140,7 +142,8 @@ You can avoid cross-border transfers for many features by using the offline feat
 
 **Delete all my data** (Settings → Safety & privacy) and uninstalling the app both delete everything it stored on the
 phone. Android backups of the app's data are turned off
-(`allowBackup="false"`), so app data is not copied to your Google backup.
+(`allowBackup="false"`), so app data is not copied to your Google backup. A backup file you make yourself with
+**Back up my data** is yours: it stays wherever you saved it until you delete it, and nothing in the app deletes it.
 
 ## 8. Your rights under POPIA
 
@@ -160,6 +163,17 @@ You have the right to:
   the downloaded language, voice and offline-brain packs (they hold none of your information) or remove them too.
   It does not remove events the app added to your phone's own calendar, texts already sent, or information held
   by AI providers (see below).
+- **A copy of your information (data portability)**: **Back up my data** (Settings → Safety & privacy) saves
+  conversations, memories, known faces, notes, meetings, meals, photos, documents, SOS recordings, timers and
+  reminders, location reminders, daily summary choices, the emergency contact and settings in one file. Your API
+  keys are left out unless you switch on "Include my API keys". Downloaded packs are never included. The file is
+  encrypted on the phone (AES-256-GCM, with a key made from a passphrase you choose using PBKDF2) before it is
+  written, and you choose where it goes with Android's file picker (for example Downloads, Google Drive or a USB
+  stick). The app sends it nowhere itself; if you save it to a cloud drive, that service stores it under its own
+  terms, but it cannot read it without your passphrase. We cannot recover a forgotten passphrase. **Restore from a
+  backup** brings the file back on this phone or a new one, after your fingerprint, face or phone PIN: it replaces
+  the data the app holds with the backup's (it asks first) and keeps the downloaded packs. The app asks for your
+  fingerprint, face or phone PIN before making a backup too.
 - **Objection**: refuse or withdraw permissions at any time in Android Settings, turn off features, or stop
   using the app.
 - **Withdraw consent**: for example, remove a known face, turn off location reminders or remove your API key.

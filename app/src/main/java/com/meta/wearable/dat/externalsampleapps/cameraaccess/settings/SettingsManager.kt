@@ -25,6 +25,13 @@ object SettingsManager {
     )
     private val LEGACY_SECRET_NAMES = listOf("grokAPIKey", "hermesAPIKey")
 
+    /** Every preference name that holds (or held) a key or token: never in a backup unless the owner asks. */
+    val ALL_SECRET_NAMES: List<String> get() = SECRET_NAMES + LEGACY_SECRET_NAMES
+
+    /** "Back up my data" with "Include my API keys": the keys and tokens that are set, decrypted. */
+    fun keysForBackup(): Map<String, String> =
+        SECRET_NAMES.mapNotNull { n -> secret(n)?.takeIf { it.isNotBlank() }?.let { n to it } }.toMap()
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!::secrets.isInitialized) {
