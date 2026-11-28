@@ -95,7 +95,7 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 /**
- * Home A · glasses first (owner-approved mockup `docs/mockups/8-new-home/01-HomeGlasses.png`): a greeting, the
+ * Home A · glasses first (owner-approved mockup `docs/mockups/8-new-home/01-mockup-home-A-glasses-first.png`): a greeting, the
  * glasses as the hero with one big "Ask" button; then (mockup "Home 6B") your last question and answer, recent
  * notes / photos / meetings, and what's next. No calories here: Meals lives in Plan.
  * Battery isn't shown: the glasses SDK doesn't report it, and we never show a made-up number.
@@ -224,7 +224,7 @@ internal fun HomeGlasses(
                 }
             }
 
-            // ---- Pick up where you left off (owner-approved mockup "Home 6B", docs/mockups/9-home-v6/02-HomeRecent.png) ----
+            // ---- Pick up where you left off (owner-approved mockup "Home 6B", docs/mockups/9-home-v6/02-mockup-home-6B-pick-up-where-you-left-off.png) ----
             SectionLabel("Pick up where you left off")
             val conversations by ConversationStore.conversations.collectAsStateWithLifecycle()
             val last = remember(conversations) {

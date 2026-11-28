@@ -57,7 +57,7 @@ import za.openvision.satranslate.TranslationPack
 import za.openvision.satranslate.TranslationPacks
 
 /**
- * Settings > Offline & data (owner-approved mockup, canvas "v4", docs/mockups/7-from-testing/04-offline-and-data.png):
+ * Settings > Offline & data (owner-approved mockup, canvas "v4", docs/mockups/7-from-testing/04-mockup-offline-and-data-saver-optional-packs.png):
  * Data saver as three choices, then every optional download in one list with its size and Download / Remove. The
  * downloads themselves are the existing ones (NaturalVoice, TranslationPacks, OfflineBrain); this page only gathers them.
  */

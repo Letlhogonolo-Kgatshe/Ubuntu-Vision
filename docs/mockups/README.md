@@ -4,6 +4,11 @@ Every design version, as images. Folders 1 to 4 are rendered from the design can
 folder 5 is the real app on the Galaxy S21 at each step (status bar cropped). Each folder has an
 `-overview.png` contact sheet next to it.
 
+**File names say what each image is:** `mockup-…` is a design from the canvas (`mockup-dark-…` / `mockup-light-…`
+for the full-app themes), `s21-screenshot-…` is the real app on the Galaxy S21, `CHOSEN` marks the direction the
+owner picked, and `-overview-…` is the contact sheet of a whole folder. When re-rendering boards, rename the new
+PNGs the same way.
+
 | Version | Folder | What it is |
 |---|---|---|
 | 1 · Directions | [`1-directions/`](1-directions/) | Five ideas for the camera home screen. **1 Calm glass** and **4 Glanceable home** were chosen. |
