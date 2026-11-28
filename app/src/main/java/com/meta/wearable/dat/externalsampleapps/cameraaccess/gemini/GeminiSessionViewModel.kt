@@ -140,8 +140,21 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
         _uiState.value = _uiState.value.copy(isGeminiActive = true)
 
+        // Natural voice (owner, 28 Nov): with Sarah, Adam or Michael picked and downloaded, Gemini's own audio is not
+        // played; the natural voice reads Gemini's live transcript sentence by sentence instead. Checked per reply,
+        // so a change in the quick voice sheet applies from the next answer.
+        fun naturalReads(): Boolean = !com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.QuickVoice.geminiSpeaksItself(
+            SettingsManager.aiBackend, SettingsManager.voiceMode,
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.isInstalled())
+        var replyNatural = naturalReads()
+        val reader = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.SentenceSplitter { sentence ->
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.say(sentence)
+        }
+
         // Wire audio callbacks
         audioManager.onAudioCaptured = lambda@{ data ->
+            // Phone mode: the natural voice reading an answer would be heard by the mic (echo), so wait until it's done.
+            if (streamingMode == StreamingMode.PHONE && replyNatural && com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             // Phone mode: mute mic while model speaks to prevent echo
             if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
             // A voice sample playing on the phone isn't the user talking.
@@ -150,18 +163,21 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         }
 
         geminiService.onAudioReceived = { data ->
-            // One voice at a time: while the app speaks, Gemini's audio is dropped.
-            if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
+            // One voice at a time: while the app speaks, Gemini's audio is dropped. With the natural voice, it's never played.
+            if (!replyNatural && !com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
         }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = { audioManager.stopPlayback() }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
+            if (replyNatural) { reader.flushInto { }; com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.stop() }
             saveTurnToHistory()
         }
 
         geminiService.onTurnComplete = {
+            if (replyNatural) reader.flush()
+            replyNatural = naturalReads()
             saveTurnToHistory()
             _uiState.value = _uiState.value.copy(userTranscript = "")
         }
@@ -175,6 +191,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         }
 
         geminiService.onOutputTranscription = { text ->
+            if (replyNatural) reader.add(text)
             pendingAiText.append(text)
             _uiState.value = _uiState.value.copy(
                 aiTranscript = _uiState.value.aiTranscript + text

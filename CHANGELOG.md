@@ -48,6 +48,11 @@
   a new tool isn't on the list.
 
 ### Changed
+- **Sarah, Adam and Michael for every AI** (owner, 28 Nov): the quick voice button on the camera screen always offers
+  the three natural voices. With Gemini Live (and OpenClaw) the chosen voice reads Gemini's answers sentence by sentence
+  from its live transcript instead of Gemini's own audio (on the phone the mic waits while it reads, so it doesn't hear
+  itself). The fourth tile is *Gemini* (its own voice, e.g. Puck) on Gemini Live and *Phone* for Claude and OpenAI.
+  Without the voice pack Gemini keeps its own voice. Applies from the next answer.
 - **Voice samples are never heard as you**: while a "hear this voice" sample plays (Gemini, natural or phone voice),
   plus a moment of echo, the conversation's mic audio is dropped (Gemini Live) or ignored (OpenAI / Claude). Before,
   a Gemini sample ("Hi, I'm Charon…") was taken as the owner's words and remembered as their name.

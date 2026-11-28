@@ -64,11 +64,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun QuickVoiceChip(refresh: Int, onClick: () -> Unit) {
     val backend = SettingsManager.aiBackend
-    val gemini = QuickVoice.usesGeminiVoices(backend)
     val mode = SettingsManager.voiceMode
+    val naturalReady = NaturalVoice.pack.collectAsState().value == NaturalVoice.Pack.Ready
+    val gemini = QuickVoice.geminiSpeaksItself(backend, mode, naturalReady)
     val voice = NaturalVoice.VOICES.firstOrNull { it.id == SettingsManager.naturalVoice } ?: NaturalVoice.VOICES[0]
-    val label = remember(refresh, backend) {
-        QuickVoice.chipLabel(backend, mode, voice.name, SettingsManager.voiceSpeed, SettingsManager.geminiVoice)
+    val label = remember(refresh, backend, naturalReady) {
+        QuickVoice.chipLabel(backend, mode, voice.name, SettingsManager.voiceSpeed, SettingsManager.geminiVoice, naturalReady)
     }
     Surface(
         onClick = onClick,
@@ -125,15 +126,19 @@ fun QuickVoiceSheet(onDismiss: () -> Unit, onChanged: () -> Unit) {
 private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val gemini = QuickVoice.usesGeminiVoices(SettingsManager.aiBackend)
+    val backend = SettingsManager.aiBackend
+    val live = QuickVoice.isGeminiLive(backend)
     var mode by remember { mutableStateOf(SettingsManager.voiceMode) }
     var voiceId by remember { mutableStateOf(SettingsManager.naturalVoice) }
-    var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
+    val geminiVoice = SettingsManager.geminiVoice
     var speed by remember { mutableStateOf(SettingsManager.voiceSpeed) }
     var geminiSampleBusy by remember { mutableStateOf(false) }
     val pack by NaturalVoice.pack.collectAsState()
     val previewing by NaturalVoice.previewing.collectAsState()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // The fourth tile: Gemini's own voice on Gemini Live, the phone's voice for Claude and OpenAI.
+    val fourthPicked = if (live) mode != SettingsManager.VOICE_NATURAL else mode == SettingsManager.VOICE_PHONE
+    val gemini = live && fourthPicked
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Voice", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -144,43 +149,35 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
         )
     }
 
-    if (gemini) {
-        // Gemini Live speaks in its own voices: the same list as the AI & voice page.
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsManager.GEMINI_VOICES.chunked(4).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { v ->
-                        VoiceTile(v, selected = v == geminiVoice, modifier = Modifier.weight(1f), avatar = { GeminiAvatar(v, 36) }) {
-                            geminiVoice = v; SettingsManager.geminiVoice = v; onChanged()
-                        }
-                    }
-                }
+    // Sarah, Adam and Michael for every AI (owner, 28 Nov); with Gemini Live they read Gemini's answers.
+    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        NaturalVoice.VOICES.forEach { v ->
+            VoiceTile(v.name, selected = !fourthPicked && v.id == voiceId, modifier = Modifier.weight(1f), avatar = { Avatar(v, 44) }) {
+                voiceId = v.id; SettingsManager.naturalVoice = v.id
+                mode = QuickVoice.modeAfterPicking(backend, pickedFourth = false); SettingsManager.voiceMode = mode
+                onChanged()
             }
         }
-        Text(
-            "Gemini Live picks up a new voice when you next start talking. Reading aloud and alerts use the voice in All voice settings.",
+        VoiceTile(if (live) "Gemini" else "Phone", selected = fourthPicked, modifier = Modifier.weight(1f),
+            avatar = { if (live) GeminiAvatar(geminiVoice, 44) else Avatar(null, 44) }) {
+            mode = QuickVoice.modeAfterPicking(backend, pickedFourth = true); SettingsManager.voiceMode = mode
+            NaturalVoice.stop(); onChanged()
+        }
+    }
+    when {
+        !fourthPicked && pack != NaturalVoice.Pack.Ready -> Text(
+            "The natural voices need the voice pack (${NaturalVoice.PACK_MB} MB, in All voice settings). Until then " +
+                (if (live) "Gemini speaks in its own voice ($geminiVoice)." else "the phone's voice speaks."),
             style = MaterialTheme.typography.bodySmall, color = muted,
         )
-    } else {
-        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NaturalVoice.VOICES.forEach { v ->
-                VoiceTile(v.name, selected = mode != SettingsManager.VOICE_PHONE && v.id == voiceId, modifier = Modifier.weight(1f), avatar = { Avatar(v, 44) }) {
-                    voiceId = v.id; SettingsManager.naturalVoice = v.id
-                    mode = QuickVoice.modeAfterPicking(mode, pickedPhone = false); SettingsManager.voiceMode = mode
-                    onChanged()
-                }
-            }
-            VoiceTile("Phone", selected = mode == SettingsManager.VOICE_PHONE, modifier = Modifier.weight(1f), avatar = { Avatar(null, 44) }) {
-                mode = QuickVoice.modeAfterPicking(mode, pickedPhone = true); SettingsManager.voiceMode = mode
-                NaturalVoice.stop(); onChanged()
-            }
-        }
-        if (mode != SettingsManager.VOICE_PHONE && pack != NaturalVoice.Pack.Ready) {
-            Text(
-                "The natural voices need the voice pack (${NaturalVoice.PACK_MB} MB, in All voice settings). Until then the phone's voice speaks.",
-                style = MaterialTheme.typography.bodySmall, color = muted,
-            )
-        }
+        live && !fourthPicked -> Text(
+            "Gemini's answers are read in this voice from the next one. Pick Gemini for its own voice ($geminiVoice, changed in All voice settings).",
+            style = MaterialTheme.typography.bodySmall, color = muted,
+        )
+        gemini -> Text(
+            "Gemini answers in its own voice, $geminiVoice (change it in All voice settings).",
+            style = MaterialTheme.typography.bodySmall, color = muted,
+        )
     }
 
     // ---- speed (the natural and phone voices; Gemini Live sets its own pace) ----
@@ -199,7 +196,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
     }
 
     // ---- hear it / all settings ----
-    val naturalSample = !gemini && mode != SettingsManager.VOICE_PHONE && pack == NaturalVoice.Pack.Ready
+    val naturalSample = !fourthPicked && pack == NaturalVoice.Pack.Ready
     val playing = (naturalSample && previewing == voiceId) || (gemini && geminiSampleBusy)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
         OutlinedButton(

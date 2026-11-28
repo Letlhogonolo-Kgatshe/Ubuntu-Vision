@@ -179,6 +179,8 @@ internal class SentenceSplitter(private val emit: (String) -> Unit) {
         }
     }
     fun flush() { buf.toString().trim().takeIf { it.isNotEmpty() }?.let(emit); buf.setLength(0) }
+    /** Hands what is buffered to [sink] instead of [emit] (e.g. drop it on an interruption) and clears it. */
+    fun flushInto(sink: (String) -> Unit) { buf.toString().trim().takeIf { it.isNotEmpty() }?.let(sink); buf.setLength(0) }
     private companion object { val END = Regex("""[.!?](?=\s)|\n+""") }
 }
 
