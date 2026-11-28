@@ -141,7 +141,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
         val toolsGranted = MainActivity.TOOL_PERMISSIONS.all {
             androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
         }
-        Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        SettingsLabel("Permissions")
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
             PermissionRow(
                 "Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted,
@@ -217,7 +217,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
         }
 
         // ---- Alerts: one switch per kind. Off = no notification and no voice for that kind. ----
-        Text("Alerts", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        SettingsLabel("Alerts")
         SingleControl {
             var timersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.TIMER)) }
             var remindersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.REMINDER)) }

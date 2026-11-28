@@ -149,23 +149,62 @@ internal val SETTINGS_PAGES = listOf(
  */
 @Composable
 internal fun SingleControl(content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) { content() }
+    SettingsCard(content)
 }
 
+/** Settings v2 (approved mockup, 28 Nov): a rounded card in the tile colour holding a group of controls. */
+@Composable
+internal fun SettingsCard(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(ItemGap),
+    ) { content() }
+}
+
+/** Small-caps group label above a card ("THEME", "ON THE CAMERA SCREEN"); a heading for TalkBack. */
+@Composable
+internal fun SettingsLabel(text: String) {
+    Text(
+        text.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp).semantics { heading() },
+    )
+}
+
+/**
+ * A group of settings (Settings v2, approved mockup 28 Nov): a small-caps label and a card, always open. It replaced
+ * the fold-out headers; [summary] and [startOpen] are kept so callers didn't need to change.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun SettingsSection(title: String, summary: String = "", startOpen: Boolean = false, content: @Composable () -> Unit) {
-    // Collapsible: tap the header. Open/closed is remembered per section; a one-line summary shows when closed.
-    var open by remember(title) { mutableStateOf(SettingsManager.isSectionOpen(title, startOpen)) }
-    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-        Row(
-            Modifier.fillMaxWidth().clickable { open = !open; SettingsManager.setSectionOpen(title, open) }.padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            if (!open && summary.isNotBlank()) Hint(summary)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsLabel(title)
+        SettingsCard(content)
+    }
+}
+
+/** One choice out of a few as a segmented control (the theme: Follow phone, Light, Dark). */
+@Composable
+internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp)
+                    .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(10.dp))
+                    .selectable(selected = on, role = Role.RadioButton) { onPick(value) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                )
+            }
         }
-        if (open) content()
     }
 }
 
@@ -512,7 +551,7 @@ internal fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone
 internal fun LearnMore(title: String, summary: String, details: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .clickable(onClickLabel = if (open) "Hide details" else "Show details") { open = !open }
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

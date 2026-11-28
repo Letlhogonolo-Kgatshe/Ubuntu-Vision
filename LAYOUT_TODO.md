@@ -18,13 +18,12 @@ Checked on a Galaxy S21 (1080 × 2400, Android 15). Designs to match: `docs/mock
 - Offline & data page (approved mockup v4): Data saver choices and one card per download; the Languages tab links to it
 - Data saver pills fit (On mobile data on one line, chosen one filled); interpreter Speak switch beside Start in Listen
 - Timer without the For you presets; Your instructions as one collapsed card; Web search switch; Tavily key for every AI
+- Settings pages in the v2 style (28 Nov): small-caps labels over cards, always open; the theme as a segmented
+  control. Not yet checked on the phone
 - New screens in the same style: Grocery trolley, Meals week chart, Device health tile on Home, welcome tour, and the
   restyled mock glasses kit (debug builds)
 
 ## Still to check or fix
-- [ ] **Settings pages in the v2 style**: cards and small-caps labels instead of the collapsible ▸ headers
-      (`Section` in `SettingsScreen.kt`); the Appearance theme choice as a segmented control (mockup) instead of
-      three chips. Mockup first
 - [ ] **Offline & data cards**: long pack names ("NLLB-200 SA edition") next to the buttons, and the cards at large text
 - [ ] **Plan sheet on small phones**: the 330 dp peek height may cover the last calendar week; check at 720 px
       and with large fonts

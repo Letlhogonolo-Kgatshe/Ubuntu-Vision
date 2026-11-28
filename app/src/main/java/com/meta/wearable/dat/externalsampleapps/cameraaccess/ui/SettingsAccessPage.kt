@@ -148,11 +148,8 @@ internal fun SettingsUi.SettingsAccessPage(onBack: () -> Unit, onTalk: () -> Uni
         val accentId by ThemeState.accent.collectAsStateWithLifecycle()
         val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
         SettingsSection("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark").forEach { (m, label) ->
-                    androidx.compose.material3.FilterChip(selected = themeMode == m, onClick = { ThemeState.setMode(m) }, label = { Text(label) })
-                }
-            }
+            Text("Theme", style = MaterialTheme.typography.titleSmall)
+            Segmented(listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark"), themeMode) { ThemeState.setMode(it) }
             Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
             Hint("The top colour is for buttons and highlights; the bottom one tints cards and tiles.")
             AccentGrid(selected = accentId) { ThemeState.setAccent(it) }
