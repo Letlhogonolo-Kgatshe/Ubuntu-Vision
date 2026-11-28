@@ -251,7 +251,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(face.name, style = MaterialTheme.typography.bodyLarge)
-                        Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}")
+                        Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}", beside = true)
                     }
                     TextButton(
                         onClick = { FaceRecognition.forgetId(face.id) },

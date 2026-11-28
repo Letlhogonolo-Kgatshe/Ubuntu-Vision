@@ -92,7 +92,7 @@ fun WelcomeTour(onTryNow: () -> Unit, onConnectGlasses: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Step ${step + 1} of ${WelcomeTourState.STEPS}", style = MaterialTheme.typography.bodyMedium,
+                Text("Step ${step + 1} of ${WelcomeTourState.STEPS}", style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 if (step < WelcomeTourState.STEPS - 1) TextButton(onClick = { WelcomeTourState.finish() }) { Text("Skip tour") }
             }
@@ -235,7 +235,7 @@ private fun PermissionAsk(title: String, why: String, permissions: Array<String>
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(why, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(why, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (allowed) Text("Allowed", style = MaterialTheme.typography.labelLarge, color = Color(0xFF15803D))
         else OutlinedButton(onClick = {
@@ -282,7 +282,7 @@ private fun VoiceRow(name: String, text: String, selected: Boolean, onClick: () 
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text("Play", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
     }

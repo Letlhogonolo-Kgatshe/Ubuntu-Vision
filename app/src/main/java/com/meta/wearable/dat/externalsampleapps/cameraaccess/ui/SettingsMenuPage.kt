@@ -183,7 +183,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(e.title, style = MaterialTheme.typography.bodyLarge)
-                            Hint(e.where)
+                            Hint(e.where, beside = true)
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

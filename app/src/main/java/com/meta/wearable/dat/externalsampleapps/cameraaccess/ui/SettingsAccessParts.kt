@@ -220,7 +220,7 @@ internal fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, 
                 profile.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                 color = if (on) cs.onPrimaryContainer else cs.onSurface,
             )
-            Text(profile.subtitle, style = MaterialTheme.typography.bodySmall, color = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant)
+            Text(profile.subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant)
         }
     }
 }

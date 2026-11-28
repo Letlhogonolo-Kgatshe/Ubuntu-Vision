@@ -211,7 +211,7 @@ private fun CommandRow(command: VoiceCommand, onTalk: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text("“${command.phrase}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(command.hint, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(command.hint, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = colors.onSurfaceVariant)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary)
     }

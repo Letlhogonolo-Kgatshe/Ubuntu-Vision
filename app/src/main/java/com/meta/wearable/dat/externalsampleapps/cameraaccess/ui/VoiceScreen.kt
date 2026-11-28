@@ -76,7 +76,7 @@ fun AssistantVoiceRow(onClick: () -> Unit) {
         Avatar(if (mode == SettingsManager.VOICE_PHONE) null else voice, 40)
         Column(Modifier.weight(1f)) {
             Text("Assistant voice", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(summary, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
@@ -196,7 +196,7 @@ fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
                                 is NaturalVoice.Pack.Failed -> p.message
                                 NaturalVoice.Pack.Missing -> "Not downloaded · ${NaturalVoice.PACK_MB} MB, best on Wi-Fi. Until then the phone's voice speaks."
                             },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                             color = if (pack is NaturalVoice.Pack.Failed) MaterialTheme.colorScheme.error else muted,
                         )
                         (pack as? NaturalVoice.Pack.Downloading)?.let {

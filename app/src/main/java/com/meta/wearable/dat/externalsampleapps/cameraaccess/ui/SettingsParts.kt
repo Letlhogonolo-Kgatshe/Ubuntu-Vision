@@ -290,7 +290,7 @@ internal fun BackendOption(title: String, summary: String, selected: Boolean, on
         RadioButton(selected = selected, onClick = null) // the row handles it
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Hint(summary)
+            Hint(summary, beside = true)
         }
     }
 }
@@ -417,7 +417,7 @@ internal fun SosRecordingsSection() {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(whenText, style = MaterialTheme.typography.bodyLarge)
-                        Hint("${(clip.length() + 1023) / 1024} KB")
+                        Hint("${(clip.length() + 1023) / 1024} KB", beside = true)
                     }
                     TextButton(
                         onClick = { confirmDelete = clip },
@@ -591,7 +591,7 @@ internal fun LearnMore(title: String, summary: String, details: @Composable () -
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                Hint(summary)
+                Hint(summary, beside = true)
             }
             Icon(if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
@@ -630,8 +630,8 @@ internal fun OfflineBrainSection(chosen: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Gemma 4 E2B", style = MaterialTheme.typography.bodyLarge)
-                Hint(status, error = pack is OfflineBrain.Pack.Failed || brain is OfflineBrain.Brain.Failed)
-                (pack as? OfflineBrain.Pack.Paused)?.let { Hint(it.reason) }
+                Hint(status, error = pack is OfflineBrain.Pack.Failed || brain is OfflineBrain.Brain.Failed, beside = true)
+                (pack as? OfflineBrain.Pack.Paused)?.let { Hint(it.reason, beside = true) }
                 (pack as? OfflineBrain.Pack.Downloading)?.let {
                     androidx.compose.material3.LinearProgressIndicator(progress = { it.done.toFloat() / it.total }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 }

@@ -453,7 +453,7 @@ private fun ToolCardRows(rows: List<com.meta.wearable.dat.externalsampleapps.cam
             }
             if (icon != null) androidx.compose.material3.Icon(icon, contentDescription = null, tint = muted,
                 modifier = Modifier.padding(end = 10.dp).size(18.dp))
-            androidx.compose.material3.Text(r.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
+            androidx.compose.material3.Text(r.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, modifier = Modifier.weight(1f), maxLines = 1)
             androidx.compose.material3.Text(r.value, color = Color.White, style = MaterialTheme.typography.bodyMedium,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
             if (r.change.isNotEmpty()) androidx.compose.material3.Text(

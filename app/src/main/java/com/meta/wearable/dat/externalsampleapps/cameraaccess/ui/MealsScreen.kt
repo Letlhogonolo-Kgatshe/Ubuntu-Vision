@@ -213,7 +213,7 @@ private fun MealRow(m: Meal, onClick: () -> Unit) {
         MealThumb(m, 48)
         Column(Modifier.weight(1f)) {
             Text(m.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text("${m.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.at))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${m.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.at))}", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text("${m.kcal}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
@@ -315,7 +315,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                     MacroNumbers(meal.carbs, meal.fat, meal.protein)
                     HorizontalDivider(color = MaterialTheme.colorScheme.background)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Is this estimate right?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text("Is this estimate right?", style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         RateButton(Icons.Default.ThumbUp, "Good estimate", meal.rating == 1) { MealStore.update(meal.copy(rating = if (meal.rating == 1) 0 else 1)) }
                         RateButton(Icons.Default.ThumbDown, "Wrong estimate", meal.rating == -1) { MealStore.update(meal.copy(rating = if (meal.rating == -1) 0 else -1)); editing = true }
                     }

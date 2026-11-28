@@ -202,7 +202,7 @@ fun TimerScreen(onBack: () -> Unit) {
                             Text(
                                 "Finished " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(t.atMillis)) +
                                     if (t.totalSeconds > 0) " · ${TimeSpan.words(t.totalSeconds.toLong())}" else "",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         androidx.compose.material3.IconButton(onClick = { toConfirm = t }) {

@@ -164,7 +164,7 @@ internal fun HomeGlasses(
                             Box(Modifier.size(8.dp).background(if (connected) Color(0xFF3DBE6B) else colors.outline, CircleShape))
                             Text(
                                 when { connected -> "  Connected"; paired -> "  Paired · not nearby"; else -> "  Not connected · tap to connect" },
-                                style = MaterialTheme.typography.bodyMedium, color = if (connected) colors.primary else colors.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = if (connected) colors.primary else colors.onSurfaceVariant,
                             )
                         }
                     }

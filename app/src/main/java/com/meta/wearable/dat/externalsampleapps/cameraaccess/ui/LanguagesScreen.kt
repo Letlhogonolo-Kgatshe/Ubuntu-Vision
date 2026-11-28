@@ -134,7 +134,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                     IconDot(Icons.Default.Translate, RowHue.PURPLE)
                     Column(Modifier.weight(1f)) {
                         Text("Live interpreter", style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        Text("${from.name} ⇄ ${to.name}, out loud", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${from.name} ⇄ ${to.name}, out loud", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -174,7 +174,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(lang.name, style = MaterialTheme.typography.bodyLarge)
-                            if (lang.nativeName != lang.name) Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (lang.nativeName != lang.name) Text(lang.nativeName, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(label, style = MaterialTheme.typography.labelMedium, color = readableStatus(color))
                     }

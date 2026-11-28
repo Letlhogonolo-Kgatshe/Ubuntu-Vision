@@ -118,7 +118,7 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                             Text((if (line.qty > 1) "${line.name} × ${line.qty}" else line.name), style = MaterialTheme.typography.bodyLarge)
-                            if (line.qty > 1) Text("${SaFirst.rand(line.cents)} each", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (line.qty > 1) Text("${SaFirst.rand(line.cents)} each", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(SaFirst.rand(line.total), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                         IconButton(onClick = { save(Grocery.removeOne(items, line)) }) {

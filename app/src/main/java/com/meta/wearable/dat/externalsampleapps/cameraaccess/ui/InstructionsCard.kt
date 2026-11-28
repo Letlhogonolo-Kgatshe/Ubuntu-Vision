@@ -62,7 +62,7 @@ fun YourInstructionsCard(value: String, onChange: (String) -> Unit) {
                 Text("Your instructions", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (!open) Text(
                     if (lines == 0) "None yet · tap to add" else "$lines ${if (lines == 1) "line" else "lines"} · tap to read or edit",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Icon(
@@ -130,7 +130,7 @@ private fun NavRowPlain(title: String, subtitle: String, open: Boolean, onClick:
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(
             if (open) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,

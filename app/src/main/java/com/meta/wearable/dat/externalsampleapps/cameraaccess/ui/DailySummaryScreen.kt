@@ -149,7 +149,7 @@ fun DailySummaryScreen(onBack: () -> Unit) {
                                     Text(title, style = MaterialTheme.typography.titleMedium)
                                     Text(
                                         item.part?.subtitle ?: "Your own item, looked up on the web",
-                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Switch(checked = item.on, onCheckedChange = null)
@@ -246,7 +246,7 @@ private fun WeatherLocationRow() {
             Text(
                 if (allowed) "Allowed. Only your area (about 1 km) is sent to Open-Meteo."
                 else "Weather needs your location. Without it, the summary leaves the weather out.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         androidx.compose.material3.OutlinedButton(

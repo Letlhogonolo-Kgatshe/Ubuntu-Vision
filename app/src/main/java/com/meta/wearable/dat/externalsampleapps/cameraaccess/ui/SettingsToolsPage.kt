@@ -277,7 +277,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(n.message, style = MaterialTheme.typography.bodyLarge)
-                        Text("${n.place} · ${n.radiusM.toInt()} m${if (n.repeat) " · every time" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${n.place} · ${n.radiusM.toInt()} m${if (n.repeat) " · every time" else ""}", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     androidx.compose.material3.TextButton(onClick = { ln.remove(context, n.id) }) { Text("Delete") }
                 }
