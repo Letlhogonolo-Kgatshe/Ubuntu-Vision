@@ -52,7 +52,6 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
-- [ ] **Split `SettingsScreen.kt`** (about 1,950 lines) into one file per page, ready for Option A's grouped Settings
 - [ ] **Option A (full colour, four tabs)**: owner said go (28 Nov); Settings v2 cards first, then the tabs
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers

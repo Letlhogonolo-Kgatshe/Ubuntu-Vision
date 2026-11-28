@@ -28,7 +28,9 @@ class SettingsIndexTest {
     }
 
     @Test fun everyEntryPointsSomewhereReal() {
-        val screen = File("src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/ui/SettingsScreen.kt").readText()
+        // Settings is split into one file per page (28 Nov): read them all.
+        val screen = File("src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/ui").listFiles()!!
+            .filter { it.name.startsWith("Settings") && it.extension == "kt" }.joinToString(" ") { it.readText() }
         val pages = setOf("ai", "voice", "access", "tools", "privacy", "data")
         val screens = setOf("history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary", "welcomeTour", "trolley")
         SettingsIndex.entries.forEach { e ->

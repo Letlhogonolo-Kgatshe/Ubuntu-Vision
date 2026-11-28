@@ -109,7 +109,7 @@ in the app does, 1–5). Cost is code size and upkeep.
 1. ~~Remove the old Welcome; move the mock kit to debug builds~~ (done 28 Nov).
 2. ~~Combine tools: scam and fact check; read and explain; translate and interpreter; meetings; timers and
    reminders; notes and memory~~ (done 28 Nov: 31 → 23 tools).
-3. Split `SettingsScreen.kt` by page (prepares Option A's grouped Settings).
+3. ~~Split `SettingsScreen.kt` by page~~ (done 28 Nov).
 4. Tier 1 phone checks with real use: reading letters and labels, money, timers, SOS countdown (without sending),
    glasses when they arrive.
 5. Then build Option A's structure.

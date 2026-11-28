@@ -41,6 +41,9 @@
   `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
   check, run-once for repeats, spoken yes) and the "What OpenVision did" log still use the original tool's name;
   31 tool descriptions went down to 23.
+- **Settings split into one file per page** (no change on screen): `SettingsScreen.kt` (about 1,950 lines) is now a
+  short screen plus `SettingsMenuPage`, `SettingsAiPage`, `SettingsAccessPage`, `SettingsToolsPage`,
+  `SettingsPrivacyPage`, the shared state in `SettingsState.kt` (`SettingsUi`), dialogs and shared parts.
 - **Clean-up from the feature audit** (`docs/FEATURE_AUDIT.md`): the old one-screen Welcome is gone (the welcome tour
   replaced it; it could also show right after the tour on a new install), and the fake-glasses test kit
   (`mwdat-mockdevice`) is in debug builds only, so release builds are smaller.
