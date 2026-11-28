@@ -33,18 +33,16 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Calls by voice**: allow Notification access, then "answer" / "hang up"
 - [ ] **Meal scan and barcode** with the phone camera; **Your documents** (import a PDF)
 - [ ] **Timer alert spoken aloud** with the screen off
+- [ ] **Weather warning** at about 06:30 on a rainy or hot day (after one "brief me" with location on); **Offline &
+      data** page (Data saver choices, Download / Remove); timer alert and Speaker still speak after the shared phone voice
 - [ ] **Light theme and every colour pair** on the new screens
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
-- [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings in the briefing and as alerts
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
-- [ ] **Offline & data page** (approved mockup, canvas "v4", `docs/mockups/7-from-testing/`): Data saver (on mobile
-      data / always / never) and one list of the optional packs with sizes, Download / Remove; replaces the pack rows
-      on Languages and Assistant voice
 - [ ] **Smart suggestions** on Home (Smart-X's "what to do next"; Home mockup option C on canvas "v6")
 - [ ] **Certificate pinning** for the AI providers, weighed against breaking when they rotate certificates
       ([`docs/SECURITY.md`](docs/SECURITY.md))
@@ -57,6 +55,9 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       the Interpreter screen; re-render with `tools/render_boards.py`
 - [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers), Meals week chart, Grocery trolley,
       Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen, Offline brain card
+- [ ] **Idea for the new dashboard (owner, 28 Nov)**: one tile is a **heat check / device health** tile: phone
+      temperature from `HeatGuard` (cool / warm / hot and what OpenVision is doing about it), plus battery and glasses
+      connection. Mockup first
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
 ## 5. Offline brain follow-ups (Gemma 4 E2B; notes and measurements in [`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md))
@@ -80,7 +81,6 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
   - [ ] Optional download in Settings (Wi-Fi only, shows the size); later our own South Africa set
 
 ## 6. Efficiency: faster, lighter, less battery and data
-- [ ] **One shared voice manager** instead of five TextToSpeech instances (SpeechFloor already keeps one voice at a time)
 - [ ] **Baseline profile** (profileinstaller + a generated profile): usually 20–30% faster startup
 - [ ] **Fake-glasses kit only in debug builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug source set
 - [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones

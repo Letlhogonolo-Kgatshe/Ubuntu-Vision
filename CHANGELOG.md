@@ -2,8 +2,22 @@
 
 ## Unreleased
 
+### Added
+- **Weather warnings**: the daily briefing adds a warning when rain is likely (60%+, "from about 14:00"), storms are
+  coming, it will be very hot (32°C+) or very cold (3°C or less). A "Weather warnings" alert (Phone tools & alerts →
+  Alerts, on unless switched off) checks once at about 06:30 and notifies only when one applies. It uses the rounded
+  area (about 1 km) from your last briefing, since Android gives apps no location in the background; Delete all my
+  data forgets it. Open-Meteo, as before: free, no key.
+- **Offline & data page** (Settings menu; approved mockup v4): Data saver as three choices (On mobile data, Always,
+  Never) with what it's doing right now, and one list of every download (natural voices, offline translator, offline
+  brain) with size and Download / Remove. Languages and Assistant voice link to it instead of their own pack rows;
+  the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
+
 ### Changed
-- **Data saver on mobile data** (Safety & privacy → Camera; on by default): video to the AI drops to Data saver's
+- **One phone voice for the whole app** (`voice/PhoneVoice`): one-off messages, the chat voice conversation and
+  spoken timer alerts share one Android TextToSpeech, which shuts itself down after 3 idle minutes, instead of each
+  starting their own. The live interpreter keeps its own engines (it searches every installed engine for SA voices).
+- **Data saver on mobile data** (on by default): video to the AI drops to Data saver's
   pace whenever the phone is on mobile data (a metered network) and goes back to normal on Wi-Fi; the camera chip
   says "Data saver · mobile data". The manual Data saver switch still forces it on everywhere.
 - **Security checks**: the pull-request dependency review reports instead of failing (it needs GitHub Advanced

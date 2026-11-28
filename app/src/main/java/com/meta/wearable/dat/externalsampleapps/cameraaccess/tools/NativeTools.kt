@@ -420,19 +420,13 @@ class AlertReceiver : BroadcastReceiver() {
         val words = intent.getStringExtra("body") ?: return
         if (speak) {
             val pending = goAsync()
-            val app = context.applicationContext
-            var tts: android.speech.tts.TextToSpeech? = null
             var finished = false
-            fun finish() { if (!finished) { finished = true; tts?.shutdown(); pending.finish() } }
-            tts = android.speech.tts.TextToSpeech(app) { status ->
-                if (status != android.speech.tts.TextToSpeech.SUCCESS) { finish(); return@TextToSpeech }
-                tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) = finish()
-                    @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = finish()
-                })
-                tts?.speak(words, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "alert")
-            }
+            fun finish() { if (!finished) { finished = true; pending.finish() } }
+            // The shared phone voice; queued after anything already speaking rather than cutting it off. Normal speed:
+            // SettingsManager may not be set up when the app isn't running.
+            val voice = com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.PhoneVoice
+            voice.init(context.applicationContext)
+            voice.speak(words, rate = 1f, id = "alert-${System.nanoTime()}") { finish() }
             // A broadcast may only run ~10 s.
             Handler(Looper.getMainLooper()).postDelayed({ finish() }, 9_000)
         }
