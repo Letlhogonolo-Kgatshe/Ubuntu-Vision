@@ -10,7 +10,7 @@ import java.net.URI
 object InputChecks {
 
     /** Keys pasted from email or a password manager often carry spaces, new lines or invisible characters. */
-    fun cleanKey(raw: String): String = raw.filterNot { it.isWhitespace() || it == '​' || it == '' || it == ' ' }
+    fun cleanKey(raw: String): String = raw.filterNot { it.isWhitespace() || it == '​' || it == '﻿' || it == ' ' }
 
     enum class KeyKind(val provider: String, val prefix: String, val example: String) {
         GEMINI("Gemini", "AIza", "AIza…"),
