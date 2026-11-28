@@ -22,6 +22,10 @@
   one. Trip check-ins always show. **Turn permissions off again**: each allowed row on the Permissions card has
   *Turn off*. On Android 13+ runtime permissions are revoked by Android when OpenVision closes (the row shows
   "Off when closed" with *Close now*); notification access and alarms open Android's own settings page.
+- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-quick-voice.png`):
+  a "Michael · 1.2×" chip opens a sheet to switch voice (Sarah, Adam, Michael or the phone's voice) and speed, hear
+  it, or open all voice settings, without leaving the conversation. Claude and OpenAI replies pick up the change from
+  the next reply; with Gemini Live the sheet lists Gemini's own voices (Puck…), used from the next conversation.
 
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):

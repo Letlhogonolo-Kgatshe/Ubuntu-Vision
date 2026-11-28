@@ -176,6 +176,10 @@ fun StreamScreen(
         }
     }
 
+    // Quick voice button: the chip opens a sheet; voiceTick re-reads the chip's label after a change.
+    var voiceSheetOpen by remember { mutableStateOf(false) }
+    var voiceTick by remember { mutableStateOf(0) }
+
     var swipe by remember { mutableStateOf(0f) }
     Box(
         modifier = modifier.fillMaxSize().pointerInput(isPhoneMode) {
@@ -265,7 +269,8 @@ fun StreamScreen(
                         }
                     }
                 }
-                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    QuickVoiceChip(refresh = voiceTick) { voiceSheetOpen = true }
                     StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
                     if (SettingsManager.dataSaver) StatusChip { androidx.compose.material3.Text("Data saver on", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
                 }
@@ -361,6 +366,10 @@ fun StreamScreen(
                 readBusy = readBusy,
             )
         }
+    }
+
+    if (voiceSheetOpen) {
+        QuickVoiceSheet(onDismiss = { voiceSheetOpen = false }, onChanged = { voiceTick++ })
     }
 
     // Share photo dialog

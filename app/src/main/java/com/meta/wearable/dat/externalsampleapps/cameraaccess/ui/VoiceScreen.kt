@@ -213,10 +213,11 @@ fun VoiceSettingsPage() {
     }
 }
 
-private fun speedLabel(s: Float) = (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString()) + "×"
+private fun speedLabel(s: Float) = com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.QuickVoice.speedLabel(s)
 
+/** A natural voice's letter in its colour, or the phone icon for the phone's voice. Also used by the quick voice sheet. */
 @Composable
-private fun Avatar(voice: NaturalVoice.Voice?, size: Int) {
+internal fun Avatar(voice: NaturalVoice.Voice?, size: Int) {
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(voice?.let { VOICE_TINTS[it.id] } ?: MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
