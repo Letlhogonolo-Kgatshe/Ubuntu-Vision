@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Remove
@@ -145,6 +146,7 @@ fun SettingsScreen(
     var showMemory by remember { mutableStateOf(false) }
     var showPhotos by remember { mutableStateOf(false) }
     var showDocuments by remember { mutableStateOf(false) }
+    var showDailySummary by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
@@ -313,6 +315,7 @@ fun SettingsScreen(
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
     if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
     if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
+    if (showDailySummary) { DailySummaryScreen(onBack = { showDailySummary = false }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
         aiBackend == SettingsManager.BACKEND_CLAUDE || aiBackend == SettingsManager.BACKEND_OFFLINE
@@ -740,6 +743,12 @@ fun SettingsScreen(
                         androidx.compose.material3.TextButton(onClick = { ln.remove(context, n.id) }) { Text("Delete") }
                     }
                 }
+            }
+
+            // ---- Daily summary: what "give me a summary of the day" includes ----
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+                val on = com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailySummary.decode(SettingsManager.dailySummaryItems).filter { it.on }
+                NavRow(Icons.Default.WbSunny, "Daily summary", if (on.isEmpty()) "Everything switched off" else on.joinToString(", ") { it.part?.title ?: it.text }) { save(); showDailySummary = true }
             }
 
             }

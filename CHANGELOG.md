@@ -37,6 +37,11 @@
 - **Automatic fallback**: with OpenAI or Claude, short questions get a short offline answer when there's no signal or
   the AI is busy ("I'm offline, so this is a shorter answer."); with Gemini Live and no internet, the session starts on
   the offline brain. On by default once the model is downloaded; switch in the Offline brain section.
+- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-daily-summary.png`):
+  Settings → Phone tools & alerts → Daily summary. Switch weather, calendar, reminders and timers, meals, markets and
+  news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
+  score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
+  choice and order; markets are off by default but still come when you ask about them.
 
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
