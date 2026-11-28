@@ -272,7 +272,7 @@ fun StreamScreen(
                 androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     QuickVoiceChip(refresh = voiceTick) { voiceSheetOpen = true }
                     StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
-                    if (SettingsManager.dataSaver) StatusChip { androidx.compose.material3.Text("Data saver on", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
+                    if (SettingsManager.dataSaverNow) StatusChip { androidx.compose.material3.Text(if (SettingsManager.dataSaver) "Data saver on" else "Data saver · mobile data", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
                     val heat by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.collectAsStateWithLifecycle()
                     if (heat != com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL) StatusChip {
                         androidx.compose.material3.Text(

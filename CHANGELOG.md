@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Changed
+- **Data saver on mobile data** (Safety & privacy → Camera; on by default): video to the AI drops to Data saver's
+  pace whenever the phone is on mobile data (a metered network) and goes back to normal on Wi-Fi; the camera chip
+  says "Data saver · mobile data". The manual Data saver switch still forces it on everywhere.
+- **Security checks**: the pull-request dependency review reports instead of failing (it needs GitHub Advanced
+  Security on a private repository).
 - **"Set a timer to call Mom at 5" makes a real timer** (owner, 28 Nov): `set_timer` also counts down to a clock time
   (hour, minute, day_offset, like reminders; after 5pm means tomorrow), so it shows and counts down on the Timer screen
   instead of becoming a reminder. The AI is told: "timer" → Timer, "remind me" → reminder. On-phone test added.

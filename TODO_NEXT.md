@@ -85,20 +85,18 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
 - [ ] **Fake-glasses kit only in debug builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug source set
 - [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones
 - [ ] **Smaller photos to the AI** for simple questions; full size only for documents
-- [ ] **One shared OkHttp client** for the whole app
 - [ ] **One heavy model at a time**: Kokoro, the NLLB translator and Gemma never loaded together
 - [ ] **Save in the background**: history, memories, meals and meetings written off the main thread; long history paged
 - [ ] **Lighter wake word**: a small on-device engine instead of a looping SpeechRecognizer, or tap-to-talk on battery
 - [ ] **Replace MediaPipe** (face embeddings only) with a small ONNX face model on the existing ONNX Runtime: ~18 MB
 - [ ] **One ONNX Runtime** shared by sherpa-onnx (voices) and the translator: up to ~17 MB
-- [ ] **Faster CI**: Gradle cache between runs, debug-only build on develop pushes (now 13–20 min)
 - [ ] **Rewrite Meta's sample InstrumentationTest** for the new screens, so every on-phone test passes again
 
 ## 7. Optional packs and data costs (SA data costs and load-shedding)
 The connected cloud AI does the heavy work when there's signal; big offline packs are opt-in downloads.
 - [ ] **Cloud when online, pack when offline** for translation and answers, with the order as a setting
-- [ ] **Data saver on mobile data**: auto-detect Wi-Fi vs mobile data and prefer on-phone work on mobile data (the
-      switch exists today for video only)
+- [ ] **Data saver on mobile data, beyond video**: video already switches automatically (28 Nov); also prefer on-phone
+      work on mobile data (packs, offline voice, smaller photos)
 - Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
 
 ## 8. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan)

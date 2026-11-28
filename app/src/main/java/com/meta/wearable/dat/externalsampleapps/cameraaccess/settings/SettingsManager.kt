@@ -283,6 +283,16 @@ object SettingsManager {
         get() = prefs.getBoolean("rememberWhereThingsAre", false)
         set(value) = prefs.edit().putBoolean("rememberWhereThingsAre", value).apply()
 
+    /** Data saver switches itself on when the phone is on mobile data (default on). */
+    var dataSaverOnMobile: Boolean
+        get() = prefs.getBoolean("dataSaverOnMobile", true)
+        set(value) = prefs.edit().putBoolean("dataSaverOnMobile", value).apply()
+
+    /** Data saver in effect now: switched on, or automatically on mobile data. */
+    val dataSaverNow: Boolean
+        get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.dataSaverActive(
+            dataSaver, dataSaverOnMobile, com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.onMobileData)
+
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
         set(value) = prefs.edit().putBoolean("dataSaver", value).apply()
