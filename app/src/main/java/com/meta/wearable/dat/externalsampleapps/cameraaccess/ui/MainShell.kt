@@ -139,7 +139,7 @@ fun MainShell(
                 MainTab.HOME -> HomeGlasses(viewModel, onOpen = ::open, onTab = onTab, onTalk = ::talk, onOpenCamera = ::openCamera)
                 MainTab.PLAN -> PlanScreen(onOpen = { o -> if (o == "meals" || o == "timer" || o.startsWith("meal:")) open(o) })
                 MainTab.LANGUAGES -> LanguagesScreen(onBack = { onTab(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) })
+                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) }, onTalk = ::talk)
             }
         }
         FloatingBar(tab, onTab, onTalk = ::talk, Modifier.align(Alignment.BottomCenter))

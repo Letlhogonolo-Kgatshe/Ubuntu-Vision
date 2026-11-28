@@ -42,6 +42,10 @@
   news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
   score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
   choice and order; markets are off by default but still come when you ask about them.
+- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-what-can-i-say.png`), under More:
+  every voice command the app has, in six groups (Seeing, Time, Notes, Languages, Safety, Phone) with a search box;
+  tap one to start the assistant and say it. A unit test (`WhatCanISayTest`) fails if a listed tool doesn't exist or
+  a new tool isn't on the list.
 
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
