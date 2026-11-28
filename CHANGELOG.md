@@ -12,6 +12,16 @@
   or damaged file changes nothing), asks before replacing your data, asks for your fingerprint, face or PIN (so does
   backing up), keeps your packs and this phone's keys (unless the backup has its own), restarts the app and re-arms
   timers and reminders. POPIA privacy policy and Data safety notes updated (data portability).
+- **Also lock private screens** (Settings, Safety & privacy, App lock): the phone's fingerprint / face / PIN check
+  before showing or changing saved API keys and OpenClaw tokens (the Show eye and tapping the field), known faces,
+  Memory, SOS recordings, Your documents and Conversation history (from Settings and from Home). One check covers all
+  of them for 5 minutes, ending early if you leave the app for over a minute; unlocking the app lock counts as a check.
+  Cancelling the prompt leaves you where you were. New **SOS recordings** list on the same page (play, stop, delete
+  the minute of audio each SOS saves). Turning the switch off needs the check too. Default: it follows the app lock
+  until you set it (on for owners who lock the app, off for those who chose not to, so no surprise prompts); the first
+  time the app lock is switched either way it becomes on and stays on, so switching the app lock off doesn't quietly
+  open the private screens. A phone with no fingerprint, face or screen lock is never asked (it could never open),
+  and the setting says so (`security/PrivateLock.kt`, unit-tested; `security/PrivateScreens.kt`).
 - **Scam check**: "is this a scam?" on a message, letter, email or your last notification (read by the camera,
   from apps you allowed, or read out by you). The phone checks for red flags first (links that aren't the real SARS,
   bank or courier site, shortened links, OTP or PIN requests, "account blocked" threats, rush, fees, "hi mum, new

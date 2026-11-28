@@ -51,7 +51,8 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **Encrypt the API keys at rest** with an Android Keystore key (done 27 Nov: AES-GCM, old plain keys migrated)
 - [x] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away
       (done 27 Nov)
-- [ ] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
+- [x] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
+      (done 28 Nov, branch `sensitive-lock`: "Also lock private screens", 5 minutes per check, `security/PrivateLock.kt`)
 - [x] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
       `call_control` answers, and before Look and do saves; SOS keeps its countdown (done 28 Nov: `tools/SafetyGuards.kt`)
 - [x] **Prompt-injection guard**: web results, documents, notifications and photos are data, never instructions;

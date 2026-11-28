@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -376,15 +377,15 @@ fun SettingsScreen(
             ) {
                 NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it") { save(); showCommands = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
+                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
+                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); showDocuments = true }
+                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your documents") { showDocuments = true } }
             }
             }
 
@@ -566,25 +567,46 @@ fun SettingsScreen(
             if (page == "privacy") {
             // ---- App lock (Collective's AppLock): turning it on needs one successful check, so nobody locks themselves out ----
             var appLock by remember { mutableStateOf(SettingsManager.appLock) }
+            var lockPrivate by remember { mutableStateOf(SettingsManager.lockPrivateScreens) }
             var appLockError by remember { mutableStateOf<String?>(null) }
             val canLock = remember { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context) }
-            Section("App lock", summary = if (appLock) "On" else "Off") {
+            fun setAppLock(on: Boolean) {
+                SettingsManager.settleLockPrivateScreens() // first change: private screens stay locked (see SettingsManager)
+                appLock = on; SettingsManager.appLock = on
+                lockPrivate = SettingsManager.lockPrivateScreens
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged()
+            }
+            Section("App lock", summary = when {
+                !canLock -> "Off"
+                appLock && lockPrivate -> "On, private screens too"
+                appLock -> "On"
+                lockPrivate -> "Private screens only"
+                else -> "Off"
+            }) {
                 if (canLock) {
                     SwitchRow("Lock OpenVision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
                         appLockError = null
-                        if (!want) { appLock = false; SettingsManager.appLock = false }
+                        if (!want) setAppLock(false)
                         else {
                             val host = context.findFragmentActivity()
                             if (host == null) appLockError = "Couldn't show the fingerprint check here."
                             else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
                                 activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
-                                onSuccess = { appLock = true; SettingsManager.appLock = true },
+                                onSuccess = { setAppLock(true); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.unlocked() },
                                 onError = { appLockError = it },
                             )
                         }
                     }
+                    // Turning it off is itself guarded, or anyone holding the open app could switch it off and look.
+                    SwitchRow("Also lock private screens", "Ask again before showing API keys, known faces, memories, SOS recordings, documents and conversation history. One check covers them all for 5 minutes, or until you leave the app for over a minute.", lockPrivate) { want ->
+                        appLockError = null
+                        if (want) { lockPrivate = true; SettingsManager.lockPrivateScreens = true; com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged() }
+                        else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To stop locking private screens") {
+                            lockPrivate = false; SettingsManager.lockPrivateScreens = false; com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged()
+                        }
+                    }
                 } else {
-                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first.")
+                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first. Until then nothing in OpenVision is locked: not the app, and not the private screens (keys, faces, memories, SOS recordings, documents, history).")
                 }
                 appLockError?.let { Hint(it, error = true) }
             }
@@ -612,6 +634,9 @@ fun SettingsScreen(
                 }
                 sosPermissionResult?.let { Hint(it) }
             }
+
+            // ---- SOS recordings (the minute of audio each SOS saves, files/sos): private, behind the check ----
+            SosRecordingsSection()
 
             }
 
@@ -769,8 +794,12 @@ fun SettingsScreen(
             // ---- Known faces ----
             Section("Known faces", summary = "${knownFaces.size} known") {
                 Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
+                val facesOpen = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
                 if (knownFaces.isEmpty()) Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
-                knownFaces.forEach { face ->
+                else if (!facesOpen) PrivateHidden("Names are hidden until you check it's you.") {
+                    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see known faces") {}
+                }
+                if (facesOpen) knownFaces.forEach { face ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(face.name, style = MaterialTheme.typography.bodyLarge)
@@ -1288,20 +1317,43 @@ private fun PlainField(
     )
 }
 
-/** API keys and tokens: hidden by default, with an eye button to show them. */
+/**
+ * API keys and tokens: hidden by default, with an eye button to show them. With "Also lock private screens" on, showing
+ * or changing a saved key asks for the fingerprint first (an empty field can be filled freely: there's nothing to see).
+ */
 @Composable
 private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String, error: String? = null) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var visible by remember { mutableStateOf(false) }
+    val open = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
+    // Decided when the field first shows, so typing a new key into an empty field doesn't lock it halfway through.
+    val hadKey = remember { value.isNotEmpty() }
+    val guarded = !open && hadKey
+    androidx.compose.runtime.LaunchedEffect(open) { if (!open) visible = false }
+    val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val stillGuarded by androidx.compose.runtime.rememberUpdatedState(guarded)
+    androidx.compose.runtime.LaunchedEffect(interactions) {
+        interactions.interactions.collect {
+            if (it is androidx.compose.foundation.interaction.PressInteraction.Release && stillGuarded) {
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To change your keys") {}
+            }
+        }
+    }
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
         label = { Text(label) }, placeholder = { Text(placeholder) },
         modifier = Modifier.fillMaxWidth(), singleLine = true,
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        readOnly = guarded,
+        interactionSource = interactions,
+        visualTransformation = if (visible && !guarded) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
+            IconButton(onClick = {
+                if (visible) visible = false
+                else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your keys") { visible = true }
+            }) {
                 Icon(
                     if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (visible) "Hide" else "Show",
@@ -1309,6 +1361,90 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
             }
         },
     )
+}
+
+/** A private list's stand-in until the fingerprint check: a short line and a Show button. */
+@Composable
+private fun PrivateHidden(text: String, onShow: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        OutlinedButton(onClick = onShow) { Text("Show") }
+    }
+}
+
+/**
+ * The SOS audio clips (files/sos, a minute each, newest first): play, stop and delete. Hidden behind the fingerprint
+ * check when "Also lock private screens" is on.
+ */
+@Composable
+private fun SosRecordingsSection() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dir = remember { java.io.File(context.filesDir, "sos") }
+    var refresh by remember { mutableStateOf(0) }
+    val clips = remember(refresh) {
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".m4a") }?.sortedByDescending { it.lastModified() }.orEmpty()
+    }
+    var playing by remember { mutableStateOf<String?>(null) }
+    val player = remember { arrayOfNulls<android.media.MediaPlayer>(1) }
+    fun stop() { player[0]?.let { runCatching { it.stop() }; it.release() }; player[0] = null; playing = null }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { stop() } }
+    val open = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
+    androidx.compose.runtime.LaunchedEffect(open) { if (!open) stop() }
+    var confirmDelete by remember { mutableStateOf<java.io.File?>(null) }
+
+    Section("SOS recordings", summary = if (clips.isEmpty()) "None" else "${clips.size} saved") {
+        Hint("Each SOS records a minute of sound on this phone, so there's a record of what happened. They stay on this phone.")
+        when {
+            clips.isEmpty() -> Text("None yet.", style = MaterialTheme.typography.bodyMedium)
+            !open -> PrivateHidden("Recordings are hidden until you check it's you.") { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see SOS recordings") {} }
+            else -> clips.forEach { clip ->
+                val whenText = java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(clip.lastModified()))
+                val isPlaying = playing == clip.name
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = {
+                        if (isPlaying) stop()
+                        else {
+                            stop()
+                            runCatching {
+                                player[0] = android.media.MediaPlayer().apply {
+                                    setDataSource(clip.absolutePath)
+                                    setOnCompletionListener { stop() }
+                                    prepare(); start()
+                                }
+                                playing = clip.name
+                            }.onFailure { stop() }
+                        }
+                    }) {
+                        Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (isPlaying) "Stop $whenText" else "Play $whenText")
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(whenText, style = MaterialTheme.typography.bodyLarge)
+                        Hint("${(clip.length() + 1023) / 1024} KB")
+                    }
+                    TextButton(
+                        onClick = { confirmDelete = clip },
+                        modifier = Modifier.semantics { contentDescription = "Delete recording from $whenText" },
+                    ) { Text("Delete") }
+                }
+            }
+        }
+    }
+
+    confirmDelete?.let { clip ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete this recording?") },
+            text = { Text("It can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (playing == clip.name) stop()
+                    clip.delete(); confirmDelete = null; refresh++
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+        )
+    }
 }
 
 /** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */

@@ -160,11 +160,13 @@ class MainActivity : FragmentActivity() {
   override fun onStart() {
     super.onStart()
     AppLock.onForeground(lockEnabled())
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onForeground()
   }
 
   override fun onStop() {
     super.onStop()
     AppLock.onBackground()
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onBackground()
     // Gemma holds about 2 GB: let it go in the background unless a talk session is still running.
     com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.onAppBackground()
   }
