@@ -52,12 +52,14 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away
       (done 27 Nov)
 - [ ] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
-- [ ] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
-      `call_control` answers, and before Look and do saves; SOS keeps its countdown
-- [ ] **Prompt-injection guard**: web results, documents, notifications and photos are data, never instructions;
-      tool results that ask the AI to call another tool are ignored; say so in every backend's prompt
-- [ ] **Duplicate-action guard** (HustleHub's double-booking lock): the same tool with the same arguments within
-      10 s runs once (no double timers, double texts or double meals)
+- [x] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
+      `call_control` answers, and before Look and do saves; SOS keeps its countdown (done 28 Nov: `tools/SafetyGuards.kt`)
+- [x] **Prompt-injection guard**: web results, documents, notifications and photos are data, never instructions;
+      tool results that ask the AI to call another tool are ignored; say so in every backend's prompt (done 28 Nov:
+      `Untrusted.PROMPT` + "untrusted content" markers)
+- [x] **Duplicate-action guard** (HustleHub's double-booking lock): the same tool with the same arguments within
+      10 s runs once (no double timers, double texts or double meals) (done 28 Nov: 60 s for trip texts and Look and
+      do saves, 15 s for call buttons, 10 s for timers, reminders, calendar adds, notes, meals; SOS never blocked)
 - [x] **Clean logs**: never log keys, tokens, phone numbers or message text (OpenClaw logs its session key today);
       strip line breaks from logged values (done 27 Nov: `util/Redact`)
 - [x] **Network**: turn off app-wide cleartext HTTP; allow plain HTTP only for the user's OpenClaw host on the

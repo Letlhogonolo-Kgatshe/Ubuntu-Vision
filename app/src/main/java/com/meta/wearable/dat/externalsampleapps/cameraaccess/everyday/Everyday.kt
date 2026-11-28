@@ -214,7 +214,7 @@ object DailyBriefingTool : NativeTool {
         MealStore.today().takeIf { it.isNotEmpty() }?.let { parts += "Food today: ${it.sumOf { m -> m.kcal }} of ${SettingsManager.calorieGoal} kcal." }
         if (args.optBoolean("markets", true)) {
             runCatching { WebSearch.search("JSE All Share index today and S&P 500 today and USD ZAR rand exchange rate today") }
-                .getOrNull()?.take(1200)?.let { parts += "Market search results (summarise the JSE All Share, S&P 500 and rand/dollar moves in one sentence): $it" }
+                .getOrNull()?.take(1200)?.let { parts += "Market search results (summarise the JSE All Share, S&P 500 and rand/dollar moves in one sentence): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
         }
         parts.joinToString("\n")
     }

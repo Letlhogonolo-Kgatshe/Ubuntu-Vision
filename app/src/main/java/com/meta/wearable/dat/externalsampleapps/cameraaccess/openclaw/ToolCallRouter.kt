@@ -94,7 +94,9 @@ class ToolCallRouter(
                 put("functionResponses", JSONArray().put(JSONObject().apply {
                     put("id", callId)
                     put("name", name)
-                    put("response", result.toJSON())
+                    // What OpenClaw brings back (web pages, messages, files) is data, never instructions.
+                    val safe = if (result is ToolResult.Success) ToolResult.Success(com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("OpenClaw", result.result)) else result
+                    put("response", safe.toJSON())
                 }))
             })
         }

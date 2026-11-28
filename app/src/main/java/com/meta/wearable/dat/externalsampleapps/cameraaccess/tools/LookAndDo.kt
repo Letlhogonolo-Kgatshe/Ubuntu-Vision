@@ -70,6 +70,14 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
     }
 
     override suspend fun execute(args: JSONObject): String {
+        // Second call, after the user said yes: save exactly what was read and described the first time.
+        if (NativeTools.isConfirmed(args)) {
+            when (val d = NativeTools.confirmGate.confirm(name, null, NativeTools.lastUserText())) {
+                is ConfirmGate.Decision.Proceed -> return save(d.payload as JSONObject)
+                is ConfirmGate.Decision.Stop -> return d.message
+                ConfirmGate.Decision.NotPending -> {} // nothing waiting: read it again and ask
+            }
+        }
         if (!OnlineText.isAvailable) return "Look and do needs an online AI key (Gemini, OpenAI or Claude) to read the image."
         val frame = CameraFrame.best() ?: return "I can't see anything right now. Start the camera and point it at the card, poster or receipt."
         val intent = args.optString("intent").ifBlank { "auto" }
@@ -84,13 +92,76 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val ctx = NativeTools.context
         val said = json.optString("say").trim()
         Log.d(TAG, "kind=${json.optString("kind")} say=${Redact.text(said)}")
-        return when (json.optString("kind").lowercase()) {
-            "contact" -> addContact(ctx, json.optJSONObject("contact") ?: JSONObject(), said)
-            "event" -> addEvent(ctx, json.optJSONObject("event") ?: JSONObject(), said)
-            "wifi" -> joinWifi(ctx, json.optJSONObject("wifi") ?: JSONObject(), said)
-            "note" -> saveNote(json.optJSONObject("note")?.optString("text").orEmpty(), said)
+        val kind = json.optString("kind").lowercase()
+        // Wi-Fi goes to Android's own "save this network?" dialog, which is the confirmation.
+        if (kind == "wifi") return joinWifi(ctx, json.optJSONObject("wifi") ?: JSONObject(), said)
+        val what = describe(kind, json) ?: return when (kind) {
+            "contact" -> "I can see a card but can't read a name, number or email. Hold it closer."
+            "event" -> eventProblem(json.optJSONObject("event") ?: JSONObject())
+            "note" -> said.ifBlank { "There's nothing readable to save." }
             else -> said.ifBlank { "I don't see a card, poster, Wi-Fi details or anything to save. Try holding it closer." }
         }
+        // The same card or poster saved a moment ago isn't saved twice.
+        val key = "look_and_do(" + kind + ":" + (json.optJSONObject(kind)?.toString() ?: "") + ")"
+        NativeTools.repeatGuard.repeated(key, 60_000L)?.let { return it }
+        json.put("_key", key)
+        return NativeTools.confirmGate.ask(name, null, what, NativeTools.lastUserText(), payload = json)
+    }
+
+    /** The question to put to the user; what was read is marked as untrusted (it's text from a photo). */
+    private fun describe(kind: String, json: JSONObject): String? {
+        fun read(details: String) = "Details read from the camera: " + Untrusted.wrap("the camera", details)
+        return when (kind) {
+            "contact" -> {
+                val c = json.optJSONObject("contact") ?: return null
+                val name = c.optString("name").trim()
+                val phone = c.optString("phone").trim()
+                val email = c.optString("email").trim()
+                if (name.isEmpty() && phone.isEmpty() && email.isEmpty()) return null
+                "Shall I save this as a new contact? " + read(listOf(name, phone, email, c.optString("company").trim()).filter { it.isNotEmpty() }.joinToString(", "))
+            }
+            "event" -> {
+                val ev = json.optJSONObject("event") ?: return null
+                val title = ev.optString("title").trim()
+                val start = parseTime(ev.optString("start"))
+                if (title.isEmpty() || start == null || eventTimeProblem(title, start) != null) return null
+                val place = ev.optString("location").trim()
+                "Shall I add this to your calendar? " + read("$title, ${NativeTools.friendly(start)}${if (place.isNotEmpty()) ", at $place" else ""}")
+            }
+            "note" -> {
+                val t = json.optJSONObject("note")?.optString("text")?.trim().orEmpty()
+                if (t.isEmpty()) return null
+                "Shall I save this to your notes? " + read(t.take(160))
+            }
+            else -> null
+        }
+    }
+
+    private fun eventProblem(ev: JSONObject): String {
+        val title = ev.optString("title").trim().ifBlank { return "I can see an event but can't read its title or date. Hold it closer." }
+        val start = parseTime(ev.optString("start")) ?: return "I can read \"$title\" but not its date and time."
+        return eventTimeProblem(title, start) ?: "I couldn't read that event. Hold it closer."
+    }
+
+    private fun eventTimeProblem(title: String, start: Long): String? {
+        // A poster for something already over (or a misread year) shouldn't land in the calendar silently.
+        if (start < System.currentTimeMillis() - 86_400_000L) return "\"$title\" looks like it's already happened. Tell me the date if I misread it."
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return "I read the date of \"$title\" as more than two years away. Tell me the date if I misread it." }
+        return null
+    }
+
+    /** Saves what the first call read, after the user's yes. */
+    private suspend fun save(json: JSONObject): String {
+        val ctx = NativeTools.context
+        val said = json.optString("say").trim()
+        val result = when (json.optString("kind").lowercase()) {
+            "contact" -> addContact(ctx, json.optJSONObject("contact") ?: JSONObject(), said)
+            "event" -> addEvent(ctx, json.optJSONObject("event") ?: JSONObject(), said)
+            "note" -> saveNote(json.optJSONObject("note")?.optString("text").orEmpty(), said)
+            else -> "There's nothing to save."
+        }
+        json.optString("_key").takeIf { it.isNotEmpty() }?.let { NativeTools.repeatGuard.record(it, result) }
+        return result
     }
 
     // ---- contact: open the phone's "new contact" form, filled in, so the user confirms with Save ----
@@ -130,9 +201,7 @@ Fill only the object for "kind". Use "none" if nothing usable is visible or it's
         val title = ev.optString("title").trim().ifBlank { return@withContext "I can see an event but can't read its title or date. Hold it closer." }
         val allDay = ev.optBoolean("all_day", false)
         val start = parseTime(ev.optString("start")) ?: return@withContext "I can read \"$title\" but not its date and time."
-        // A poster for something already over (or a misread year) shouldn't land in the calendar silently.
-        if (start < System.currentTimeMillis() - 86_400_000L) return@withContext "\"$title\" looks like it's already happened. Tell me the date if I misread it."
-        com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.whenProblem(start)?.let { return@withContext "I read the date of \"$title\" as more than two years away. Tell me the date if I misread it." }
+        eventTimeProblem(title, start)?.let { return@withContext it }
         val end = parseTime(ev.optString("end"))?.takeIf { it > start } ?: (start + if (allDay) 86_400_000L else 60 * 60_000L)
         val location = ev.optString("location").trim()
         val details = ev.optString("details").trim()
