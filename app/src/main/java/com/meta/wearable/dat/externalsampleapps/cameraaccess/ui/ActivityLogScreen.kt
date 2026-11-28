@@ -231,11 +231,11 @@ private fun activityIcon(tool: String): ImageVector = when (tool) {
     "faces" -> Icons.Default.Face
     "translate", "start_interpreter" -> Icons.Default.Translate
     "memory" -> Icons.Default.Psychology
-    "look_and_do", "read_page" -> Icons.Default.DocumentScanner
+    "look_and_do", "read_page", "read" -> Icons.Default.DocumentScanner
     "sos" -> Icons.Default.HealthAndSafety
     "location_reminder" -> Icons.Default.Place
     "fact_check" -> Icons.Default.FactCheck
-    "scam_check" -> Icons.Default.Shield
+    "scam_check", "check_this" -> Icons.Default.Shield
     "stop_speaking" -> Icons.AutoMirrored.Filled.VolumeOff
     "camera_privacy" -> Icons.Default.VisibilityOff
     "log_meal" -> Icons.Default.Restaurant

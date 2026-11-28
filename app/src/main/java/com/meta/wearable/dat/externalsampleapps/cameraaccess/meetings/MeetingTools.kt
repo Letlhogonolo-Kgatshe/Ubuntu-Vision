@@ -10,7 +10,7 @@ import org.json.JSONObject
 /** Port of OpenVision's MeetingsTool: "what did we decide?", "what are my action items?" */
 object MeetingsTool : NativeTool {
     override val name = "meetings"
-    override val description = "Look up the user's recorded meeting notes. Actions: 'latest' (summary of the most recent meeting), 'list' (recent meetings), 'search' (needs query), 'action_items' (action items from recent meetings). To START recording a meeting use start_meeting_notes instead."
+    override val description = "Look up the user's recorded meeting notes. Actions: 'latest' (summary of the most recent meeting), 'list' (recent meetings), 'search' (needs query), 'action_items' (action items from recent meetings). To START recording a meeting use kind 'start' instead."
     override val parameters = NativeTools.schema(
         listOf("action"),
         "action" to ("string" to "latest, list, search, or action_items"),

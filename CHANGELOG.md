@@ -32,6 +32,9 @@
   the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
 
 ### Changed
+- **Fewer voice tools for the AI** (feature audit): scam check + fact check became `check_this`, read a page +
+  explain a document became `read`, translate + live interpreter became `translate`, and the two meeting tools became
+  `meetings`, each with a `kind`. The original tools still do the work, unchanged; 31 tool descriptions went down to 27.
 - **Clean-up from the feature audit** (`docs/FEATURE_AUDIT.md`): the old one-screen Welcome is gone (the welcome tour
   replaced it; it could also show right after the tour on a new install), and the fake-glasses test kit
   (`mwdat-mockdevice`) is in debug builds only, so release builds are smaller.

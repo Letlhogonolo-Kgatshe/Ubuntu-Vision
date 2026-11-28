@@ -11,12 +11,16 @@ class WhatCanISayTest {
     // web_search: Gemini's free search when Google Search is off or refused; it picks it itself, nothing to say for it.
     private val notListed = setOf("web_search")
 
+    /** Tools that now only run as a kind of a combined tool (feature audit, 28 Nov), so the AI never sees their names. */
+    private val partsOfCombined = setOf("scam_check", "fact_check", "read_page", "explain_document", "start_interpreter", "start_meeting_notes")
+
+    /** The tool names the AI is offered: every NativeTool and CombinedTool, minus the parts of combined tools. */
     private val declaredTools: Set<String> by lazy {
         val src = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-        val pattern = Regex("""override val name = "([a-z_]+)"""")
+        val patterns = listOf(Regex("""override val name = "([a-z_]+)""""), Regex("""CombinedTool\("([a-z_]+)""""))
         src.walkTopDown().filter { it.extension == "kt" }
-            .flatMap { f -> pattern.findAll(f.readText()).map { it.groupValues[1] } }
-            .toSet()
+            .flatMap { f -> val text = f.readText(); patterns.asSequence().flatMap { p -> p.findAll(text).map { it.groupValues[1] } } }
+            .toSet() - partsOfCombined
     }
 
     private val listedTools get() = VoiceCommands.all.values.flatten().mapNotNull { it.tool }.toSet()
@@ -44,6 +48,6 @@ class WhatCanISayTest {
     fun searchLooksAcrossGroups() {
         assertTrue(VoiceCommands.search("  ").isEmpty())
         assertTrue(VoiceCommands.search("TIMER").any { it.tool == "set_timer" })
-        assertTrue(VoiceCommands.search("sars").any { it.tool == "explain_document" })
+        assertTrue(VoiceCommands.search("sars").any { it.tool == "read" })
     }
 }

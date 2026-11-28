@@ -78,7 +78,7 @@ class ActivityLogBook(
         private val LABELS = mapOf(
             "set_timer" to "Set a timer", "start_pomodoro" to "Started a focus timer", "create_reminder" to "Reminder",
             "calendar" to "Calendar", "note" to "Notes", "copy_to_clipboard" to "Copied to the clipboard",
-            "meetings" to "Meeting notes", "start_meeting_notes" to "Started meeting notes", "faces" to "Known faces",
+            "meetings" to "Meetings", "check_this" to "Checked", "read" to "Read", "start_meeting_notes" to "Started meeting notes", "faces" to "Known faces",
             "translate" to "Translated", "start_interpreter" to "Started the interpreter", "memory" to "Memory",
             "look_and_do" to "Look and do", "sos" to "SOS", "location_reminder" to "Place reminder",
             "fact_check" to "Fact check", "scam_check" to "Scam check", "read_page" to "Read a page",
