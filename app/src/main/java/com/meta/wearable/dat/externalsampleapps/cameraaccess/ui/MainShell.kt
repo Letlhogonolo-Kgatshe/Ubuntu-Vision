@@ -1,5 +1,8 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -83,22 +86,28 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 import za.openvision.satranslate.TranslationPacks
 
-/** The app's main tabs (when not on the camera screen). History lives under More. */
-enum class MainTab(val label: String, val icon: ImageVector) {
+/**
+ * The app's main tabs (Option A, 28 Nov): Home, Plan, Tools (replaced Languages) and You (replaced More). Settings
+ * opens from You and isn't in the bar ([inBar] false); while it's open the You tab stays highlighted.
+ */
+enum class MainTab(val label: String, val icon: ImageVector, val inBar: Boolean = true) {
     HOME("Home", Icons.Filled.Home),
     PLAN("Plan", Icons.Filled.CalendarMonth),
-    LANGUAGES("Languages", Icons.Filled.Translate),
-    SETTINGS("More", Icons.Filled.Menu),
+    TOOLS("Tools", Icons.Filled.Apps),
+    YOU("You", Icons.Filled.Person),
+    SETTINGS("Settings", Icons.Filled.Settings, inBar = false),
 }
 
 /** Overlays that are private screens, with the line shown in the fingerprint prompt. */
 private val PRIVATE_OVERLAYS = mapOf(
     "memories" to "To see what the assistant remembers",
     "history" to "To see your conversation history",
+    "activity" to "To see what OpenVision did",
+    "documents" to "To see your documents",
 )
 
 /**
- * Home, Plan, Languages and More in a floating pill, with a round ✦ button beside it to start talking
+ * Home, Plan, Tools and You in a floating pill, with a round ✦ button beside it to start talking
  * (Oura / WHOOP style). Meals, a meal, Timer and Memories open over the tabs.
  */
 @Composable
@@ -110,6 +119,8 @@ fun MainShell(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
+    // The Settings page to open on (Tools > SOS opens Safety & privacy); null = the Settings menu.
+    var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     // Memories and history are private screens: the fingerprint check first when "Also lock private screens" is on.
     fun open(target: String) {
@@ -138,6 +149,10 @@ fun MainShell(
         overlay == "history" -> { HistoryScreen(onBack = { overlay = null }); return }
         overlay == "meetings" -> { MeetingsScreen(onBack = { overlay = null }); return }
         overlay == "photos" -> { GalleryScreen(onBack = { overlay = null }); return }
+        overlay == "documents" -> { DocumentsScreen(onBack = { overlay = null }); return }
+        overlay == "languages" -> { LanguagesScreen(onBack = { overlay = null }); return }
+        overlay == "commands" -> { WhatCanISayScreen(onBack = { overlay = null }, onTalk = { overlay = null; talk() }); return }
+        overlay == "activity" -> { ActivityLogScreen(onBack = { overlay = null }); return }
         overlay == "trolley" -> { TrolleyScreen(onBack = { overlay = null }, onOpenCamera = ::openCamera); return }
         overlay == "timer" -> {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -148,15 +163,25 @@ fun MainShell(
         }
     }
     // Back on another tab returns Home first; on Home it leaves the app as usual.
-    BackHandler(enabled = tab != MainTab.HOME) { onTab(MainTab.HOME) }
+    BackHandler(enabled = tab != MainTab.HOME) { onTab(if (tab == MainTab.SETTINGS) MainTab.YOU else MainTab.HOME) }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(Modifier.fillMaxSize().then(if (tab == MainTab.HOME || tab == MainTab.PLAN) Modifier else Modifier.navigationBarsPadding().padding(bottom = 80.dp))) {
             when (tab) {
                 MainTab.HOME -> HomeGlasses(viewModel, onOpen = ::open, onTab = onTab, onTalk = ::talk, onOpenCamera = ::openCamera)
                 MainTab.PLAN -> PlanScreen(onOpen = { o -> if (o == "meals" || o == "timer" || o.startsWith("meal:")) open(o) })
-                MainTab.LANGUAGES -> LanguagesScreen(onBack = { onTab(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) }, onTalk = ::talk)
+                MainTab.TOOLS -> ToolsScreen(
+                    onTalk = ::talk, onOpenCamera = ::openCamera, onOpen = ::open,
+                    onInterpreter = { com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter.open(context) },
+                    onSafety = { settingsPage = "privacy"; onTab(MainTab.SETTINGS) },
+                )
+                MainTab.YOU -> YouScreen(
+                    onOpen = ::open, onSettings = { settingsPage = null; onTab(MainTab.SETTINGS) },
+                    onReplayTour = { WelcomeTourState.replay() },
+                )
+                MainTab.SETTINGS -> androidx.compose.runtime.key(settingsPage) {
+                    SettingsScreen(onBack = { onTab(MainTab.YOU) }, onTalk = ::talk, startPage = settingsPage)
+                }
             }
         }
         FloatingBar(tab, onTab, onTalk = ::talk, Modifier.align(Alignment.BottomCenter))
@@ -186,8 +211,8 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
             // pill can't get taller. The labels are short and the icons carry the meaning; screen readers read the label.
             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             val labelSize = (10f * minOf(fontScale, 1.2f) / fontScale).sp
-            MainTab.entries.forEach { t ->
-                val selected = t == tab
+            MainTab.entries.filter { it.inBar }.forEach { t ->
+                val selected = t == tab || (t == MainTab.YOU && tab == MainTab.SETTINGS)
                 Column(
                     Modifier.weight(1f).fillMaxHeight()
                         .clip(RoundedCornerShape(28.dp))

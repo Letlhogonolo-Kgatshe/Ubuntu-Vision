@@ -135,9 +135,10 @@ fun SettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onTalk: () -> Unit = {},
+    startPage: String? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val ui = remember { SettingsUi(context) }
+    val ui = remember { SettingsUi(context).also { it.page = startPage } }
     with(ui) {
         toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
@@ -202,7 +203,7 @@ fun SettingsScreen(
         Column(modifier = modifier.fillMaxSize()) {
             // The menu is a tab (big title, no back arrow); its pages get a back button.
             val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
-            if (pageTitle == null) TabHeader("Settings")
+            if (pageTitle == null) SubHeader("Settings", onBack = { save(); onBack() })
             else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
                 if (page == "access") {
                     // Big text: just the icon, so the page title keeps its room.
