@@ -46,6 +46,11 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
+- [ ] **Google Search in Gemini Live** (owner, 28 Nov; do this first): everyday questions search the web with only the
+      Gemini key. Add the Live API's built-in `googleSearch` tool next to the function declarations; a "Web search"
+      switch for Gemini in AI & voice (default on); a small "Sources" line when Gemini searched (Google's grounding
+      display rules); fall back to DuckDuckGo / Tavily (`WebSearch`) if it fails. Check the Live API docs and the search
+      grounding price / free allowance and tell the owner first; the switch and Sources line need a mockup first
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
