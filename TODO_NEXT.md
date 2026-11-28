@@ -37,7 +37,8 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       that can be interrupted (all now share one voice)
 - [ ] **Offline & data** page: the three Data saver choices, Download / Pause / Remove for each pack, and the link
       from the Languages tab
-- [ ] **Light theme and every colour pair** on the new screens
+- [ ] **Light theme, every colour pair, large text and TalkBack** on the new screens (screen-by-screen list in
+      [`LAYOUT_TODO.md`](LAYOUT_TODO.md))
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
@@ -55,7 +56,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes and "For you" pills, Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
-- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers), Meals week chart, Grocery trolley,
+- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO), Meals week chart, Grocery trolley,
       Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen
 - [ ] **Idea for the new dashboard (owner, 28 Nov)**: one tile is a **heat check / device health** tile: phone
       temperature from `HeatGuard` (cool / warm / hot and what OpenVision is doing about it), plus battery and glasses
