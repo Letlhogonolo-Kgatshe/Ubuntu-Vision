@@ -219,10 +219,11 @@ internal fun <T> Segmented(
 }
 
 @Composable
-internal fun Hint(text: String, error: Boolean = false) {
+internal fun Hint(text: String, error: Boolean = false, beside: Boolean = false) {
+    // beside = in a narrow column next to a switch, arrow or button: left-aligned, as justifying made wide gaps there.
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall.let { if (beside) it.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Start) else it },
         color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -241,7 +242,7 @@ internal fun NavRow(icon: ImageVector, title: String, subtitle: String, hue: Row
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Hint(subtitle)
+            Hint(subtitle, beside = true)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -274,7 +275,7 @@ internal fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChan
         // weight(1f) keeps long text from pushing the switch off the screen
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Hint(subtitle)
+            Hint(subtitle, beside = true)
         }
         Switch(checked = checked, onCheckedChange = null) // the row handles it
     }
@@ -364,7 +365,7 @@ internal fun SecretField(value: String, onValueChange: (String) -> Unit, label: 
 internal fun PrivateHidden(text: String, onShow: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
         OutlinedButton(onClick = onShow) { Text("Show") }
     }
 }
@@ -491,7 +492,7 @@ internal fun PermissionRow(
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Hint(subtitle)
+            Hint(subtitle, beside = true)
         }
         if (granted && pendingOff) {
             Column(horizontalAlignment = Alignment.End) {
