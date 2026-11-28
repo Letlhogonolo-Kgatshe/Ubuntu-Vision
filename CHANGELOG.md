@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-daily-summary.png`):
+  Settings → Phone tools & alerts → Daily summary. Switch weather, calendar, reminders and timers, meals, markets and
+  news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
+  score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
+  choice and order; markets are off by default but still come when you ask about them.
+
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question

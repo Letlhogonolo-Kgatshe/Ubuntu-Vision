@@ -161,7 +161,7 @@ The owner's plan, checked against the docs. **Corrections first:**
       going into Settings (mockup first)
 - [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
       memory, people and safety, languages, everyday), each one tappable to try (mockup first)
-- [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
+- [x] **Add to the daily summary**: (done 28 Nov: Settings → Phone tools & alerts → Daily summary; check on the S21) choose what "give me a summary of the day" includes (weather, calendar, markets,
       meals, reminders, news…) and add your own items (mockup first)
 
 ## 9. Efficiency: faster, lighter, less battery and data (planned 27 Nov 2026), in this order

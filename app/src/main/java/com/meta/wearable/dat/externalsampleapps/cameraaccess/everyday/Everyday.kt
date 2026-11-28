@@ -193,30 +193,45 @@ object FindObjectTool : NativeTool {
     }
 }
 
-/** Morning (or any time) briefing: weather, today's plan, reminders, meals, and the markets. */
+/**
+ * "Give me a summary of the day": the parts the user chose in Settings → Phone tools & alerts → Daily summary
+ * (weather, calendar, reminders, meals, markets, news, their own items), in their order.
+ */
 object DailyBriefingTool : NativeTool {
     override val name = "daily_briefing"
-    override val description = "A short daily briefing on demand: weather where the user is, today's calendar and reminders, timers, calories so far, and the JSE and US markets. Use for 'brief me', 'what's my day like', 'morning update', 'how are the markets'."
-    override val parameters = NativeTools.schema(emptyList(), "markets" to ("boolean" to "Include the stock markets (default true)"))
+    override val description = "The user's daily summary, with the parts they chose in Settings and in their order (weather, today's calendar, reminders and timers, calories so far, markets, news headlines, and items of their own). Say the parts in the order given. Use for 'give me a summary of the day', 'brief me', 'what's my day like', 'morning update', 'how are the markets'."
+    override val parameters = NativeTools.schema(emptyList(), "markets" to ("boolean" to "true only when the user asks about the markets or stocks; leave out otherwise"))
 
     private val http by lazy { OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
 
     override suspend fun execute(args: JSONObject): String = withContext(Dispatchers.IO) {
+        val items = DailySummary.decode(SettingsManager.dailySummaryItems)
+        val marketsAsked = if (args.has("markets")) args.optBoolean("markets") else null
+        DailySummary.assemble(items, marketsAsked) { fetch(it) }
+    }
+
+    private suspend fun fetch(item: DailySummary.Item): String? {
         val c = NativeTools.context
-        val parts = mutableListOf<String>()
-        weather(c)?.let { parts += it }
-        parts += "Calendar: " + CalendarTool.execute(JSONObject().put("action", "today"))
         val now = System.currentTimeMillis()
-        val hm = SimpleDateFormat("HH:mm", Locale.getDefault())
-        AlertStore.items.value.filter { it.atMillis > now && it.atMillis < MealStore.startOfDay(now) + 86_400_000L }
-            .takeIf { it.isNotEmpty() }?.let { list -> parts += "Still to come: " + list.joinToString("; ") { "${it.title} at ${hm.format(Date(it.atMillis))}" } + "." }
-        LocationNudges.items.value.takeIf { it.isNotEmpty() }?.let { parts += "Place reminders: " + it.joinToString("; ") { n -> "${n.message} at ${n.place}" } + "." }
-        MealStore.today().takeIf { it.isNotEmpty() }?.let { parts += "Food today: ${it.sumOf { m -> m.kcal }} of ${SettingsManager.calorieGoal} kcal." }
-        if (args.optBoolean("markets", true)) {
-            runCatching { WebSearch.search("JSE All Share index today and S&P 500 today and USD ZAR rand exchange rate today") }
-                .getOrNull()?.take(1200)?.let { parts += "Market search results (summarise the JSE All Share, S&P 500 and rand/dollar moves in one sentence): $it" }
+        return when (item.part) {
+            DailySummary.Part.WEATHER -> weather(c)
+            DailySummary.Part.CALENDAR -> "Calendar: " + CalendarTool.execute(JSONObject().put("action", "today"))
+            DailySummary.Part.REMINDERS -> {
+                val hm = SimpleDateFormat("HH:mm", Locale.getDefault())
+                listOfNotNull(
+                    AlertStore.items.value.filter { it.atMillis > now && it.atMillis < MealStore.startOfDay(now) + 86_400_000L }
+                        .takeIf { it.isNotEmpty() }?.let { list -> "Still to come: " + list.joinToString("; ") { "${it.title} at ${hm.format(Date(it.atMillis))}" } + "." },
+                    LocationNudges.items.value.takeIf { it.isNotEmpty() }?.let { "Place reminders: " + it.joinToString("; ") { n -> "${n.message} at ${n.place}" } + "." },
+                ).joinToString("\n").ifEmpty { "Reminders and timers: nothing else today." }
+            }
+            DailySummary.Part.MEALS -> MealStore.today().let { "Food today: ${it.sumOf { m -> m.kcal }} of ${SettingsManager.calorieGoal} kcal." }
+            DailySummary.Part.MARKETS -> WebSearch.search("JSE All Share index today and USD ZAR rand exchange rate today").take(1200).takeIf { it.isNotBlank() }
+                ?.let { "Market search results (summarise the JSE All Share and rand/dollar moves in one sentence): $it" }
+            DailySummary.Part.NEWS -> WebSearch.search("top South Africa news headlines today").take(1500).takeIf { it.isNotBlank() }
+                ?.let { "News search results (give the three top South African stories, one short sentence each): $it" }
+            null -> WebSearch.search(DailySummary.customQuery(item.text)).take(800).takeIf { it.isNotBlank() }
+                ?.let { "About \"${item.text}\" (the user's own summary item; search results, say what matters in one sentence): $it" }
         }
-        parts.joinToString("\n")
     }
 
     @SuppressLint("MissingPermission")
