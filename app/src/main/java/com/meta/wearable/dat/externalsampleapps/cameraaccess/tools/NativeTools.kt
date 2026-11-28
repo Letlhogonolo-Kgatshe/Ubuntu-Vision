@@ -314,7 +314,23 @@ object Alerts {
         kind: String = AlertStore.REMINDER, totalSeconds: Int = 0,
     ): Boolean {
         val id = UUID.randomUUID().hashCode()
-        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds))
+        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds, body))
+        return arm(context, id, atMillis, title, body, kind)
+    }
+
+    /**
+     * Timers and reminders saved in [AlertStore] that are still to come, armed again with the phone's alarm clock
+     * (after restoring a backup: alarms live outside the app's files). Same ids, so it's safe to repeat.
+     */
+    fun rearm(context: Context, now: Long = System.currentTimeMillis()): Int {
+        AlertStore.init(context)
+        val due = AlertStore.items.value.filter { it.atMillis > now }
+        due.forEach { arm(context, it.id, it.atMillis, it.title, it.body.ifBlank { it.title }, it.kind) }
+        return due.size
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun arm(context: Context, id: Int, atMillis: Long, title: String, body: String, kind: String): Boolean {
         val intent = Intent(context, AlertReceiver::class.java)
             .putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind)
         val pi = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

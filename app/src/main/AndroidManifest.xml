@@ -89,6 +89,14 @@
             android:excludeFromRecents="true"
             android:screenOrientation="portrait" />
 
+        <!-- "Restore from a backup": swaps the staged backup in from its own process, then reopens the app (security/BackupRestore.kt) -->
+        <activity
+            android:name=".security.RestoreActivity"
+            android:exported="false"
+            android:process=":restore"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

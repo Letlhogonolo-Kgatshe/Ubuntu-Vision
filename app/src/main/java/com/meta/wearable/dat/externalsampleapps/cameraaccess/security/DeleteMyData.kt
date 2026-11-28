@@ -40,13 +40,7 @@ object DeleteMyData {
 
     fun start(activity: Activity, keepPacks: Boolean) {
         val c = activity.applicationContext
-        runCatching { AlertStore.items.value.forEach { AlertStore.cancel(c, it.id) } }.onFailure { Log.w(TAG, "alarms: ${it.javaClass.simpleName}") }
-        runCatching { LocationNudges.items.value.forEach { LocationNudges.remove(c, it.id) } }.onFailure { Log.w(TAG, "nudges: ${it.javaClass.simpleName}") }
-        runCatching { Trip.stopSilently(c) }.onFailure { Log.w(TAG, "trip: ${it.javaClass.simpleName}") }
-        runCatching { c.getSystemService(NotificationManager::class.java).cancelAll() }
-        // The notification reader is bound by Android and would bring the app's process back mid-wipe (it notes which
-        // apps post notifications). Unbind it now; the wipe process asks Android to bind it again afterwards.
-        runCatching { NotificationReaderService.instance?.requestUnbind() }
+        quiet(c)
         activity.startActivity(
             Intent(c, WipeActivity::class.java)
                 .putExtra(EXTRA_PID, Process.myPid())
@@ -55,6 +49,20 @@ object DeleteMyData {
         )
         activity.finishAffinity()
         Runtime.getRuntime().exit(0)
+    }
+
+    /**
+     * Step 1 above, also used before restoring a backup: cancels what lives outside the app's folders and unbinds the
+     * notification reader, so nothing fires or brings the app's process back while its files change.
+     */
+    internal fun quiet(c: Context) {
+        runCatching { AlertStore.items.value.forEach { AlertStore.cancel(c, it.id) } }.onFailure { Log.w(TAG, "alarms: ${it.javaClass.simpleName}") }
+        runCatching { LocationNudges.items.value.forEach { LocationNudges.remove(c, it.id) } }.onFailure { Log.w(TAG, "nudges: ${it.javaClass.simpleName}") }
+        runCatching { Trip.stopSilently(c) }.onFailure { Log.w(TAG, "trip: ${it.javaClass.simpleName}") }
+        runCatching { c.getSystemService(NotificationManager::class.java).cancelAll() }
+        // The notification reader is bound by Android and would bring the app's process back mid-wipe (it notes which
+        // apps post notifications). Unbind it now; the wipe process asks Android to bind it again afterwards.
+        runCatching { NotificationReaderService.instance?.requestUnbind() }
     }
 
     /** Runs in the `:wipe` process with the app's process gone. */

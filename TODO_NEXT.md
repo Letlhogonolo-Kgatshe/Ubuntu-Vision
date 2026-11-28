@@ -68,7 +68,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **"Delete all my data"** (Collective's account deletion): one button that wipes conversations, memories,
       faces, meals, photos, documents, SOS clips and settings, with a clear confirmation (done 28 Nov: Settings →
       Safety & privacy; keeps or removes downloaded packs; fingerprint check; restarts to first run)
-- [ ] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
+- [x] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
+      (done 28 Nov, branch `backup-restore`: Settings → Safety & privacy; passphrase, PBKDF2 + AES-256-GCM; keys opt-in;
+      restore replaces after a check and restarts)
 - [ ] **Security notes** `docs/SECURITY.md`: threat model (lost phone, stolen key, malicious web page, bystanders),
       what's stored where, and the controls (like HustleHub's threat-model table)
 - [ ] **CI security checks**: Android Lint security rules, dependency vulnerability scan, and a secret scan on
