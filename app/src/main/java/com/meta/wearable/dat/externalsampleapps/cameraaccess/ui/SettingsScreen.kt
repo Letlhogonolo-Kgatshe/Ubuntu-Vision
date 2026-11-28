@@ -70,6 +70,7 @@ import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ManageHistory
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Accessibility
@@ -395,6 +396,7 @@ fun SettingsScreen(
                     "meetings" -> showMeetings = true
                     "photos" -> showPhotos = true
                     "commands" -> showCommands = true
+                    "welcomeTour" -> WelcomeTourState.replay()
                     "dailySummary" -> showDailySummary = true
                     else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
                 }
@@ -462,6 +464,8 @@ fun SettingsScreen(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
                 NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it") { save(); showCommands = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Info, "Replay the welcome tour", "Choose your AI, permissions, voice and a first question") { save(); WelcomeTourState.replay() }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))

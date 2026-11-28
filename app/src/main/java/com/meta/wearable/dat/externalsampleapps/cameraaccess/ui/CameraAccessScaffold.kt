@@ -86,6 +86,10 @@ fun CameraAccessScaffold(
 
   var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(MainTab.HOME) }
   var welcomeSeen by remember { androidx.compose.runtime.mutableStateOf(SettingsManager.welcomeSeen) }
+  // The new-user walkthrough (approved mockup, 28 Nov): first install, and Settings → Replay the welcome tour.
+  remember { WelcomeTourState.init(); true }
+  val tourOpen by WelcomeTourState.open.collectAsStateWithLifecycle()
+  val scaffoldActivity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
   // "Settings" asked for from elsewhere (e.g. the camera screen) opens the Settings tab.
   LaunchedEffect(uiState.isSettingsVisible) {
     if (uiState.isSettingsVisible) {
@@ -101,6 +105,11 @@ fun CameraAccessScaffold(
             StreamScreen(
                 wearablesViewModel = viewModel,
                 isPhoneMode = uiState.isPhoneMode,
+            )
+        tourOpen ->
+            WelcomeTour(
+                onTryNow = { welcomeSeen = true; viewModel.navigateToPhoneMode() },
+                onConnectGlasses = { welcomeSeen = true; scaffoldActivity?.let { viewModel.startRegistration(it) } },
             )
         !uiState.isRegistered && !welcomeSeen ->
             HomeScreen(

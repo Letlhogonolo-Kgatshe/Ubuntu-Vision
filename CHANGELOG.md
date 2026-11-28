@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added
+- **Welcome tour for new users** (approved mockup, 28 Nov): six skippable steps on first install, before Home:
+  welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
+  and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a
+  first question (or straight to the phone camera), and glasses. Replaces the one-screen Welcome; replay it from
+  More, Settings, "Replay the welcome tour". Existing installs don't see it unless they replay it.
 - **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
   (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
   by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion

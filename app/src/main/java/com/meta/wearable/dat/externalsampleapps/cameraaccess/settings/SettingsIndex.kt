@@ -14,7 +14,7 @@ object SettingsIndex {
         val where: String,
         val page: String? = null,
         val section: String? = null,
-        /** A screen of its own instead of a page: "history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary". */
+        /** A screen of its own instead of a page: "history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary", "welcomeTour". */
         val opens: String? = null,
         val keywords: String = "",
     )
@@ -31,6 +31,7 @@ object SettingsIndex {
         Entry("AI backend", "$AI › AI backend", "ai", "AI backend", keywords = "gemini live openclaw openai chatgpt gpt claude anthropic offline brain gemma model which ai"),
         Entry("Gemini API key", "$AI › Gemini", "ai", "Gemini", keywords = "key google aistudio system prompt advanced"),
         Entry("Web search (Gemini)", "$AI › Gemini", "ai", "Gemini", keywords = "google search internet news prices opening hours sources grounding"),
+        Entry("Replay the welcome tour", MORE, opens = "welcomeTour", keywords = "welcome tour walkthrough introduction start again help getting started onboarding"),
         Entry("Your instructions", AI, "ai", keywords = "custom instructions prompt my name shorter answers language low vision how to talk"),
         Entry("Gemini's voice", "$AI › Gemini", "ai", "Gemini", keywords = "puck charon kore fenrir aoede leda orus zephyr voice gemini live"),
         Entry("OpenClaw gateway", "$AI › OpenClaw gateway", "ai", "OpenClaw gateway", keywords = "host port token hook messages smart home lists proactive notifications"),
