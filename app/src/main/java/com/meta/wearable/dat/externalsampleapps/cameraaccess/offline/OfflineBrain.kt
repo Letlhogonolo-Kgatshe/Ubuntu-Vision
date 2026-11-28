@@ -197,7 +197,7 @@ object OfflineBrain {
     /** Resumable: asks for the bytes after what's already in the .part file. */
     private suspend fun fetch() = withContext(Dispatchers.IO) {
         val part = partFile()
-        val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+        val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
         var have = part.length()
         if (have >= MODEL_BYTES) return@withContext
         val req = Request.Builder().url(MODEL_URL).apply { if (have > 0) header("Range", "bytes=$have-") }.build()

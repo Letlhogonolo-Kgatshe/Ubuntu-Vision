@@ -20,7 +20,7 @@ import org.json.JSONObject
 // 3) DuckDuckGo HTML result snippets (no key; unofficial endpoint, may rate-limit)
 object WebSearch {
     private const val TAG = "WebSearch"
-    private val client = OkHttpClient.Builder()
+    private val client = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .build()

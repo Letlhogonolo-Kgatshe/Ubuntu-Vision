@@ -29,7 +29,7 @@ class OpenClawEventClient {
     private var reconnectDelayMs = 2_000L
     private val handler = Handler(Looper.getMainLooper())
 
-    private val client = OkHttpClient.Builder()
+    private val client = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .readTimeout(0, TimeUnit.MILLISECONDS)
         .pingInterval(10, TimeUnit.SECONDS)
         .build()

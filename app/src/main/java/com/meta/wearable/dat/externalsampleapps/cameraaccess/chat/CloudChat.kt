@@ -44,7 +44,7 @@ object CloudChat {
     private const val MAX_CONTEXT_MESSAGES = 12
     private const val MAX_SPOKEN_CHARS = 600
 
-    private val baseClient = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).build()
+    private val baseClient = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).build()
 
     /** Prior turns so follow-ups work ("what's its population?"). Cleared when a session ends. */
     private val context = mutableListOf<Pair<String, String>>()

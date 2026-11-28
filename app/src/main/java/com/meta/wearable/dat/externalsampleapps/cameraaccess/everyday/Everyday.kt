@@ -202,7 +202,7 @@ object DailyBriefingTool : NativeTool {
     override val description = "The user's daily summary, with the parts they chose in Settings and in their order (weather, today's calendar, reminders and timers, calories so far, markets, news headlines, and items of their own). Say the parts in the order given. Use for 'give me a summary of the day', 'brief me', 'what's my day like', 'morning update', 'how are the markets'."
     override val parameters = NativeTools.schema(emptyList(), "markets" to ("boolean" to "true only when the user asks about the markets or stocks; leave out otherwise"))
 
-    private val http by lazy { OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
+    private val http by lazy { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
 
     override suspend fun execute(args: JSONObject): String = withContext(Dispatchers.IO) {
         val items = DailySummary.decode(SettingsManager.dailySummaryItems)

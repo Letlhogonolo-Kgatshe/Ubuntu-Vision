@@ -96,7 +96,7 @@ object NaturalVoice {
             val tmp = File(appContext.cacheDir, "kokoro.tar.bz2")
             val out = dir().apply { mkdirs() }
             try {
-                val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+                val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
                 fetch(http, PACK_URL, tmp) { _pack.value = Pack.Downloading(it * 85 / 100, "Downloading") }
                 _pack.value = Pack.Downloading(85, "Unpacking")
                 TarArchiveInputStream(BZip2CompressorInputStream(tmp.inputStream().buffered(1 shl 16))).use { tar ->

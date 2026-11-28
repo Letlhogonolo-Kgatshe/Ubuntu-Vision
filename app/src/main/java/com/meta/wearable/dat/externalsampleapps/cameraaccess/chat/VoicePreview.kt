@@ -17,7 +17,7 @@ import org.json.JSONObject
 
 /** "▶ Test" in Settings: hear a voice before choosing it. */
 object VoicePreview {
-    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).build()
+    private val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(40, TimeUnit.SECONDS).build()
     @Volatile private var ttsModel = "gemini-2.5-flash-preview-tts"
 
     /** Speaks a sample with one of Gemini's voices (same voices as Gemini Live). Returns an error message or null. */

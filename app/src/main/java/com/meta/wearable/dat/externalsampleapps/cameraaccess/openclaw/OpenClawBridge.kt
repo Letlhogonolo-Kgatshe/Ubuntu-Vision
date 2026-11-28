@@ -32,12 +32,12 @@ class OpenClawBridge {
         _lastToolCallStatus.value = status
     }
 
-    private val client = OkHttpClient.Builder()
+    private val client = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .readTimeout(120, TimeUnit.SECONDS)
         .connectTimeout(10, TimeUnit.SECONDS)
         .build()
 
-    private val pingClient = OkHttpClient.Builder()
+    private val pingClient = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .readTimeout(5, TimeUnit.SECONDS)
         .connectTimeout(5, TimeUnit.SECONDS)
         .build()

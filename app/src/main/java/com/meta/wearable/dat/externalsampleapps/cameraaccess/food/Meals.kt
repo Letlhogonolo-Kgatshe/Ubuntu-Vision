@@ -162,7 +162,7 @@ Use "food": false (and zeros) if there's no food or drink in view."""
             .addOnCompleteListener { scanner.close() }
     }
 
-    private val http by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
+    private val http by lazy { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
 
     /**
      * A packaged product from Open Food Facts (free, ODbL; https://world.openfoodfacts.org). Uses the serving
