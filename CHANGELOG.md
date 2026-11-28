@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### Security
+- **"What OpenVision did"** (More → Settings): a log of every action the assistant took, newest first and grouped
+  by day: what (icon and plain words), when, which AI asked for it (Gemini Live, OpenAI, Claude, offline brain,
+  OpenClaw) and how it went (done, asked you to confirm, stopped without a spoken yes, blocked as a repeat, needs
+  permission, failed). Tap one for details; "Clear log" with a confirmation. Recorded where every tool runs
+  (`NativeTools.execute`, OpenClaw's `ToolCallRouter`, web search). On the phone only, the last 500 actions or 30
+  days; what you said, messages, phone numbers and keys are never kept, only their length (`tools/ActivityLog.kt`,
+  unit-tested). Removed by Delete all my data; privacy policy and Data safety notes updated.
 - **Scam check**: "is this a scam?" on a message, letter, email or your last notification (read by the camera,
   from apps you allowed, or read out by you). The phone checks for red flags first (links that aren't the real SARS,
   bank or courier site, shortened links, OTP or PIN requests, "account blocked" threats, rush, fees, "hi mum, new

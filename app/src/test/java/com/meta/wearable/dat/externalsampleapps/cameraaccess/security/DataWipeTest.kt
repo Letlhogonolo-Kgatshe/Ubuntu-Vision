@@ -23,7 +23,7 @@ class DataWipeTest {
         data = tmp.newFolder("data")
         ext = tmp.newFolder("ext")
         listOf(
-            "files/conversations.json", "files/memory.json", "files/known_faces.json", "files/notes.json",
+            "files/conversations.json", "files/activity_log.json", "files/memory.json", "files/known_faces.json", "files/notes.json",
             "files/meetings.json", "files/meals.json", "files/meals/1.jpg", "files/nudges.json",
             "files/photos/a.jpg", "files/documents/id.pdf", "files/sos/clip.m4a",
             "shared_prefs/openvision_settings.xml", "shared_prefs/alerts.xml", "shared_prefs/plan.xml",

@@ -139,6 +139,9 @@ object CloudChat {
                         val query = args.optString("query")
                         Log.d(TAG, "web_search: ${Redact.text(query)}")
                         onToolRunning("Searching: $query")
+                        com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ActivityLog.record(
+                            "web_search", endpoint.label, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ActivityOutcome.DONE, mapOf("query" to query),
+                        )
                         WebSearch.search(query).let { if (it.isEmpty()) "No results found for \"$query\"." else com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
                     } else if (NativeTools.has(name)) {
                         onToolRunning(name.replace('_', ' '))

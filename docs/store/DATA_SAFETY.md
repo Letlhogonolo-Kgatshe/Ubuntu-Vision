@@ -19,7 +19,7 @@ recordings, notes, meals, documents, calendar, notifications) is **not** declare
 |---|---|---|
 | Does your app collect or share any of the required user data types? | **Yes** | Audio, images, messages/text and location leave the phone (see section 2) |
 | Is all of the user data collected by your app encrypted in transit? | **Yes, with one note** | Every internet connection is HTTPS (network security config blocks cleartext). The exceptions are on the user's own network: a local OpenClaw server (`.local`, `.lan`, `.home.arpa`, localhost) and the opt-in "Share view" MJPEG stream on the Wi-Fi. Neither goes over the internet. SMS for SOS is not internet traffic. **Owner to confirm** you are comfortable answering Yes; if unsure, answer Yes and explain in the privacy policy (done, section 5) |
-| Do you provide a way for users to request that their data is deleted? | **Yes** | Delete inside the app one by one (history, memories, notes, meetings, meals, photos, documents, faces), or everything at once with **Delete all my data** (Settings → Safety & privacy: deletes all app data on the phone and the Keystore key, after the phone's fingerprint / face / PIN check; downloaded packs optional), or by uninstalling. There is no account, so no web deletion form is needed. Data held by AI providers must be deleted with the provider; say so in the policy (done) |
+| Do you provide a way for users to request that their data is deleted? | **Yes** | Delete inside the app one by one (history, the "What OpenVision did" log, memories, notes, meetings, meals, photos, documents, faces), or everything at once with **Delete all my data** (Settings → Safety & privacy: deletes all app data on the phone and the Keystore key, after the phone's fingerprint / face / PIN check; downloaded packs optional), or by uninstalling. There is no account, so no web deletion form is needed. Data held by AI providers must be deleted with the provider; say so in the policy (done) |
 | Account creation | **No accounts** (users don't sign in to the app) | The app has no login; API keys are not an account with the developer |
 | Independent security review | **No** | Not done (MASA). Don't tick it |
 | Committed to Play Families Policy | **No** | Not a children's app |
@@ -53,7 +53,7 @@ library is found that does it.
 | Contacts | **No** | "Save this card" opens Android's own Add contact screen; the app has no contacts permission and sends no contacts |
 | Calendar events | **Yes, shared, optional, App functionality** | When the user asks "what's on my calendar", event titles and times are read and sent to the AI provider in the tool result |
 | Web browsing history | **No** | |
-| App interactions, in-app search history | **Yes for "In-app search history"**, shared, optional, App functionality | Web search and fact-check send search words to DuckDuckGo or Tavily; markets in the daily briefing are a web search |
+| App interactions, in-app search history | **Yes for "In-app search history"**, shared, optional, App functionality | Web search and fact-check send search words to DuckDuckGo or Tavily; markets in the daily briefing are a web search. The "What OpenVision did" activity log (which tools ran, when, outcome) stays on the phone and is never sent, so it is not "collected" |
 | Crash logs, diagnostics | **No** (**Owner to confirm**, see "Libraries" below) | The app has no crash reporting or analytics of its own |
 | Device or other IDs | **No** | Not read or sent |
 
