@@ -11,6 +11,10 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OpenAICompatibleBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.FallbackBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineChatBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
@@ -74,6 +78,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
     init {
         Speaker.init(application)
+        // Talk screen opened with the offline brain chosen: load Gemma now, so the first answer doesn't wait for it.
+        OfflineBrain.init(application)
+        if (SettingsManager.aiBackend == SettingsManager.BACKEND_OFFLINE) OfflineBrain.preload()
         MeetingRecorder.speak = { Speaker.say(it) }
         FaceRecognition.frameProvider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         CameraFrame.provider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
@@ -95,9 +102,10 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun startMeeting() {
         if (MeetingRecorder.state.value.isRecording) return
         if (_uiState.value.isGeminiActive) stopSession()
-        Speaker.say("Taking notes. Say stop taking notes when you're done.")
+        // Reminder to tell people (docs/SECURITY.md, threat 6): recording others without saying so isn't fair to them.
+        Speaker.say("Taking notes. Please let everyone here know you're recording. Say stop taking notes when you're done.")
         viewModelScope.launch {
-            delay(2500) // let the prompt finish so it isn't transcribed
+            delay(4000) // let the prompt finish so it isn't transcribed
             MeetingRecorder.start(getApplication())
         }
     }
@@ -118,6 +126,12 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
 
+        // Gemini Live with no internet: the offline brain takes the conversation (automatic fallback).
+        if (SettingsManager.offlineFallback && OfflineBrain.isInstalled() && !OfflineBrain.online()) {
+            startChatSession(forceOffline = true)
+            return
+        }
+
         if (!GeminiConfig.isConfigured) {
             _uiState.value = _uiState.value.copy(
                 errorMessage = "Gemini API key not configured. Open Settings and add your key from https://aistudio.google.com/apikey"
@@ -127,31 +141,54 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
         _uiState.value = _uiState.value.copy(isGeminiActive = true)
 
+        // Natural voice (owner, 28 Nov): with Sarah, Adam or Michael picked and downloaded, Gemini's own audio is not
+        // played; the natural voice reads Gemini's live transcript sentence by sentence instead. Checked per reply,
+        // so a change in the quick voice sheet applies from the next answer.
+        fun naturalReads(): Boolean = !com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.QuickVoice.geminiSpeaksItself(
+            SettingsManager.aiBackend, SettingsManager.voiceMode,
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.isInstalled())
+        var replyNatural = naturalReads()
+        val reader = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.SentenceSplitter { sentence ->
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.say(sentence)
+        }
+
         // Wire audio callbacks
         audioManager.onAudioCaptured = lambda@{ data ->
+            // Phone mode: the natural voice reading an answer would be heard by the mic (echo), so wait until it's done.
+            if (streamingMode == StreamingMode.PHONE && replyNatural && com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             // Phone mode: mute mic while model speaks to prevent echo
             if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
+            // A voice sample playing on the phone isn't the user talking.
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) return@lambda
             geminiService.sendAudio(data)
         }
 
         geminiService.onAudioReceived = { data ->
-            // One voice at a time: while the app speaks, Gemini's audio is dropped.
-            if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
+            // One voice at a time: while the app speaks, Gemini's audio is dropped. With the natural voice, it's never played.
+            if (!replyNatural && !com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) audioManager.playAudio(data)
         }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.onAppSpeechStart = { audioManager.stopPlayback() }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
 
         geminiService.onInterrupted = {
             audioManager.stopPlayback()
+            if (replyNatural) { reader.flushInto { }; com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.stop() }
             saveTurnToHistory()
         }
 
         geminiService.onTurnComplete = {
+            if (replyNatural) reader.flush()
+            replyNatural = naturalReads()
             saveTurnToHistory()
             _uiState.value = _uiState.value.copy(userTranscript = "")
         }
 
         geminiService.onInputTranscription = { text ->
+            // Heat guard (hot): one look per question instead of continuous video, sent as the user starts speaking.
+            if (pendingUserText.isEmpty() && com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.value == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT && SettingsManager.videoStreamingEnabled &&
+                !com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) {
+                latestFrame?.let { geminiService.sendVideoFrame(downscale(it, 512)) }
+            }
             pendingUserText.append(text)
             _uiState.value = _uiState.value.copy(
                 userTranscript = _uiState.value.userTranscript + text,
@@ -160,6 +197,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         }
 
         geminiService.onOutputTranscription = { text ->
+            if (replyNatural) reader.add(text)
             pendingAiText.append(text)
             _uiState.value = _uiState.value.copy(
                 aiTranscript = _uiState.value.aiTranscript + text
@@ -297,12 +335,19 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (ai.isNotBlank()) ConversationStore.addAssistantMessage(ai)
     }
 
-    private fun startChatSession() {
-        val endpoint: ChatBackend? = when (SettingsManager.aiBackend) {
-            SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
+    private fun startChatSession(forceOffline: Boolean = false) {
+        val offline = forceOffline || SettingsManager.aiBackend == SettingsManager.BACKEND_OFFLINE
+        if (offline && !OfflineBrain.isInstalled()) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Download the offline brain in Settings, AI & voice first (Wi-Fi, ${OfflineText.size(OfflineBrain.MODEL_BYTES)}).")
+            return
+        }
+        val endpoint: ChatBackend? = when {
+            // Fell back from Gemini Live: the first answer says why it's shorter.
+            offline -> OfflineChatBackend(firstNotice = if (forceOffline) "No signal, so I'm answering offline." else null)
+            SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
                 ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
             else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }
-        }
+        }?.let { if (offline) it else FallbackBackend(it) }
         if (endpoint == null) {
             val what = if (SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE) "your Anthropic (Claude) API key" else "an OpenAI API key"
             _uiState.value = _uiState.value.copy(errorMessage = "Add $what in Settings first.")
@@ -315,6 +360,10 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         )
         endpoint.reset()
 
+        if (offline) {
+            OfflineBrain.inUse = true
+            OfflineBrain.preload()
+        }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         session.onPhase = { phase ->
@@ -363,6 +412,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())
         chatSession?.stop()
         chatSession = null
+        OfflineBrain.inUse = false
         CloudChat.clearContext()
         saveTurnToHistory()
         // Long-term memory: pick up facts from what was said in this session (runs in the background).
@@ -399,9 +449,13 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (chatSession != null) return
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
+        // Heat guard: hot = no continuous video (one snapshot when the user starts speaking, see onInputTranscription);
+        // warm = Data saver's pace.
+        val heat = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.value
+        if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) return
         val now = System.currentTimeMillis()
         // Data saver: one smaller frame every 3 s instead of one a second (~85% less video data).
-        val saver = SettingsManager.dataSaver
+        val saver = SettingsManager.dataSaver || heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.WARM
         if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
         geminiService.sendVideoFrame(downscale(bitmap, if (saver) 512 else 1024))
@@ -414,6 +468,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     override fun onCleared() {
         super.onCleared()
         stopSession()
+        // Talk screen closed: give Gemma's 2 GB back.
+        OfflineBrain.unload()
         StartMeetingTool.onStartRequested = null
         FaceRecognition.frameProvider = null
         CameraFrame.provider = null

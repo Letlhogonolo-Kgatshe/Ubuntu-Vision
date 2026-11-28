@@ -62,12 +62,13 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ReadPageTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ScamCheckTool, ReadPageTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
     }
 
     fun init(context: Context) {
         appContext = context.applicationContext
         Alerts.ensureChannel(appContext)
+        ActivityLog.init(appContext)
     }
 
     internal val context: Context get() = appContext
@@ -79,33 +80,149 @@ object NativeTools {
 
     fun has(name: String) = all.any { it.name == name }
 
+    // ---- Safety guards (SafetyGuards.kt): confirm outside-world actions, run repeats once, mark outside text ----
+
+    /** One pending "shall I…?" at a time, shared by every backend (Gemini Live, OpenAI, Claude, OpenClaw). */
+    val confirmGate = ConfirmGate()
+    val repeatGuard = RepeatGuard()
+
+    /** Tools that ask for a spoken yes (look_and_do asks inside the tool, once it knows what it read). */
+    private val CONFIRM_TOOLS = setOf("share_trip", "call_control", "look_and_do")
+
+    /** How long the same call with the same arguments counts as a repeat. SOS is left out on purpose. */
+    private fun repeatWindowMs(name: String, args: JSONObject): Long? {
+        val action = args.optString("action").lowercase()
+        return when (name) {
+            "share_trip" -> if (action == "status") null else 60_000L
+            "call_control" -> 15_000L // a new call can ring soon after
+            "set_timer", "start_pomodoro", "create_reminder", "location_reminder", "log_meal" -> 10_000L
+            "calendar" -> if (action == "add") 10_000L else null
+            "note" -> if (action in setOf("save", "note", "remember")) 10_000L else null
+            else -> null
+        }
+    }
+
+    /** Tools whose results carry text from outside the user (web, documents, OCR, recordings of others). daily_briefing marks its web part itself. */
+    private val UNTRUSTED_RESULTS = setOf(
+        "fact_check", "scam_check", "read_page", "explain_document", "search_documents", "meetings",
+        "grocery_total", "find_object",
+    )
+
+    /** What a guarded call is about to do, for the confirmation question (null = no confirmation needed). */
+    private fun confirmationFor(name: String, args: JSONObject): String? {
+        val action = args.optString("action").lowercase()
+        val settings = com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+        val who = runCatching { settings.emergencyContactName }.getOrNull().orEmpty().ifBlank { "your emergency contact" }
+        // Nothing would be sent (no contact yet, or no trip to end): let the tool say why, without asking first.
+        val tripOn = runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.Trip.active(appContext) }.getOrDefault(true)
+        val hasContact = runCatching { settings.emergencyContactNumber.isNotBlank() }.getOrDefault(true)
+        return when (name) {
+            "share_trip" -> when {
+                !hasContact -> null
+                action == "start" -> "I'm about to text $who your location and share your trip, with check-ins every 10 minutes. Shall I?"
+                action in setOf("end", "stop") && tripOn -> "I'm about to end trip sharing and text $who that you've arrived safely. Shall I?"
+                else -> null
+            }
+            "call_control" -> if (action == "answer") "I'm about to answer the call. Shall I?" else null
+            else -> null
+        }
+    }
+
+    internal fun isConfirmed(args: JSONObject): Boolean = when (val v = args.opt("confirmed")) {
+        is Boolean -> v
+        is String -> v.trim().equals("true", ignoreCase = true) || v.trim().equals("yes", ignoreCase = true)
+        else -> false
+    }
+
+    internal fun argsKey(name: String, args: JSONObject): String =
+        RepeatGuard.key(name, args.keys().asSequence().associateWith { args.opt(it) })
+
+    /** The user's latest words (speech transcript or typed), for the confirmation check. */
+    internal fun lastUserText(): String? = lastCommand
+
+    /** Adds the "confirmed" flag to the guarded tools' parameters. */
+    private fun specParameters(tool: NativeTool): JSONObject {
+        if (tool.name !in CONFIRM_TOOLS) return tool.parameters
+        val p = JSONObject(tool.parameters.toString())
+        val props = p.optJSONObject("properties") ?: JSONObject().also { p.put("properties", it) }
+        props.put("confirmed", JSONObject().put("type", "boolean").put("description",
+            "Leave out at first: the tool then tells you to ask the user. Set true only on the second call, after the user clearly said yes."))
+        return p
+    }
+
     /** Chat Completions format (OpenAI); converted for Claude in ClaudeChat. */
     fun openAISpecs(): List<JSONObject> = all.map {
         JSONObject().put("type", "function").put("function", JSONObject()
-            .put("name", it.name).put("description", it.description).put("parameters", it.parameters))
+            .put("name", it.name).put("description", it.description).put("parameters", specParameters(it)))
     }
 
     /** Gemini Live functionDeclarations format. */
     fun geminiDeclarations(): List<JSONObject> = all.map {
-        JSONObject().put("name", it.name).put("description", it.description).put("parameters", it.parameters)
+        JSONObject().put("name", it.name).put("description", it.description).put("parameters", specParameters(it))
     }
 
-    suspend fun execute(name: String, args: JSONObject): String {
+    /** Which AI is asking, for the "What OpenVision did" log (the backend chosen in Settings). */
+    private fun currentSource(): String = when (runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.aiBackend }.getOrNull()) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OPENAI -> "OpenAI"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_CLAUDE -> "Claude"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OFFLINE -> "Offline brain"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OPENCLAW -> "Gemini Live (with OpenClaw)"
+        else -> "Gemini Live"
+    }
+
+    /**
+     * Runs a tool for the AI, through the safety guards, and writes one line to the "What OpenVision did" log
+     * ([ActivityLog]) for every call, whatever the outcome. [source] names the AI; by default the chosen backend.
+     */
+    suspend fun execute(name: String, args: JSONObject, source: String? = null): String {
+        val who = source ?: currentSource()
+        fun log(outcome: ActivityOutcome, note: String? = null) = ActivityLog.record(
+            name, who, outcome, args.keys().asSequence().associateWith { args.opt(it) }, note,
+        )
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
+            .also { log(ActivityOutcome.FAILED, "No such tool.") }
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name ${Redact.text(args)}")
+        val key = argsKey(name, args)
+        val repeatWindow = repeatWindowMs(name, args)
+        repeatWindow?.let { w ->
+            repeatGuard.repeated(key, w)?.let {
+                Log.d(TAG, "↺ $name repeated, skipped")
+                log(ActivityOutcome.DUPLICATE, it.substringBefore(" (Earlier result"))
+                return it
+            }
+        }
+        confirmationFor(name, args)?.let { what ->
+            val decision = if (isConfirmed(args)) confirmGate.confirm(name, key, lastUserText()) else ConfirmGate.Decision.NotPending
+            when (decision) {
+                is ConfirmGate.Decision.Proceed -> Log.d(TAG, "✓ $name confirmed by the user")
+                is ConfirmGate.Decision.Stop -> return decision.message.also { log(ActivityOutcome.NOT_CONFIRMED, it) }
+                ConfirmGate.Decision.NotPending -> return confirmGate.ask(name, key, what, lastUserText())
+                    .also { log(ActivityOutcome.ASKED, "Waiting for your spoken yes.") }
+            }
+        }
         return try {
-            tool.execute(args).also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+            tool.execute(args)
+                .also { result -> repeatWindow?.let { repeatGuard.record(key, result) } }
+                .also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); if (!it.startsWith("Not done")) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+                // look_and_do asks inside the tool ("Not done yet: … Ask the user to confirm").
+                .also { if (it.startsWith("Not done")) log(ActivityOutcome.ASKED, "Waiting for your spoken yes.") else log(ActivityOutcome.DONE) }
+                .let { if (name in UNTRUSTED_RESULTS) Untrusted.wrap(name.replace('_', ' '), it) else it }
         } catch (e: SecurityException) {
+            log(ActivityOutcome.NO_PERMISSION, "A phone permission is off.")
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            log(ActivityOutcome.CANCELLED, "Stopped before it finished.")
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "✘ $name failed", e)
+            log(ActivityOutcome.FAILED, e.message ?: e.javaClass.simpleName)
             "That didn't work: ${e.message}"
         }
     }
 
     /** Short guidance for the system prompt. */
-    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), explain_document (explain a bill, SARS letter, school form or lease simply, in the user's language), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing (weather, today's plan and the markets; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
+    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), scam_check (when asked whether a message, SMS, WhatsApp, email, notification or letter is a scam or real: pass the text if the user read it out, else it reads the camera or the latest notification), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), explain_document (explain a bill, SARS letter, school form or lease simply, in the user's language), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing ('give me a summary of the day' or 'brief me': the parts the user chose, in their order; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
 
     // LLMs often turn "in 20 minutes" into a wrong clock time; trust the user's words instead.
     private fun applyRelativeTimeGuard(args: JSONObject) {
@@ -230,9 +347,25 @@ object Alerts {
         kind: String = AlertStore.REMINDER, totalSeconds: Int = 0,
     ): Boolean {
         val id = UUID.randomUUID().hashCode()
-        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds))
+        AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds, body))
+        return arm(context, id, atMillis, title, body, kind)
+    }
+
+    /**
+     * Timers and reminders saved in [AlertStore] that are still to come, armed again with the phone's alarm clock
+     * (after restoring a backup: alarms live outside the app's files). Same ids, so it's safe to repeat.
+     */
+    fun rearm(context: Context, now: Long = System.currentTimeMillis()): Int {
+        AlertStore.init(context)
+        val due = AlertStore.items.value.filter { it.atMillis > now }
+        due.forEach { arm(context, it.id, it.atMillis, it.title, it.body.ifBlank { it.title }, it.kind) }
+        return due.size
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun arm(context: Context, id: Int, atMillis: Long, title: String, body: String, kind: String): Boolean {
         val intent = Intent(context, AlertReceiver::class.java)
-            .putExtra("id", id).putExtra("title", title).putExtra("body", body)
+            .putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind)
         val pi = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val am = context.getSystemService(AlarmManager::class.java)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
@@ -254,7 +387,8 @@ object Alerts {
             label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
             kind = AlertStore.TIMER, totalSeconds = seconds,
         )
-        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
+        val off = if (AlertSwitches.isOn(context, AlertStore.TIMER)) "" else AlertSwitches.offNote(AlertStore.TIMER)
+        return (label?.let { "Timer set: $it for $d." } ?: "Timer set for $d.") + off
     }
 }
 
@@ -263,6 +397,13 @@ class AlertReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Alerts.ensureChannel(context)
         if (!Alerts.notificationsAllowed(context)) return
+        // This kind of alert is switched off (Settings > Phone tools & alerts): no notification, no voice. Alarms set
+        // before the kind was sent along are looked up in the store.
+        val kind = intent.getStringExtra("kind") ?: run {
+            AlertStore.init(context)
+            AlertStore.items.value.firstOrNull { it.id == intent.getIntExtra("id", 0) }?.kind
+        }
+        if (!AlertSwitches.isOn(context, kind)) return
         val n = NotificationCompat.Builder(context, Alerts.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(intent.getStringExtra("title") ?: "OpenVision")
@@ -333,7 +474,8 @@ object PomodoroTool : NativeTool {
         val now = System.currentTimeMillis()
         Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.", AlertStore.POMODORO, work * 60)
         Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.", AlertStore.POMODORO, brk * 60)
-        return "Pomodoro started: $work minutes focus, then a $brk-minute break."
+        val off = if (AlertSwitches.isOn(ctx, AlertStore.POMODORO)) "" else AlertSwitches.offNote(AlertStore.POMODORO)
+        return "Pomodoro started: $work minutes focus, then a $brk-minute break.$off"
     }
 }
 
@@ -364,7 +506,8 @@ object ReminderTool : NativeTool {
         val ctx = NativeTools.context
         if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
         Alerts.schedule(ctx, due, "Reminder", title)
-        return "Reminder set: $title, ${NativeTools.friendly(due)}."
+        val off = if (AlertSwitches.isOn(ctx, AlertStore.REMINDER)) "" else AlertSwitches.offNote(AlertStore.REMINDER)
+        return "Reminder set: $title, ${NativeTools.friendly(due)}.$off"
     }
 }
 

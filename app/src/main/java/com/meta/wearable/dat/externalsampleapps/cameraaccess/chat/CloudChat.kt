@@ -139,7 +139,10 @@ object CloudChat {
                         val query = args.optString("query")
                         Log.d(TAG, "web_search: ${Redact.text(query)}")
                         onToolRunning("Searching: $query")
-                        WebSearch.search(query).ifEmpty { "No results found for \"$query\"." }
+                        com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ActivityLog.record(
+                            "web_search", endpoint.label, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.ActivityOutcome.DONE, mapOf("query" to query),
+                        )
+                        WebSearch.search(query).let { if (it.isEmpty()) "No results found for \"$query\"." else com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
                     } else if (NativeTools.has(name)) {
                         onToolRunning(name.replace('_', ' '))
                         NativeTools.execute(name, args)
@@ -210,6 +213,7 @@ object CloudChat {
         val parts = mutableListOf(
             "You are OpenVision, a helpful voice assistant for smart glasses. Answer conversationally and briefly (1-3 short sentences) since your reply is spoken aloud. Don't use markdown, lists or emoji. If the user asks about current or real-time information, or anything you're not certain of, call the web_search tool and answer from its results; never say you can't access real-time data. When a photo is attached, it's what the user is looking at through their glasses.",
             NativeTools.PROMPT_GUIDE,
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.PROMPT,
             "The current date and time is $now.",
         )
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive.promptBlock().takeIf { it.isNotEmpty() }?.let { parts += it }

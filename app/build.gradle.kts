@@ -50,6 +50,8 @@ android {
   }
   kotlinOptions { jvmTarget = "1.8" }
   buildFeatures { compose = true }
+  // Lint reports everything; CI's Security checks fail only on Security-category errors (.github/workflows/security.yml).
+  lint { abortOnError = false }
   androidResources { noCompress += "tflite" } // MediaPipe memory-maps the model
   composeOptions { kotlinCompilerExtensionVersion = "1.5.1" }
   packaging {
@@ -108,13 +110,13 @@ dependencies {
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.atf)
-  // Gemma 4 speed test only (GemmaBenchmarkTest); not in the app itself yet
-  androidTestImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+  // Offline brain: Gemma 4 on the phone (offline/OfflineBrain.kt). 0.20+ needs a newer AGP (Java 25 class files).
+  implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
 }
 
-// LiteRT-LM is built with a newer Kotlin than this project; only the test code reads it.
+// LiteRT-LM is built with a newer Kotlin than this project (2.1): read its metadata anyway. Upgrading Kotlin removes this.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-  if (name.contains("AndroidTest")) compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+  compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
 }
 
 val SHERPA_AAR = "sherpa-onnx-static-link-onnxruntime-2.0.3.aar"

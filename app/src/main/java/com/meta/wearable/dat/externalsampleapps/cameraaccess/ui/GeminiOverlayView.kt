@@ -261,7 +261,8 @@ fun SpeakingIndicator(modifier: Modifier = Modifier) {
             Box(
                 modifier = Modifier
                     .width(3.dp)
-                    .height(height.dp)
+                    // Stop motion / Seizure safe: still bars of different heights.
+                    .height((if (LocalStopMotion.current) 6f + index * 3f else height).dp)
                     .clip(RoundedCornerShape(1.5.dp))
                     .background(Color.White),
             )

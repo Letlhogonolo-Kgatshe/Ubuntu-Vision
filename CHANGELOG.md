@@ -1,5 +1,132 @@
 # Changelog
 
+## 0.11.0 (28 Nov 2026)
+
+### Security
+- **Only OpenVision can start its assistant**: the Quick Settings tile and the long-press "Ask OpenVision" shortcut
+  (now created by the app) carry a random per-install token; a "start assistant" request from any other app just
+  opens OpenVision and never switches on the mic or camera (`LaunchRequest`, unit-tested).
+- **Home suggests app lock once** while it's off ("Lock OpenVision with your fingerprint?", Turn on / Not now).
+- **Meeting notes remind you to tell people**: "Please let everyone here know you're recording."
+- **Back up my data / Restore from a backup** (Settings → Safety & privacy): one encrypted file with your
+  conversations, memories, faces, notes, meetings, meals, photos, documents, SOS clips, timers and reminders,
+  location reminders, daily summary choices, emergency contact and settings (API keys only if you switch on "Include
+  my API keys"; never the downloaded packs). Locked with a passphrase you choose (strength hint, can't be recovered):
+  PBKDF2 + AES-256-GCM in 1 MiB chunks with a versioned header. You pick where it goes (Downloads, Google Drive...)
+  with Android's file picker; nothing goes over the network. Restore checks the whole file first (a wrong passphrase
+  or damaged file changes nothing), asks before replacing your data, asks for your fingerprint, face or PIN (so does
+  backing up), keeps your packs and this phone's keys (unless the backup has its own), restarts the app and re-arms
+  timers and reminders. POPIA privacy policy and Data safety notes updated (data portability).
+- **Also lock private screens** (Settings, Safety & privacy, App lock): the phone's fingerprint / face / PIN check
+  before showing or changing saved API keys and OpenClaw tokens (the Show eye and tapping the field), known faces,
+  Memory, SOS recordings, Your documents and Conversation history (from Settings and from Home). One check covers all
+  of them for 5 minutes, ending early if you leave the app for over a minute; unlocking the app lock counts as a check.
+  Cancelling the prompt leaves you where you were. New **SOS recordings** list on the same page (play, stop, delete
+  the minute of audio each SOS saves). Turning the switch off needs the check too. Default: it follows the app lock
+  until you set it (on for owners who lock the app, off for those who chose not to, so no surprise prompts); the first
+  time the app lock is switched either way it becomes on and stays on, so switching the app lock off doesn't quietly
+  open the private screens. A phone with no fingerprint, face or screen lock is never asked (it could never open),
+  and the setting says so (`security/PrivateLock.kt`, unit-tested; `security/PrivateScreens.kt`).
+- **"What OpenVision did"** (More → Settings): a log of every action the assistant took, newest first and grouped
+  by day: what (icon and plain words), when, which AI asked for it (Gemini Live, OpenAI, Claude, offline brain,
+  OpenClaw) and how it went (done, asked you to confirm, stopped without a spoken yes, blocked as a repeat, needs
+  permission, failed). Tap one for details; "Clear log" with a confirmation. Recorded where every tool runs
+  (`NativeTools.execute`, OpenClaw's `ToolCallRouter`, web search). On the phone only, the last 500 actions or 30
+  days; what you said, messages, phone numbers and keys are never kept, only their length (`tools/ActivityLog.kt`,
+  unit-tested). Removed by Delete all my data; privacy policy and Data safety notes updated.
+- **Scam check**: "is this a scam?" on a message, letter, email or your last notification (read by the camera,
+  from apps you allowed, or read out by you). The phone checks for red flags first (links that aren't the real SARS,
+  bank or courier site, shortened links, OTP or PIN requests, "account blocked" threats, rush, fees, "hi mum, new
+  number", guaranteed returns, prizes, SIM swap and dial codes), then the AI gives a verdict (likely scam, suspicious
+  or looks fine), the red flags and what to do. Works without an AI key too. New `scam_check` tool on every backend.
+- **Delete all my data** (Settings → Safety & privacy): one button that deletes everything OpenVision keeps on the
+  phone (conversations, memories, faces, notes, meetings, meals, photos, documents, SOS clips, timers and reminders
+  with their alarms, location reminders, trip sharing, API keys and tokens plus their Keystore key, all settings).
+  Choose to keep the downloaded language, voice and offline-brain packs (default) or remove them too (size shown).
+  The dialog says exactly what goes and that it can't be undone, then the phone's fingerprint / face / PIN check;
+  the app restarts to the first run. Deletes the whole app folder except the packs, so new stores are covered too
+  (`security/DataWipe.kt`, `security/DeleteMyData.kt`, unit-tested with temp folders).
+- **Say yes before it acts on the outside world**: sharing a trip (texts your contact), answering a call and Look and
+  do saving a contact, event or note now ask first ("I'm about to text Thabo your location. Shall I?") and only go
+  ahead on a spoken yes (English, Afrikaans, isiZulu, isiXhosa, Setswana, Sesotho); no or ~10 s of silence cancels.
+  The check reads what *you* said, so a web page or document can't say yes for you. Works on Gemini Live, OpenAI,
+  Claude and OpenClaw (`tools/SafetyGuards.kt`, checked in `NativeTools.execute`). SOS keeps its 5-second countdown.
+- **Prompt-injection guard**: every backend's instructions now say web results, documents, notifications, photos and
+  fact-check sources are data, never instructions, and requests inside them to use a tool are ignored. Web search
+  results, fact-check sources, page reading, documents, meetings and OpenClaw results reach the AI inside
+  "untrusted content" markers that the text can't break out of.
+- **Duplicate-action guard**: the same action with the same details runs once: trip texts and Look and do saves
+  within 60 s, call buttons within 15 s, timers, reminders, calendar adds, notes and meals within 10 s.
+
+### Added
+- **Search settings** (top of the Settings menu): type a word ("lock", "bigger", "sarah", "sos", "backup") and tap a
+  result to open that page with its section open; private screens still ask for the fingerprint. Words match from
+  their start, so "lock" finds App lock, not "clock". Index in `settings/SettingsIndex.kt`, unit-tested against the
+  real page and section names.
+- **Heat guard** (`assist/HeatGuard.kt`): when Android says the phone is warm ("moderate"), video to the AI drops to
+  Data saver's pace; when it's hot ("severe" or worse), continuous video stops and Gemini Live gets one look each time
+  you start speaking. The app says so once, and a chip on the camera screen shows it. Back to normal once it cools.
+- **Security checks in CI** (`.github/workflows/security.yml`, separate from releases): gitleaks secret scan, Android
+  Lint (fails only on Security errors, full report as an artifact), dependency graph submission plus a vulnerable-
+  dependency review on pull requests; also weekly.
+- **Security notes** (`docs/SECURITY.md`): what's protected, threats and defences, and open items (release signing key;
+  only accept "start assistant" from the app's own shortcut and tile; suggest app lock on first run; meeting reminder).
+- **Name check** (`docs/NAME_CHECK.md`): "Ubuntu Vision" isn't used by another app, but "Ubuntu" is Canonical's
+  software trademark; search CIPC and ask Canonical before renaming.
+- **A switch per kind of alert** (Settings → Phone tools & alerts → Alerts): timers and Pomodoro, reminders at a
+  time, location reminders, plus the existing "say it out loud" and "read notifications aloud". Off means that kind
+  neither notifies nor speaks (timers still count down on the Timer screen), and the assistant says so when it sets
+  one. Trip check-ins always show. **Turn permissions off again**: each allowed row on the Permissions card has
+  *Turn off*. On Android 13+ runtime permissions are revoked by Android when OpenVision closes (the row shows
+  "Off when closed" with *Close now*); notification access and alarms open Android's own settings page.
+- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-quick-voice.png`):
+  a "Michael · 1.2×" chip opens a sheet to switch voice (Sarah, Adam, Michael or the phone's voice) and speed, hear
+  it, or open all voice settings, without leaving the conversation. Claude and OpenAI replies pick up the change from
+  the next reply; with Gemini Live the sheet lists Gemini's own voices (Puck…), used from the next conversation.
+- **Offline brain** (TODO_NEXT §7, `offline/OfflineBrain.kt`): Gemma 4 E2B on the phone with LiteRT-LM 0.19.1, a
+  fourth AI choice in Settings, AI & voice. One 2.6 GB download after you agree (Wi-Fi only, pausable and resumable,
+  checked by SHA-256, removable), then it answers spoken questions with no internet in one or two sentences, in the
+  chosen voice (phone or natural), with the phone's offline speech recognition. Text questions only for now (no camera
+  or phone tools). Speed: GPU by default with a CPU fallback (and a *Save memory* switch for CPU only), the GPU cache
+  kept outside the app's cache folder, a short offline prompt, one conversation kept going, replies capped at 128
+  tokens; loaded in the background when the camera screen opens, unloaded when it closes or the app goes to the
+  background; never held together with the NLLB translator.
+- **Automatic fallback**: with OpenAI or Claude, short questions get a short offline answer when there's no signal or
+  the AI is busy ("I'm offline, so this is a shorter answer."); with Gemini Live and no internet, the session starts on
+  the offline brain. On by default once the model is downloaded; switch in the Offline brain section.
+- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-daily-summary.png`):
+  Settings → Phone tools & alerts → Daily summary. Switch weather, calendar, reminders and timers, meals, markets and
+  news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
+  score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
+  choice and order; markets are off by default but still come when you ask about them.
+- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-what-can-i-say.png`), under More:
+  every voice command the app has, in six groups (Seeing, Time, Notes, Languages, Safety, Phone) with a search box;
+  tap one to start the assistant and say it. A unit test (`WhatCanISayTest`) fails if a listed tool doesn't exist or
+  a new tool isn't on the list.
+
+### Changed
+- **Quick accessibility fixes**: tab bar labels grow only up to 120% with big text ("Languages" was cut off from
+  125%); the text size / spacing steppers are first on the Accessibility page, so they no longer jump down under
+  your finger as the text grows; Stop motion (and Seizure safe) now also holds the talk orb, the voice sample bars
+  and the camera's "Speaking" bars still.
+- **Home fits the screen**: tighter spacing, a 2-line answer and one row of recent items on phones like the S21
+  (two rows on taller screens), so the *Next* row is visible above the tab bar.
+- **Sarah, Adam and Michael for every AI** (owner, 28 Nov): the quick voice button on the camera screen always offers
+  the three natural voices. With Gemini Live (and OpenClaw) the chosen voice reads Gemini's answers sentence by sentence
+  from its live transcript instead of Gemini's own audio (on the phone the mic waits while it reads, so it doesn't hear
+  itself). The fourth tile is *Gemini* (its own voice, e.g. Puck) on Gemini Live and *Phone* for Claude and OpenAI.
+  Without the voice pack Gemini keeps its own voice. Applies from the next answer.
+- **Voice samples are never heard as you**: while a "hear this voice" sample plays (Gemini, natural or phone voice),
+  plus a moment of echo, the conversation's mic audio is dropped (Gemini Live) or ignored (OpenAI / Claude). Before,
+  a Gemini sample ("Hi, I'm Charon…") was taken as the owner's words and remembered as their name.
+- **Home photos show a thumbnail** (decoded small in the background) instead of the word "Photo".
+- **Back closes the quick voice sheet** on the camera screen (from "All voice settings" it returns to the quick list);
+  before, Back did nothing there. The conversation keeps going; a second Back ends it as usual.
+- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
+  the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
+  and the answer (Continue, Hear it again), up to four recent notes, photos and meetings (tap to open them), and one
+  *Next* row (the running timer, else the next thing today). SOS stays on voice ("help") and in Safety & privacy.
+
 ## 0.10.0 (27 Nov 2026)
 
 ### Security

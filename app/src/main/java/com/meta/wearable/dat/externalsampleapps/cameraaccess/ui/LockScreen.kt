@@ -59,7 +59,8 @@ fun LockScreen() {
             activity = host,
             title = "Unlock OpenVision",
             subtitle = "Use your fingerprint, face or phone PIN",
-            onSuccess = { AppLock.unlock() },
+            // A fresh check also opens the private screens for their 5 minutes, so they don't ask again right away.
+            onSuccess = { AppLock.unlock(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.unlocked() },
             onError = { error = it },
         )
     }

@@ -97,7 +97,8 @@ object LocationNudges {
         if (!::file.isInitialized) init(context)
         val n = _items.value.firstOrNull { it.id == id } ?: return
         Alerts.ensureChannel(context)
-        if (Alerts.notificationsAllowed(context)) {
+        // Location reminder alerts can be switched off (Settings > Phone tools & alerts).
+        if (Alerts.notificationsAllowed(context) && AlertSwitches.isOn(context, AlertSwitches.PLACE)) {
             val notification = NotificationCompat.Builder(context, Alerts.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_map)
                 .setContentTitle("At ${n.place}")
@@ -192,7 +193,8 @@ object LocationNudgeTool : NativeTool {
                 LocationNudges.add(ctx, nudge)
                 val bg = if (LocationNudges.hasBackgroundLocation(ctx)) "" else
                     " It only works while OpenVision is open until you allow location 'All the time' in Settings > Location reminders."
-                "Okay, I'll remind you to $message when you get to $place.$bg"
+                val off = if (AlertSwitches.isOn(ctx, AlertSwitches.PLACE)) "" else AlertSwitches.offNote(AlertSwitches.PLACE)
+                "Okay, I'll remind you to $message when you get to $place.$bg$off"
             }
         }
     }

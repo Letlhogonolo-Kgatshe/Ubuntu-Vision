@@ -50,7 +50,7 @@ class ChatVoiceSession(
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; decided when the session starts. */
+    /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; checked again before every reply (quick voice button). */
     private var natural = false
     private var active = false
     private var turnJob: Job? = null
@@ -113,7 +113,7 @@ class ChatVoiceSession(
         recognizer?.cancel()
         recognizer?.destroy()
         recognizer = null
-        if (natural) NaturalVoice.stop()
+        NaturalVoice.stop()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -124,7 +124,7 @@ class ChatVoiceSession(
     fun interrupt() = main.post {
         if (!active) return@post
         turnJob?.cancel()
-        if (natural) NaturalVoice.stop()
+        NaturalVoice.stop()
         tts?.stop()
         listen()
     }
@@ -136,6 +136,10 @@ class ChatVoiceSession(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
+            // Offline brain, or no signal: use the phone's on-device speech recognition.
+            if (backend.offline || !com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
         }
         try {
             recognizer?.cancel()
@@ -166,6 +170,8 @@ class ChatVoiceSession(
             consecutiveErrors = 0
             val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
             if (heard.isEmpty()) { listen(); return }
+            // Heard during a voice sample: that was the app, not the user.
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) { listen(); return }
 
             val stripped = afterWakeWord(heard)
             if (stripped != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(appContext, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.HEARD)
@@ -208,7 +214,10 @@ class ChatVoiceSession(
                     consecutiveErrors++
                     Log.w(TAG, "Recognizer error $error (x$consecutiveErrors)")
                     if (consecutiveErrors >= 5) {
-                        onError?.invoke("Speech recognition keeps failing (error $error). Check your internet connection.")
+                        onError?.invoke(
+                            if (backend.offline) "Speech recognition keeps failing (error $error). For offline use, download your language in the Google app (Settings, Voice, Offline speech recognition)."
+                            else "Speech recognition keeps failing (error $error). Check your internet connection."
+                        )
                         consecutiveErrors = 0
                     }
                     main.postDelayed({ listen() }, 600)
@@ -219,6 +228,9 @@ class ChatVoiceSession(
 
     private fun handleTurn(text: String) {
         onPhase?.invoke(Phase.THINKING)
+        // The voice and speed may have changed mid-conversation (quick voice button): the next reply uses them.
+        natural = NaturalVoice.isActive
+        tts?.setSpeechRate(SettingsManager.voiceSpeed)
         val image = if (wantsVision(text)) latestFrame() else null
         var streamed = false
         turnJob = scope.launch {

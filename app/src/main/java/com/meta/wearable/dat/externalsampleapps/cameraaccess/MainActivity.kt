@@ -96,10 +96,18 @@ class MainActivity : FragmentActivity() {
     MeetingStore.init(this)
     FaceRecognition.init(this)
     TranslationPacks.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.init(this)
+    if (intent?.getBooleanExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED, false) == true) {
+      // Just restored from a backup: alarms live outside the app's files, so arm the saved ones again.
+      runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Alerts.rearm(this) }
+      android.widget.Toast.makeText(this, "Your backup was restored", android.widget.Toast.LENGTH_LONG).show()
+      intent.removeExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED)
+    }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this)
     // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
     za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
@@ -131,6 +139,7 @@ class MainActivity : FragmentActivity() {
 
     // Decide about the app lock before acting on the launch intent, so a locked app doesn't start the assistant.
     AppLock.onForeground(lockEnabled())
+    LaunchRequest.publishShortcut(this)
     handleLaunchIntent(intent)
 
     setContent {
@@ -153,11 +162,15 @@ class MainActivity : FragmentActivity() {
   override fun onStart() {
     super.onStart()
     AppLock.onForeground(lockEnabled())
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onForeground()
   }
 
   override fun onStop() {
     super.onStop()
     AppLock.onBackground()
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onBackground()
+    // Gemma holds about 2 GB: let it go in the background unless a talk session is still running.
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.onAppBackground()
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
@@ -168,6 +181,8 @@ class MainActivity : FragmentActivity() {
   /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
   private fun handleLaunchIntent(intent: android.content.Intent?) {
     if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
+    // Only OpenVision's own tile and shortcut carry the token; from anywhere else this just opens the app.
+    if (!LaunchRequest.isTrusted(this, intent)) return
     // While locked, wait: the assistant starts once the owner has unlocked.
     AppLock.afterUnlock {
       LaunchRequest.request()

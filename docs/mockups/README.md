@@ -14,6 +14,8 @@ folder 5 is the real app on the Galaxy S21 at each step (status bar cropped). Ea
 | 6 · Natural voices | [`6-natural-voices/`](6-natural-voices/) | For approval: an *Assistant voice* row in AI & voice, and a page to pick Kokoro's Sarah, Adam or Michael, hear a sample, set the speed and manage the 103 MB offline pack. |
 | 7 · From testing | [`7-from-testing/`](7-from-testing/) | For approval: a quick voice chip and sheet on the camera screen, a "What can I say?" list, choosing what the daily summary includes, and Offline & data (Data saver plus the optional packs). |
 | 8 · New Home | [`8-new-home/`](8-new-home/) | For approval: three Home designs that put the glasses and South Africa first instead of calories (A glasses first, B Mzansi today, C hands-free), six app icon ideas, and an Accessibility page inspired by AccessiWay (one-tap profiles, text steps, colour and motion). |
+| 9 · Home without the tiles | [`9-home-v6/`](9-home-v6/) | For approval: what replaces the Read / Translate / Count R / Safety tiles on Home. A your day (weather, Next up, later today), B pick up where you left off (last question and answer, recent saved things), C right now (one-tap suggestions with a reason). |
+| 10 · The app on 28 Nov | [`10-app-0.11/`](10-app-0.11/) | Screenshots of `develop` on the S21 (status bar cropped, emergency number hidden): Home (option B), Settings, What can I say?, Phone tools & alerts, Daily summary, Accessibility, Safety & privacy, Languages. Used in the main README. |
 
 ## What changed in each version
 

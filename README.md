@@ -8,12 +8,23 @@ An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (iOS), bui
 translation, accessibility features, memory and more. Works with Ray-Ban Meta / Oakley Meta glasses through
 Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Start on Phone**).
 
-> **Status:** personal project, version in **Settings** (e.g. `0.7.0 (build 75)`). Tested on a Galaxy S21
+> **Status:** personal project, version in **Settings** (e.g. `0.10.0 (build 167)`). Tested on a Galaxy S21
 > (Android 15) with the phone camera. Glasses support comes from Meta's SDK and hasn't been tested on real
 > glasses yet.
 
+## Screenshots
+
+On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mockups/10-app-0.11/).
+
+| Home | What can I say? | Accessibility | Safety & privacy |
+|---|---|---|---|
+| <img src="docs/mockups/10-app-0.11/01-home.png" width="200" alt="Home: glasses connected (camera ready, open-ear audio), last question and answer, recent items, next timer"> | <img src="docs/mockups/10-app-0.11/03-what-can-i-say.png" width="200" alt="What can I say: searchable voice commands by category"> | <img src="docs/mockups/10-app-0.11/06-accessibility.png" width="200" alt="Accessibility: text size and spacing, one-tap profiles"> | <img src="docs/mockups/10-app-0.11/07-safety-privacy.png" width="200" alt="Safety and privacy: app lock, private screens, emergency contact"> |
+| **Daily summary** | **Phone tools & alerts** | **Languages** | **Settings** |
+| <img src="docs/mockups/10-app-0.11/05-daily-summary.png" width="200" alt="Daily summary: choose and reorder what the briefing includes"> | <img src="docs/mockups/10-app-0.11/04-phone-tools-alerts.png" width="200" alt="Phone tools and alerts: permissions with Turn off, alert switches"> | <img src="docs/mockups/10-app-0.11/09-languages.png" width="200" alt="Languages: offline translation and live interpreter"> | <img src="docs/mockups/10-app-0.11/02-more.png" width="200" alt="Settings menu"> |
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Get the app](#get-the-app)
 - [Setup](#setup)

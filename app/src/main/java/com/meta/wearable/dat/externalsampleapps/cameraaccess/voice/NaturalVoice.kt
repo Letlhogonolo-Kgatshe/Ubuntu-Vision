@@ -240,6 +240,7 @@ object NaturalVoice {
         queue.clear()
         track?.let { runCatching { it.pause(); it.flush() } }
         SpeechFloor.naturalSpeaking(false)
+        if (_previewing.value != null) SpeechFloor.sampleFinished()
         _previewing.value = null
     }
 
@@ -248,9 +249,10 @@ object NaturalVoice {
         if (_previewing.value == voiceId) { stop(); return }
         stop()
         _previewing.value = voiceId
+        SpeechFloor.sampleStarted()
         val name = VOICES.firstOrNull { it.id == voiceId }?.name ?: "your assistant"
         say("Hi, I'm $name. This is how I'll sound when OpenVision talks to you.", voiceId = voiceId) {
-            if (_previewing.value == voiceId) _previewing.value = null
+            if (_previewing.value == voiceId) { _previewing.value = null; SpeechFloor.sampleFinished() }
         }
     }
 

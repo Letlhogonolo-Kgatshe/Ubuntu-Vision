@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Remove
@@ -27,6 +28,9 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Schedule
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertSwitches
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.PermissionOff
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -60,8 +64,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ManageHistory
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Accessibility
@@ -69,6 +77,7 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -102,6 +111,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Restore
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
@@ -120,6 +135,7 @@ private val ItemGap = 12.dp
 fun SettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onTalk: () -> Unit = {},
 ) {
     var geminiAPIKey by remember { mutableStateOf(SettingsManager.geminiAPIKey) }
     var systemPrompt by remember { mutableStateOf(SettingsManager.geminiSystemPrompt) }
@@ -130,17 +146,24 @@ fun SettingsScreen(
     var videoStreamingEnabled by remember { mutableStateOf(SettingsManager.videoStreamingEnabled) }
     var proactiveNotificationsEnabled by remember { mutableStateOf(SettingsManager.proactiveNotificationsEnabled) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showDeleteAll by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
+    var showRestore by remember { mutableStateOf(false) }
     var aiBackend by remember { mutableStateOf(SettingsManager.aiBackend) }
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showActivityLog by remember { mutableStateOf(false) }
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
     var showPhotos by remember { mutableStateOf(false) }
     var showDocuments by remember { mutableStateOf(false) }
+    var showDailySummary by remember { mutableStateOf(false) }
+    var showCommands by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
+    var settingsQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
@@ -181,6 +204,10 @@ fun SettingsScreen(
     var readNotifications by remember { mutableStateOf(SettingsManager.readNotifications) }
     var readNotificationsOnlyWhenOpen by remember { mutableStateOf(SettingsManager.readNotificationsOnlyWhenOpen) }
     val seenApps by NotificationPrefs.seen.collectAsStateWithLifecycle()
+    var alertsSpeak by remember { mutableStateOf(SettingsManager.alertsSpeak) }
+    // Which permission row's "Turn off" dialog is open, and what happened after it (shown under the card).
+    var turnOffRow by remember { mutableStateOf<PermissionOff.Row?>(null) }
+    var turnOffResult by remember { mutableStateOf<String?>(null) }
     val allowedApps by NotificationPrefs.allowed.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val nudges by com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collectAsStateWithLifecycle()
@@ -298,14 +325,17 @@ fun SettingsScreen(
     // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
     BackHandler { save(); if (page == "voice") page = "ai" else if (page != null) page = null else onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
+    if (showActivityLog) { ActivityLogScreen(onBack = { showActivityLog = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
     if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
     if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
+    if (showDailySummary) { DailySummaryScreen(onBack = { showDailySummary = false }); return }
+    if (showCommands) { WhatCanISayScreen(onBack = { showCommands = false }, onTalk = { showCommands = false; onTalk() }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
-        aiBackend == SettingsManager.BACKEND_CLAUDE
+        aiBackend == SettingsManager.BACKEND_CLAUDE || aiBackend == SettingsManager.BACKEND_OFFLINE
 
     Column(modifier = modifier.fillMaxSize()) {
         // The menu is a tab (big title, no back arrow); its pages get a back button.
@@ -330,10 +360,65 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
+            // ---- Search (owner, 28 Nov): type a word, tap a result to go straight to that setting ----
+            val PS = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens
+            fun openEntry(e: com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsIndex.Entry) {
+                save(); settingsQuery = ""
+                when (e.opens) {
+                    "history" -> PS.open(context, "To see your conversation history") { showHistory = true }
+                    "activity" -> PS.open(context, "To see what OpenVision did") { showActivityLog = true }
+                    "memory" -> PS.open(context, "To see what the assistant remembers") { showMemory = true }
+                    "documents" -> PS.open(context, "To see your documents") { showDocuments = true }
+                    "meetings" -> showMeetings = true
+                    "photos" -> showPhotos = true
+                    "commands" -> showCommands = true
+                    "dailySummary" -> showDailySummary = true
+                    else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
+                }
+            }
+            androidx.compose.material3.OutlinedTextField(
+                value = settingsQuery, onValueChange = { settingsQuery = it.take(40) },
+                placeholder = { Text("Search settings") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (settingsQuery.isNotEmpty()) IconButton(onClick = { settingsQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = "Clear search") }
+                },
+                singleLine = true, shape = RoundedCornerShape(28.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant, focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
+                ),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search settings" },
+            )
+            if (settingsQuery.isNotBlank()) {
+                val results = remember(settingsQuery) { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsIndex.search(settingsQuery) }
+                if (results.isEmpty()) {
+                    Hint("Nothing found for \"${settingsQuery.trim()}\". Try another word, like voice, lock, text or SOS.")
+                } else Column(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+                ) {
+                    results.forEachIndexed { i, e ->
+                        if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                                .clickable(role = Role.Button, onClickLabel = "Open") { openEntry(e) }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(e.title, style = MaterialTheme.typography.bodyLarge)
+                                Hint(e.where)
+                            }
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (settingsQuery.isBlank()) {
             // ---- Setting categories ----
             val backendName = when (aiBackend) {
                 SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
-                SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
             }
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
@@ -344,22 +429,27 @@ fun SettingsScreen(
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, back up or delete my data") { page = "privacy" }
             }
 
             // ---- Places with no tab of their own (Languages and Plan are tabs) ----
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
-                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
+                NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it") { save(); showCommands = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
+                NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.ManageHistory, "What OpenVision did", "Every action the assistant took, when and how it went") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what OpenVision did") { showActivityLog = true } }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries") { save(); showMeetings = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); showDocuments = true }
+                NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your documents") { showDocuments = true } }
+            }
             }
             }
 
@@ -374,7 +464,11 @@ fun SettingsScreen(
                     aiBackend == SettingsManager.BACKEND_OPENAI) { aiBackend = SettingsManager.BACKEND_OPENAI }
                 BackendOption("Claude", "Anthropic's Claude: web search, all phone tools, and photos of what you see. Speak, then it answers.",
                     aiBackend == SettingsManager.BACKEND_CLAUDE) { aiBackend = SettingsManager.BACKEND_CLAUDE }
+                BackendOption("Offline brain", "Gemma 4 on this phone: answers with no internet and no key. Text questions only for now, no camera or phone tools. One ${OfflineText.size(OfflineBrain.MODEL_BYTES)} download on Wi-Fi.",
+                    aiBackend == SettingsManager.BACKEND_OFFLINE) { aiBackend = SettingsManager.BACKEND_OFFLINE }
             }
+
+            OfflineBrainSection(chosen = aiBackend == SettingsManager.BACKEND_OFFLINE)
 
             AssistantVoiceRow { save(); page = "voice" }
 
@@ -438,7 +532,7 @@ fun SettingsScreen(
                 }
             }
             if (isChat) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (aiBackend != SettingsManager.BACKEND_OFFLINE) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         save()
                         testResult = "Testing…"
@@ -537,25 +631,46 @@ fun SettingsScreen(
             if (page == "privacy") {
             // ---- App lock (Collective's AppLock): turning it on needs one successful check, so nobody locks themselves out ----
             var appLock by remember { mutableStateOf(SettingsManager.appLock) }
+            var lockPrivate by remember { mutableStateOf(SettingsManager.lockPrivateScreens) }
             var appLockError by remember { mutableStateOf<String?>(null) }
             val canLock = remember { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context) }
-            Section("App lock", summary = if (appLock) "On" else "Off") {
+            fun setAppLock(on: Boolean) {
+                SettingsManager.settleLockPrivateScreens() // first change: private screens stay locked (see SettingsManager)
+                appLock = on; SettingsManager.appLock = on
+                lockPrivate = SettingsManager.lockPrivateScreens
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged()
+            }
+            Section("App lock", summary = when {
+                !canLock -> "Off"
+                appLock && lockPrivate -> "On, private screens too"
+                appLock -> "On"
+                lockPrivate -> "Private screens only"
+                else -> "Off"
+            }) {
                 if (canLock) {
                     SwitchRow("Lock OpenVision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
                         appLockError = null
-                        if (!want) { appLock = false; SettingsManager.appLock = false }
+                        if (!want) setAppLock(false)
                         else {
                             val host = context.findFragmentActivity()
                             if (host == null) appLockError = "Couldn't show the fingerprint check here."
                             else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
                                 activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
-                                onSuccess = { appLock = true; SettingsManager.appLock = true },
+                                onSuccess = { setAppLock(true); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.unlocked() },
                                 onError = { appLockError = it },
                             )
                         }
                     }
+                    // Turning it off is itself guarded, or anyone holding the open app could switch it off and look.
+                    SwitchRow("Also lock private screens", "Ask again before showing API keys, known faces, memories, SOS recordings, documents and conversation history. One check covers them all for 5 minutes, or until you leave the app for over a minute.", lockPrivate) { want ->
+                        appLockError = null
+                        if (want) { lockPrivate = true; SettingsManager.lockPrivateScreens = true; com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged() }
+                        else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To stop locking private screens") {
+                            lockPrivate = false; SettingsManager.lockPrivateScreens = false; com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged()
+                        }
+                    }
                 } else {
-                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first.")
+                    Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first. Until then nothing in OpenVision is locked: not the app, and not the private screens (keys, faces, memories, SOS recordings, documents, history).")
                 }
                 appLockError?.let { Hint(it, error = true) }
             }
@@ -584,6 +699,9 @@ fun SettingsScreen(
                 sosPermissionResult?.let { Hint(it) }
             }
 
+            // ---- SOS recordings (the minute of audio each SOS saves, files/sos): private, behind the check ----
+            SosRecordingsSection()
+
             }
 
             if (page == "tools") {
@@ -596,22 +714,39 @@ fun SettingsScreen(
             }
             Text("Permissions", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-                PermissionRow("Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted) {
+                PermissionRow(
+                    "Timers, reminders, calendar", "Notifications, calendar and alarms", toolsGranted,
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.TOOLS), onTurnOff = { turnOffRow = PermissionOff.Row.TOOLS },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                ) {
                     toolPermissionLauncher.launch(MainActivity.TOOL_PERMISSIONS)
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                PermissionRow("Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context)) {
+                PermissionRow(
+                    "Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context),
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION), onTurnOff = { turnOffRow = PermissionOff.Row.PRECISE_LOCATION },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                ) {
                     fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
                 if (ln.hasForegroundLocation(context)) {
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    PermissionRow("Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context)) {
+                    PermissionRow(
+                        "Location all the time", "So location reminders work with the app closed", ln.hasBackgroundLocation(context),
+                        pendingOff = PermissionOff.isPending(PermissionOff.Row.BACKGROUND_LOCATION) || PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION),
+                        onTurnOff = { turnOffRow = PermissionOff.Row.BACKGROUND_LOCATION },
+                        onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
+                    ) {
                         backgroundLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                     }
                 }
-                if (readNotifications) {
+                // Also shown while access is still on after "Read notifications aloud" was switched off, so it can be taken back.
+                if (readNotifications || NotificationPrefs.hasAccess(context)) {
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    PermissionRow("Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context)) {
+                    PermissionRow(
+                        "Notification access", "To read your notifications aloud", NotificationPrefs.hasAccess(context),
+                        onTurnOff = { turnOffRow = PermissionOff.Row.NOTIFICATION_ACCESS },
+                    ) {
                         NotificationPrefs.openAccessSettings(context)
                     }
                 }
@@ -621,6 +756,8 @@ fun SettingsScreen(
                 PermissionRow(
                     "SMS for SOS", "So SOS and Share my trip can text your emergency contact", smsGranted,
                     actionLabel = if (smsBlocked) "Open settings" else "Allow",
+                    pendingOff = PermissionOff.isPending(PermissionOff.Row.SMS), onTurnOff = { turnOffRow = PermissionOff.Row.SMS },
+                    onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
                 ) {
                     if (smsBlocked) {
                         // Android won't show the dialog again: send them to OpenVision's page in Android Settings.
@@ -636,6 +773,35 @@ fun SettingsScreen(
             }
             toolPermissionResult?.let { Hint(it) }
             sosPermissionResult?.let { Hint(it) }
+            turnOffResult?.let { Hint(it) }
+            turnOffRow?.let { row ->
+                TurnOffDialog(
+                    row = row,
+                    onDismiss = { turnOffRow = null },
+                    onDone = { result -> turnOffRow = null; turnOffResult = result; locationTick++ },
+                )
+            }
+
+            // ---- Alerts: one switch per kind. Off = no notification and no voice for that kind. ----
+            Text("Alerts", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            SingleControl {
+                var timersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.TIMER)) }
+                var remindersOn by remember { mutableStateOf(AlertSwitches.isOn(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.REMINDER)) }
+                var placesOn by remember { mutableStateOf(AlertSwitches.isOn(context, AlertSwitches.PLACE)) }
+                SwitchRow("Timers and Pomodoro", "Off = they still count down on the Timer screen, but don't ring or speak.", timersOn) {
+                    timersOn = it; AlertSwitches.set(context, AlertSwitches.KEY_TIMERS, it)
+                }
+                SwitchRow("Reminders at a time", "\"Remind me to call Mom at 5pm\"", remindersOn) {
+                    remindersOn = it; AlertSwitches.set(context, AlertSwitches.KEY_REMINDERS, it)
+                }
+                SwitchRow("Location reminders", "\"...when I get to Checkers\"", placesOn) {
+                    placesOn = it; AlertSwitches.set(context, AlertSwitches.KEY_PLACES, it)
+                }
+                SwitchRow("Say timers and reminders out loud", "As well as the notification. Same as \"Say it out loud\" on the Timer screen.", alertsSpeak) {
+                    alertsSpeak = it; SettingsManager.alertsSpeak = it
+                }
+                Hint("Trip check-ins always show: they are part of your safety.")
+            }
 
             // ---- Notifications ----
             SingleControl {
@@ -680,14 +846,24 @@ fun SettingsScreen(
                 }
             }
 
+            // ---- Daily summary: what "give me a summary of the day" includes ----
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+                val on = com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailySummary.decode(SettingsManager.dailySummaryItems).filter { it.on }
+                NavRow(Icons.Default.WbSunny, "Daily summary", if (on.isEmpty()) "Everything switched off" else on.joinToString(", ") { it.part?.title ?: it.text }) { save(); showDailySummary = true }
+            }
+
             }
 
             if (page == "privacy") {
             // ---- Known faces ----
             Section("Known faces", summary = "${knownFaces.size} known") {
                 Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
+                val facesOpen = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
                 if (knownFaces.isEmpty()) Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
-                knownFaces.forEach { face ->
+                else if (!facesOpen) PrivateHidden("Names are hidden until you check it's you.") {
+                    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see known faces") {}
+                }
+                if (facesOpen) knownFaces.forEach { face ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(face.name, style = MaterialTheme.typography.bodyLarge)
@@ -738,6 +914,33 @@ fun SettingsScreen(
                 }
             }
 
+            // ---- Back up / restore (POPIA: the owner can take a copy of their data) ----
+            Section("Back up my data", summary = "An encrypted file you keep") {
+                Hint("Saves your conversations, memories, known faces, notes, meetings, meals, photos, documents, timers and reminders, and settings in one file locked with a passphrase you choose. You pick where it goes. Restore it on this phone or a new one.")
+                OutlinedButton(onClick = { showBackup = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Back up my data", modifier = Modifier.padding(start = 8.dp))
+                }
+                OutlinedButton(onClick = { showRestore = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Restore from a backup", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+
+            // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
+            Section("Delete all my data", summary = "Everything on this phone") {
+                Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What OpenVision did” log, your API keys and settings. The app then starts again as if new.")
+                OutlinedButton(
+                    onClick = { showDeleteAll = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                    Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Delete all my data", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+
             }
 
             if (page == null) {
@@ -781,6 +984,10 @@ fun SettingsScreen(
         )
     }
 
+    if (showDeleteAll) DeleteAllDialog(onDismiss = { showDeleteAll = false })
+    if (showBackup) BackupDialog(onDismiss = { showBackup = false })
+    if (showRestore) RestoreDialog(onDismiss = { showRestore = false })
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
@@ -794,6 +1001,275 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text("Cancel") } },
         )
     }
+}
+
+/**
+ * "Delete all my data": says exactly what goes, lets the owner keep or remove the downloaded packs (with their size),
+ * then asks for the phone's own check (fingerprint, face or PIN) before [DeleteMyData] wipes and restarts the app.
+ */
+@Composable
+private fun DeleteAllDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var keepPacks by remember { mutableStateOf(true) }
+    var packBytes by remember { mutableStateOf<Long?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        packBytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DeleteMyData.packBytes(context) }.getOrDefault(0L)
+        }
+    }
+    fun wipe() {
+        val host = context.findFragmentActivity()
+        if (host == null) { error = "Couldn't start from here. Close Settings and try again."; return }
+        val go = { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DeleteMyData.start(host, keepPacks) }
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context)) {
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+                activity = host, title = "Delete all my data", subtitle = "Check it's you first",
+                onSuccess = { go() },
+                onError = { error = it },
+            )
+        } else {
+            go() // no fingerprint, face or screen lock on this phone: this dialog is the check
+        }
+    }
+    val size = packBytes
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text("Delete all your data?") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("This deletes everything OpenVision keeps on this phone:")
+                Text("Conversations and memories · the “What OpenVision did” log · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
+                Text("It can't be undone. The app closes and opens again as if new.", fontWeight = FontWeight.SemiBold)
+                Hint("Not affected: events added to your phone's calendar, texts already sent, and anything kept by AI providers (delete that with them).")
+                Column(Modifier.selectableGroup()) {
+                    listOf(true, false).forEach { keep ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(selected = keepPacks == keep, role = Role.RadioButton) { keepPacks = keep }.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = keepPacks == keep, onClick = null)
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text(if (keep) "Keep downloaded packs" else "Also remove downloaded packs", style = MaterialTheme.typography.bodyLarge)
+                                Hint(
+                                    when {
+                                        keep -> "Languages, natural voices and the offline brain stay, so you don't download them again. They hold none of your data."
+                                        size == null -> "Working out their size…"
+                                        size == 0L -> "None downloaded"
+                                        else -> "Frees ${com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DataWipe.formatBytes(size)}"
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { error = null; wipe() }) { Text("Delete everything", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Runs [go] after the phone's own check (fingerprint, face or PIN), or straight away if the phone has none. */
+private fun withPhoneCheck(context: android.content.Context, title: String, onError: (String) -> Unit, go: () -> Unit) {
+    val host = context.findFragmentActivity()
+    if (host == null) { onError("Couldn't start from here. Close Settings and try again."); return }
+    if (com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context)) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+            activity = host, title = title, subtitle = "Check it's you first", onSuccess = go, onError = onError,
+        )
+    } else {
+        go() // no fingerprint, face or screen lock on this phone: the dialog is the check
+    }
+}
+
+/**
+ * "Back up my data": a passphrase (typed twice, with a strength hint and the warning that it can't be recovered),
+ * the opt-in for API keys, then the phone's check and Android's "save as" picker. [BackupRestore] writes the file.
+ */
+@Composable
+private fun BackupDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var pass by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    var includeKeys by remember { mutableStateOf(false) }
+    var working by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val strength = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupCrypto.strength(pass)
+    val tooShort = strength == com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupCrypto.Strength.TOO_SHORT
+    val mismatch = again.isNotEmpty() && again != pass
+    val save = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.MIME),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        working = true
+        scope.launch {
+            val chars = pass.toCharArray()
+            try {
+                val m = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.export(context, uri, chars, includeKeys)
+                done = "Saved ${m.fileCount} files" + (if (m.includesKeys) ", with your API keys." else ".") +
+                    " Keep the file and your passphrase somewhere safe."
+                pass = ""; again = ""
+            } catch (e: Exception) {
+                error = "Couldn't save the backup. Nothing was changed on this phone. (${e.message ?: e.javaClass.simpleName})"
+            } finally {
+                chars.fill(' ')
+                working = false
+            }
+        }
+    }
+    fun close() { pass = ""; again = ""; onDismiss() }
+    AlertDialog(
+        onDismissRequest = { if (!working) close() },
+        icon = { Icon(Icons.Default.Backup, contentDescription = null) },
+        title = { Text(if (done != null) "Backup saved" else "Back up my data") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val finished = done
+                when {
+                    finished != null -> Text(finished)
+                    working -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                        Text("Backing up… this can take a minute with many photos.")
+                    }
+                    else -> {
+                        Text("One encrypted file with your conversations, memories, known faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders, daily summary choices, emergency contact and settings. Downloaded packs aren't included.")
+                        SecretField(pass, { pass = it; error = null }, "Passphrase", "At least 8 characters; a few words is best")
+                        if (pass.isNotEmpty()) Hint(strength.label, error = tooShort)
+                        SecretField(again, { again = it; error = null }, "Type it again", "", error = if (mismatch) "The two don't match" else null)
+                        Text("If you forget this passphrase, the backup can't be opened by you, by us or by anyone. It can't be recovered or reset.", fontWeight = FontWeight.SemiBold)
+                        SwitchRow(
+                            "Include my API keys",
+                            if (includeKeys) "Anyone with the file and the passphrase could use your keys." else "Off: you type your keys again after restoring on another phone.",
+                            includeKeys,
+                        ) { includeKeys = it }
+                        Hint("Next you choose where the file goes: Downloads, Google Drive, a USB stick. OpenVision itself sends nothing anywhere.")
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            when {
+                done != null -> TextButton(onClick = { close() }) { Text("Done") }
+                !working -> TextButton(
+                    enabled = !tooShort && again == pass,
+                    onClick = {
+                        error = null
+                        withPhoneCheck(context, "Back up my data", onError = { error = it }) {
+                            save.launch(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.suggestedName())
+                        }
+                    },
+                ) { Text("Choose where to save") }
+            }
+        },
+        dismissButton = { if (done == null && !working) TextButton(onClick = { close() }) { Text("Cancel") } },
+    )
+}
+
+/**
+ * "Restore from a backup": pick the file, type its passphrase (the whole backup is decrypted and checked before
+ * anything changes), then confirm replacing the current data and pass the phone's check. The app then restarts.
+ */
+@Composable
+private fun RestoreDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var uri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var pass by remember { mutableStateOf("") }
+    var working by remember { mutableStateOf(false) }
+    var ready by remember { mutableStateOf<com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupContents.Manifest?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
+        if (picked != null) { uri = picked; error = null }
+    }
+    fun close() {
+        pass = ""
+        if (ready != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.discard(context)
+        onDismiss()
+    }
+    fun open() {
+        val u = uri ?: return
+        working = true
+        error = null
+        scope.launch {
+            val chars = pass.toCharArray()
+            try {
+                ready = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.prepare(context, u, chars)
+                pass = ""
+            } catch (e: com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupContents.BadContents) {
+                error = "This file isn't a backup OpenVision can restore. Nothing was changed."
+            } catch (e: java.io.IOException) {
+                // BackupCrypto's own messages (wrong passphrase, damaged, not a backup, too new) say nothing changed.
+                error = if (e.javaClass.name.contains("BackupCrypto")) e.message else "Couldn't read that file. Nothing was changed."
+            } catch (e: Exception) {
+                error = "Couldn't read that file. Nothing was changed."
+            } finally {
+                chars.fill(' ')
+                working = false
+            }
+        }
+    }
+    val m = ready
+    AlertDialog(
+        onDismissRequest = { if (!working) close() },
+        icon = { Icon(Icons.Default.Restore, contentDescription = null) },
+        title = { Text(if (m != null) "Replace your data?" else "Restore from a backup") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    working -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                        Text("Unlocking and checking the backup…")
+                    }
+                    m != null -> {
+                        val made = if (m.createdMillis > 0) {
+                            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(m.createdMillis))
+                        } else {
+                            "an unknown date"
+                        }
+                        Text("Backup from $made, ${m.fileCount} files" + (if (m.includesKeys) ", with API keys." else ", without API keys."))
+                        Text("Everything OpenVision keeps on this phone now (conversations, memories, faces, notes, meetings, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
+                        Hint(if (m.includesKeys) "The backup's API keys replace the ones on this phone." else "Your API keys on this phone stay as they are.")
+                        Hint("Downloaded packs stay. The app closes and opens again.")
+                        Text("This can't be undone. Back up first if you want to keep today's data.", fontWeight = FontWeight.SemiBold)
+                    }
+                    else -> {
+                        Text("Brings back a backup made with Back up my data. You'll be asked before anything on this phone is replaced.")
+                        OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Text(if (uri == null) "Choose backup file" else "Choose another file", modifier = Modifier.padding(start = 8.dp))
+                        }
+                        if (uri != null) {
+                            Hint("File chosen")
+                            SecretField(pass, { pass = it; error = null }, "Passphrase", "The one you chose when backing up")
+                        }
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            when {
+                working -> Unit
+                m != null -> TextButton(onClick = {
+                    error = null
+                    withPhoneCheck(context, "Restore from a backup", onError = { error = it }) {
+                        val host = context.findFragmentActivity()
+                        if (host != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.start(host)
+                    }
+                }) { Text("Replace my data", color = MaterialTheme.colorScheme.error) }
+                else -> TextButton(enabled = uri != null && pass.isNotEmpty(), onClick = { open() }) { Text("Unlock") }
+            }
+        },
+        dismissButton = { if (!working) TextButton(onClick = { close() }) { Text("Cancel") } },
+    )
 }
 
 /** Category pages of Settings: id to title. */
@@ -905,20 +1381,43 @@ private fun PlainField(
     )
 }
 
-/** API keys and tokens: hidden by default, with an eye button to show them. */
+/**
+ * API keys and tokens: hidden by default, with an eye button to show them. With "Also lock private screens" on, showing
+ * or changing a saved key asks for the fingerprint first (an empty field can be filled freely: there's nothing to see).
+ */
 @Composable
 private fun SecretField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String, error: String? = null) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var visible by remember { mutableStateOf(false) }
+    val open = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
+    // Decided when the field first shows, so typing a new key into an empty field doesn't lock it halfway through.
+    val hadKey = remember { value.isNotEmpty() }
+    val guarded = !open && hadKey
+    androidx.compose.runtime.LaunchedEffect(open) { if (!open) visible = false }
+    val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val stillGuarded by androidx.compose.runtime.rememberUpdatedState(guarded)
+    androidx.compose.runtime.LaunchedEffect(interactions) {
+        interactions.interactions.collect {
+            if (it is androidx.compose.foundation.interaction.PressInteraction.Release && stillGuarded) {
+                com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To change your keys") {}
+            }
+        }
+    }
     OutlinedTextField(
         value = value, onValueChange = onValueChange,
         label = { Text(label) }, placeholder = { Text(placeholder) },
         modifier = Modifier.fillMaxWidth(), singleLine = true,
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        readOnly = guarded,
+        interactionSource = interactions,
+        visualTransformation = if (visible && !guarded) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
+            IconButton(onClick = {
+                if (visible) visible = false
+                else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your keys") { visible = true }
+            }) {
                 Icon(
                     if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (visible) "Hide" else "Show",
@@ -926,6 +1425,90 @@ private fun SecretField(value: String, onValueChange: (String) -> Unit, label: S
             }
         },
     )
+}
+
+/** A private list's stand-in until the fingerprint check: a short line and a Show button. */
+@Composable
+private fun PrivateHidden(text: String, onShow: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        OutlinedButton(onClick = onShow) { Text("Show") }
+    }
+}
+
+/**
+ * The SOS audio clips (files/sos, a minute each, newest first): play, stop and delete. Hidden behind the fingerprint
+ * check when "Also lock private screens" is on.
+ */
+@Composable
+private fun SosRecordingsSection() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dir = remember { java.io.File(context.filesDir, "sos") }
+    var refresh by remember { mutableStateOf(0) }
+    val clips = remember(refresh) {
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".m4a") }?.sortedByDescending { it.lastModified() }.orEmpty()
+    }
+    var playing by remember { mutableStateOf<String?>(null) }
+    val player = remember { arrayOfNulls<android.media.MediaPlayer>(1) }
+    fun stop() { player[0]?.let { runCatching { it.stop() }; it.release() }; player[0] = null; playing = null }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { stop() } }
+    val open = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
+    androidx.compose.runtime.LaunchedEffect(open) { if (!open) stop() }
+    var confirmDelete by remember { mutableStateOf<java.io.File?>(null) }
+
+    Section("SOS recordings", summary = if (clips.isEmpty()) "None" else "${clips.size} saved") {
+        Hint("Each SOS records a minute of sound on this phone, so there's a record of what happened. They stay on this phone.")
+        when {
+            clips.isEmpty() -> Text("None yet.", style = MaterialTheme.typography.bodyMedium)
+            !open -> PrivateHidden("Recordings are hidden until you check it's you.") { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see SOS recordings") {} }
+            else -> clips.forEach { clip ->
+                val whenText = java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(clip.lastModified()))
+                val isPlaying = playing == clip.name
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = {
+                        if (isPlaying) stop()
+                        else {
+                            stop()
+                            runCatching {
+                                player[0] = android.media.MediaPlayer().apply {
+                                    setDataSource(clip.absolutePath)
+                                    setOnCompletionListener { stop() }
+                                    prepare(); start()
+                                }
+                                playing = clip.name
+                            }.onFailure { stop() }
+                        }
+                    }) {
+                        Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (isPlaying) "Stop $whenText" else "Play $whenText")
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(whenText, style = MaterialTheme.typography.bodyLarge)
+                        Hint("${(clip.length() + 1023) / 1024} KB")
+                    }
+                    TextButton(
+                        onClick = { confirmDelete = clip },
+                        modifier = Modifier.semantics { contentDescription = "Delete recording from $whenText" },
+                    ) { Text("Delete") }
+                }
+            }
+        }
+    }
+
+    confirmDelete?.let { clip ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete this recording?") },
+            text = { Text("It can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (playing == clip.name) stop()
+                    clip.delete(); confirmDelete = null; refresh++
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+        )
+    }
 }
 
 /** WhatsApp-style colour picker: a grid of circles, the chosen one ringed with a tick. */
@@ -960,9 +1543,16 @@ private fun AccentGrid(selected: String?, onPick: (String) -> Unit) {
     }
 }
 
-/** A permission with its real state: a tick and "Allowed", or an Allow (or "Open settings") button. */
+/**
+ * A permission with its real state: a tick and "Allowed" with a "Turn off" button, or an Allow (or "Open settings")
+ * button. [pendingOff]: Android has been asked to revoke it when the app closes, so it is still allowed until then.
+ */
 @Composable
-private fun PermissionRow(title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow", onAllow: () -> Unit) {
+private fun PermissionRow(
+    title: String, subtitle: String, granted: Boolean, actionLabel: String = "Allow",
+    pendingOff: Boolean = false, onTurnOff: (() -> Unit)? = null, onCloseNow: (() -> Unit)? = null,
+    onAllow: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -971,15 +1561,88 @@ private fun PermissionRow(title: String, subtitle: String, granted: Boolean, act
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
-        if (granted) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (granted && pendingOff) {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Text(" Off when closed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (onCloseNow != null) {
+                    TextButton(onClick = onCloseNow, modifier = Modifier.semantics { contentDescription = "Close OpenVision now to turn off $title" }) { Text("Close now") }
+                }
+            }
+        } else if (granted) {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Text(" Allowed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                if (onTurnOff != null) {
+                    TextButton(onClick = onTurnOff, modifier = Modifier.semantics { contentDescription = "Turn off: $title" }) { Text("Turn off") }
+                }
             }
         } else {
             androidx.compose.material3.Button(onClick = onAllow, modifier = Modifier.semantics { contentDescription = "$actionLabel: $title" }) { Text(actionLabel) }
         }
     }
+}
+
+/**
+ * Confirms taking a permission back and says honestly when it happens: runtime permissions on Android 13+ go
+ * when OpenVision closes (offering to close it now); special access and Android 12 open Android's own settings.
+ */
+@Composable
+private fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone: (String?) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val name = when (row) {
+        PermissionOff.Row.TOOLS -> "notifications and calendar"
+        PermissionOff.Row.PRECISE_LOCATION -> "precise location"
+        PermissionOff.Row.BACKGROUND_LOCATION -> "location all the time"
+        PermissionOff.Row.NOTIFICATION_ACCESS -> "notification access"
+        PermissionOff.Row.SMS -> "SMS"
+    }
+    val effect = when (row) {
+        PermissionOff.Row.TOOLS -> "Timers, reminders and Pomodoro can't alert you, and the assistant can't read or add calendar events. Approximate location stays (the daily briefing uses it for weather)."
+        PermissionOff.Row.PRECISE_LOCATION -> "Location reminders and place-tagged notes stop, and \"all the time\" goes with it. Approximate location stays for the weather."
+        PermissionOff.Row.BACKGROUND_LOCATION -> "Location reminders then only work while OpenVision is open."
+        PermissionOff.Row.NOTIFICATION_ACCESS -> "OpenVision stops reading your notifications aloud and can't answer or end calls by voice."
+        PermissionOff.Row.SMS -> "SOS and Share my trip can't text your emergency contact any more. Think twice: this is your safety net."
+    }
+    val inApp = PermissionOff.canRevokeInApp(row)
+    val how = when {
+        inApp -> "Android turns it off when OpenVision is closed, not straight away. Until then it stays allowed."
+        row == PermissionOff.Row.NOTIFICATION_ACCESS -> "Android only lets you change this in its own settings: switch OpenVision off on the next screen."
+        else -> "This phone's Android version only lets you change this in its own settings: open Permissions and choose Don't allow."
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Turn off $name?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(effect)
+                Text(how)
+                // Exact alarms are special access: only Android's "Alarms & reminders" page can take them back.
+                if (row == PermissionOff.Row.TOOLS && PermissionOff.exactAlarmsAllowed(context)) {
+                    Hint("On-time alarms (\"Alarms & reminders\") are separate special access.")
+                    TextButton(onClick = { PermissionOff.openAlarmAccess(context); onDone(null) }) { Text("Open alarm settings") }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                when {
+                    row == PermissionOff.Row.NOTIFICATION_ACCESS -> {
+                        PermissionOff.openNotificationAccess(context, com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationReaderService::class.java)
+                        onDone(null)
+                    }
+                    inApp && PermissionOff.requestOnClose(context, row) ->
+                        onDone("${name.replaceFirstChar(Char::titlecase)} will be turned off when OpenVision closes. Tap Close now, or just leave the app.")
+                    else -> { PermissionOff.openAppSettings(context); onDone(null) }
+                }
+            }) { Text(if (inApp) "Turn off" else "Open settings") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 /** One short line, with the details folded behind it. */
@@ -1026,6 +1689,19 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     fun change(block: () -> Unit) { block(); AccessibilityState.refresh(); onChanged() }
 
+    // Text steppers first (owner testing): below the profiles, each tap made the text above them grow and pushed
+    // the − / + buttons down, so quick repeated taps missed. Up here only the short page title sits above them.
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Text")
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
         GroupLabel("One-tap profiles")
         A11yProfile.entries.chunked(if (isLargeText()) 1 else 2).forEach { pair ->
@@ -1036,17 +1712,6 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
                     }
                 }
             }
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-        GroupLabel("Text")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
         }
     }
 
@@ -1157,4 +1822,77 @@ private fun ToggleTile(icon: ImageVector, label: String, on: Boolean, modifier: 
             textAlign = TextAlign.Center, color = if (on) cs.onPrimaryContainer else cs.onSurface,
         )
     }
+}
+
+/**
+ * The offline brain (Gemma 4 on the phone): download / remove with the size, how it runs, and the automatic
+ * fallback for the cloud backends. Open when it's the chosen AI; a closed section otherwise.
+ */
+@Composable
+private fun OfflineBrainSection(chosen: Boolean) {
+    val pack by OfflineBrain.pack.collectAsStateWithLifecycle()
+    val brain by OfflineBrain.brain.collectAsStateWithLifecycle()
+    var saveMemory by remember { mutableStateOf(SettingsManager.offlineSaveMemory) }
+    var fallback by remember { mutableStateOf(SettingsManager.offlineFallback) }
+    var confirmDownload by remember { mutableStateOf(false) }
+    var confirmRemove by remember { mutableStateOf(false) }
+    val size = OfflineText.size(OfflineBrain.MODEL_BYTES)
+    val status = when (val p = pack) {
+        OfflineBrain.Pack.Missing -> "Not downloaded · $size"
+        is OfflineBrain.Pack.Downloading -> "Downloading ${OfflineText.size(p.done)} of ${OfflineText.size(p.total)}"
+        is OfflineBrain.Pack.Paused -> "Paused at ${OfflineText.size(p.done)} of $size"
+        OfflineBrain.Pack.Verifying -> "Checking the download…"
+        OfflineBrain.Pack.Ready -> when (val b = brain) {
+            is OfflineBrain.Brain.Loading -> if (b.firstGpu) "Getting the offline brain ready (about a minute, once)…" else "Loading…"
+            is OfflineBrain.Brain.Loaded -> "Ready · running on the ${b.backend}"
+            is OfflineBrain.Brain.Failed -> b.message
+            OfflineBrain.Brain.Unloaded -> "Downloaded · $size"
+        }
+        is OfflineBrain.Pack.Failed -> p.message
+    }
+    Section("Offline brain", summary = status, startOpen = chosen) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Gemma 4 E2B", style = MaterialTheme.typography.bodyLarge)
+                Hint(status, error = pack is OfflineBrain.Pack.Failed || brain is OfflineBrain.Brain.Failed)
+                (pack as? OfflineBrain.Pack.Paused)?.let { Hint(it.reason) }
+                (pack as? OfflineBrain.Pack.Downloading)?.let {
+                    androidx.compose.material3.LinearProgressIndicator(progress = { it.done.toFloat() / it.total }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                }
+                if (pack == OfflineBrain.Pack.Verifying || brain is OfflineBrain.Brain.Loading) {
+                    androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                }
+            }
+            when (pack) {
+                OfflineBrain.Pack.Ready -> OutlinedButton(onClick = { confirmRemove = true }) { Text("Remove") }
+                is OfflineBrain.Pack.Downloading -> OutlinedButton(onClick = { OfflineBrain.pauseDownload() }) { Text("Pause") }
+                OfflineBrain.Pack.Verifying -> {}
+                is OfflineBrain.Pack.Paused -> OutlinedButton(onClick = { OfflineBrain.download() }) { Text("Resume") }
+                else -> OutlinedButton(onClick = { confirmDownload = true }) {
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Download")
+                }
+            }
+        }
+        Hint("Answers spoken questions with no internet, in one or two sentences, in your chosen voice. Speech recognition uses the phone's offline mode: download your language in the Google app's offline speech settings.")
+        SwitchRow("Save memory", "Run on the processor instead of the graphics chip: the first word comes a little later, but it uses about 0.7 GB less memory.", saveMemory) {
+            saveMemory = it; SettingsManager.offlineSaveMemory = it
+        }
+        if (!chosen) SwitchRow("Answer offline when there's no signal", "With a cloud AI chosen: short questions get a short offline answer when there's no internet or the AI is busy, and it says so.", fallback) {
+            fallback = it; SettingsManager.offlineFallback = it
+        }
+    }
+    if (confirmDownload) AlertDialog(
+        onDismissRequest = { confirmDownload = false },
+        title = { Text("Download the offline brain?") },
+        text = { Text("Gemma 4 is $size. It downloads on Wi-Fi only, never on mobile data, can be paused and resumed, and can be removed here any time. It needs about ${OfflineText.size(OfflineBrain.MODEL_BYTES + 1_500_000_000L)} of free space, including its speed-up cache.") },
+        confirmButton = { TextButton(onClick = { confirmDownload = false; OfflineBrain.download() }) { Text("Download") } },
+        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("Not now") } },
+    )
+    if (confirmRemove) AlertDialog(
+        onDismissRequest = { confirmRemove = false },
+        title = { Text("Remove the offline brain?") },
+        text = { Text("This frees ${OfflineText.size(OfflineBrain.bytesOnPhone())}. Getting it back means downloading $size again on Wi-Fi.") },
+        confirmButton = { TextButton(onClick = { confirmRemove = false; OfflineBrain.remove() }) { Text("Remove") } },
+        dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Keep") } },
+    )
 }

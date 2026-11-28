@@ -72,7 +72,6 @@
                 <action android:name="com.openvision.action.START_ASSISTANT" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -80,6 +79,22 @@
                 <data android:scheme="cameraaccess" />
             </intent-filter>
         </activity>
+
+        <!-- "Delete all my data": wipes the app's files from its own process, then reopens the app (security/DeleteMyData.kt) -->
+        <activity
+            android:name=".security.WipeActivity"
+            android:exported="false"
+            android:process=":wipe"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait" />
+
+        <!-- "Restore from a backup": swaps the staged backup in from its own process, then reopens the app (security/BackupRestore.kt) -->
+        <activity
+            android:name=".security.RestoreActivity"
+            android:exported="false"
+            android:process=":restore"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

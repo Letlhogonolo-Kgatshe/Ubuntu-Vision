@@ -1,256 +1,123 @@
-# Next to-do (updated 27 Nov 2026)
+# Next to-do (cleaned up 28 Nov 2026)
 
-Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status per item is in
-[`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks are in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); the full
-project state is in [`PROGRESS.md`](PROGRESS.md).
+Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
+[`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
+[`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
+Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release when the owner says so.
 
-## 1. Release
-- [ ] Next release: the ML Kit size cut (§9.2) once its release build is tested on the S21 (0.9.0 build 127 is
-      146 MB because the natural voices engine added 25 MB)
+## 1. Needs the owner (decisions and accounts)
+- [ ] **Release signing key**: releases are still signed with Meta's public sample keystore; make a private upload key
+      before any Play upload ([`docs/store/README.md`](docs/store/README.md), [`docs/SECURITY.md`](docs/SECURITY.md) item 1)
+- [ ] **Turn on GitHub's dependency graph** (repo Settings → Code security → Dependency graph): until then the
+      Security checks only report dependencies, they can't upload them
+- [ ] **Name**: search CIPC (Classes 9 and 42) for "Ubuntu" and decide whether to ask Canonical
+      ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md)); backups if not: **Community Eyes**, **Eyes of the Nation** (check them
+      the same way). Then rename the app label, welcome, README and store listing; "Ok Vision" and the package id stay
+- [ ] **Icon**: new ideas around the chosen name (the first six weren't liked), mockup first
+- [ ] **Store listing details**: contact email, privacy policy hosted at a public URL, feature graphic, Play
+      declarations ([`docs/store/README.md`](docs/store/README.md))
 
 ## 2. Testing that needs the owner (on the S21)
-- [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): ask for a briefing, count a real
-      banknote, explain a real letter, log a real meal by photo, "what's on my calendar", "where are my keys"
-- [ ] **Daily briefing weather**: say "brief me" with the app open (automated tests run in the background, where
-      Android gives no location, so the weather line couldn't be checked)
-- [ ] **Calls by voice**: allow Notification access (More → Phone tools & alerts), then "answer" / "hang up"
-- [ ] **Share my trip and SOS**: they send real texts to the emergency contact; try once with someone who knows
-- [ ] **Meal scan and barcode** with the phone camera; **Photos** and **Your documents** (import a PDF)
+- [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): a briefing, a real banknote, a real
+      letter, a meal by photo, "what's on my calendar", "where are my keys"
+- [ ] **Sarah, Adam or Michael reading Gemini Live's answers** (pick one on the camera's voice chip; it says Puck
+      now): natural voice, no echo, one voice at a time
+- [ ] **Spoken yes**: "share my trip" asks first and only sends after "yes"; "no" or silence cancels
+- [ ] **Scam check** by voice: "is this a scam?" on a real suspicious SMS or letter
+- [ ] **Backup and restore** round trip with your own data (keep the passphrase safe; it can't be recovered)
+- [ ] **Start-assistant token**: the Quick Settings tile and the long-press "Ask OpenVision" shortcut still start the
+      assistant (re-pin the shortcut if you'd pinned the old one); nothing else can
+- [ ] **Offline brain**: download on Wi-Fi (AI & voice), first GPU load, a few questions in airplane mode (needs the
+      Google app's offline English speech pack), *Save memory*, Remove, and the fallback with Claude/OpenAI offline
+- [ ] **Daily briefing weather**: "brief me" with the app open (background tests get no location)
+- [ ] **Calls by voice**: allow Notification access, then "answer" / "hang up"
+- [ ] **Meal scan and barcode** with the phone camera; **Your documents** (import a PDF)
 - [ ] **Timer alert spoken aloud** with the screen off
-- [ ] **A Claude reply in the natural voice** (AI & voice → Claude, then ✦): should answer in the chosen voice
-- [ ] **Light theme and every colour pair** on the new screens (Home, Plan, Meals, Timer)
-- [ ] **Glasses** (when they arrive): HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, battery,
-      DAT SDK 0.9 upgrade if streaming fails ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
+- [ ] **Light theme and every colour pair** on the new screens
+- [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
+      ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
-## 3. Mockups and design (canvas: "OpenVision app mockup" design artifact; images in `docs/mockups/`)
-- [ ] **Keep the canvas in step with the app**: the v2 boards still show the old Plan (week strip, no month view),
-      the timer without typed minutes, and the dropdown without pills; update them, then re-render
-      (`tools/render_boards.py`) and add a `6-…` folder for each new version
-- [ ] **Mockups first for new features** (the owner's rule): design on the canvas and get approval before building
-      anything below that changes the UI
-- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers), Meals week chart, Grocery
-      trolley screen, Scam check result card, "What OpenVision did" activity log, app-lock screen
-- [ ] Screenshot every release on the S21 into `docs/mockups/5-app-on-s21/` (status bar cropped, no personal data)
+## 3. Build next (roughly quickest first)
+- [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings in the briefing and as alerts
+- [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
+- [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
+      the voice tools; add Home, Plan, Meals, Timer, Settings screens)
+- [ ] **Offline & data page** (approved mockup, canvas "v4", `docs/mockups/7-from-testing/`): Data saver (on mobile
+      data / always / never) and one list of the optional packs with sizes, Download / Remove; replaces the pack rows
+      on Languages and Assistant voice
+- [ ] **Smart suggestions** on Home (Smart-X's "what to do next"; Home mockup option C on canvas "v6")
+- [ ] **Certificate pinning** for the AI providers, weighed against breaking when they rotate certificates
+      ([`docs/SECURITY.md`](docs/SECURITY.md))
+- [ ] **Battery %** for the glasses and case once the DAT SDK reports it (0.4 doesn't)
+- [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps
 
-## 4. Small fixes still open
-- [ ] **Accessibility page follow-ups** (branch `accessibility-page`):
-      - Make `VoiceOrb.kt`, `VoiceScreen.kt` and `GeminiOverlayView.kt` read `LocalStopMotion` and hold still
-        (Stop motion / Seizure safe set it; Material's own small transitions still run)
-      - Tab bar at big text (`MainShell.kt`): "Languages" is clipped from 125% up; cap the label size or drop
-        labels to icons there
-      - Text size `+`/`−` move down the page as the text above them grows, so quick repeated taps miss; keep the
-        row in place (scroll by the height change) or put the steppers first
-- [x] **SMS for SOS permission row** on the Permissions card (✓ Allowed / Allow / Open settings), like the others (done 27 Nov)
-- [ ] **UI implementation check**: a repeatable checklist run of every feature against README/CHANGELOG
-      (`ToolSmokeTest` covers the voice tools; add Home, Plan, Meals, Timer screen checks)
-- [ ] Update the v2 Interpreter mockup and the app's screenshots in `README.md`
+## 4. Mockups and design (canvas "OpenVision app mockup"; images in `docs/mockups/`)
+- [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
+- [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes and "For you" pills, Home option B,
+      the Interpreter screen; re-render with `tools/render_boards.py`
+- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers), Meals week chart, Grocery trolley,
+      Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen, Offline brain card
+- [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
-## 5. Ideas from the owner's other apps (worth doing here)
+## 5. Offline brain follow-ups (Gemma 4 E2B; notes and measurements in [`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md))
+Keep in mind: use **LiteRT-LM** (MediaPipe's `LlmInference` is deprecated); **stay on E2B** (E4B is 3.65 GB, ~3× slower
+and won't fit); the glasses camera streams at most 720×1280 and the glasses mic over HFP is 8 kHz (start HFP before the
+camera stream); `largeHeap` doesn't help (the model lives in native memory).
+- [ ] Phone tools offline (timers, notes, calendar) through LiteRT-LM's tool calling; documents and memories added to
+      the prompt only when the question needs them
+- [ ] Offline "what am I looking at": one frame downscaled to 512 px per question, never continuous
+- [ ] Speak sooner: start the voice on the first short phrase (Kokoro takes ~2.8 s for a short first sentence), or use
+      the phone's faster voice for offline answers
+- [ ] Speculative decoding (up to ~1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP / Kotlin
+- [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
+- [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a
+      few hundred chunks in a plain file; load it only while searching
+- [ ] **Offline Wikipedia** for "who / what / where" questions (Gemma knows little about South Africa):
+  - [ ] Start with English "top" intros (`wikipedia_en_top_mini`, 283 MB) plus the SA-language ones (~350 MB in all:
+        Afrikaans 456 MB without pictures, Setswana 29 MB, isiZulu 24 MB, Sepedi 14 MB, isiXhosa 9.6 MB, Sesotho
+        5.6 MB, Xitsonga 4.4 MB, siSwati 3.7 MB, Tshivenda 2.6 MB; no isiNdebele Wikipedia exists)
+  - [ ] Check licences first: libkiwix / libzim are GPL; Wikipedia text is CC BY-SA (credit it in LICENSES.md)
+  - [ ] Optional download in Settings (Wi-Fi only, shows the size); later our own South Africa set
 
-### Security (from HustleHub+, Collective, Cyber Aware Chatbot)
-- [x] **Encrypt the API keys at rest** with an Android Keystore key (done 27 Nov: AES-GCM, old plain keys migrated)
-- [x] **App lock** with fingerprint / face (Collective's `AppLock`): optional, on launch and after a minute away
-      (done 27 Nov)
-- [ ] Also ask for the fingerprint before showing keys, faces, memories, SOS recordings and documents (needs app lock)
-- [ ] **Confirm before acting on the outside world**: a spoken "yes" before `share_trip` sends texts, before
-      `call_control` answers, and before Look and do saves; SOS keeps its countdown
-- [ ] **Prompt-injection guard**: web results, documents, notifications and photos are data, never instructions;
-      tool results that ask the AI to call another tool are ignored; say so in every backend's prompt
-- [ ] **Duplicate-action guard** (HustleHub's double-booking lock): the same tool with the same arguments within
-      10 s runs once (no double timers, double texts or double meals)
-- [x] **Clean logs**: never log keys, tokens, phone numbers or message text (OpenClaw logs its session key today);
-      strip line breaks from logged values (done 27 Nov: `util/Redact`)
-- [x] **Network**: turn off app-wide cleartext HTTP; allow plain HTTP only for the user's OpenClaw host on the
-      local network (network security config), everything else HTTPS (done 27 Nov: localhost and .local / .home.arpa /
-      .lan names only; bare LAN IPs need https or a .local name)
-- [ ] **"Delete all my data"** (Collective's account deletion): one button that wipes conversations, memories,
-      faces, meals, photos, documents, SOS clips and settings, with a clear confirmation
-- [ ] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
-- [ ] **Security notes** `docs/SECURITY.md`: threat model (lost phone, stolen key, malicious web page, bystanders),
-      what's stored where, and the controls (like HustleHub's threat-model table)
-- [ ] **CI security checks**: Android Lint security rules, dependency vulnerability scan, and a secret scan on
-      every push (HustleHub runs `npm audit`, ESLint security and Semgrep)
+## 6. Efficiency: faster, lighter, less battery and data
+- [ ] **One shared voice manager** instead of five TextToSpeech instances (SpeechFloor already keeps one voice at a time)
+- [ ] **Baseline profile** (profileinstaller + a generated profile): usually 20–30% faster startup
+- [ ] **Fake-glasses kit only in debug builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug source set
+- [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones
+- [ ] **Smaller photos to the AI** for simple questions; full size only for documents
+- [ ] **One shared OkHttp client** for the whole app
+- [ ] **One heavy model at a time**: Kokoro, the NLLB translator and Gemma never loaded together
+- [ ] **Save in the background**: history, memories, meals and meetings written off the main thread; long history paged
+- [ ] **Lighter wake word**: a small on-device engine instead of a looping SpeechRecognizer, or tap-to-talk on battery
+- [ ] **Replace MediaPipe** (face embeddings only) with a small ONNX face model on the existing ONNX Runtime: ~18 MB
+- [ ] **One ONNX Runtime** shared by sherpa-onnx (voices) and the translator: up to ~17 MB
+- [ ] **Faster CI**: Gradle cache between runs, debug-only build on develop pushes (now 13–20 min)
+- [ ] **Rewrite Meta's sample InstrumentationTest** for the new screens, so every on-phone test passes again
 
-### Usability (from Collective, Penny Wise, Salimboji)
-- [ ] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place
-- [ ] **Store readiness** (Collective): POPIA privacy policy, Data safety answers, store listing, feature graphic
-- [x] reduce thee size offor you in plan page , make the tiles smaller in pill form (done 27 Nov: small pills, icon · name · minutes)
-- [x] fix the timer to adjust, if  i enter 99999 minutes , it should show the years, months, weeks, days, hours, minutes, seconds appropriate for the time specified (done 27 Nov: up to 9,999,999 min; 99999 shows "2mo 1w" and "2 months, 1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days)
+## 7. Optional packs and data costs (SA data costs and load-shedding)
+The connected cloud AI does the heavy work when there's signal; big offline packs are opt-in downloads.
+- [ ] **Cloud when online, pack when offline** for translation and answers, with the order as a setting
+- [ ] **Data saver on mobile data**: auto-detect Wi-Fi vs mobile data and prefer on-phone work on mobile data (the
+      switch exists today for video only)
+- Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
 
-### Features (from SAFE, Entice Feed, Cyber Aware Chatbot, Salimboji, Smart-X)
-- [ ] **Scam check** (Cyber Aware + SA scams): "is this a scam?" on a message, notification, email or letter in
-      view: SARS/bank/courier phishing, OTP requests, fake job offers; reply with the red flags and what to do
-- [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings for the day in the briefing and as alerts
-- [ ] **Smart suggestions** (Smart-X's "what to do next"): Home suggests the timer, interpreter pair or reminder
-      you usually use at this time
-- [ ] **"What OpenVision did" log** (Cyber Aware's activity log): every tool the assistant ran, when and with what
-      result; clearable
-
-## 6. On hold / decided (don't start without the owner)
-- ⏸ "Call my helper" until the glasses arrive
-- ⬜ On-device AI (Gemma): see §7. Gemma 4 is Apache 2.0, so there is no licence to accept any more; the owner only
-      has to agree to the download size
-
-## 7. Offline AI: Gemma 4 on the phone (researched and benchmarked 27 Nov 2026: **go**)
-The owner's plan, checked against the docs. **Corrections first:**
-- MediaPipe's Android `LlmInference` API is **deprecated**; use its successor **LiteRT-LM** (Kotlin API, `.litertlm` files)
-- The E4B file is **3.65 GB** (not 2.5 GB); Google's own numbers are for an S26 Ultra (E4B GPU about 22 tokens/s,
-  E2B about 52). **Measured on the S21** ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md)): E2B runs at about
-  14 tokens/s on CPU (1.8 GB) and 16–17 on the Mali GPU (2.5 GB), first word in 0.4–3 s, no heat warnings.
-  **Stay on E2B**: E4B won't fit next to the rest of the app
-- The glasses camera streams at most **720×1280** (not 12 MP), at 2/7/15/24/30 fps; the glasses mic over HFP is
-  **8 kHz** mono (not 16 kHz). Start HFP *before* the camera stream or audio fails silently
-- `android:largeHeap` doesn't help: the model lives in native memory, not the Java heap. Skip it
-- Already built, so not needed: the DAT SDK and developer mode, "Ok Vision" wake word (no Porcupine), TTS spoken
-  sentence by sentence, PDF text via PdfRenderer + ML Kit OCR, document chunk search
-
-**What's worth doing, in order:**
-- [ ] **"Offline brain" backend**: a fourth AI choice next to Gemini / OpenAI / Claude. The model downloads once into
-      `filesDir` after the owner agrees (Wi-Fi only, resumable, shows the size), never in the APK. GPU first,
-      CPU fallback; context capped at 2048 tokens; unloaded when the app is in the background. Build notes from the
-      benchmark: litertlm-android 0.19.1 (0.20.0 needs a newer AGP), callback API (the Flow API needs newer
-      coroutines), first GPU load 41 s once, then 4 s
-- [ ] **Faster offline replies** (from the S21 benchmark; the delay you notice is the start, not the reply speed):
-  - [ ] Keep the GPU cache (`cache/gemma-*` files, about 1.4 GB): first GPU load 41 s without it, 4 s with it.
-        Never clear it with the app's other caches
-  - [ ] Keep Gemma loaded while the app is in use: load it in the background when the camera or ✦ opens; unload
-        only when the app goes to the background
-  - [ ] GPU by default (first word 0.4–0.9 s against 0.65–1.7 s on CPU, about 15% faster); CPU when memory is tight
-  - [ ] Short prompts: a much shorter offline system prompt, one conversation kept going (so earlier turns aren't
-        re-read), documents and memories only when the question needs them (a 580-token prompt = 1.5 s first word)
-  - [ ] Short answers: "one or two spoken sentences" in the prompt, and a cap on reply length
-  - [ ] Speculative decoding (Google: up to about 1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP /
-        Kotlin; check it on the S21
-  - [ ] Speak sooner: start the voice on the first short phrase rather than a whole sentence (Kokoro takes ~2.8 s
-        for a short first sentence); option to use the phone's faster voice for offline answers
-  - [ ] Free memory: never hold Gemma (1.8–2.6 GB) and the NLLB translator at once (about 2.5 GB free when idle)
-  - [ ] Stay on E2B: E4B would be about 3× slower and probably won't fit in memory
-- [ ] **Automatic fallback**: when there's no signal or the cloud AI is busy, answer short questions offline and
-      say so ("I'm offline, so this is a shorter answer")
-- [ ] **Offline "what am I looking at"**: one frame from the glasses or phone, downscaled to 512 px, per question;
-      never continuous
-- [ ] **Heat guard**: read `PowerManager.getCurrentThermalStatus()`; at "severe" stop continuous camera use, warn,
-      and drop to one snapshot per question (cheap, worth doing even without Gemma)
-- [ ] **Smarter document search**: EmbeddingGemma (Apache 2.0, about 200 MB RAM text-only) to find document passages
-      by meaning, not just matching words. A few hundred chunks fit in a plain file with brute-force search: no
-      ObjectBox or sqlite-vec needed. Load it only while searching so it never shares memory with Gemma
-- [ ] **Offline Wikipedia** (for facts, not speed): Gemma E2B knows little about South Africa, so look up the matching
-      article and give Gemma a few paragraphs for "who / what / where" questions only (each lookup adds ~0.5–1 s).
-      Kiwix ZIM files (checked 27 Nov 2026 on download.kiwix.org):
-  - [ ] Start with English "top" intros (`wikipedia_en_top_mini`, 283 MB) plus the SA-language ones, about 350 MB:
-        Afrikaans 456 MB (no pictures), Setswana 29 MB, isiZulu 24 MB, Sepedi 14 MB, isiXhosa 9.6 MB, Sesotho
-        5.6 MB, Xitsonga 4.4 MB, siSwati 3.7 MB, Tshivenda 2.6 MB (no isiNdebele Wikipedia exists). Bigger options:
-        English top without pictures 2.6 GB, all English without pictures 49 GB
-  - [ ] Later: our own South Africa set (articles in Wikipedia's South Africa categories), much smaller and more useful
-  - [ ] Check licences first: Kiwix's libkiwix / libzim are GPL, so check they fit the app's licence or read the
-        ZIM files another way; Wikipedia text is CC BY-SA, so credit it in Credits / LICENSES.md
-  - [ ] Optional download in Settings (Wi-Fi only, shows the size), searched on the phone, works offline
-- [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps (unclear in docs)
-
-**Benefit:** works with no data or signal (load-shedding, data costs), nothing leaves the phone, no API costs.
-**Cost:** a 1.5–3.7 GB download, battery and heat, slower and weaker answers than Gemini, more app complexity.
-
-## 8. From owner testing on the S21 (27 Nov 2026)
-- [x] **Bug: two voices at once.** (fixed 27 Nov: SpeechFloor; check on the S21) Reading a news article in a Gemini Live session buffered, then Gemini's voice and
-      the natural voice (Michael) spoke over each other. Only one voice may speak at a time: when Gemini Live is
-      talking, the natural voice waits (or Read uses Gemini's voice), and starting one stops the other
-- [x] **Bug: cards overlap on the camera screen.** (fixed 27 Nov; check on the S21) The "Your day" tool card, the conversation card and the
-      "Camera paused" banner draw on top of each other; stack them instead. Also hide raw ids like
-      "Cancelled: function-call-7507…" (say "Stopped" instead)
-- [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
-      going into Settings (mockup first)
-- [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
-      memory, people and safety, languages, everyday), each one tappable to try (mockup first)
-- [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
-      meals, reminders, news…) and add your own items (mockup first)
-
-## 9. Efficiency: faster, lighter, less battery and data (planned 27 Nov 2026), in this order
-1. [~] **One shared voice manager** (first step done: SpeechFloor keeps one voice at a time; merging the five engines still open) instead of five TextToSpeech instances (replies, alerts, interpreter, Speaker,
-       natural voice): one queue, only one voice at a time. Also fixes the "two voices at once" bug (§8)
-2. [x] **ML Kit from Google Play services** (text, faces, barcodes): ~24 MB smaller. *In progress: change made on
-       develop, release build and phone test pending*
-3. [x] **Lighter camera analysis** (done: 4 fps, resolution kept so text in frames stays readable): 640×480 at 2–5 fps normally (now 1280×960 at ~10 fps); full detail only for
-       reading text, scanning and photos
-4. [x] **Claude prompt caching** (tools + instructions were cached; now the conversation too): cache the long system prompt and tool list, so replies start sooner and each request
-       costs much less
-5. [ ] **Baseline profile** (androidx.profileinstaller + a generated profile): usually 20–30% faster startup and
-       smoother scrolling
-6. [ ] **Fake-glasses kit only in test builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug
-       source set
-7. [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones (camera
-       tools only while the camera is on, etc.)
-8. [ ] **Smaller photos to the AI**: compress more for simple questions; full size only for documents
-9. [ ] **One shared OkHttp client** for the whole app (voices, chat, previews, downloads): reused connections
-10. [ ] **One heavy model at a time**: Kokoro voices, the NLLB translator and (later) Gemma never loaded together;
-        each unloads when idle (the voices already do)
-11. [ ] **Save in the background**: history, memories, meals and meetings written off the main thread; long history
-        loaded page by page
-12. [ ] **Lighter wake word**: a small on-device wake-word engine instead of a looping SpeechRecognizer, or tap-to-talk
-        by default on battery
-13. [ ] **Replace MediaPipe** (face embeddings only) with a small ONNX face model on the existing ONNX Runtime: ~18 MB
-14. [ ] **One ONNX Runtime**: sherpa-onnx (voices) and the translator share one copy if versions match: up to ~17 MB
-15. [ ] **Faster CI**: Gradle cache between runs, debug-only build on develop pushes (now 13–17 min)
-16. [ ] **Rewrite Meta's sample InstrumentationTest** for the new screens (it looks for "Start streaming" and the old
-        home tip), so every on-phone test passes again
-
-## 10. Small app, optional offline packs, Data saver (SA data costs and load-shedding)
-Meta AI and a Claude Pro subscription can't be called from OpenVision (DAT gives no Meta AI access and Meta AI is
-often unavailable in SA; Pro is for Claude's own apps, the app uses an API key). So the cloud AI already connected
-(Gemini / Claude keys) does the heavy work when there's signal, and big offline packs are opt-in downloads.
-1. [ ] **Offline packs page** (Settings, mockup first): one list of optional downloads, each with size, Wi-Fi only,
-       resumable, Remove: Natural voices (330 MB, exists), Offline translator (NLLB, ~600 MB), Offline brain
-       (Gemma 4 E2B, 2.6 GB), Offline Wikipedia (§7). The app itself stays around 100 MB
-2. [ ] **Cloud when online, pack when offline**: translation and answers go to the connected cloud AI when there's
-       signal; the downloaded pack takes over with no signal or no data (translator already falls back the other
-       way: make the order a setting)
-3. [ ] **"Data saver" switch**: on mobile data prefer on-phone work (packs, offline voice, smaller photos, no video
-       to the AI); on Wi-Fi use the cloud freely. Auto-detect Wi-Fi vs mobile data; show a small "Data saver" chip
-4. [ ] Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
-
-## 11. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan, 27 Nov 2026)
-Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no Tshivenda, so it has to be taught.
-1. [ ] **Data**: Tshivenda ↔ English parallel text with licences that allow it (e.g. Autshumato / SADiLaR resources,
-       government texts, Bible translations, OPUS corpora; check each licence; JW300 is not reusable). Hold back a
-       test set
-2. [ ] **Tokenizer**: check that the SA edition's word pieces cover Tshivenda letters (ḓ ḽ ṅ ṋ ṱ); add the missing
-       pieces and a new `ven_Latn` language token
-3. [ ] **Fine-tune** NLLB-200 distilled 600M (needs a cloud GPU, e.g. Colab / a rented GPU): Tshivenda ↔ English
-       plus a share of the existing nine languages in every batch so they don't get worse
-4. [ ] **Check quality**: Tshivenda chrF / BLEU on the held-back set, and re-run
-       `tools/nllb_evaluate.py` on FLORES-200 for the nine languages: they must stay at today's scores
-5. [ ] **Clean up the model** (only what the app needs):
-   - [ ] Re-prune the vocabulary to the word pieces the ten SA languages use (`tools/nllb_prune.py`)
+## 8. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan)
+Tshivenda uses the online AI until it's part of the SA edition. NLLB-200 has no Tshivenda, so it has to be taught.
+1. [ ] **Data**: Tshivenda ↔ English parallel text with licences that allow it (Autshumato / SADiLaR, government texts,
+       Bible translations, OPUS; check each licence; JW300 is not reusable). Hold back a test set
+2. [ ] **Tokenizer**: check the word pieces cover Tshivenda letters (ḓ ḽ ṅ ṋ ṱ); add missing pieces and `ven_Latn`
+3. [ ] **Fine-tune** NLLB-200 distilled 600M (cloud GPU): Tshivenda ↔ English plus a share of the nine languages in
+       every batch so they don't get worse
+4. [ ] **Check quality**: Tshivenda chrF / BLEU on the held-back set; `tools/nllb_evaluate.py` on FLORES-200 for the
+       nine languages must stay at today's scores
+5. [ ] **Clean up the model**:
+   - [ ] Re-prune the vocabulary to the word pieces the ten languages use (`tools/nllb_prune.py`)
    - [ ] Drop the ~190 unused language tokens (keep eng, afr, zul, xho, nso, sot, tsn, ssw, tso, ven)
-   - [ ] Strip training-only parts and metadata from the ONNX files; slim `tokenizer.json` to what the app reads
-   - [ ] **Decoder with past key/values (merged decoder)**: today every new word re-runs the decoder over the
-         whole sentence; reusing past results makes long translations several times faster
-   - [ ] Try 4-bit weights for the decoder (MatMulNBits) if quality holds: about half the size again
-6. [ ] **Ship as one pack** "NLLB-200 SA edition" (ten languages), host the files (sa-translate release), update
-       `TranslationPacks`, LICENSES.md (NLLB CC-BY-NC 4.0 + the data licences) and the Languages screen coverage
+   - [ ] Strip training-only parts and metadata from the ONNX files; slim `tokenizer.json`
+   - [ ] Decoder with past key/values (merged decoder): several times faster for long translations
+   - [ ] Try 4-bit decoder weights (MatMulNBits) if quality holds: about half the size again
+6. [ ] **Ship as one pack** "NLLB-200 SA edition", host the files, update `TranslationPacks`, LICENSES.md (NLLB
+       CC-BY-NC 4.0 + data licences) and the Languages screen
 
-## 12. Approved mockups to build (owner approved 27 Nov 2026; boards on the canvas "v4" page, images in `docs/mockups/7-from-testing/`)
-1. [ ] **Quick voice chip and sheet** on the camera screen: "Michael · 1.2×" chip next to the status; the sheet switches
-       voice (Sarah, Adam, Michael, Phone) and speed, with "Hear it" and "All voice settings ›"
-2. [ ] **"What can I say?"** page: search, groups (Seeing, Time, Notes, Safety, Languages, Everyday), each command
-       tappable to run it; open it from More and from the camera screen
-3. [ ] **Daily summary** page: switch weather, calendar, reminders and timers, meals, markets, news on or off, reorder,
-       and add your own items; `daily_briefing` reads these settings
-4. [ ] **Offline & data** page: Data saver (on mobile data / always / never) and one list of the optional packs (natural
-       voices, offline translator, offline brain, offline Wikipedia) with sizes, Download / Remove; replaces the pack
-       rows scattered over Languages and Assistant voice (§10)
-5. [x] **Home A · glasses first** (`docs/mockups/8-new-home/01-HomeGlasses.png`): built on branch `home-glasses-first`
-       (`ui/HomeGlasses.kt`). Still open from the mockup:
-   - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
-   - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
-   - [ ] **Owner, 27 Nov: the Home quick-action tiles are redundant and add no value.** Remove them and replace
-         that part of the Home dashboard with something more useful (mockup first, for approval). This replaces the old
-         "fix the blocks" item; the `home-tiles-wip` branch can be dropped
-   - [ ] **Mockup ideas for the new Home dashboard**: several options on the canvas (new page) for what replaces the
-         tiles, saved to `docs/mockups/`; owner picks one before anything is built
-   - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
-         starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
-
-## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
-- [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first
-- [ ] Before renaming: check app-store and trademark clashes ("Ubuntu" is also Canonical's Linux trademark)
-- [ ] Rename in the app (label, welcome, prompts "Ok Vision" stays), README, store listing; keep package id
+## 9. On hold (don't start without the owner)
+- "Call my helper" until the glasses arrive

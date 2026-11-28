@@ -25,6 +25,13 @@ object SettingsManager {
     )
     private val LEGACY_SECRET_NAMES = listOf("grokAPIKey", "hermesAPIKey")
 
+    /** Every preference name that holds (or held) a key or token: never in a backup unless the owner asks. */
+    val ALL_SECRET_NAMES: List<String> get() = SECRET_NAMES + LEGACY_SECRET_NAMES
+
+    /** "Back up my data" with "Include my API keys": the keys and tokens that are set, decrypted. */
+    fun keysForBackup(): Map<String, String> =
+        SECRET_NAMES.mapNotNull { n -> secret(n)?.takeIf { it.isNotBlank() }?.let { n to it } }.toMap()
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!::secrets.isInitialized) {
@@ -78,10 +85,22 @@ object SettingsManager {
     const val BACKEND_OPENCLAW = "openclaw"
     const val BACKEND_OPENAI = "openai"
     const val BACKEND_CLAUDE = "claude"
+    /** Gemma 4 on the phone (offline/OfflineBrain): no internet, no key. */
+    const val BACKEND_OFFLINE = "offline"
 
-    /** OpenAI / Claude: turn-based, using phone speech recognition + text-to-speech. */
+    /** OpenAI / Claude / offline: turn-based, using phone speech recognition + text-to-speech. */
     val isChatBackend: Boolean
-        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_CLAUDE
+        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_CLAUDE || aiBackend == BACKEND_OFFLINE
+
+    /** Offline brain on the CPU only: slower first word, but 0.7 GB less memory than the GPU. */
+    var offlineSaveMemory: Boolean
+        get() = prefs.getBoolean("offlineSaveMemory", false)
+        set(value) = prefs.edit().putBoolean("offlineSaveMemory", value).apply()
+
+    /** With a cloud AI chosen: answer short questions with the offline brain when there's no signal or the cloud is busy. */
+    var offlineFallback: Boolean
+        get() = prefs.getBoolean("offlineFallback", true)
+        set(value) = prefs.edit().putBoolean("offlineFallback", value).apply()
 
     /** Anthropic API key and model for the Claude backend. */
     var claudeAPIKey: String
@@ -149,6 +168,25 @@ object SettingsManager {
         get() = prefs.getBoolean("appLock", false)
         set(value) = prefs.edit().putBoolean("appLock", value).apply()
 
+    /**
+     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, known faces, memories,
+     * SOS recordings, documents and conversation history. Until the owner sets it, it follows [appLock].
+     */
+    var lockPrivateScreens: Boolean
+        get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateLock.isOn(
+            stored = if (prefs.contains("lockPrivateScreens")) prefs.getBoolean("lockPrivateScreens", false) else null,
+            appLock = appLock,
+        )
+        set(value) = prefs.edit().putBoolean("lockPrivateScreens", value).apply()
+
+    /**
+     * Called when the app lock is switched either way: an unset "lock private screens" becomes on, so turning the app
+     * lock on brings it with it, and turning the app lock off doesn't quietly open the private screens too.
+     */
+    fun settleLockPrivateScreens() {
+        if (!prefs.contains("lockPrivateScreens")) lockPrivateScreens = true
+    }
+
     /** Which Settings sections are expanded (remembered between visits). */
     fun isSectionOpen(title: String, default: Boolean) = prefs.getBoolean("sectionOpen:$title", default)
     fun setSectionOpen(title: String, open: Boolean) = prefs.edit().putBoolean("sectionOpen:$title", open).apply()
@@ -193,6 +231,11 @@ object SettingsManager {
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
     /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
+    /** The one-time "Lock OpenVision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
+    var appLockSuggestionDone: Boolean
+        get() = prefs.getBoolean("appLockSuggestionDone", false)
+        set(value) = prefs.edit().putBoolean("appLockSuggestionDone", value).apply()
+
     var welcomeSeen: Boolean
         get() = prefs.getBoolean("welcomeSeen", false)
         set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()
@@ -224,6 +267,11 @@ object SettingsManager {
     var calorieGoal: Int
         get() = prefs.getInt("calorieGoal", 2000)
         set(value) = prefs.edit().putInt("calorieGoal", value.coerceIn(800, 6000)).apply()
+
+    /** What the daily summary includes and in which order (format: everyday/DailySummary.kt). */
+    var dailySummaryItems: String
+        get() = prefs.getString("dailySummaryItems", null) ?: ""
+        set(value) = prefs.edit().putString("dailySummaryItems", value).apply()
 
     /** Pixelate faces in photos before sharing them (bystanders' privacy). On by default. */
     var blurFacesWhenSharing: Boolean

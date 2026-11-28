@@ -42,6 +42,9 @@
 -keep class * extends com.google.gson.reflect.TypeToken
 
 # Native / reflection-heavy libraries.
+# LiteRT-LM (offline brain): its JNI code calls back into these classes by name, and it reads tools by reflection.
+-keep class com.google.ai.edge.litertlm.** { *; }
+-dontwarn com.google.ai.edge.litertlm.**
 -keep class ai.onnxruntime.** { *; }
 -keep class com.google.mediapipe.** { *; }
 -dontwarn com.google.mediapipe.**

@@ -36,10 +36,22 @@ object Translator {
     private val lock = Mutex()
     private val loaded = HashMap<String, Seq2SeqModel>()
 
+    /**
+     * Called before a translation model is loaded, so the host app can free other big models first
+     * (OpenVision unloads its on-phone Gemma model: the two don't fit in memory together).
+     */
+    @Volatile var beforeLoad: (suspend () -> Unit)? = null
+
     /** Releases a pack's model (before deleting it, or to free memory). */
     fun unload(packId: String) {
         loaded.remove(packId)?.close()
     }
+
+    /** Releases every loaded model once any running translation has finished (to free memory for another model). */
+    suspend fun unloadAll() = lock.withLock { loaded.keys.toList().forEach { unload(it) } }
+
+    /** True while a translation model is held in memory. */
+    val hasLoadedModel: Boolean get() = loaded.isNotEmpty()
 
     suspend fun translate(text: String, from: SaLanguage, to: SaLanguage): Result = withContext(Dispatchers.Default) {
         if (from.isSignLanguage || to.isSignLanguage) {
@@ -99,6 +111,7 @@ object Translator {
         loaded[packId] ?: run {
             // NLLB is large: keep only one model in memory at a time.
             loaded.keys.toList().forEach { unload(it) }
+            beforeLoad?.invoke()
             val t0 = System.currentTimeMillis()
             create().also {
                 loaded[packId] = it

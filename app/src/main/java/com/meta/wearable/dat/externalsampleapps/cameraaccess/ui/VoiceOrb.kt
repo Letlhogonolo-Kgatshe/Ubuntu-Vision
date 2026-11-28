@@ -75,7 +75,8 @@ fun VoiceOrb(state: AgentState, onClick: () -> Unit, modifier: Modifier = Modifi
 
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
-            Modifier.size(76.dp).scale(pulse).clip(CircleShape)
+            // Stop motion / Seizure safe: hold still; the colour still shows the state.
+            Modifier.size(76.dp).scale(if (LocalStopMotion.current) 1f else pulse).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.45f))))
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,

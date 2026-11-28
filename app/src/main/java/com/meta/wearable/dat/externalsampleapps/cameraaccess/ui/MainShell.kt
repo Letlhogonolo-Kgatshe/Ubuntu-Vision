@@ -91,6 +91,12 @@ enum class MainTab(val label: String, val icon: ImageVector) {
     SETTINGS("More", Icons.Filled.Menu),
 }
 
+/** Overlays that are private screens, with the line shown in the fingerprint prompt. */
+private val PRIVATE_OVERLAYS = mapOf(
+    "memories" to "To see what the assistant remembers",
+    "history" to "To see your conversation history",
+)
+
 /**
  * Home, Plan, Languages and More in a floating pill, with a round ✦ button beside it to start talking
  * (Oura / WHOOP style). Meals, a meal, Timer and Memories open over the tabs.
@@ -104,7 +110,17 @@ fun MainShell(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
-    fun open(target: String) { overlay = target }
+    val context = LocalContext.current
+    // Memories and history are private screens: the fingerprint check first when "Also lock private screens" is on.
+    fun open(target: String) {
+        val what = PRIVATE_OVERLAYS[target]
+        if (what == null) overlay = target
+        else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, what) { overlay = target }
+    }
+    // Restored after the app was closed in the background: ask again rather than show it.
+    LaunchedEffect(Unit) {
+        if (overlay in PRIVATE_OVERLAYS && com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.mustAsk(context)) overlay = null
+    }
     fun talk() {
         LaunchRequest.request()
         if (uiState.hasActiveDevice) viewModel.navigateToStreaming(onRequestWearablesPermission) else viewModel.navigateToPhoneMode()
@@ -118,6 +134,10 @@ fun MainShell(
         overlay == "meals" -> { MealsScreen(onBack = { overlay = null }, onOpenMeal = { overlay = "meal:$it" }); return }
         overlay?.startsWith("meal:") == true -> { MealDetailScreen(overlay!!.removePrefix("meal:"), onBack = { overlay = "meals" }); return }
         overlay == "memories" -> { MemoriesScreen(onBack = { overlay = null }); return }
+        // Opened from Home's recent items.
+        overlay == "history" -> { HistoryScreen(onBack = { overlay = null }); return }
+        overlay == "meetings" -> { MeetingsScreen(onBack = { overlay = null }); return }
+        overlay == "photos" -> { GalleryScreen(onBack = { overlay = null }); return }
         overlay == "timer" -> {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 TimerScreen(onBack = { overlay = null })
@@ -135,7 +155,7 @@ fun MainShell(
                 MainTab.HOME -> HomeGlasses(viewModel, onOpen = ::open, onTab = onTab, onTalk = ::talk, onOpenCamera = ::openCamera)
                 MainTab.PLAN -> PlanScreen(onOpen = { o -> if (o == "meals" || o == "timer" || o.startsWith("meal:")) open(o) })
                 MainTab.LANGUAGES -> LanguagesScreen(onBack = { onTab(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) })
+                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) }, onTalk = ::talk)
             }
         }
         FloatingBar(tab, onTab, onTalk = ::talk, Modifier.align(Alignment.BottomCenter))
@@ -161,6 +181,10 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
         ) {
             // Each tab takes an equal share of the pill, so the highlight always sits exactly on its tab
             // (the fixed 68 dp boxes overflowed for "Languages" and drifted off-centre).
+            // Tab labels grow with the text size only up to 120%: above that "Languages" was cut off (125%+) and the
+            // pill can't get taller. The labels are short and the icons carry the meaning; screen readers read the label.
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val labelSize = (10f * minOf(fontScale, 1.2f) / fontScale).sp
             MainTab.entries.forEach { t ->
                 val selected = t == tab
                 Column(
@@ -172,7 +196,7 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
                 ) {
                     Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
                     Text(
-                        t.label, fontSize = 10.sp, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
+                        t.label, fontSize = labelSize, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     )

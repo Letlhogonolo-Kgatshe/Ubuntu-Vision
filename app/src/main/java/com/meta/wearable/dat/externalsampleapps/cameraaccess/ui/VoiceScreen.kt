@@ -213,10 +213,11 @@ fun VoiceSettingsPage() {
     }
 }
 
-private fun speedLabel(s: Float) = (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString()) + "×"
+private fun speedLabel(s: Float) = com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.QuickVoice.speedLabel(s)
 
+/** A natural voice's letter in its colour, or the phone icon for the phone's voice. Also used by the quick voice sheet. */
 @Composable
-private fun Avatar(voice: NaturalVoice.Voice?, size: Int) {
+internal fun Avatar(voice: NaturalVoice.Voice?, size: Int) {
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(voice?.let { VOICE_TINTS[it.id] } ?: MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
@@ -240,7 +241,9 @@ private fun PlayButton(playing: Boolean, enabled: Boolean, label: String, onClic
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf(0, 150, 300).forEach { delay ->
                     val h by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(350, delayMillis = delay), RepeatMode.Reverse), label = "bar")
-                    Box(Modifier.width(3.dp).height((18 * h).dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.primary))
+                    // Stop motion / Seizure safe: still bars of different heights.
+                    val shown = if (LocalStopMotion.current) 0.5f + delay / 600f else h
+                    Box(Modifier.width(3.dp).height((18 * shown).dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.primary))
                 }
             }
         } else {

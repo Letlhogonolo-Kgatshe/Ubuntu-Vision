@@ -56,7 +56,7 @@ object ToolCards {
     val card: StateFlow<Card?> = _card.asStateFlow()
 
     private val TITLES = mapOf(
-        "calendar" to "Calendar", "note" to "Notes", "memory" to "Memory", "meetings" to "Meetings", "fact_check" to "Fact check",
+        "calendar" to "Calendar", "note" to "Notes", "memory" to "Memory", "meetings" to "Meetings", "fact_check" to "Fact check", "scam_check" to "Scam check",
         "log_meal" to "Meal logged", "count_money" to "Money", "explain_document" to "Document", "grocery_total" to "Trolley",
         "daily_briefing" to "Your day", "find_object" to "Found it?", "translate" to "Translation", "look_and_do" to "Look and do",
         "read_page" to "Page", "set_timer" to "Timer", "create_reminder" to "Reminder", "location_reminder" to "Place reminder",

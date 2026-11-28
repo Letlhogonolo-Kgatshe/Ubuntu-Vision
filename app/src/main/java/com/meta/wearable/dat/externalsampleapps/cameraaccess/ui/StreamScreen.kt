@@ -176,6 +176,10 @@ fun StreamScreen(
         }
     }
 
+    // Quick voice button: the chip opens a sheet; voiceTick re-reads the chip's label after a change.
+    var voiceSheetOpen by remember { mutableStateOf(false) }
+    var voiceTick by remember { mutableStateOf(0) }
+
     var swipe by remember { mutableStateOf(0f) }
     Box(
         modifier = modifier.fillMaxSize().pointerInput(isPhoneMode) {
@@ -237,7 +241,7 @@ fun StreamScreen(
                 // Status: which AI and what it's doing, which camera, data saver, and one-tap privacy.
                 val backendName = when (SettingsManager.aiBackend) {
                     SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
-                    SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                    SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
                 }
                 val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
                 androidx.compose.foundation.layout.Row(
@@ -265,9 +269,17 @@ fun StreamScreen(
                         }
                     }
                 }
-                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    QuickVoiceChip(refresh = voiceTick) { voiceSheetOpen = true }
                     StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
                     if (SettingsManager.dataSaver) StatusChip { androidx.compose.material3.Text("Data saver on", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
+                    val heat by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.collectAsStateWithLifecycle()
+                    if (heat != com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL) StatusChip {
+                        androidx.compose.material3.Text(
+                            if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) "Phone hot · one look per question" else "Phone warm · fewer frames",
+                            color = Color(0xFFFCA5A5), style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
                 // Privacy pause banner
                 if (privacyPaused) {
@@ -361,6 +373,12 @@ fun StreamScreen(
                 readBusy = readBusy,
             )
         }
+    }
+
+    if (voiceSheetOpen) {
+        // Registered after the screen's own Back (which ends the session), so Back with the sheet open only closes it.
+        BackHandler { voiceSheetOpen = false; voiceTick++ }
+        QuickVoiceSheet(onDismiss = { voiceSheetOpen = false }, onChanged = { voiceTick++ })
     }
 
     // Share photo dialog
