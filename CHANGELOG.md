@@ -48,6 +48,9 @@
   a new tool isn't on the list.
 
 ### Changed
+- **Voice samples are never heard as you**: while a "hear this voice" sample plays (Gemini, natural or phone voice),
+  plus a moment of echo, the conversation's mic audio is dropped (Gemini Live) or ignored (OpenAI / Claude). Before,
+  a Gemini sample ("Hi, I'm Charon…") was taken as the owner's words and remembered as their name.
 - **Home photos show a thumbnail** (decoded small in the background) instead of the word "Photo".
 - **Back closes the quick voice sheet** on the camera screen (from "All voice settings" it returns to the quick list);
   before, Back did nothing there. The conversation keeps going; a second Back ends it as usual.

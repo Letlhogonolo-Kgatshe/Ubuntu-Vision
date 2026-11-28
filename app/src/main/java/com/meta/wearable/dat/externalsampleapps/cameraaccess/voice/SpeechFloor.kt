@@ -28,6 +28,23 @@ object SpeechFloor {
 
     val isAppSpeaking: Boolean get() = _appSpeaking.value
 
+    // ---- Voice samples ("hear this voice") ----
+    // A sample is the app talking, not the user. While one plays (plus a moment for the echo to die down), what the
+    // mic hears must never reach a conversation: once, a Gemini voice sample ("Hi, I'm Charon…") was taken as the
+    // owner's words and even remembered.
+    private val samples = AtomicInteger(0)
+    @Volatile private var quietUntil = 0L
+
+    fun sampleStarted() { samples.incrementAndGet() }
+    fun sampleFinished() { if (samples.decrementAndGet() < 0) samples.set(0); quietUntil = System.currentTimeMillis() + SAMPLE_ECHO_MS }
+    /** For samples whose end isn't reported (the phone's own voice): treat [ms] from now as sample time. */
+    fun sampleFor(ms: Long) { quietUntil = maxOf(quietUntil, System.currentTimeMillis() + ms + SAMPLE_ECHO_MS) }
+
+    /** True while a voice sample plays or just finished: drop mic audio / recognised speech. */
+    val micBlockedBySample: Boolean get() = samples.get() > 0 || System.currentTimeMillis() < quietUntil
+
+    private const val SAMPLE_ECHO_MS = 700L
+
     fun phoneStarted() { phoneUtterances.incrementAndGet(); refresh() }
     fun phoneFinished() { if (phoneUtterances.decrementAndGet() < 0) phoneUtterances.set(0); refresh() }
     fun naturalSpeaking(on: Boolean) { naturalSpeaking = on; refresh() }

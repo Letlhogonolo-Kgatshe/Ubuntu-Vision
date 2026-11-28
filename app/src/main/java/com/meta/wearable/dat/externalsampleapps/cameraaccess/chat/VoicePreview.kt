@@ -31,7 +31,11 @@ object VoicePreview {
     }
 
     /** Speaks a sample with the phone's own text-to-speech (OpenAI and Claude replies). */
-    fun phone() = Speaker.say("Hi, this is how OpenVision sounds when it reads replies aloud.")
+    fun phone() {
+        // About 4 s of speech; its end isn't reported here, so block the mic for that long.
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.sampleFor(4_500)
+        Speaker.say("Hi, this is how OpenVision sounds when it reads replies aloud.")
+    }
 
     private fun requestAudio(key: String, voice: String, text: String, retried: Boolean): ByteArray {
         val body = JSONObject()
@@ -67,9 +71,14 @@ object VoicePreview {
             .setTransferMode(AudioTrack.MODE_STATIC)
             .setBufferSizeInBytes(pcm.size)
             .build()
-        track.write(pcm, 0, pcm.size)
-        track.play()
-        Thread.sleep((pcm.size / 48L) + 300) // 24 kHz × 2 bytes = 48 bytes per ms
-        track.release()
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.sampleStarted()
+        try {
+            track.write(pcm, 0, pcm.size)
+            track.play()
+            Thread.sleep((pcm.size / 48L) + 300) // 24 kHz × 2 bytes = 48 bytes per ms
+        } finally {
+            track.release()
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.sampleFinished()
+        }
     }
 }

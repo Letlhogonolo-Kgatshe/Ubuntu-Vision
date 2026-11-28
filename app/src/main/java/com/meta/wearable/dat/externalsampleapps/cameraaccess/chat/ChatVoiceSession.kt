@@ -170,6 +170,8 @@ class ChatVoiceSession(
             consecutiveErrors = 0
             val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
             if (heard.isEmpty()) { listen(); return }
+            // Heard during a voice sample: that was the app, not the user.
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) { listen(); return }
 
             val stripped = afterWakeWord(heard)
             if (stripped != null) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(appContext, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.HEARD)

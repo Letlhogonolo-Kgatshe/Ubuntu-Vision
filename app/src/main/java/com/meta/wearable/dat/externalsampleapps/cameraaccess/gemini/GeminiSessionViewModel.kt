@@ -144,6 +144,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         audioManager.onAudioCaptured = lambda@{ data ->
             // Phone mode: mute mic while model speaks to prevent echo
             if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
+            // A voice sample playing on the phone isn't the user talking.
+            if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) return@lambda
             geminiService.sendAudio(data)
         }
 
