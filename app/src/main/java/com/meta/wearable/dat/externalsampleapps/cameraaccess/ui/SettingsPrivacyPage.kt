@@ -1,5 +1,9 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
@@ -197,11 +201,38 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                     if (sosCheck.isMobile) Hint("Valid: ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
                     else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { contactPicker.launch(null) }) { Text("Choose from contacts") }
-                OutlinedButton(onClick = { smsAskedAt = System.currentTimeMillis(); sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }) { Text("Allow SMS") }
+            OutlinedButton(onClick = { contactPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Contacts, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("Choose from contacts", modifier = Modifier.padding(start = 8.dp))
             }
-            sosPermissionResult?.let { Hint(it) }
+            // Texts for SOS: the real state, rechecked when you come back (owner, 29 Nov: the old "Allow SMS" button
+            // wrapped and asked again even when allowed; once Android stops asking it opens app settings instead).
+            @Suppress("UNUSED_EXPRESSION") locationTick
+            @Suppress("UNUSED_EXPRESSION") resumeTick
+            val smsAllowed = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (smsAllowed) {
+                Row(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text("Texts allowed: SOS can send your location", style = MaterialTheme.typography.bodyMedium)
+                }
+            } else {
+                Button(
+                    onClick = {
+                        if (smsBlocked) openAppSettings()
+                        else { smsAskedAt = System.currentTimeMillis(); sosPermissionLauncher.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.Sms, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(if (smsBlocked) "Allow texts in Android settings" else "Allow texts for SOS", modifier = Modifier.padding(start = 8.dp))
+                }
+                Hint(if (smsBlocked) "Android won't ask again: turn on SMS for OpenVision there, then come back." else "Without this, SOS can't text your emergency contact.")
+                sosPermissionResult?.let { Hint(it) }
+            }
         }
 
         // ---- SOS recordings (the minute of audio each SOS saves, files/sos): private, behind the check ----

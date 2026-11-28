@@ -192,7 +192,21 @@ private fun TextStyle.adjusted(lineFactor: Float, letterEm: Float): TextStyle {
 }
 
 /** The Material type scale with the chosen line and letter spacing (text size is applied as a font scale). */
-fun accessibleTypography(base: Typography, prefs: AccessibilityPrefs): Typography {
+fun accessibleTypography(base0: Typography, prefs: AccessibilityPrefs): Typography {
+    // Justified text everywhere (owner, 29 Nov), with hyphenation so lines don't get big gaps. Text that sets its own
+    // alignment (centred labels, buttons) keeps it; one-line text looks the same. Not with extra letter spacing
+    // (Easy reading and dyslexia-friendly settings): uneven word gaps make those harder to read.
+    val justify = prefs.letterSpacingEm == 0f
+    val base = if (!justify) base0 else base0.run {
+        fun TextStyle.j() = copy(textAlign = androidx.compose.ui.text.style.TextAlign.Justify, hyphens = androidx.compose.ui.text.style.Hyphens.Auto)
+        copy(
+            displayLarge = displayLarge.j(), displayMedium = displayMedium.j(), displaySmall = displaySmall.j(),
+            headlineLarge = headlineLarge.j(), headlineMedium = headlineMedium.j(), headlineSmall = headlineSmall.j(),
+            titleLarge = titleLarge.j(), titleMedium = titleMedium.j(), titleSmall = titleSmall.j(),
+            bodyLarge = bodyLarge.j(), bodyMedium = bodyMedium.j(), bodySmall = bodySmall.j(),
+            labelLarge = labelLarge.j(), labelMedium = labelMedium.j(), labelSmall = labelSmall.j(),
+        )
+    }
     val l = prefs.lineHeightFactor
     val e = prefs.letterSpacingEm
     if (l == 1f && e == 0f) return base

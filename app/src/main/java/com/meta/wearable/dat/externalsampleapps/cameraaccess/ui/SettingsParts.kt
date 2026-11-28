@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
@@ -183,26 +184,35 @@ internal fun SettingsSection(title: String, summary: String = "", startOpen: Boo
     }
 }
 
-/** One choice out of a few as a segmented control (the theme: Follow phone, Light, Dark). */
+/**
+ * One choice out of a few as a segmented control (the theme: Auto, Light, Dark). Every segment is the same width and
+ * height, one line each, with an optional icon; [spoken] gives TalkBack a fuller name ("Follow phone" for Auto).
+ */
 @Composable
-internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
+internal fun <T> Segmented(
+    options: List<Pair<T, String>>, selected: T, icons: List<ImageVector?> = emptyList(),
+    spoken: List<String?> = emptyList(), onPick: (T) -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(4.dp).selectableGroup(),
+        Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        options.forEach { (value, label) ->
+        options.forEachIndexed { i, (value, label) ->
             val on = value == selected
-            Box(
-                Modifier.weight(1f).heightIn(min = 48.dp)
-                    .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(10.dp))
-                    .selectable(selected = on, role = Role.RadioButton) { onPick(value) },
-                contentAlignment = Alignment.Center,
+            val fg = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+            Row(
+                Modifier.weight(1f).fillMaxHeight()
+                    .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(12.dp))
+                    .selectable(selected = on, role = Role.RadioButton) { onPick(value) }
+                    .then(spoken.getOrNull(i)?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier)
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    label, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-                )
+                icons.getOrNull(i)?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp).padding(end = 0.dp)) }
+                if (icons.getOrNull(i) != null) Spacer(Modifier.width(6.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
+                    fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
             }
         }
     }

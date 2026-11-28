@@ -1,5 +1,6 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
@@ -149,7 +150,12 @@ internal fun SettingsUi.SettingsAccessPage(onBack: () -> Unit, onTalk: () -> Uni
         val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
         SettingsSection("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
             Text("Theme", style = MaterialTheme.typography.titleSmall)
-            Segmented(listOf(ThemeState.SYSTEM to "Follow phone", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark"), themeMode) { ThemeState.setMode(it) }
+            Segmented(
+                listOf(ThemeState.SYSTEM to "Auto", ThemeState.LIGHT to "Light", ThemeState.DARK to "Dark"), themeMode,
+                icons = listOf(Icons.Default.BrightnessAuto, Icons.Default.LightMode, Icons.Default.DarkMode),
+                spoken = listOf("Auto, follow the phone", "Light", "Dark"),
+            ) { ThemeState.setMode(it) }
+            if (themeMode == ThemeState.SYSTEM) Hint("Auto follows your phone: light by day, dark when the phone is dark.")
             Text("Colour", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
             Hint("The top colour is for buttons and highlights; the bottom one tints cards and tiles.")
             AccentGrid(selected = accentId) { ThemeState.setAccent(it) }

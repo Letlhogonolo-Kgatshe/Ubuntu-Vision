@@ -42,6 +42,13 @@
   `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
   check, run-once for repeats, spoken yes) and the "What OpenVision did" log still use the original tool's name;
   31 tool descriptions went down to 23.
+- **Justified text across the app** (owner, 29 Nov), with hyphenation; text that sets its own alignment keeps it.
+  Turned off with extra letter spacing (Easy reading), where uneven word gaps are harder to read.
+- **Theme switch fixed**: Auto, Light and Dark each on one line with an icon, all the same height (TalkBack says
+  "Auto, follow the phone").
+- **Emergency contact: texts for SOS** show their real state ("Texts allowed: SOS can send your location") instead of
+  an "Allow SMS" button that wrapped and asked again; when not allowed, one full-width button asks, or opens Android
+  settings once Android won't ask any more.
 - **More and Languages polished, original tabs kept** (owner, 28 Nov: "keep the original layout but make it this
   clean"): Home, Plan, Languages and More stay. More has small-caps groups (Settings, Your things and help, Advanced)
   and each row a coloured icon circle (blue AI and help, purple accessibility, amber alerts, red safety, teal your saved
