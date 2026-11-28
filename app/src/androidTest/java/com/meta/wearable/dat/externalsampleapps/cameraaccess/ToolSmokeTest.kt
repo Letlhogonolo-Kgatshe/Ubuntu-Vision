@@ -87,6 +87,23 @@ class ToolSmokeTest {
         assertTrue(Alerts.startTimer(ctx, com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.MAX_SECONDS + 1, null).contains("about 19 years"))
     }
 
+    /** "A timer to call Mom at 5": counts down to a clock time on the Timer screen (a TIMER, not a reminder). */
+    @Test fun timerUntilAClockTime(): Unit = runBlocking {
+        if (!Alerts.notificationsAllowed(ctx)) return@runBlocking
+        val target = java.util.Calendar.getInstance().apply { add(java.util.Calendar.HOUR_OF_DAY, 2) }
+        val msg = com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.TimerTool.execute(
+            org.json.JSONObject().put("hour", target.get(java.util.Calendar.HOUR_OF_DAY))
+                .put("minute", target.get(java.util.Calendar.MINUTE)).put("label", "smoke clock"),
+        )
+        log("timer until", msg)
+        val item = AlertStore.items.value.lastOrNull { it.title == "Smoke clock timer" }
+        assertTrue("timer stored: $msg", item != null)
+        assertEquals(AlertStore.TIMER, item!!.kind)
+        val left = item.atMillis - System.currentTimeMillis()
+        assertTrue("about two hours left: $left ms", left in (2 * 3_600_000L - 120_000L)..(2 * 3_600_000L + 60_000L))
+        AlertStore.cancel(ctx, item.id)
+    }
+
     @Test fun documentsSearch(): Unit = runBlocking {
         val f = File(ctx.cacheDir, "geyser_manual.txt")
         f.writeText("Kwikot geyser manual. To reset the thermostat, switch off the isolator, wait 30 minutes, then press the red reset button under the cover plate. Normal setting is 60 degrees.")

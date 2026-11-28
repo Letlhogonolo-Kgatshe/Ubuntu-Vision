@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **"Set a timer to call Mom at 5" makes a real timer** (owner, 28 Nov): `set_timer` also counts down to a clock time
+  (hour, minute, day_offset, like reminders; after 5pm means tomorrow), so it shows and counts down on the Timer screen
+  instead of becoming a reminder. The AI is told: "timer" → Timer, "remind me" → reminder. On-phone test added.
+- **One shared web client** (`util/Http`): all OkHttp clients are built from it and share connections and threads.
+- **Faster CI**: pushes to develop build the debug app and run unit tests only; the release build runs on pull
+  requests, master and manual runs; develop also saves the Gradle cache.
+
 ## 0.11.0 (28 Nov 2026)
 
 ### Security

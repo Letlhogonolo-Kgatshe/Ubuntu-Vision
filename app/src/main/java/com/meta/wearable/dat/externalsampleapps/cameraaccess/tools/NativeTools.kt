@@ -181,7 +181,7 @@ object NativeTools {
         )
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
             .also { log(ActivityOutcome.FAILED, "No such tool.") }
-        if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
+        if (name == "calendar" || name == "create_reminder" || (name == "set_timer" && args.has("hour"))) applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name ${Redact.text(args)}")
         val key = argsKey(name, args)
         val repeatWindow = repeatWindowMs(name, args)
@@ -222,7 +222,7 @@ object NativeTools {
     }
 
     /** Short guidance for the system prompt. */
-    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), scam_check (when asked whether a message, SMS, WhatsApp, email, notification or letter is a scam or real: pass the text if the user read it out, else it reads the camera or the latest notification), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer, start_pomodoro, create_reminder, location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), explain_document (explain a bill, SARS letter, school form or lease simply, in the user's language), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing ('give me a summary of the day' or 'brief me': the parts the user chose, in their order; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
+    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), fact_check (when asked whether something heard or read is true), scam_check (when asked whether a message, SMS, WhatsApp, email, notification or letter is a scam or real: pass the text if the user read it out, else it reads the camera or the latest notification), read_page (read a whole page, letter, menu or label word for word), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer (for any 'timer', including 'a timer until 5pm' or 'a timer to call Mom at 17:00': it counts down on the Timer screen), start_pomodoro, create_reminder (only for 'remind me…' without a timer), location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, start_interpreter (live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), translate (between South Africa's official languages, offline when a model is installed), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), start_meeting_notes (record and summarise a meeting), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), explain_document (explain a bill, SARS letter, school form or lease simply, in the user's language), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing ('give me a summary of the day' or 'brief me': the parts the user chose, in their order; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (the user's recorded meeting notes: use it for questions about their meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
 
     // LLMs often turn "in 20 minutes" into a wrong clock time; trust the user's words instead.
     private fun applyRelativeTimeGuard(args: JSONObject) {
@@ -443,16 +443,26 @@ class AlertReceiver : BroadcastReceiver() {
 
 object TimerTool : NativeTool {
     override val name = "set_timer"
-    override val description = "Set a countdown timer that notifies the user after a duration. Use for 'set a 10 minute timer', 'timer for the pasta', etc."
+    // Owner, 28 Nov: "when I ask for a timer it should be set in the Timer, not just as a reminder", e.g. "a timer to
+    // call Mom at 5". So a timer can also count down to a clock time, and the AI is told to prefer it for "timer".
+    override val description = "Set a countdown timer that shows on the app's Timer screen and alerts the user when it ends. " +
+        "Use it whenever the user says 'timer': for a length ('a 10 minute timer', 'timer for the pasta': seconds) and for a " +
+        "clock time ('a timer until 5pm', 'set a timer to call Mom at 17:00': hour, minute, day_offset and a label like 'call Mom'). " +
+        "Use create_reminder only when the user says 'remind me' and doesn't ask for a timer."
     override val parameters = NativeTools.schema(
-        listOf("seconds"),
-        "seconds" to ("integer" to "Duration in seconds"),
-        "label" to ("string" to "Optional label, e.g. 'pasta' or 'break'"),
+        emptyList(),
+        "seconds" to ("integer" to "Length in seconds, for 'a 10 minute timer'. Leave out when counting down to a clock time."),
+        NativeTools.timeProps[0], NativeTools.timeProps[1], NativeTools.timeProps[2],
+        "label" to ("string" to "Optional label, e.g. 'pasta', 'break' or 'call Mom'"),
     )
 
     override suspend fun execute(args: JSONObject): String {
-        val seconds = NativeTools.int(args, "seconds") ?: 0
         val label = args.optString("label").takeIf { it.isNotBlank() }?.take(40)
+        val seconds = if (NativeTools.int(args, "hour") != null) {
+            NativeTools.timeArgsProblem(args)?.let { return it }
+            val at = NativeTools.resolveDate(args) ?: return "I couldn't work out that time. Ask the user again."
+            ((at - System.currentTimeMillis() + 999) / 1000).toInt()
+        } else NativeTools.int(args, "minutes_from_now")?.let { it * 60 } ?: NativeTools.int(args, "seconds") ?: 0
         return Alerts.startTimer(NativeTools.context, seconds, label)
     }
 }
