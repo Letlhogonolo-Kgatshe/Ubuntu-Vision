@@ -32,6 +32,9 @@
   the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
 
 ### Changed
+- **Mock glasses kit restyled** (debug builds, Developer options): the app's rounded cards and theme colours instead of
+  Meta's sample buttons; Power, Hinges and Wearing as labelled On / Off pairs; readable status pills for the camera feed
+  and captured image in light and dark.
 - **Fewer voice tools for the AI** (feature audit): scam check + fact check became `check_this`, read a page +
   explain a document became `read`, translate + live interpreter became `translate`, and the two meeting tools became
   `meetings`, each with a `kind`. The original tools still do the work, unchanged; 31 tool descriptions went down to 27.

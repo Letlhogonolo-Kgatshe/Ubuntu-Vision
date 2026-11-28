@@ -27,9 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +48,10 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.mockdevicekit.MockDeviceInfo
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.mockdevicekit.MockDeviceKitViewModel
 
+/**
+ * Fake glasses for testing without hardware (Meta's MockDeviceKit; debug builds only). Restyled 28 Nov to match the
+ * app: rounded cards in the theme's colours, paired buttons per control, readable status pills in light and dark.
+ */
 @Composable
 fun MockDeviceKitScreen(
     modifier: Modifier = Modifier,
@@ -59,90 +63,60 @@ fun MockDeviceKitScreen(
       modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-      Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-              text = stringResource(R.string.mock_device_kit_title),
-              style = MaterialTheme.typography.headlineSmall,
-              fontWeight = FontWeight.Bold,
-          )
-          Text(
-              text = stringResource(R.string.devices_paired_count, uiState.pairedDevices.size),
-              style = MaterialTheme.typography.bodyMedium,
-              color = AppColor.Green,
-              textAlign = TextAlign.Center,
-          )
-        }
+    ScreenCard(Modifier.fillMaxWidth()) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = stringResource(R.string.mock_device_kit_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.mock_device_kit_title),
+            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
         )
-        HorizontalDivider()
-
-        ActionButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.pair_rayban_meta),
-            onClick = { viewModel.pairRaybanMeta() },
-            enabled = uiState.pairedDevices.size < 3,
-        )
+        StatusPill(stringResource(R.string.devices_paired_count, uiState.pairedDevices.size), good = uiState.pairedDevices.isNotEmpty())
       }
+      Text(
+          stringResource(R.string.mock_device_kit_description),
+          style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+      )
+      Button(
+          onClick = { viewModel.pairRaybanMeta() }, enabled = uiState.pairedDevices.size < 3,
+          modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp),
+      ) { Text(stringResource(R.string.pair_rayban_meta), fontWeight = FontWeight.SemiBold) }
     }
 
-    if (uiState.pairedDevices.isNotEmpty()) {
-      uiState.pairedDevices.forEach { deviceInfo ->
-        MockDeviceCard(deviceInfo = deviceInfo, viewModel = viewModel)
-      }
-    }
+    uiState.pairedDevices.forEach { deviceInfo -> MockDeviceCard(deviceInfo = deviceInfo, viewModel = viewModel) }
   }
 }
 
+/** A small rounded label: green-tinted when good, amber-tinted when something is missing (readable in both themes). */
 @Composable
-private fun ActionButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    containerColor: Color = AppColor.DeepBlue,
-    contentColor: Color = Color.White,
-) {
-  Button(
-      modifier = modifier,
-      colors =
-          ButtonDefaults.buttonColors(
-              containerColor = containerColor,
-              contentColor = contentColor,
-          ),
-      onClick = onClick,
-      enabled = enabled,
-  ) {
-    Text(text, fontWeight = FontWeight.Medium)
-  }
-}
-
-@Composable
-private fun StatusText(
-    hasContent: Boolean,
-    positiveText: String,
-    negativeText: String,
-    modifier: Modifier = Modifier,
-) {
+private fun StatusPill(text: String, good: Boolean, modifier: Modifier = Modifier) {
+  val c = MaterialTheme.colorScheme
   Text(
-      modifier = modifier,
-      text = if (hasContent) positiveText else negativeText,
-      style = MaterialTheme.typography.bodyMedium,
-      color = if (hasContent) AppColor.Green else AppColor.Yellow,
-      textAlign = TextAlign.Left,
+      text,
+      style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+      color = if (good) c.primary else c.onErrorContainer,
+      modifier = modifier.background(if (good) c.surface else c.errorContainer, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
   )
+}
+
+/** One control as a label and two buttons side by side, e.g. Power: On / Off. */
+@Composable
+private fun ControlRow(label: String, first: String, onFirst: () -> Unit, second: String, onSecond: () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(onClick = onFirst, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp)) { Text(first) }
+      OutlinedButton(onClick = onSecond, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp)) { Text(second) }
+    }
+  }
+}
+
+/** A picker button with whether something is set, e.g. Select video · Camera feed set. */
+@Composable
+private fun MediaRow(button: String, onPick: () -> Unit, has: Boolean, yes: String, no: String) {
+  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp)) { Text(button) }
+    StatusPill(if (has) yes else no, good = has)
+  }
 }
 
 @Composable
@@ -151,127 +125,34 @@ private fun MockDeviceCard(
     viewModel: MockDeviceKitViewModel,
 ) {
   val videoPickerLauncher =
-      rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri: Uri?
-        ->
+      rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { selectedUri -> viewModel.setCameraFeed(deviceInfo, selectedUri) }
       }
   val imagePickerLauncher =
-      rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri: Uri?
-        ->
+      rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { selectedUri -> viewModel.setCapturedImage(deviceInfo, selectedUri) }
       }
 
-  Card(
-      modifier = Modifier.fillMaxWidth(),
-      elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-  ) {
-    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      // Device header
-      Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column {
-          Text(
-              text = deviceInfo.deviceName,
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.SemiBold,
-          )
-          Text(
-              text = deviceInfo.deviceId,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+  ScreenCard(Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+          Text(deviceInfo.deviceName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+          Text(deviceInfo.deviceId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        ActionButton(
-            text = stringResource(R.string.unpair),
-            onClick = { viewModel.unpairDevice(deviceInfo) },
-            containerColor = AppColor.Red,
-        )
+        OutlinedButton(onClick = { viewModel.unpairDevice(deviceInfo) }, shape = RoundedCornerShape(24.dp)) {
+          Text(stringResource(R.string.unpair), color = MaterialTheme.colorScheme.error)
+        }
       }
-
       HorizontalDivider()
-
-      // Power controls
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActionButton(
-            text = stringResource(R.string.power_on),
-            onClick = { viewModel.powerOn(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-        ActionButton(
-            text = stringResource(R.string.power_off),
-            onClick = { viewModel.powerOff(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-      }
-
-      // Fold/Unfold controls
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActionButton(
-            text = stringResource(R.string.unfold),
-            onClick = { viewModel.unfold(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-        ActionButton(
-            text = stringResource(R.string.fold),
-            onClick = { viewModel.fold(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-      }
-
-      // Don/Doff controls
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActionButton(
-            text = stringResource(R.string.don),
-            onClick = { viewModel.don(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-        ActionButton(
-            text = stringResource(R.string.doff),
-            onClick = { viewModel.doff(deviceInfo) },
-            modifier = Modifier.weight(1f),
-        )
-      }
-
-      // Media selection buttons
-      Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        ActionButton(
-            text = stringResource(R.string.select_video),
-            onClick = { videoPickerLauncher.launch("video/*") },
-            modifier = Modifier.weight(1f),
-        )
-        StatusText(
-            hasContent = deviceInfo.hasCameraFeed,
-            positiveText = stringResource(R.string.has_camera_feed),
-            negativeText = stringResource(R.string.no_camera_feed),
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
-        )
-      }
-
-      Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        ActionButton(
-            text = stringResource(R.string.select_image),
-            onClick = { imagePickerLauncher.launch("image/*") },
-            modifier = Modifier.weight(1f),
-        )
-        StatusText(
-            hasContent = deviceInfo.hasCapturedImage,
-            positiveText = stringResource(R.string.has_captured_image),
-            negativeText = stringResource(R.string.no_captured_image),
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
-        )
-      }
+      ControlRow("Power", stringResource(R.string.power_on), { viewModel.powerOn(deviceInfo) }, stringResource(R.string.power_off), { viewModel.powerOff(deviceInfo) })
+      ControlRow("Hinges", stringResource(R.string.unfold), { viewModel.unfold(deviceInfo) }, stringResource(R.string.fold), { viewModel.fold(deviceInfo) })
+      ControlRow("Wearing", stringResource(R.string.don), { viewModel.don(deviceInfo) }, stringResource(R.string.doff), { viewModel.doff(deviceInfo) })
+      HorizontalDivider()
+      MediaRow(stringResource(R.string.select_video), { videoPickerLauncher.launch("video/*") }, deviceInfo.hasCameraFeed,
+          stringResource(R.string.has_camera_feed), stringResource(R.string.no_camera_feed))
+      MediaRow(stringResource(R.string.select_image), { imagePickerLauncher.launch("image/*") }, deviceInfo.hasCapturedImage,
+          stringResource(R.string.has_captured_image), stringResource(R.string.no_captured_image))
     }
   }
 }
