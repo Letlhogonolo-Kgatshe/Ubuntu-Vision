@@ -3,7 +3,7 @@
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
 [`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
-Released: **0.10.0 (build 167)**. `develop` has everything since (no release until the owner says development is done).
+Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
 - [ ] **Release signing key**: releases are still signed with Meta's public sample keystore; make a private upload key

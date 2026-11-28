@@ -64,6 +64,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ManageHistory
@@ -161,6 +163,7 @@ fun SettingsScreen(
     var showCommands by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
+    var settingsQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
     var openAIBaseURL by remember { mutableStateOf(SettingsManager.openAIBaseURL) }
     var openAIModel by remember { mutableStateOf(SettingsManager.openAIModel) }
@@ -357,6 +360,61 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(SectionGap),
         ) {
             if (page == null) {
+            // ---- Search (owner, 28 Nov): type a word, tap a result to go straight to that setting ----
+            val PS = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens
+            fun openEntry(e: com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsIndex.Entry) {
+                save(); settingsQuery = ""
+                when (e.opens) {
+                    "history" -> PS.open(context, "To see your conversation history") { showHistory = true }
+                    "activity" -> PS.open(context, "To see what OpenVision did") { showActivityLog = true }
+                    "memory" -> PS.open(context, "To see what the assistant remembers") { showMemory = true }
+                    "documents" -> PS.open(context, "To see your documents") { showDocuments = true }
+                    "meetings" -> showMeetings = true
+                    "photos" -> showPhotos = true
+                    "commands" -> showCommands = true
+                    "dailySummary" -> showDailySummary = true
+                    else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
+                }
+            }
+            androidx.compose.material3.OutlinedTextField(
+                value = settingsQuery, onValueChange = { settingsQuery = it.take(40) },
+                placeholder = { Text("Search settings") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (settingsQuery.isNotEmpty()) IconButton(onClick = { settingsQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = "Clear search") }
+                },
+                singleLine = true, shape = RoundedCornerShape(28.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant, focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
+                ),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search settings" },
+            )
+            if (settingsQuery.isNotBlank()) {
+                val results = remember(settingsQuery) { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsIndex.search(settingsQuery) }
+                if (results.isEmpty()) {
+                    Hint("Nothing found for \"${settingsQuery.trim()}\". Try another word, like voice, lock, text or SOS.")
+                } else Column(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+                ) {
+                    results.forEachIndexed { i, e ->
+                        if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                                .clickable(role = Role.Button, onClickLabel = "Open") { openEntry(e) }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(e.title, style = MaterialTheme.typography.bodyLarge)
+                                Hint(e.where)
+                            }
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            if (settingsQuery.isBlank()) {
             // ---- Setting categories ----
             val backendName = when (aiBackend) {
                 SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
@@ -391,6 +449,7 @@ fun SettingsScreen(
                 NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button") { save(); showPhotos = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your documents") { showDocuments = true } }
+            }
             }
             }
 

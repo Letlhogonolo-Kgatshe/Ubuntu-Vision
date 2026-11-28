@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (28 Nov 2026)
 
 ### Security
 - **Only OpenVision can start its assistant**: the Quick Settings tile and the long-press "Ask OpenVision" shortcut
@@ -59,6 +59,10 @@
   within 60 s, call buttons within 15 s, timers, reminders, calendar adds, notes and meals within 10 s.
 
 ### Added
+- **Search settings** (top of the Settings menu): type a word ("lock", "bigger", "sarah", "sos", "backup") and tap a
+  result to open that page with its section open; private screens still ask for the fingerprint. Words match from
+  their start, so "lock" finds App lock, not "clock". Index in `settings/SettingsIndex.kt`, unit-tested against the
+  real page and section names.
 - **Heat guard** (`assist/HeatGuard.kt`): when Android says the phone is warm ("moderate"), video to the AI drops to
   Data saver's pace; when it's hot ("severe" or worse), continuous video stops and Gemini Live gets one look each time
   you start speaking. The app says so once, and a chip on the camera screen shows it. Back to normal once it cools.
