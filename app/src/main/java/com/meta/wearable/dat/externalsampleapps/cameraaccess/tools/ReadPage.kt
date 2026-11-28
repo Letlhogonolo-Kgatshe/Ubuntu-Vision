@@ -31,9 +31,16 @@ object ReadPageTool : NativeTool {
 
     /** The Read button: reads on the phone straight away, and asks the AI only if the phone finds little text. */
     suspend fun readFast(): String {
-        val frame = CameraFrame.still?.let { CameraFrame.best() } ?: CameraFrame.latest()
+        val text = ocr()
             ?: return "I can't see anything right now. Start the camera, or say 'you can look again' if it's paused."
-        val text = runCatching {
+        if (text.length >= 20) return text
+        return execute(JSONObject())
+    }
+
+    /** On-phone text recognition of what the camera sees, in reading order; null when there's no camera frame. */
+    suspend fun ocr(): String? {
+        val frame = CameraFrame.still?.let { CameraFrame.best() } ?: CameraFrame.latest() ?: return null
+        return runCatching {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 val r = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
                 try {
@@ -44,8 +51,6 @@ object ReadPageTool : NativeTool {
                 } finally { r.close() }
             }
         }.getOrDefault("")
-        if (text.length >= 20) return text
-        return execute(JSONObject())
     }
 
     override suspend fun execute(args: JSONObject): String {
