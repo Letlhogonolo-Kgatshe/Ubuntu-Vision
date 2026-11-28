@@ -369,6 +369,8 @@ fun StreamScreen(
     }
 
     if (voiceSheetOpen) {
+        // Registered after the screen's own Back (which ends the session), so Back with the sheet open only closes it.
+        BackHandler { voiceSheetOpen = false; voiceTick++ }
         QuickVoiceSheet(onDismiss = { voiceSheetOpen = false }, onChanged = { voiceTick++ })
     }
 

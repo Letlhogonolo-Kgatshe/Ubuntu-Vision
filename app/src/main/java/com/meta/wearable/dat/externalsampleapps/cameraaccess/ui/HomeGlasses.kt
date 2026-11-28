@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -231,7 +232,7 @@ internal fun HomeGlasses(
             val recent = remember(photos, meetings, conversations) {
                 buildList {
                     NoteStore.recent(4).forEach { add(RecentItem("NOTE", it.content.trim().take(40), it.createdAt, "memories", 0)) }
-                    photos.take(4).forEach { add(RecentItem("PHOTO", "Photo", it.lastModified(), "photos", 1)) }
+                    photos.take(4).forEach { add(RecentItem("PHOTO", "Photo", it.lastModified(), "photos", 1, it)) }
                     meetings.filter { !it.isRecording }.take(4).forEach { add(RecentItem("MEETING", it.title, it.startedAt, "meetings", 2)) }
                 }.sortedByDescending { it.at }.take(4)
             }
@@ -242,10 +243,13 @@ internal fun HomeGlasses(
                             onClick = { onOpen(r.open) }, shape = RoundedCornerShape(20.dp), color = colors.surfaceVariant,
                             modifier = Modifier.weight(1f).heightIn(min = 76.dp),
                         ) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(r.kind, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = recentTone(r.tone))
-                                Text(r.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(whenLabel(r.at), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                r.photo?.let { PhotoThumb(it) }
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(r.kind, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = recentTone(r.tone))
+                                    if (r.photo == null) Text(r.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(whenLabel(r.at), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                                }
                             }
                         }
                     }
@@ -294,7 +298,27 @@ private fun HeroChip(icon: ImageVector, text: String, modifier: Modifier) {
 }
 
 /** One saved thing on Home: a note, photo or meeting, and which screen it opens. */
-private data class RecentItem(val kind: String, val title: String, val at: Long, val open: String, val tone: Int)
+private data class RecentItem(val kind: String, val title: String, val at: Long, val open: String, val tone: Int, val photo: java.io.File? = null)
+
+/** A small rounded preview of a saved photo, decoded shrunk in the background (never the full-size picture). */
+@Composable
+private fun PhotoThumb(file: java.io.File) {
+    val thumb by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, file.path, file.lastModified()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(file.absolutePath, bounds)
+                var sample = 1
+                while (bounds.outWidth / (sample * 2) >= 160 && bounds.outHeight / (sample * 2) >= 160) sample *= 2
+                android.graphics.BitmapFactory.decodeFile(file.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+                    ?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)) {
+        thumb?.let { androidx.compose.foundation.Image(it, contentDescription = "Photo", contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+    }
+}
 
 /** Label colours per kind that keep 4.5:1 on the card in both themes. */
 @Composable

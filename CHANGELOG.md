@@ -48,6 +48,9 @@
   a new tool isn't on the list.
 
 ### Changed
+- **Home photos show a thumbnail** (decoded small in the background) instead of the word "Photo".
+- **Back closes the quick voice sheet** on the camera screen (from "All voice settings" it returns to the quick list);
+  before, Back did nothing there. The conversation keeps going; a second Back ends it as usual.
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
   and the answer (Continue, Hear it again), up to four recent notes, photos and meetings (tap to open them), and one

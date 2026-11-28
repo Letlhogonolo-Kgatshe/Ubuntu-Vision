@@ -102,6 +102,8 @@ fun QuickVoiceSheet(onDismiss: () -> Unit, onChanged: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var allSettings by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = { onChanged(); onDismiss() }, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.background) {
+        // Back: from "All voice settings" back to the quick list, otherwise close the sheet (owner found Back did nothing).
+        androidx.activity.compose.BackHandler { if (allSettings) { onChanged(); allSettings = false } else { onChanged(); onDismiss() } }
         Column(
             Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
