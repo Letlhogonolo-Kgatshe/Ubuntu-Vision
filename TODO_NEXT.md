@@ -159,7 +159,7 @@ The owner's plan, checked against the docs. **Corrections first:**
       "Cancelled: function-call-7507…" (say "Stopped" instead)
 - [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
       going into Settings (mockup first)
-- [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
+- [x] **"What can I say?" list** (built 28 Nov: More > What can I say?) in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
       memory, people and safety, languages, everyday), each one tappable to try (mockup first)
 - [ ] **Add to the daily summary**: choose what "give me a summary of the day" includes (weather, calendar, markets,
       meals, reminders, news…) and add your own items (mockup first)

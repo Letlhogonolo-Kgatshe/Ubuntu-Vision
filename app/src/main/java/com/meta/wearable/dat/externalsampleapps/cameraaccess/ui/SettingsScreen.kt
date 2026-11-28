@@ -62,6 +62,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Accessibility
@@ -120,6 +121,7 @@ private val ItemGap = 12.dp
 fun SettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onTalk: () -> Unit = {},
 ) {
     var geminiAPIKey by remember { mutableStateOf(SettingsManager.geminiAPIKey) }
     var systemPrompt by remember { mutableStateOf(SettingsManager.geminiSystemPrompt) }
@@ -139,6 +141,7 @@ fun SettingsScreen(
     var showMemory by remember { mutableStateOf(false) }
     var showPhotos by remember { mutableStateOf(false) }
     var showDocuments by remember { mutableStateOf(false) }
+    var showCommands by remember { mutableStateOf(false) }
     // Settings is split into category pages; null = the main menu.
     var page by remember { mutableStateOf<String?>(null) }
     var openAIAPIKey by remember { mutableStateOf(SettingsManager.openAIAPIKey) }
@@ -303,6 +306,7 @@ fun SettingsScreen(
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
     if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
     if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
+    if (showCommands) { WhatCanISayScreen(onBack = { showCommands = false }, onTalk = { showCommands = false; onTalk() }); return }
 
     val isChat = aiBackend == SettingsManager.BACKEND_OPENAI ||
         aiBackend == SettingsManager.BACKEND_CLAUDE
@@ -351,6 +355,8 @@ fun SettingsScreen(
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
             ) {
+                NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it") { save(); showCommands = true }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); showHistory = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); showMemory = true }
