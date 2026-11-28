@@ -161,6 +161,25 @@ object SettingsManager {
         get() = prefs.getBoolean("appLock", false)
         set(value) = prefs.edit().putBoolean("appLock", value).apply()
 
+    /**
+     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, known faces, memories,
+     * SOS recordings, documents and conversation history. Until the owner sets it, it follows [appLock].
+     */
+    var lockPrivateScreens: Boolean
+        get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateLock.isOn(
+            stored = if (prefs.contains("lockPrivateScreens")) prefs.getBoolean("lockPrivateScreens", false) else null,
+            appLock = appLock,
+        )
+        set(value) = prefs.edit().putBoolean("lockPrivateScreens", value).apply()
+
+    /**
+     * Called when the app lock is switched either way: an unset "lock private screens" becomes on, so turning the app
+     * lock on brings it with it, and turning the app lock off doesn't quietly open the private screens too.
+     */
+    fun settleLockPrivateScreens() {
+        if (!prefs.contains("lockPrivateScreens")) lockPrivateScreens = true
+    }
+
     /** Which Settings sections are expanded (remembered between visits). */
     fun isSectionOpen(title: String, default: Boolean) = prefs.getBoolean("sectionOpen:$title", default)
     fun setSectionOpen(title: String, open: Boolean) = prefs.edit().putBoolean("sectionOpen:$title", open).apply()

@@ -91,6 +91,12 @@ enum class MainTab(val label: String, val icon: ImageVector) {
     SETTINGS("More", Icons.Filled.Menu),
 }
 
+/** Overlays that are private screens, with the line shown in the fingerprint prompt. */
+private val PRIVATE_OVERLAYS = mapOf(
+    "memories" to "To see what the assistant remembers",
+    "history" to "To see your conversation history",
+)
+
 /**
  * Home, Plan, Languages and More in a floating pill, with a round ✦ button beside it to start talking
  * (Oura / WHOOP style). Meals, a meal, Timer and Memories open over the tabs.
@@ -104,7 +110,17 @@ fun MainShell(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var overlay by rememberSaveable { mutableStateOf<String?>(null) }
-    fun open(target: String) { overlay = target }
+    val context = LocalContext.current
+    // Memories and history are private screens: the fingerprint check first when "Also lock private screens" is on.
+    fun open(target: String) {
+        val what = PRIVATE_OVERLAYS[target]
+        if (what == null) overlay = target
+        else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, what) { overlay = target }
+    }
+    // Restored after the app was closed in the background: ask again rather than show it.
+    LaunchedEffect(Unit) {
+        if (overlay in PRIVATE_OVERLAYS && com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.mustAsk(context)) overlay = null
+    }
     fun talk() {
         LaunchRequest.request()
         if (uiState.hasActiveDevice) viewModel.navigateToStreaming(onRequestWearablesPermission) else viewModel.navigateToPhoneMode()
