@@ -60,6 +60,7 @@ which you accept when you create the key.
 | **Meals** | When you log food | Calorie and food diary | On the phone. Meal photos and descriptions are sent to your AI provider to estimate calories |
 | **Your documents** | When you import a PDF or text file | So you can search and ask about them | On the phone. Matching passages are sent to your AI provider when you ask about them |
 | **API keys** | When you enter them in Settings | To connect to the AI provider you chose | On the phone, encrypted with a key held in the Android Keystore. Each key is sent only to its own provider |
+| **"What OpenVision did" log** | Every time the assistant runs a tool (sets a timer, saves a note, checks a message, shares a trip …) | So you can see what the assistant did for you, when, which AI asked for it and how it went (done, stopped for your spoken yes, blocked as a repeat, failed) | On the phone only (`files/activity_log.json`), the last 500 actions or 30 days. It holds the tool name, time, AI and outcome; what you said, messages, phone numbers and keys are never kept, only their length. Never sent anywhere. Clear it in Settings → What OpenVision did |
 | **Settings** | Always | To run the app the way you chose | On the phone |
 
 The app does **not** use advertising, does not sell or rent information, does not build profiles of you for
@@ -135,6 +136,7 @@ You can avoid cross-border transfers for many features by using the offline feat
 |---|---|
 | Conversations | The last 100; older ones are removed automatically. You can delete one or all |
 | Memories, notes, meetings, meals, photos, documents, known faces, location reminders | Until you delete them or uninstall the app |
+| "What OpenVision did" log | The last 500 actions, and nothing older than 30 days; older entries are removed automatically. You can clear it at any time |
 | SOS recordings | Until you use "Delete all my data" or uninstall the app (**Owner to confirm**: they are not yet deleted automatically, and there is no button for deleting them one by one) |
 | Camera frames | Not stored (kept in memory only for a few moments; "where are my keys" looks back over recent views held in memory) |
 | API keys and settings | Until you change them, use "Delete all my data" or uninstall the app |
@@ -149,13 +151,13 @@ phone. Android backups of the app's data are turned off
 
 You have the right to:
 
-- **Access**: see what the app holds about you. It is all on your phone, in the app's screens (History, Memory,
+- **Access**: see what the app holds about you. It is all on your phone, in the app's screens (History, What OpenVision did, Memory,
   Meetings, Meals, Photos, Your documents, Known faces, Settings).
 - **Correction**: edit or replace it (for example edit a meal, change the emergency contact, ask the assistant to
   forget a memory).
 - **Deletion**: delete conversations (one or all), memories (one or all), notes, meetings, meals, photos,
   documents and known faces in the app one by one; or delete everything at once with **Delete all my data**
-  (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, memories, known
+  (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, the "What OpenVision did" log, memories, known
   faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
   cancelled), location reminders, daily summary choices, the emergency contact, trip sharing, API keys and
   OpenClaw tokens (and the phone's encryption key that protected them) and all settings. It asks for your

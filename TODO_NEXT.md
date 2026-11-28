@@ -93,8 +93,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] **Weather alerts** (Entice Feed's Open-Meteo): rain or heat warnings for the day in the briefing and as alerts
 - [ ] **Smart suggestions** (Smart-X's "what to do next"): Home suggests the timer, interpreter pair or reminder
       you usually use at this time
-- [ ] **"What OpenVision did" log** (Cyber Aware's activity log): every tool the assistant ran, when and with what
-      result; clearable
+- [x] **"What OpenVision did" log** (Cyber Aware's activity log): every tool the assistant ran, when and with what
+      result; clearable (done 28 Nov: `tools/ActivityLog.kt`, Settings → What OpenVision did; on the phone only,
+      500 actions / 30 days, redacted; cleared by Delete all my data)
 
 ## 6. On hold / decided (don't start without the owner)
 - ⏸ "Call my helper" until the glasses arrive

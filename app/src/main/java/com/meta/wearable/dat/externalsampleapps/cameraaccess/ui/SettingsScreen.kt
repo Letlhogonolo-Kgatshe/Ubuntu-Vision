@@ -66,6 +66,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ManageHistory
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Notifications
@@ -150,6 +151,7 @@ fun SettingsScreen(
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var showActivityLog by remember { mutableStateOf(false) }
     var showMeetings by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
@@ -320,6 +322,7 @@ fun SettingsScreen(
     // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
     BackHandler { save(); if (page == "voice") page = "ai" else if (page != null) page = null else onBack() }
     if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
+    if (showActivityLog) { ActivityLogScreen(onBack = { showActivityLog = false }); return }
     if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
     if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
     if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
@@ -378,6 +381,8 @@ fun SettingsScreen(
                 NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it") { save(); showCommands = true }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
+                HorizontalDivider(Modifier.padding(start = 56.dp))
+                NavRow(Icons.Default.ManageHistory, "What OpenVision did", "Every action the assistant took, when and how it went") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what OpenVision did") { showActivityLog = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you") { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
@@ -865,7 +870,7 @@ fun SettingsScreen(
 
             // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
             Section("Delete all my data", summary = "Everything on this phone") {
-                Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, your API keys and settings. The app then starts again as if new.")
+                Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What OpenVision did” log, your API keys and settings. The app then starts again as if new.")
                 OutlinedButton(
                     onClick = { showDeleteAll = true },
                     modifier = Modifier.fillMaxWidth(),
@@ -976,7 +981,7 @@ private fun DeleteAllDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("This deletes everything OpenVision keeps on this phone:")
-                Text("Conversations and memories · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
+                Text("Conversations and memories · the “What OpenVision did” log · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
                 Text("It can't be undone. The app closes and opens again as if new.", fontWeight = FontWeight.SemiBold)
                 Hint("Not affected: events added to your phone's calendar, texts already sent, and anything kept by AI providers (delete that with them).")
                 Column(Modifier.selectableGroup()) {

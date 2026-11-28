@@ -68,6 +68,7 @@ object NativeTools {
     fun init(context: Context) {
         appContext = context.applicationContext
         Alerts.ensureChannel(appContext)
+        ActivityLog.init(appContext)
     }
 
     internal val context: Context get() = appContext
@@ -160,30 +161,62 @@ object NativeTools {
         JSONObject().put("name", it.name).put("description", it.description).put("parameters", specParameters(it))
     }
 
-    suspend fun execute(name: String, args: JSONObject): String {
+    /** Which AI is asking, for the "What OpenVision did" log (the backend chosen in Settings). */
+    private fun currentSource(): String = when (runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.aiBackend }.getOrNull()) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OPENAI -> "OpenAI"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_CLAUDE -> "Claude"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OFFLINE -> "Offline brain"
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OPENCLAW -> "Gemini Live (with OpenClaw)"
+        else -> "Gemini Live"
+    }
+
+    /**
+     * Runs a tool for the AI, through the safety guards, and writes one line to the "What OpenVision did" log
+     * ([ActivityLog]) for every call, whatever the outcome. [source] names the AI; by default the chosen backend.
+     */
+    suspend fun execute(name: String, args: JSONObject, source: String? = null): String {
+        val who = source ?: currentSource()
+        fun log(outcome: ActivityOutcome, note: String? = null) = ActivityLog.record(
+            name, who, outcome, args.keys().asSequence().associateWith { args.opt(it) }, note,
+        )
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
+            .also { log(ActivityOutcome.FAILED, "No such tool.") }
         if (name == "calendar" || name == "create_reminder") applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name ${Redact.text(args)}")
         val key = argsKey(name, args)
         val repeatWindow = repeatWindowMs(name, args)
-        repeatWindow?.let { w -> repeatGuard.repeated(key, w)?.let { Log.d(TAG, "↺ $name repeated, skipped"); return it } }
+        repeatWindow?.let { w ->
+            repeatGuard.repeated(key, w)?.let {
+                Log.d(TAG, "↺ $name repeated, skipped")
+                log(ActivityOutcome.DUPLICATE, it.substringBefore(" (Earlier result"))
+                return it
+            }
+        }
         confirmationFor(name, args)?.let { what ->
             val decision = if (isConfirmed(args)) confirmGate.confirm(name, key, lastUserText()) else ConfirmGate.Decision.NotPending
             when (decision) {
                 is ConfirmGate.Decision.Proceed -> Log.d(TAG, "✓ $name confirmed by the user")
-                is ConfirmGate.Decision.Stop -> return decision.message
+                is ConfirmGate.Decision.Stop -> return decision.message.also { log(ActivityOutcome.NOT_CONFIRMED, it) }
                 ConfirmGate.Decision.NotPending -> return confirmGate.ask(name, key, what, lastUserText())
+                    .also { log(ActivityOutcome.ASKED, "Waiting for your spoken yes.") }
             }
         }
         return try {
             tool.execute(args)
                 .also { result -> repeatWindow?.let { repeatGuard.record(key, result) } }
                 .also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); if (!it.startsWith("Not done")) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+                // look_and_do asks inside the tool ("Not done yet: … Ask the user to confirm").
+                .also { if (it.startsWith("Not done")) log(ActivityOutcome.ASKED, "Waiting for your spoken yes.") else log(ActivityOutcome.DONE) }
                 .let { if (name in UNTRUSTED_RESULTS) Untrusted.wrap(name.replace('_', ' '), it) else it }
         } catch (e: SecurityException) {
+            log(ActivityOutcome.NO_PERMISSION, "A phone permission is off.")
             "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            log(ActivityOutcome.CANCELLED, "Stopped before it finished.")
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "✘ $name failed", e)
+            log(ActivityOutcome.FAILED, e.message ?: e.javaClass.simpleName)
             "That didn't work: ${e.message}"
         }
     }
