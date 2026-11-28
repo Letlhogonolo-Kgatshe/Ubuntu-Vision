@@ -54,6 +54,16 @@
   within 60 s, call buttons within 15 s, timers, reminders, calendar adds, notes and meals within 10 s.
 
 ### Added
+- **Heat guard** (`assist/HeatGuard.kt`): when Android says the phone is warm ("moderate"), video to the AI drops to
+  Data saver's pace; when it's hot ("severe" or worse), continuous video stops and Gemini Live gets one look each time
+  you start speaking. The app says so once, and a chip on the camera screen shows it. Back to normal once it cools.
+- **Security checks in CI** (`.github/workflows/security.yml`, separate from releases): gitleaks secret scan, Android
+  Lint (fails only on Security errors, full report as an artifact), dependency graph submission plus a vulnerable-
+  dependency review on pull requests; also weekly.
+- **Security notes** (`docs/SECURITY.md`): what's protected, threats and defences, and open items (release signing key;
+  only accept "start assistant" from the app's own shortcut and tile; suggest app lock on first run; meeting reminder).
+- **Name check** (`docs/NAME_CHECK.md`): "Ubuntu Vision" isn't used by another app, but "Ubuntu" is Canonical's
+  software trademark; search CIPC and ask Canonical before renaming.
 - **A switch per kind of alert** (Settings → Phone tools & alerts → Alerts): timers and Pomodoro, reminders at a
   time, location reminders, plus the existing "say it out loud" and "read notifications aloud". Off means that kind
   neither notifies nor speaks (timers still count down on the Timer screen), and the assistant says so when it sets

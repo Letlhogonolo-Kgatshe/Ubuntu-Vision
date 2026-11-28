@@ -72,9 +72,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
       (done 28 Nov, branch `backup-restore`: Settings → Safety & privacy; passphrase, PBKDF2 + AES-256-GCM; keys opt-in;
       restore replaces after a check and restarts)
-- [ ] **Security notes** `docs/SECURITY.md`: threat model (lost phone, stolen key, malicious web page, bystanders),
+- [x] **Security notes** `docs/SECURITY.md`: threat model (lost phone, stolen key, malicious web page, bystanders), (done 28 Nov: `docs/SECURITY.md`, with open items)
       what's stored where, and the controls (like HustleHub's threat-model table)
-- [ ] **CI security checks**: Android Lint security rules, dependency vulnerability scan, and a secret scan on
+- [x] **CI security checks**: Android Lint security rules, dependency vulnerability scan, and a secret scan on (done 28 Nov: `.github/workflows/security.yml`)
       every push (HustleHub runs `npm audit`, ESLint security and Semgrep)
 
 ### Usability (from Collective, Penny Wise, Salimboji)
@@ -152,7 +152,7 @@ The owner's plan, checked against the docs. **Corrections first:**
       say so ("I'm offline, so this is a shorter answer")
 - [ ] **Offline "what am I looking at"**: one frame from the glasses or phone, downscaled to 512 px, per question;
       never continuous
-- [ ] **Heat guard**: read `PowerManager.getCurrentThermalStatus()`; at "severe" stop continuous camera use, warn,
+- [x] **Heat guard**: read `PowerManager.getCurrentThermalStatus()`; at "severe" stop continuous camera use, warn, (done 28 Nov: `assist/HeatGuard.kt`)
       and drop to one snapshot per question (cheap, worth doing even without Gemma)
 - [ ] **Smarter document search**: EmbeddingGemma (Apache 2.0, about 200 MB RAM text-only) to find document passages
       by meaning, not just matching words. A few hundred chunks fit in a plain file with brute-force search: no
@@ -274,5 +274,5 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
 
 ## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
 - [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first
-- [ ] Before renaming: check app-store and trademark clashes ("Ubuntu" is also Canonical's Linux trademark)
+- [x] Before renaming: check app-store and trademark clashes ("Ubuntu" is also Canonical's Linux trademark) (checked 28 Nov: `docs/NAME_CHECK.md`; next: CIPC search and ask Canonical)
 - [ ] Rename in the app (label, welcome, prompts "Ok Vision" stays), README, store listing; keep package id

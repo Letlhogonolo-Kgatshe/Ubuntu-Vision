@@ -183,6 +183,11 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         }
 
         geminiService.onInputTranscription = { text ->
+            // Heat guard (hot): one look per question instead of continuous video, sent as the user starts speaking.
+            if (pendingUserText.isEmpty() && com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.value == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT && SettingsManager.videoStreamingEnabled &&
+                !com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) {
+                latestFrame?.let { geminiService.sendVideoFrame(downscale(it, 512)) }
+            }
             pendingUserText.append(text)
             _uiState.value = _uiState.value.copy(
                 userTranscript = _uiState.value.userTranscript + text,
@@ -443,9 +448,13 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (chatSession != null) return
         if (!_uiState.value.isGeminiActive) return
         if (_uiState.value.connectionState != GeminiConnectionState.Ready) return
+        // Heat guard: hot = no continuous video (one snapshot when the user starts speaking, see onInputTranscription);
+        // warm = Data saver's pace.
+        val heat = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.value
+        if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) return
         val now = System.currentTimeMillis()
         // Data saver: one smaller frame every 3 s instead of one a second (~85% less video data).
-        val saver = SettingsManager.dataSaver
+        val saver = SettingsManager.dataSaver || heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.WARM
         if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
         geminiService.sendVideoFrame(downscale(bitmap, if (saver) 512 else 1024))

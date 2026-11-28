@@ -1,0 +1,18 @@
+# gitleaks settings for the Security checks workflow (.github/workflows/security.yml).
+# Default rules, plus an allow-list for things that look like secrets but aren't.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secrets"
+paths = [
+  # Public sample signing key from Meta's sample app, password "sample" (see docs/store/README.md: replace before Play)
+  '''app/sample\.keystore''',
+  # Placeholder file copied in CI; the real Secrets.kt is gitignored
+  '''Secrets\.kt\.example''',
+]
+regexes = [
+  # The sample keystore's documented password in app/build.gradle.kts
+  '''(store|key)Password = "sample"''',
+]
