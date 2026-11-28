@@ -8,7 +8,8 @@ import org.junit.Test
 /** Keeps the "What can I say?" list in step with the voice tools the app really has. */
 class WhatCanISayTest {
     /** Tools left off the list on purpose. Add a tool here only if users shouldn't be told about it. */
-    private val notListed = emptySet<String>()
+    // web_search: Gemini's free search when Google Search is off or refused; it picks it itself, nothing to say for it.
+    private val notListed = setOf("web_search")
 
     private val declaredTools: Set<String> by lazy {
         val src = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }

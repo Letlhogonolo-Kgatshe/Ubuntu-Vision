@@ -62,7 +62,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ScamCheckTool, ReadPageTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool)
+        listOf(TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, MeetingsTool, StartMeetingTool, FacesTool, TranslateTool, InterpreterTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, FactCheckTool, ScamCheckTool, ReadPageTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ExplainDocumentTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.WebSearchTool)
     }
 
     fun init(context: Context) {
@@ -151,13 +151,19 @@ object NativeTools {
     }
 
     /** Chat Completions format (OpenAI); converted for Claude in ClaudeChat. */
-    fun openAISpecs(): List<JSONObject> = all.map {
+    /** Tools only Gemini Live is offered: the others have web search of their own. */
+    private val GEMINI_ONLY = setOf("web_search")
+
+    fun openAISpecs(): List<JSONObject> = all.filter { it.name !in GEMINI_ONLY }.map {
         JSONObject().put("type", "function").put("function", JSONObject()
             .put("name", it.name).put("description", it.description).put("parameters", specParameters(it)))
     }
 
     /** Gemini Live functionDeclarations format. */
-    fun geminiDeclarations(): List<JSONObject> = all.map {
+    fun geminiDeclarations(): List<JSONObject> = all.filter {
+        // Free web search only when Google Search isn't in the session.
+        it.name != "web_search" || !com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.useGoogle()
+    }.map {
         JSONObject().put("name", it.name).put("description", it.description).put("parameters", specParameters(it))
     }
 

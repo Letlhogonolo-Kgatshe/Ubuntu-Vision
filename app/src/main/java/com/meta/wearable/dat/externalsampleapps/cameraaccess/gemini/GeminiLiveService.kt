@@ -63,6 +63,26 @@ class GeminiLiveService {
     private val sendExecutor = Executors.newSingleThreadExecutor()
     private var connectCallback: ((Boolean) -> Unit)? = null
     private var timeoutTimer: Timer? = null
+    /** This connection's setup asked for Google Search (so a refusal can reconnect without it). */
+    @Volatile private var searchInSetup = false
+
+    /**
+     * Google refused the search tool while setting up (free-tier key, quota): reconnect once without it, so the
+     * session still starts and Gemini uses free web search instead. True when it took over the close.
+     */
+    private fun retryWithoutSearch(reason: String?): Boolean {
+        if (!searchInSetup || !GeminiSearch.looksLikeSearchRefusal(reason)) return false
+        val wasSettingUp = _connectionState.value == GeminiConnectionState.SettingUp || _connectionState.value == GeminiConnectionState.Connecting
+        GeminiSearch.unavailable = true
+        Log.w(TAG, "Google Search refused on this key; using free web search from now on")
+        if (!wasSettingUp) return false
+        val cb = connectCallback ?: return false
+        connectCallback = null
+        timeoutTimer?.cancel(); timeoutTimer = null
+        webSocket = null
+        connect(cb)
+        return true
+    }
 
     private val client = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .readTimeout(0, TimeUnit.MILLISECONDS)
@@ -99,6 +119,7 @@ class GeminiLiveService {
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val msg = t.message ?: "Unknown error"
                 Log.e(TAG, "WebSocket failure: ${Redact.clean(msg)}")
+                if (retryWithoutSearch(msg)) return
                 _connectionState.value = GeminiConnectionState.Error(msg)
                 _isModelSpeaking.value = false
                 resolveConnect(false)
@@ -107,6 +128,7 @@ class GeminiLiveService {
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 Log.d(TAG, "WebSocket closing: $code ${Redact.clean(reason)}")
+                if (retryWithoutSearch(reason)) return
                 _connectionState.value = GeminiConnectionState.Disconnected
                 _isModelSpeaking.value = false
                 resolveConnect(false)
@@ -248,9 +270,11 @@ class GeminiLiveService {
                     for (i in 0 until oc.length()) declarations.put(oc.get(i))
                 }
                 NativeTools.geminiDeclarations().forEach { declarations.put(it) }
+                // Google Search (built-in, on the Gemini key) next to the phone tools, unless switched off or refused.
+                searchInSetup = GeminiSearch.useGoogle()
                 put("tools", JSONArray().put(JSONObject().apply {
                     put("functionDeclarations", declarations)
-                }))
+                }).apply { if (searchInSetup) put(JSONObject().put("googleSearch", JSONObject())) })
                 put("realtimeInputConfig", JSONObject().apply {
                     put("automaticActivityDetection", JSONObject().apply {
                         put("disabled", false)
@@ -351,6 +375,17 @@ class GeminiLiveService {
                             }
                         }
                     }
+                }
+
+                // Gemini searched with Google: its sources for the small line under the answer.
+                serverContent.optJSONObject("groundingMetadata")?.let { g ->
+                    val chunks = g.optJSONArray("groundingChunks")
+                    val titles = (0 until (chunks?.length() ?: 0)).mapNotNull { i ->
+                        val web = chunks?.optJSONObject(i)?.optJSONObject("web") ?: return@mapNotNull null
+                        web.optString("title").ifBlank { runCatching { java.net.URI(web.optString("uri")).host }.getOrNull().orEmpty() }
+                    }
+                    val query = g.optJSONArray("webSearchQueries")?.optString(0)
+                    GeminiSearch.post(titles, query)
                 }
 
                 if (serverContent.optBoolean("turnComplete", false)) {

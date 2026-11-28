@@ -81,6 +81,11 @@ object SettingsManager {
         get() = prefs.getString("geminiVoice", null) ?: "Puck"
         set(value) = prefs.edit().putString("geminiVoice", value).apply()
 
+    /** Gemini Live searches the web with Google (its built-in search tool, on the Gemini key). On unless switched off. */
+    var geminiWebSearch: Boolean
+        get() = prefs.getBoolean("geminiWebSearch", true)
+        set(value) = prefs.edit().putBoolean("geminiWebSearch", value).apply()
+
     const val BACKEND_GEMINI_LIVE = "gemini_live"
     const val BACKEND_OPENCLAW = "openclaw"
     const val BACKEND_OPENAI = "openai"

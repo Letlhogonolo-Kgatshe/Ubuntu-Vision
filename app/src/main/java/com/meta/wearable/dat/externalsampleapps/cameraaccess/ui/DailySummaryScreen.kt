@@ -90,6 +90,7 @@ fun DailySummaryScreen(onBack: () -> Unit) {
                 "What \"give me a summary of the day\" includes, in this order. Hold a row's handle to reorder.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (items.any { it.on && it.part == DailySummary.Part.WEATHER }) WeatherLocationRow()
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
                 items.forEachIndexed { index, item ->
                     key(item.id) {
@@ -200,4 +201,65 @@ private fun iconFor(item: DailySummary.Item): ImageVector = when (item.part) {
     DailySummary.Part.MARKETS -> Icons.Default.BarChart
     DailySummary.Part.NEWS -> Icons.Default.Newspaper
     null -> Icons.Default.Search
+}
+
+/**
+ * Location for the weather part (owner, 28 Nov: change location permission from the Daily summary page). Allow asks
+ * Android; when Android won't ask again ("don't ask again" or turned off in Android Settings), it opens OpenVision's
+ * page in Android Settings. Once allowed, Change opens that page too, to switch it off or to approximate.
+ */
+@Composable
+private fun WeatherLocationRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun granted() = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION).any {
+        androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+    var allowed by remember { mutableStateOf(granted()) }
+    var blocked by remember { mutableStateOf(false) }
+    var askedAt by remember { mutableStateOf(0L) }
+    // Back from Android Settings: read the permission again.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) allowed = granted() }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    fun openSettings() = runCatching {
+        context.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        allowed = r.values.any { it } || granted()
+        val activity = context as? android.app.Activity
+        if (!allowed && System.currentTimeMillis() - askedAt < 500 && activity != null &&
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.ACCESS_FINE_LOCATION)
+        ) { blocked = true; openSettings() }
+    }
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Location for the weather", style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (allowed) "Allowed. Only your area (about 1 km) is sent to Open-Meteo."
+                else "Weather needs your location. Without it, the summary leaves the weather out.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        androidx.compose.material3.OutlinedButton(
+            onClick = {
+                when {
+                    allowed || blocked -> openSettings()
+                    else -> {
+                        askedAt = System.currentTimeMillis()
+                        launcher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
+                }
+            },
+            modifier = Modifier.padding(start = 12.dp),
+        ) { Text(if (allowed) "Change" else if (blocked) "Open settings" else "Allow") }
+    }
 }

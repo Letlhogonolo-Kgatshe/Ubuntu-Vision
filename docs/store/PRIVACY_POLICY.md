@@ -94,6 +94,7 @@ except a local OpenClaw server on your own Wi-Fi network, which may use plain HT
 | **Anthropic (Claude)** | Text, camera images, conversation context, memories, tool results; Claude may also run web searches for you | When Claude is your AI backend | Outside South Africa (USA) |
 | **Your OpenClaw gateway** | Requests to act in your other apps | Only if you set up OpenClaw | Your own computer or server |
 | **DuckDuckGo** or **Tavily** (if you add a Tavily key) | The search words the assistant chose | Web search, fact-check, market news in the daily briefing | Outside South Africa |
+| **Google Search (through Gemini)** | Search words Gemini makes from your question (only when Web search is on and Gemini decides to search) | Answers about current things: news, prices, opening hours | Google's servers, under the Gemini API terms |
 | **Yahoo Finance** | Nothing about you (a request for public market prices) | Market figures in the daily summary, when Markets is on or you ask about the markets | Outside South Africa (United States) |
 | **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing, and the morning weather warning (about 06:30, also when the app is closed) | Outside South Africa (Europe) |
 | **Open Food Facts** | The barcode number of a product you scan | Meal barcode scan | Outside South Africa (France) |

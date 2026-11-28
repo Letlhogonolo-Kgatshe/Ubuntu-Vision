@@ -221,7 +221,28 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     var locationTick by remember { mutableStateOf(0) }
-    val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locationTick++ }
+    // Like SMS below: once Android stops showing the location dialog ("don't ask again", or turned off in Android
+    // Settings), a denial comes back at once. Then Allow opens OpenVision's page in Android Settings instead
+    // (owner, 28 Nov: "unable to change when I press allow").
+    var locationBlocked by remember { mutableStateOf(false) }
+    var locationAskedAt by remember { mutableLongStateOf(0L) }
+    val openAppSettings = {
+        runCatching {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        Unit
+    }
+    val fineLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        val allowed = r[android.Manifest.permission.ACCESS_FINE_LOCATION] == true // this row is precise location; approximate alone isn't it
+        val activity = context as? android.app.Activity
+        val noDialog = !allowed && System.currentTimeMillis() - locationAskedAt < 500 && activity != null &&
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, android.Manifest.permission.ACCESS_FINE_LOCATION)
+        if (noDialog) { locationBlocked = true; openAppSettings() }
+        locationTick++
+    }
     // "All the time" must be asked for on its own, after precise location (Android shows its settings page).
     val backgroundLocationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { locationTick++ }
     // Set once Android stops showing the SMS dialog (denied twice / "don't ask again"): the row then opens app settings.
@@ -502,6 +523,19 @@ fun SettingsScreen(
                         }) { if (!voiceTesting) Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text(if (voiceTesting) "Playing…" else "Test") }
                     }
                     voiceTestResult?.let { Hint(it, error = true) }
+                    // Google Search in Gemini Live (owner's approved mockup, 28 Nov).
+                    var webSearch by remember { mutableStateOf(SettingsManager.geminiWebSearch) }
+                    SwitchRow(
+                        "Web search",
+                        if (webSearch && com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.unavailable)
+                            "Google search isn't available on your Gemini key right now, so free search is used instead."
+                        else "Gemini looks up news, prices and opening hours with Google, using your Gemini key. If Google search isn't available on your key, free search is used instead.",
+                        webSearch,
+                    ) {
+                        webSearch = it
+                        SettingsManager.geminiWebSearch = it
+                        if (it) com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.unavailable = false // try Google again
+                    }
                     AdvancedGeminiPrompt(
                         open = showFullPrompt, onOpen = { showFullPrompt = it },
                         prompt = systemPrompt, onChange = { systemPrompt = it },
@@ -722,11 +756,16 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 PermissionRow(
-                    "Precise location", "For location reminders and place-tagged notes", ln.hasForegroundLocation(context),
+                    "Precise location", "For location reminders, place-tagged notes and the weather in your daily summary", ln.hasForegroundLocation(context),
+                    actionLabel = if (locationBlocked) "Open settings" else "Allow",
                     pendingOff = PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION), onTurnOff = { turnOffRow = PermissionOff.Row.PRECISE_LOCATION },
                     onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
                 ) {
-                    fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    if (locationBlocked) openAppSettings()
+                    else {
+                        locationAskedAt = System.currentTimeMillis()
+                        fineLocationLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
                 }
                 if (ln.hasForegroundLocation(context)) {
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -1667,7 +1706,7 @@ private fun LearnMore(title: String, summary: String, details: @Composable () ->
     }
 }
 
-// ---- Accessibility page (mockup docs/mockups/8-new-home/05-AccessAdjust.png) ----
+// ---- Accessibility page (mockup docs/mockups/8-new-home/05-mockup-accessibility-page-profiles-text-colour-motion.png) ----
 
 @Composable
 private fun GroupLabel(text: String) {

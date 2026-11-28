@@ -40,17 +40,14 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **"Brief me" on the camera screen**: the Your day card shows weather, food, timers and five markets with green /
       red changes, and the spoken answer gives the figures (markets checked by the on-phone test 28 Nov)
 - [ ] **Your instructions**: add a few lines (or More ideas), then check Gemini Live, Claude and the offline brain follow them
+- [ ] **Web search in Gemini Live**: ask "what time does a shop near me close today?" and check the Sources line and
+      Google chip; if your key is free tier, check that it falls back to free search (log: "Google Search refused")
 - [ ] **Light theme, every colour pair, large text and TalkBack** on the new screens (screen-by-screen list in
       [`LAYOUT_TODO.md`](LAYOUT_TODO.md))
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
-- [ ] **Google Search in Gemini Live** (owner, 28 Nov; do this first): everyday questions search the web with only the
-      Gemini key. Add the Live API's built-in `googleSearch` tool next to the function declarations; a "Web search"
-      switch for Gemini in AI & voice (default on); a small "Sources" line when Gemini searched (Google's grounding
-      display rules); fall back to DuckDuckGo / Tavily (`WebSearch`) if it fails. Check the Live API docs and the search
-      grounding price / free allowance and tell the owner first; the switch and Sources line need a mockup first
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)

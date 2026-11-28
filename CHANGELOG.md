@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added
+- **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
+  (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
+  by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion
+  chip (opens the search in the browser). If Google search isn't available on the key (free tier, quota), the
+  session reconnects without it and Gemini gets a free `web_search` tool instead (DuckDuckGo, or Tavily with a key).
 - **Weather warnings**: the daily briefing adds a warning when rain is likely (60%+, "from about 14:00"), storms are
   coming, it will be very hot (32°C+) or very cold (3°C or less). A "Weather warnings" alert (Phone tools & alerts →
   Alerts, on unless switched off) checks once at about 06:30 and notifies only when one applies. It uses the rounded
@@ -14,6 +19,10 @@
   the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
 
 ### Changed
+- **Location "Allow" works after a denial** (owner, 28 Nov): when Android won't show its location dialog again ("don't
+  ask again", or turned off in Android Settings), Allow on Phone tools & alerts opens OpenVision's page in Android
+  Settings instead of doing nothing. The Daily summary page has its own "Location for the weather" row (Allow, or
+  Change once allowed).
 - **One phone voice for the whole app** (`voice/PhoneVoice`): one-off messages, the chat voice conversation and
   spoken timer alerts share one Android TextToSpeech, which shuts itself down after 3 idle minutes, instead of each
   starting their own. The live interpreter keeps its own engines (it searches every installed engine for SA voices).
@@ -126,7 +135,7 @@
   one. Trip check-ins always show. **Turn permissions off again**: each allowed row on the Permissions card has
   *Turn off*. On Android 13+ runtime permissions are revoked by Android when OpenVision closes (the row shows
   "Off when closed" with *Close now*); notification access and alarms open Android's own settings page.
-- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-quick-voice.png`):
+- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-mockup-camera-quick-voice-and-speed-button.png`):
   a "Michael · 1.2×" chip opens a sheet to switch voice (Sarah, Adam, Michael or the phone's voice) and speed, hear
   it, or open all voice settings, without leaving the conversation. Claude and OpenAI replies pick up the change from
   the next reply; with Gemini Live the sheet lists Gemini's own voices (Puck…), used from the next conversation.
@@ -141,12 +150,12 @@
 - **Automatic fallback**: with OpenAI or Claude, short questions get a short offline answer when there's no signal or
   the AI is busy ("I'm offline, so this is a shorter answer."); with Gemini Live and no internet, the session starts on
   the offline brain. On by default once the model is downloaded; switch in the Offline brain section.
-- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-daily-summary.png`):
+- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-mockup-daily-summary-choose-and-reorder-items.png`):
   Settings → Phone tools & alerts → Daily summary. Switch weather, calendar, reminders and timers, meals, markets and
   news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
   score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
   choice and order; markets are off by default but still come when you ask about them.
-- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-what-can-i-say.png`), under More:
+- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-mockup-what-can-i-say-command-list.png`), under More:
   every voice command the app has, in six groups (Seeing, Time, Notes, Languages, Safety, Phone) with a search box;
   tap one to start the assistant and say it. A unit test (`WhatCanISayTest`) fails if a listed tool doesn't exist or
   a new tool isn't on the list.
@@ -169,7 +178,7 @@
 - **Home photos show a thumbnail** (decoded small in the background) instead of the word "Photo".
 - **Back closes the quick voice sheet** on the camera screen (from "All voice settings" it returns to the quick list);
   before, Back did nothing there. The conversation keeps going; a second Back ends it as usual.
-- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
+- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-mockup-home-6B-pick-up-where-you-left-off.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
   and the answer (Continue, Hear it again), up to four recent notes, photos and meetings (tap to open them), and one
   *Next* row (the running timer, else the next thing today). SOS stays on voice ("help") and in Safety & privacy.
@@ -205,7 +214,7 @@
   1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days). Home, running timers and Recent timers use the
   same wording (`util/TimeSpan`, unit-tested).
 - **Timer "For you" presets** are now small pills (icon · name · minutes) instead of big square tiles.
-- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-AccessAdjust.png`):
+- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-mockup-accessibility-page-profiles-text-colour-motion.png`):
   one-tap profiles (Low vision, Blind, Seizure safe, Focus, Easy reading, Older adults) that set the ordinary
   switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
   applied app-wide through the theme; Dark contrast, Light contrast (7:1 accent), Mono (greyscale), Stop motion,

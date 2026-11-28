@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
@@ -299,6 +300,9 @@ fun StreamScreen(
                     }
                 }
                 // Tool result card ("Your day", a scanned meal…): stacked under the banners, never on top of them.
+                // Gemini searched with Google: "Sources: …" and Google's search suggestion chip (their display rule).
+                val sources by com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.latest.collectAsStateWithLifecycle()
+                sources?.let { s -> SearchSourcesLine(s) }
                 val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
                 card?.let { c ->
                     // Cards with rows of figures stay longer: there's more to read.
@@ -463,6 +467,41 @@ private fun ToolCardRows(rows: List<com.meta.wearable.dat.externalsampleapps.cam
                 modifier = Modifier.padding(start = 10.dp).widthIn(min = 56.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )
+        }
+    }
+}
+
+/** "Sources: …" under a searched answer, and Google's suggestion chip that opens the search in the browser. */
+@Composable
+private fun SearchSourcesLine(s: com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.Sources) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(s) { kotlinx.coroutines.delay(25_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.dismiss() }
+    androidx.compose.foundation.layout.Column(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp), color = Color(0xE60A0F14)) {
+            androidx.compose.material3.Text(s.line, color = Color(0xFFB8C7D9), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), maxLines = 2)
+        }
+        s.query?.let { q ->
+            androidx.compose.material3.Surface(
+                onClick = {
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSearch.searchUrl(q)))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Color.White,
+                modifier = Modifier.heightIn(min = 40.dp).semantics { contentDescription = "Search Google for $q" },
+            ) {
+                androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Text("G", color = Color(0xFF4285F4), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        modifier = Modifier.padding(end = 8.dp))
+                    androidx.compose.material3.Text(q, color = Color(0xFF202124), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                }
+            }
         }
     }
 }
