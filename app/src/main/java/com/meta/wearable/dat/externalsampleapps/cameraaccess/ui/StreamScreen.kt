@@ -18,6 +18,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Schedule
 import androidx.activity.compose.BackHandler
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -297,7 +301,8 @@ fun StreamScreen(
                 // Tool result card ("Your day", a scanned meal…): stacked under the banners, never on top of them.
                 val card by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.collectAsStateWithLifecycle()
                 card?.let { c ->
-                    LaunchedEffect(c) { kotlinx.coroutines.delay(10_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
+                    // Cards with rows of figures stay longer: there's more to read.
+                    LaunchedEffect(c) { kotlinx.coroutines.delay(if (c.rows.isEmpty()) 10_000 else 25_000); com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() }
                     androidx.compose.material3.Surface(
                         onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss() },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), color = Color(0xE60A0F14),
@@ -305,7 +310,8 @@ fun StreamScreen(
                     ) {
                         androidx.compose.foundation.layout.Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             androidx.compose.material3.Text(c.title.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-                            androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = if (geminiUiState.isGeminiActive) 3 else 6,
+                            if (c.rows.isNotEmpty()) ToolCardRows(c.rows)
+                            else androidx.compose.material3.Text(c.body, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = if (geminiUiState.isGeminiActive) 3 else 6,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
@@ -421,4 +427,42 @@ private fun StatusChip(content: @Composable androidx.compose.foundation.layout.R
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
+}
+
+/** The figures of a tool card ("Your day"): icon, label, figure and a coloured change, with small section headings. */
+@Composable
+private fun ToolCardRows(rows: List<com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.Row>) {
+    val good = Color(0xFF4ADE80)
+    val bad = Color(0xFFF87171)
+    val muted = Color.White.copy(alpha = 0.6f)
+    rows.forEach { r ->
+        r.section?.let {
+            androidx.compose.material3.Text(it.uppercase(), color = muted, style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(top = 8.dp))
+        }
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            val icon = when (r.icon) {
+                "weather" -> androidx.compose.material.icons.Icons.Default.Cloud
+                "food" -> androidx.compose.material.icons.Icons.Default.Restaurant
+                "time" -> androidx.compose.material.icons.Icons.Default.Schedule
+                else -> null
+            }
+            if (icon != null) androidx.compose.material3.Icon(icon, contentDescription = null, tint = muted,
+                modifier = Modifier.padding(end = 10.dp).size(18.dp))
+            androidx.compose.material3.Text(r.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
+            androidx.compose.material3.Text(r.value, color = Color.White, style = MaterialTheme.typography.bodyMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+            if (r.change.isNotEmpty()) androidx.compose.material3.Text(
+                r.change,
+                color = when (r.tone) {
+                    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.Tone.GOOD -> good
+                    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.Tone.BAD -> bad
+                    else -> muted
+                },
+                style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                modifier = Modifier.padding(start = 10.dp).widthIn(min = 56.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
+        }
+    }
 }

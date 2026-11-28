@@ -11,7 +11,7 @@ object DailySummary {
         CALENDAR("calendar", "Calendar", "Today's events", true),
         REMINDERS("reminders", "Reminders and timers", "What's still to come", true),
         MEALS("meals", "Meals", "Calories so far against your goal", true),
-        MARKETS("markets", "Markets", "JSE All Share, rand/dollar", false),
+        MARKETS("markets", "Markets", "JSE, S&P 500, rand/dollar, gold, oil: real figures", false),
         NEWS("news", "News headlines", "Three top SA stories", false),
     }
 

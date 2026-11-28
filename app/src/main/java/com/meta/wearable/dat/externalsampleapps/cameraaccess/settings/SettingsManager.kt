@@ -395,6 +395,11 @@ object SettingsManager {
         get() = prefs.getString("userPrompt", null) ?: ""
         set(value) = prefs.edit().putString("userPrompt", value).apply()
 
+    /** "Your instructions" for prompts that don't add them themselves (Gemini Live); "" when there are none. */
+    val userPromptBlock: String
+        get() = userPrompt.trim().takeIf { it.isNotEmpty() }
+            ?.let { "The user's own instructions (follow them unless they conflict with safety or the tool rules):\n$it" } ?: ""
+
     val GEMINI_VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
 
     const val GEMINI_ONLY_SYSTEM_PROMPT = """You are OpenVision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.

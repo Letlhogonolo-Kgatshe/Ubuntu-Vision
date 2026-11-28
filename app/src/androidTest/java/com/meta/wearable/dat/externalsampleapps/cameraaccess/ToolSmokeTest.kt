@@ -163,6 +163,19 @@ class ToolSmokeTest {
         assertTrue(r, r.contains("Calendar"))
     }
 
+    /** "How are the markets": real quotes with figures, and the "Your day" card gets its rows (owner, 28 Nov). */
+    @Test fun dailyBriefingMarketsHaveFigures(): Unit = runBlocking {
+        val r = DailyBriefingTool.execute(JSONObject().put("markets", true))
+        log("daily_briefing markets", r)
+        assertTrue(r, r.contains("Markets (change since the last close): JSE All Share"))
+        assertTrue(r, Regex("JSE All Share [0-9]{2,3},[0-9]{3}").containsMatchIn(r))
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post("daily_briefing", r)
+        val rows = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.value?.rows.orEmpty()
+        log("daily_briefing rows", rows.joinToString(" | ") { "${it.label}=${it.value} ${it.change}" })
+        assertTrue(rows.toString(), rows.any { it.label == "JSE All Share" && it.section != null })
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss()
+    }
+
     @Test fun callControlWithoutCall(): Unit = runBlocking {
         val r = CallControlTool.execute(JSONObject().put("action", "answer"))
         log("call_control", r)

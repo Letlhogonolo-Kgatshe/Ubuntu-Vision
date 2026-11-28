@@ -29,7 +29,8 @@ object SettingsIndex {
     val entries: List<Entry> = listOf(
         // ---- AI & voice ----
         Entry("AI backend", "$AI › AI backend", "ai", "AI backend", keywords = "gemini live openclaw openai chatgpt gpt claude anthropic offline brain gemma model which ai"),
-        Entry("Gemini API key", "$AI › Gemini", "ai", "Gemini", keywords = "key google aistudio system prompt instructions"),
+        Entry("Gemini API key", "$AI › Gemini", "ai", "Gemini", keywords = "key google aistudio system prompt advanced"),
+        Entry("Your instructions", AI, "ai", keywords = "custom instructions prompt my name shorter answers language low vision how to talk"),
         Entry("Gemini's voice", "$AI › Gemini", "ai", "Gemini", keywords = "puck charon kore fenrir aoede leda orus zephyr voice gemini live"),
         Entry("OpenClaw gateway", "$AI › OpenClaw gateway", "ai", "OpenClaw gateway", keywords = "host port token hook messages smart home lists proactive notifications"),
         Entry("OpenAI key and model", "$AI › OpenAI", "ai", "OpenAI", keywords = "chatgpt gpt key base url server compatible"),

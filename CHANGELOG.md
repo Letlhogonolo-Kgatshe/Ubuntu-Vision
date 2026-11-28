@@ -25,6 +25,16 @@
 - **"Set a timer to call Mom at 5" makes a real timer** (owner, 28 Nov): `set_timer` also counts down to a clock time
   (hour, minute, day_offset, like reminders; after 5pm means tomorrow), so it shows and counts down on the Timer screen
   instead of becoming a reminder. The AI is told: "timer" → Timer, "remind me" → reminder. On-phone test added.
+- **"Your day" card shows the figures** (approved mockup, 28 Nov): weather, food against your goal, what's still to
+  come and each market with its change, green or red (a stronger rand is green), instead of the raw text; it stays 25 s.
+- **Your instructions** (AI & voice; approved mockup, 28 Nov): one box every AI reads, now including Gemini Live, with
+  an example, a 3,000-character counter and quick-add pills (My name, Shorter answers, Answer in my language, Describe
+  more for low vision), plus "More ideas": ready-made lines in eight groups (reading, out and about, people, money and
+  shopping, food and medicine, safety, messages and plans, how to answer); a tick shows the ones already added. It replaces "Custom instructions" inside Voice; Gemini's full prompt moved under a closed
+  "Advanced" row with Reset to default.
+- **Daily summary gives figures** (owner, 28 Nov): Markets now reads real quotes with the change since the last close
+  (JSE All Share, S&P 500, rand/dollar, gold, Brent oil; Yahoo Finance's public feed, no key) instead of describing
+  web results; news and your own items are told to say the actual amounts, percentages and scores.
 - **Timer screen**: the "For you" presets (Pomodoro, Rooibos, Pasta, Power nap) are gone (owner, 28 Nov); type the
   minutes or ask by voice ("start a Pomodoro" still works).
 - **Interpreter, Listen (captions)**: the Speak switch sits beside Start, where "Them" is in Take turns, instead of on a

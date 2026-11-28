@@ -172,6 +172,7 @@ fun SettingsScreen(
     var claudeModel by remember { mutableStateOf(SettingsManager.claudeModel) }
     var tavilyAPIKey by remember { mutableStateOf(SettingsManager.tavilyAPIKey) }
     var userPrompt by remember { mutableStateOf(SettingsManager.userPrompt) }
+    var showFullPrompt by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var wakeWordEnabled by remember { mutableStateOf(SettingsManager.wakeWordEnabled) }
     var wakeWord by remember { mutableStateOf(SettingsManager.wakeWord) }
@@ -475,6 +476,8 @@ fun SettingsScreen(
 
             AssistantVoiceRow { save(); page = "voice" }
 
+            YourInstructionsCard(userPrompt) { userPrompt = it }
+
             // ---- Backend-specific setup ----
             if (!isChat) {
                 Section("Gemini", summary = if (geminiAPIKey.isBlank()) "Key missing" else "Key set · $geminiVoice", startOpen = true) {
@@ -499,12 +502,10 @@ fun SettingsScreen(
                         }) { if (!voiceTesting) Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text(if (voiceTesting) "Playing…" else "Test") }
                     }
                     voiceTestResult?.let { Hint(it, error = true) }
-                    OutlinedTextField(
-                        value = systemPrompt,
-                        onValueChange = { systemPrompt = it },
-                        label = { Text("Instructions (system prompt)") },
-                        modifier = Modifier.fillMaxWidth().height(160.dp),
-                        textStyle = MaterialTheme.typography.bodySmall,
+                    AdvancedGeminiPrompt(
+                        open = showFullPrompt, onOpen = { showFullPrompt = it },
+                        prompt = systemPrompt, onChange = { systemPrompt = it },
+                        onReset = { systemPrompt = SettingsManager.defaultPromptForBackend },
                     )
                 }
             }
@@ -569,13 +570,6 @@ fun SettingsScreen(
                         wakeWordEnabled,
                     ) { wakeWordEnabled = it }
                     if (wakeWordEnabled) PlainField(wakeWord, { wakeWord = it }, "Wake word", "Ok Vision", error = wakeWordError)
-                    OutlinedTextField(
-                        value = userPrompt,
-                        onValueChange = { userPrompt = it },
-                        label = { Text("Custom instructions (optional)") },
-                        modifier = Modifier.fillMaxWidth().height(120.dp),
-                        textStyle = MaterialTheme.typography.bodySmall,
-                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Hint("Uses your phone's speech recognition and text-to-speech.")
                     }
