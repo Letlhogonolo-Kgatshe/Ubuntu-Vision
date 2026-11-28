@@ -135,7 +135,8 @@ internal fun HomeGlasses(
                 .statusBarsPadding().navigationBarsPadding()
                 // 88 dp at the bottom = the floating tab bar (64 dp + 12 dp above and below), so nothing hides under it.
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            // 10 dp gaps and a 2-line answer keep the Next row above the tab bar on a phone like the S21.
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 "Dumela · " + SimpleDateFormat("EEEE d MMM", Locale.getDefault()).format(Date()),
@@ -145,8 +146,8 @@ internal fun HomeGlasses(
 
             // ---- Glasses hero ----
             Column(
-                Modifier.fillMaxWidth().background(colors.surfaceVariant, RoundedCornerShape(28.dp)).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                Modifier.fillMaxWidth().background(colors.surfaceVariant, RoundedCornerShape(28.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
                     Modifier.fillMaxWidth().clickable(enabled = !paired, onClickLabel = "Connect glasses") { activity?.let { viewModel.startRegistration(it) } },
@@ -208,7 +209,7 @@ internal fun HomeGlasses(
                 ) {
                     Text("You asked · " + whenLabel(q.timestamp), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     Text("“${q.text.trim()}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(a.text.trim(), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(a.text.trim(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                         Button(onClick = onTalk, modifier = Modifier.heightIn(min = 48.dp)) { Text("Continue", fontWeight = FontWeight.Bold) }
                         OutlinedButton(onClick = { Speaker.say(a.text) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Hear it again") }
@@ -234,8 +235,8 @@ internal fun HomeGlasses(
                     NoteStore.recent(4).forEach { add(RecentItem("NOTE", it.content.trim().take(40), it.createdAt, "memories", 0)) }
                     photos.take(4).forEach { add(RecentItem("PHOTO", "Photo", it.lastModified(), "photos", 1, it)) }
                     meetings.filter { !it.isRecording }.take(4).forEach { add(RecentItem("MEETING", it.title, it.startedAt, "meetings", 2)) }
-                }.sortedByDescending { it.at }.take(4)
-            }
+                }.sortedByDescending { it.at }
+            }.take(if (screenHeight >= 960.dp) 4 else 2) // one row on a phone like the S21, so Next stays above the tab bar
             recent.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { r ->

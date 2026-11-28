@@ -181,6 +181,10 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
         ) {
             // Each tab takes an equal share of the pill, so the highlight always sits exactly on its tab
             // (the fixed 68 dp boxes overflowed for "Languages" and drifted off-centre).
+            // Tab labels grow with the text size only up to 120%: above that "Languages" was cut off (125%+) and the
+            // pill can't get taller. The labels are short and the icons carry the meaning; screen readers read the label.
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val labelSize = (10f * minOf(fontScale, 1.2f) / fontScale).sp
             MainTab.entries.forEach { t ->
                 val selected = t == tab
                 Column(
@@ -192,7 +196,7 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
                 ) {
                     Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
                     Text(
-                        t.label, fontSize = 10.sp, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
+                        t.label, fontSize = labelSize, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     )

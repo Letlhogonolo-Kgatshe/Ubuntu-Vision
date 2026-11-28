@@ -79,6 +79,12 @@
   a new tool isn't on the list.
 
 ### Changed
+- **Quick accessibility fixes**: tab bar labels grow only up to 120% with big text ("Languages" was cut off from
+  125%); the text size / spacing steppers are first on the Accessibility page, so they no longer jump down under
+  your finger as the text grows; Stop motion (and Seizure safe) now also holds the talk orb, the voice sample bars
+  and the camera's "Speaking" bars still.
+- **Home fits the screen**: tighter spacing, a 2-line answer and one row of recent items on phones like the S21
+  (two rows on taller screens), so the *Next* row is visible above the tab bar.
 - **Sarah, Adam and Michael for every AI** (owner, 28 Nov): the quick voice button on the camera screen always offers
   the three natural voices. With Gemini Live (and OpenClaw) the chosen voice reads Gemini's answers sentence by sentence
   from its live transcript instead of Gemini's own audio (on the phone the mic waits while it reads, so it doesn't hear

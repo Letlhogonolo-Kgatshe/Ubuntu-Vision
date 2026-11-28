@@ -241,7 +241,9 @@ private fun PlayButton(playing: Boolean, enabled: Boolean, label: String, onClic
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf(0, 150, 300).forEach { delay ->
                     val h by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(350, delayMillis = delay), RepeatMode.Reverse), label = "bar")
-                    Box(Modifier.width(3.dp).height((18 * h).dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.primary))
+                    // Stop motion / Seizure safe: still bars of different heights.
+                    val shown = if (LocalStopMotion.current) 0.5f + delay / 600f else h
+                    Box(Modifier.width(3.dp).height((18 * shown).dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.primary))
                 }
             }
         } else {

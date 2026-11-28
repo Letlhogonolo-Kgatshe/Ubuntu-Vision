@@ -1625,6 +1625,19 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     fun change(block: () -> Unit) { block(); AccessibilityState.refresh(); onChanged() }
 
+    // Text steppers first (owner testing): below the profiles, each tap made the text above them grow and pushed
+    // the − / + buttons down, so quick repeated taps missed. Up here only the short page title sits above them.
+    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        GroupLabel("Text")
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
+            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
         GroupLabel("One-tap profiles")
         A11yProfile.entries.chunked(if (isLargeText()) 1 else 2).forEach { pair ->
@@ -1635,17 +1648,6 @@ private fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boo
                     }
                 }
             }
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-        GroupLabel("Text")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
         }
     }
 

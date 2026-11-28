@@ -33,7 +33,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] Screenshot every release on the S21 into `docs/mockups/5-app-on-s21/` (status bar cropped, no personal data)
 
 ## 4. Small fixes still open
-- [ ] **Accessibility page follow-ups** (the page is merged; these are still open):
+- [x] **Accessibility page follow-ups** (done 28 Nov: stop motion in orb/voice/overlay, tab labels capped at 120%, steppers first):
       - Make `VoiceOrb.kt`, `VoiceScreen.kt` and `GeminiOverlayView.kt` read `LocalStopMotion` and hold still
         (Stop motion / Seizure safe set it; Material's own small transitions still run)
       - Tab bar at big text (`MainShell.kt`): "Languages" is clipped from 125% up; cap the label size or drop
