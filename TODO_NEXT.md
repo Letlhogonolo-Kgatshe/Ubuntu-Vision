@@ -33,7 +33,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] Screenshot every release on the S21 into `docs/mockups/5-app-on-s21/` (status bar cropped, no personal data)
 
 ## 4. Small fixes still open
-- [ ] **Accessibility page follow-ups** (branch `accessibility-page`):
+- [ ] **Accessibility page follow-ups** (the page is merged; these are still open):
       - Make `VoiceOrb.kt`, `VoiceScreen.kt` and `GeminiOverlayView.kt` read `LocalStopMotion` and hold still
         (Stop motion / Seizure safe set it; Material's own small transitions still run)
       - Tab bar at big text (`MainShell.kt`): "Languages" is clipped from 125% up; cap the label size or drop
@@ -260,14 +260,13 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
 5. [x] **Home A · glasses first** (`docs/mockups/8-new-home/01-HomeGlasses.png`): built on branch `home-glasses-first`
        (`ui/HomeGlasses.kt`). Still open from the mockup:
    - [ ] **Battery %** for the glasses and case: the DAT SDK (0.4) doesn't report it; show it when a later SDK does
-   - [ ] **Weather line** in Today (reuse the daily briefing's Open-Meteo call, cached)
+   - [x] ~~**Weather line** in Today~~ (dropped 28 Nov: Home is now option B, without a Today list; the weather is in the daily summary)
    - [x] **Owner, 27 Nov: the Home quick-action tiles are redundant and add no value.** (done 28 Nov: option B built) Remove them and replace
          that part of the Home dashboard with something more useful (mockup first, for approval). This replaces the old
          "fix the blocks" item; the `home-tiles-wip` branch can be dropped
    - [x] **Mockup ideas for the new Home dashboard** (done 28 Nov: canvas page "v6", images in `docs/mockups/9-home-v6/`; waiting for the owner to pick A, B, C or a mix): several options on the canvas (new page) for what replaces the
          tiles, saved to `docs/mockups/`; owner picks one before anything is built
-   - [ ] **Read / Count R open straight into the action**: today Read opens the camera (tap Read there) and Count R
-         starts the assistant (say "count my money"); a `LaunchRequest` action read by `StreamScreen` would run them
+   - [x] ~~**Read / Count R open straight into the action**~~ (dropped 28 Nov: the Home tiles are gone; "Read this page" and "Count my money" are voice commands in What can I say?)
 
 ## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
 - [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first
