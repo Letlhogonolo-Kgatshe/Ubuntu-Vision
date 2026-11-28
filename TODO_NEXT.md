@@ -29,12 +29,14 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       assistant (re-pin the shortcut if you'd pinned the old one); nothing else can
 - [ ] **Offline brain**: download on Wi-Fi (AI & voice), first GPU load, a few questions in airplane mode (needs the
       Google app's offline English speech pack), *Save memory*, Remove, and the fallback with Claude/OpenAI offline
-- [ ] **Daily briefing weather**: "brief me" with the app open (background tests get no location)
 - [ ] **Calls by voice**: allow Notification access, then "answer" / "hang up"
 - [ ] **Meal scan and barcode** with the phone camera; **Your documents** (import a PDF)
-- [ ] **Timer alert spoken aloud** with the screen off
-- [ ] **Weather warning** at about 06:30 on a rainy or hot day (after one "brief me" with location on); **Offline &
-      data** page (Data saver choices, Download / Remove); timer alert and Speaker still speak after the shared phone voice
+- [ ] **Weather**: "brief me" with the app open and location on (background tests get no location), then the warning
+      notification at about 06:30 on a rainy or hot day
+- [ ] **Shared phone voice**: timer alert spoken aloud with the screen off, Speaker messages, and a chat voice reply
+      that can be interrupted (all now share one voice)
+- [ ] **Offline & data** page: the three Data saver choices, Download / Pause / Remove for each pack, and the link
+      from the Languages tab
 - [ ] **Light theme and every colour pair** on the new screens
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
@@ -54,7 +56,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes and "For you" pills, Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
 - [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers), Meals week chart, Grocery trolley,
-      Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen, Offline brain card
+      Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen
 - [ ] **Idea for the new dashboard (owner, 28 Nov)**: one tile is a **heat check / device health** tile: phone
       temperature from `HeatGuard` (cool / warm / hot and what OpenVision is doing about it), plus battery and glasses
       connection. Mockup first
@@ -95,8 +97,8 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
 ## 7. Optional packs and data costs (SA data costs and load-shedding)
 The connected cloud AI does the heavy work when there's signal; big offline packs are opt-in downloads.
 - [ ] **Cloud when online, pack when offline** for translation and answers, with the order as a setting
-- [ ] **Data saver on mobile data, beyond video**: video already switches automatically (28 Nov); also prefer on-phone
-      work on mobile data (packs, offline voice, smaller photos)
+- [ ] **Data saver beyond video**: the setting (Settings → Offline & data) only changes video today; also prefer
+      on-phone work while it's on (packs, offline voice, smaller photos)
 - Keep on the phone always (never delegated): faces (POPIA biometric data), SOS, timers, notes, barcodes, OCR
 
 ## 8. One model for all ten languages: NLLB-200 SA edition + Tshivenda (owner's plan)
