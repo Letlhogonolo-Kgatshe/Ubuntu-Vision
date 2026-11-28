@@ -48,6 +48,11 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
+- [ ] **Introduction walkthrough for new users** (owner, 28 Nov): on first install, a short guided tour before Home:
+      what OpenVision does, choosing an AI and adding its key (or the offline brain), the permissions and why (mic,
+      camera, location, notifications, SMS for SOS), the assistant voice, trying "Ok Vision" and one first question,
+      and connecting the glasses. Skippable, readable with TalkBack and large text, and replayable from Settings.
+      Mockup first (replaces today's one-screen Welcome)
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
@@ -66,6 +71,8 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Idea for the new dashboard (owner, 28 Nov)**: one tile is a **heat check / device health** tile: phone
       temperature from `HeatGuard` (cool / warm / hot and what OpenVision is doing about it), plus battery and glasses
       connection. Mockup first
+- [ ] Mock up the **new-user walkthrough** (see §3)
+- [ ] `tools/render_boards.py`: write images with the descriptive names from `docs/mockups/README.md`
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
 ## 5. Offline brain follow-ups (Gemma 4 E2B; notes and measurements in [`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md))
