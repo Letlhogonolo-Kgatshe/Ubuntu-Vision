@@ -54,7 +54,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 
 ## 4. Mockups and design (canvas "OpenVision app mockup"; images in `docs/mockups/`)
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
-- [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes and "For you" pills, Home option B,
+- [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes (no presets), Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
 - [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO), Meals week chart, Grocery trolley,
       Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen

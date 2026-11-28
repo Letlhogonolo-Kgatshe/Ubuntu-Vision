@@ -10,7 +10,7 @@
   data forgets it. Open-Meteo, as before: free, no key.
 - **Offline & data page** (Settings menu; approved mockup v4): Data saver as three choices (On mobile data, Always,
   Never) with what it's doing right now, and one list of every download (natural voices, offline translator, offline
-  brain) with size and Download / Remove. Languages and Assistant voice link to it instead of their own pack rows;
+  brain) with size and Download / Remove. The chosen Data saver pill is filled and "On mobile data" stays on one line. Languages and Assistant voice link to it instead of their own pack rows;
   the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
 
 ### Changed
@@ -25,6 +25,13 @@
 - **"Set a timer to call Mom at 5" makes a real timer** (owner, 28 Nov): `set_timer` also counts down to a clock time
   (hour, minute, day_offset, like reminders; after 5pm means tomorrow), so it shows and counts down on the Timer screen
   instead of becoming a reminder. The AI is told: "timer" → Timer, "remind me" → reminder. On-phone test added.
+- **Timer screen**: the "For you" presets (Pomodoro, Rooibos, Pasta, Power nap) are gone (owner, 28 Nov); type the
+  minutes or ask by voice ("start a Pomodoro" still works).
+- **Interpreter, Listen (captions)**: the Speak switch sits beside Start, where "Them" is in Take turns, instead of on a
+  row of its own under the mode tabs.
+- **Release signing**: release builds sign with a private upload key when `local.properties` (or CI's `UPLOAD_*`
+  secrets) has one; otherwise still the public sample key. The privacy policy and Data safety answers cover weather
+  warnings.
 - **One shared web client** (`util/Http`): all OkHttp clients are built from it and share connections and threads.
 - **Faster CI**: pushes to develop build the debug app and run unit tests only; the release build runs on pull
   requests, master and manual runs; develop also saves the Gradle cache.

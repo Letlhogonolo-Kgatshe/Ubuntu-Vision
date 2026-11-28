@@ -5,17 +5,11 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.filled.HourglassTop
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.RamenDining
-import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,16 +62,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Alerts
 import kotlinx.coroutines.delay
 
-private data class Preset(val name: String, val minutes: Int, val icon: ImageVector, val color: Color)
-
-private val PRESETS = listOf(
-    Preset("Pomodoro", 25, Icons.Default.HourglassTop, Color(0xFF4A2A26)),
-    Preset("Rooibos", 4, Icons.Default.LocalCafe, Color(0xFF3A2E22)),
-    Preset("Pasta", 10, Icons.Default.RamenDining, Color(0xFF2F3A26)),
-    Preset("Power nap", 20, Icons.Default.Bedtime, Color(0xFF232C3F)),
-)
-
-/** Opal-style timer: a digital display, a minutes stepper, Start, and presets. Shows running timers too. */
+/** Opal-style timer: a digital display, a minutes stepper and Start (the "For you" presets were removed, owner 28 Nov). Shows running timers too. */
 @Composable
 fun TimerScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
@@ -205,23 +190,6 @@ fun TimerScreen(onBack: () -> Unit) {
             }
         }
 
-        Text("For you", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp))
-        // Small pills (owner's request): icon, name and minutes on one line; swipe sideways for more.
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PRESETS.forEach { p ->
-                Surface(
-                    onClick = { minutes = p.minutes; label = p.name.lowercase() },
-                    shape = RoundedCornerShape(50), color = p.color, contentColor = Color.White,
-                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "${p.name}, ${p.minutes} minutes" },
-                ) {
-                    Row(Modifier.padding(start = 14.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(p.icon, contentDescription = null, tint = Color.White, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                        Text(p.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(" · ${p.minutes} min", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
-                    }
-                }
-            }
-        }
         if (finished.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Recent timers", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

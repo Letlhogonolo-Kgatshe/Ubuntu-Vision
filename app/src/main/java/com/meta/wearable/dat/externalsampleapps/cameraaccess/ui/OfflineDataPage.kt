@@ -74,10 +74,12 @@ fun OfflineDataPage() {
             Row(Modifier.fillMaxWidth().selectableGroup().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NetworkState.SaverMode.values().forEach { m ->
                     val on = m == mode
+                    // "On mobile data" gets more room so it stays on one line; the chosen pill is filled, like the
+                    // language pills.
                     Box(
-                        Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape)
+                        Modifier.weight(if (m == NetworkState.SaverMode.ON_MOBILE) 1.5f else 1f).heightIn(min = 48.dp).clip(CircleShape)
                             .border(BorderStroke(1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), CircleShape)
-                            .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                            .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .selectable(on, role = Role.RadioButton) {
                                 mode = m
                                 val (manual, auto) = NetworkState.switchesFor(m)
@@ -85,7 +87,13 @@ fun OfflineDataPage() {
                             }
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(m.label, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge) }
+                    ) {
+                        Text(
+                            m.label, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
             val mobile = NetworkState.onMobileData
