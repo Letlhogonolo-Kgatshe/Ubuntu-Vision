@@ -50,7 +50,7 @@ class ChatVoiceSession(
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; decided when the session starts. */
+    /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; checked again before every reply (quick voice button). */
     private var natural = false
     private var active = false
     private var turnJob: Job? = null
@@ -113,7 +113,7 @@ class ChatVoiceSession(
         recognizer?.cancel()
         recognizer?.destroy()
         recognizer = null
-        if (natural) NaturalVoice.stop()
+        NaturalVoice.stop()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -124,7 +124,7 @@ class ChatVoiceSession(
     fun interrupt() = main.post {
         if (!active) return@post
         turnJob?.cancel()
-        if (natural) NaturalVoice.stop()
+        NaturalVoice.stop()
         tts?.stop()
         listen()
     }
@@ -219,6 +219,9 @@ class ChatVoiceSession(
 
     private fun handleTurn(text: String) {
         onPhase?.invoke(Phase.THINKING)
+        // The voice and speed may have changed mid-conversation (quick voice button): the next reply uses them.
+        natural = NaturalVoice.isActive
+        tts?.setSpeechRate(SettingsManager.voiceSpeed)
         val image = if (wantsVision(text)) latestFrame() else null
         var streamed = false
         turnJob = scope.launch {

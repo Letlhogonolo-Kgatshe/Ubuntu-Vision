@@ -157,7 +157,7 @@ The owner's plan, checked against the docs. **Corrections first:**
 - [x] **Bug: cards overlap on the camera screen.** (fixed 27 Nov; check on the S21) The "Your day" tool card, the conversation card and the
       "Camera paused" banner draw on top of each other; stack them instead. Also hide raw ids like
       "Cancelled: function-call-7507…" (say "Stopped" instead)
-- [ ] **Quick voice button** on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
+- [x] **Quick voice button** (built 28 Nov on branch `quick-voice`; check on the S21) on the camera / talk screen: change voice (Sarah, Adam, Michael, phone) and speed without
       going into Settings (mockup first)
 - [ ] **"What can I say?" list** in the app: all quick commands, grouped (seeing and reading, time and plans, notes and
       memory, people and safety, languages, everyday), each one tappable to try (mockup first)
@@ -229,7 +229,7 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
        `TranslationPacks`, LICENSES.md (NLLB CC-BY-NC 4.0 + the data licences) and the Languages screen coverage
 
 ## 12. Approved mockups to build (owner approved 27 Nov 2026; boards on the canvas "v4" page, images in `docs/mockups/7-from-testing/`)
-1. [ ] **Quick voice chip and sheet** on the camera screen: "Michael · 1.2×" chip next to the status; the sheet switches
+1. [x] **Quick voice chip and sheet** (built 28 Nov) on the camera screen: "Michael · 1.2×" chip next to the status; the sheet switches
        voice (Sarah, Adam, Michael, Phone) and speed, with "Hear it" and "All voice settings ›"
 2. [ ] **"What can I say?"** page: search, groups (Seeing, Time, Notes, Safety, Languages, Everyday), each command
        tappable to run it; open it from More and from the camera screen
