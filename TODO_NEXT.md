@@ -92,7 +92,6 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
 
 ## 6. Efficiency: faster, lighter, less battery and data
 - [ ] **Baseline profile** (profileinstaller + a generated profile): usually 20–30% faster startup
-- [ ] **Fake-glasses kit only in debug builds**: move `mwdat-mockdevice` and the MockDeviceKit screens to the debug source set
 - [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones
 - [ ] **Smaller photos to the AI** for simple questions; full size only for documents
 - [ ] **One heavy model at a time**: Kokoro, the NLLB translator and Gemma never loaded together

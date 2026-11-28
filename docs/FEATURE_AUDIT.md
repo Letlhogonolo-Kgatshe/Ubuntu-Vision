@@ -106,7 +106,7 @@ in the app does, 1–5). Cost is code size and upkeep.
 
 ## Suggested order
 
-1. Remove the old Welcome; move the mock kit to debug builds (small, safe).
+1. ~~Remove the old Welcome; move the mock kit to debug builds~~ (done 28 Nov).
 2. Combine tools: timers and reminders; notes and memory; scam and fact check; read and explain; translate and
    interpreter; meetings.
 3. Split `SettingsScreen.kt` by page (prepares Option A's grouped Settings).

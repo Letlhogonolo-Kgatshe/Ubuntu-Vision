@@ -32,6 +32,9 @@
   the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
 
 ### Changed
+- **Clean-up from the feature audit** (`docs/FEATURE_AUDIT.md`): the old one-screen Welcome is gone (the welcome tour
+  replaced it; it could also show right after the tour on a new install), and the fake-glasses test kit
+  (`mwdat-mockdevice`) is in debug builds only, so release builds are smaller.
 - **Location "Allow" works after a denial** (owner, 28 Nov): when Android won't show its location dialog again ("don't
   ask again", or turned off in Android Settings), Allow on Phone tools & alerts opens OpenVision's page in Android
   Settings instead of doing nothing. The Daily summary page has its own "Location for the weather" row (Allow, or

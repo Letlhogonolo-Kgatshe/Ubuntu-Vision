@@ -85,7 +85,6 @@ fun CameraAccessScaffold(
   }
 
   var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(MainTab.HOME) }
-  var welcomeSeen by remember { androidx.compose.runtime.mutableStateOf(SettingsManager.welcomeSeen) }
   // The new-user walkthrough (approved mockup, 28 Nov): first install, and Settings → Replay the welcome tour.
   remember { WelcomeTourState.init(); true }
   val tourOpen by WelcomeTourState.open.collectAsStateWithLifecycle()
@@ -106,18 +105,11 @@ fun CameraAccessScaffold(
                 wearablesViewModel = viewModel,
                 isPhoneMode = uiState.isPhoneMode,
             )
+        // The welcome tour replaced the old one-screen Welcome (feature audit, 28 Nov).
         tourOpen ->
             WelcomeTour(
-                onTryNow = { welcomeSeen = true; viewModel.navigateToPhoneMode() },
-                onConnectGlasses = { welcomeSeen = true; scaffoldActivity?.let { viewModel.startRegistration(it) } },
-            )
-        !uiState.isRegistered && !welcomeSeen ->
-            HomeScreen(
-                viewModel = viewModel,
-                onContinueWithPhone = {
-                  SettingsManager.welcomeSeen = true
-                  welcomeSeen = true
-                },
+                onTryNow = { viewModel.navigateToPhoneMode() },
+                onConnectGlasses = { scaffoldActivity?.let { viewModel.startRegistration(it) } },
             )
         else ->
             MainShell(
@@ -184,7 +176,8 @@ fun CameraAccessScaffold(
               sheetState = bottomSheetState,
               modifier = Modifier.fillMaxSize(),
           ) {
-            MockDeviceKitScreen(modifier = Modifier.fillMaxSize())
+            // The fake-glasses kit lives in debug builds only (src/debug); release builds get an empty stand-in.
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.DebugHooks.MockDeviceScreen(Modifier.fillMaxSize())
           }
         }
       }

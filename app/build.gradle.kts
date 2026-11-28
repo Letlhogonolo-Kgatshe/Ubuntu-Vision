@@ -111,7 +111,8 @@ dependencies {
   implementation(libs.kotlinx.collections.immutable)
   implementation(libs.mwdat.core)
   implementation(libs.mwdat.camera)
-  implementation(libs.mwdat.mockdevice)
+  // Fake glasses for testing without hardware: debug builds only (feature audit, 28 Nov).
+  debugImplementation(libs.mwdat.mockdevice)
   // VisionClaw additions
   implementation(libs.okhttp)
   implementation(libs.camerax.core)
