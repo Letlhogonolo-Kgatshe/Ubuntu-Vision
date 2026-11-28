@@ -50,6 +50,8 @@ android {
   }
   kotlinOptions { jvmTarget = "1.8" }
   buildFeatures { compose = true }
+  // Lint reports everything; CI's Security checks fail only on Security-category errors (.github/workflows/security.yml).
+  lint { abortOnError = false }
   androidResources { noCompress += "tflite" } // MediaPipe memory-maps the model
   composeOptions { kotlinCompilerExtensionVersion = "1.5.1" }
   packaging {

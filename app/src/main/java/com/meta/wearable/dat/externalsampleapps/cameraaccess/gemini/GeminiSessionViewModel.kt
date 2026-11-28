@@ -102,9 +102,10 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun startMeeting() {
         if (MeetingRecorder.state.value.isRecording) return
         if (_uiState.value.isGeminiActive) stopSession()
-        Speaker.say("Taking notes. Say stop taking notes when you're done.")
+        // Reminder to tell people (docs/SECURITY.md, threat 6): recording others without saying so isn't fair to them.
+        Speaker.say("Taking notes. Please let everyone here know you're recording. Say stop taking notes when you're done.")
         viewModelScope.launch {
-            delay(2500) // let the prompt finish so it isn't transcribed
+            delay(4000) // let the prompt finish so it isn't transcribed
             MeetingRecorder.start(getApplication())
         }
     }

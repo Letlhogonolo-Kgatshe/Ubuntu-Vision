@@ -87,6 +87,8 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.MessageRole
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NoteStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.findFragmentActivity
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -189,6 +191,37 @@ internal fun HomeGlasses(
                     "or say “Ok Vision”", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
+            }
+
+            // ---- One-time suggestion: turn on app lock (docs/SECURITY.md: a lost phone shouldn't open your history) ----
+            var suggestLock by remember {
+                mutableStateOf(!SettingsManager.appLock && !SettingsManager.appLockSuggestionDone &&
+                    com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context))
+            }
+            if (suggestLock) {
+                Column(
+                    Modifier.fillMaxWidth().background(colors.primaryContainer, RoundedCornerShape(24.dp)).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("Lock OpenVision with your fingerprint?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onPrimaryContainer)
+                    Text(
+                        "If someone else picks up your phone, your conversations, memories and keys stay private. Face or phone PIN works too.",
+                        style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        Button(onClick = {
+                            val host = context.findFragmentActivity() ?: return@Button
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+                                activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
+                                onSuccess = { SettingsManager.appLock = true; SettingsManager.appLockSuggestionDone = true; suggestLock = false },
+                            )
+                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Turn on", fontWeight = FontWeight.Bold) }
+                        OutlinedButton(
+                            onClick = { SettingsManager.appLockSuggestionDone = true; suggestLock = false },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text("Not now") }
+                    }
+                }
             }
 
             // ---- Pick up where you left off (owner-approved mockup "Home 6B", docs/mockups/9-home-v6/02-HomeRecent.png) ----

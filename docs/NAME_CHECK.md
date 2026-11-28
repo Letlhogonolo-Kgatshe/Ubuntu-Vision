@@ -34,6 +34,14 @@ helps in everyday use but not where software is concerned, because Canonical's m
 - Lower if "ubuntu" is clearly the Nguni word in a longer name that doesn't start with it, or written in a way that
   can't be read as Canonical's product, but Canonical's policy still covers "confusingly similar" marks.
 
+## Backup names (owner, 28 Nov 2026)
+
+- **Community Eyes**
+- **Eyes of the Nation**
+
+Both keep the idea of people seeing for and with each other without Canonical's mark. Not yet checked: run the same
+search (web, Play Store, CIPC Classes 9 and 42) before choosing one.
+
 ## Options
 
 1. **Ask Canonical** for written permission through the enquiry form (free to ask; they may say no or set conditions).

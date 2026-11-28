@@ -94,6 +94,10 @@ jobs:
       - name: Submit the dependency graph (pushes)
         if: github.event_name != 'pull_request'
         uses: gradle/actions/dependency-submission@v4
+        with:
+          # Reports instead of failing until the owner turns on Settings > Code security > Dependency graph
+          # (off by default on private repositories).
+          dependency-graph-continue-on-failure: true
         env:
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Review new dependencies (pull requests)

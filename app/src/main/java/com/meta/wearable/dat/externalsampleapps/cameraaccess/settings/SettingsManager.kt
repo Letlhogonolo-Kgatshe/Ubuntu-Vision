@@ -231,6 +231,11 @@ object SettingsManager {
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
     /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
+    /** The one-time "Lock OpenVision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
+    var appLockSuggestionDone: Boolean
+        get() = prefs.getBoolean("appLockSuggestionDone", false)
+        set(value) = prefs.edit().putBoolean("appLockSuggestionDone", value).apply()
+
     var welcomeSeen: Boolean
         get() = prefs.getBoolean("welcomeSeen", false)
         set(value) = prefs.edit().putBoolean("welcomeSeen", value).apply()

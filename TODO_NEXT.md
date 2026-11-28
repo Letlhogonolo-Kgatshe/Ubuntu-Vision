@@ -14,7 +14,7 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [ ] **Daily briefing weather**: say "brief me" with the app open (automated tests run in the background, where
       Android gives no location, so the weather line couldn't be checked)
 - [ ] **Calls by voice**: allow Notification access (More → Phone tools & alerts), then "answer" / "hang up"
-- [ ] **Share my trip and SOS**: they send real texts to the emergency contact; try once with someone who knows
+- [x] **Share my trip and SOS**: they send real texts to the emergency contact; try once with someone who knows (owner tested OK 28 Nov)
 - [ ] **Meal scan and barcode** with the phone camera; **Photos** and **Your documents** (import a PDF)
 - [ ] **Timer alert spoken aloud** with the screen off
 - [ ] **A Claude reply in the natural voice** (AI & voice → Claude, then ✦): should answer in the chosen voice
@@ -275,4 +275,5 @@ Tshivenda uses the online AI until it is part of the SA edition. NLLB-200 has no
 ## 13. Name and icon (owner's choice 27 Nov 2026: **Ubuntu Vision**, for now)
 - [ ] New icon ideas built around "Ubuntu Vision" (the first six were not liked), mockup first
 - [x] Before renaming: check app-store and trademark clashes ("Ubuntu" is also Canonical's Linux trademark) (checked 28 Nov: `docs/NAME_CHECK.md`; next: CIPC search and ask Canonical)
+- [ ] Backup names if "Ubuntu" can't be used: **Community Eyes**, **Eyes of the Nation** (owner, 28 Nov; check them like the first)
 - [ ] Rename in the app (label, welcome, prompts "Ok Vision" stays), README, store listing; keep package id

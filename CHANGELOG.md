@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Security
+- **Only OpenVision can start its assistant**: the Quick Settings tile and the long-press "Ask OpenVision" shortcut
+  (now created by the app) carry a random per-install token; a "start assistant" request from any other app just
+  opens OpenVision and never switches on the mic or camera (`LaunchRequest`, unit-tested).
+- **Home suggests app lock once** while it's off ("Lock OpenVision with your fingerprint?", Turn on / Not now).
+- **Meeting notes remind you to tell people**: "Please let everyone here know you're recording."
 - **Back up my data / Restore from a backup** (Settings → Safety & privacy): one encrypted file with your
   conversations, memories, faces, notes, meetings, meals, photos, documents, SOS clips, timers and reminders,
   location reminders, daily summary choices, emergency contact and settings (API keys only if you switch on "Include

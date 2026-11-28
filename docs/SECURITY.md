@@ -26,8 +26,8 @@ keep it in step when security-relevant code changes. Privacy rules for users are
   separate (see 5).
 - **Delete all my data** (`security/DataWipe`, `DeleteMyData`): one wipe of everything on the phone, after the
   phone's own check.
-- *Limit*: with app lock off and the phone unlocked, anyone holding it can use the app. Recommend app lock in the
-  welcome flow (open item).
+- Home suggests turning app lock on once (a card with Turn on / Not now) while it's off.
+- *Limit*: with app lock off and the phone unlocked, anyone holding it can use the app.
 
 ### 2. Stolen or leaked API key
 - Keys never appear in logs (`util/Redact` masks keys, tokens, `?key=` parameters and phone numbers; tests in
@@ -64,16 +64,16 @@ keep it in step when security-relevant code changes. Privacy rules for users are
   (`assist/CameraPrivacy`). The camera screen shows when the AI is watching.
 - Known faces are stored only for people the owner added; **Blur faces when sharing photos**.
 - **Heat guard** (`assist/HeatGuard`) stops continuous video when the phone runs hot.
-- Recording meetings is the owner's responsibility. *Open*: the app doesn't yet remind them to tell people first
-  (a one-line prompt when a recording starts would do).
+- Recording meetings is the owner's responsibility; when notes start, the app says "Please let everyone here know
+  you're recording".
 
 ### 7. Other apps on the phone
 - Receivers are not exported; the Quick Settings tile and notification listener are protected by system permissions.
 - Voice samples, the app's own speech and alerts are never taken as the owner's words (`voice/SpeechFloor`).
-- **Open**: `MainActivity` is exported (it's the launcher screen) and acts on the "start assistant" action used by
-  the shortcut and the tile. Another app could send that intent and start the microphone and camera. With app lock
-  on, the request waits until the owner unlocks; without it, it starts. Fix: accept the action only from the app's
-  own shortcut/tile (a signature-protected alias or an unguessable extra) and ignore it otherwise.
+- `MainActivity` is exported (it's the launcher screen), so any app can send it the "start assistant" action. Only the
+  app's own tile and long-press shortcut carry a random per-install token (`LaunchRequest`); a request without it
+  just opens the app and never switches on the mic or camera. With app lock on, even a genuine request waits for
+  the unlock.
 
 ### 8. The build and its dependencies
 - **CI security checks** (`.github/workflows/security.yml`): gitleaks on every push and PR; Android Lint with the job
@@ -84,10 +84,9 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 
 ## Open items (in order)
 1. Real signing key for releases (8).
-2. Only accept "start assistant" from the app's own shortcut and tile (7).
-3. Suggest turning on app lock during first run (1).
-4. Remind the owner to tell people before a meeting recording starts (6).
-5. Consider certificate pinning for the AI providers (4), weighed against breaking when they rotate certificates.
+2. Consider certificate pinning for the AI providers (4), weighed against breaking when they rotate certificates.
+
+Done 28 Nov: start-assistant token (7), app lock suggestion on Home (1), meeting recording reminder (6).
 
 ## Reporting a problem
 This is a personal project. Report security issues privately to the owner at [CONTACT EMAIL], not in a public issue.
