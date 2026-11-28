@@ -203,7 +203,7 @@ internal fun HomeGlasses(
                     Modifier.fillMaxWidth().background(colors.primaryContainer, RoundedCornerShape(24.dp)).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("Lock OpenVision with your fingerprint?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onPrimaryContainer)
+                    Text("Lock Ubuntu Vision with your fingerprint?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onPrimaryContainer)
                     Text(
                         "If someone else picks up your phone, your conversations, memories and keys stay private. Face or phone PIN works too.",
                         style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer,
@@ -415,7 +415,7 @@ private fun DeviceHealthTile(glassesConnected: Boolean, modifier: Modifier) {
     if (open) androidx.compose.material3.AlertDialog(
         onDismissRequest = { open = false },
         title = { Text("Device health: ${s.headline}") },
-        text = { Text(s.doing + "\n\n" + s.details + ". OpenVision slows the camera when the phone gets warm, and pauses it when it's hot.") },
+        text = { Text(s.doing + "\n\n" + s.details + ". Ubuntu Vision slows the camera when the phone gets warm, and pauses it when it's hot.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text("OK") } },
     )
 }

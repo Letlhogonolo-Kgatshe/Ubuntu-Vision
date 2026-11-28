@@ -24,7 +24,7 @@ object VoicePreview {
     suspend fun gemini(voice: String): String? = withContext(Dispatchers.IO) {
         val key = SettingsManager.geminiAPIKey
         if (key.isBlank()) return@withContext "Add your Gemini key first."
-        val pcm = try { requestAudio(key, voice, "Hi, I'm $voice. This is how I sound in OpenVision.", retried = false) }
+        val pcm = try { requestAudio(key, voice, "Hi, I'm $voice. This is how I sound in Ubuntu Vision.", retried = false) }
             catch (e: Exception) { return@withContext e.message ?: "Couldn't play the sample." }
         play(pcm)
         null
@@ -34,7 +34,7 @@ object VoicePreview {
     fun phone() {
         // About 4 s of speech; its end isn't reported here, so block the mic for that long.
         com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.sampleFor(4_500)
-        Speaker.say("Hi, this is how OpenVision sounds when it reads replies aloud.")
+        Speaker.say("Hi, this is how Ubuntu Vision sounds when it reads replies aloud.")
     }
 
     private fun requestAudio(key: String, voice: String, text: String, retried: Boolean): ByteArray {

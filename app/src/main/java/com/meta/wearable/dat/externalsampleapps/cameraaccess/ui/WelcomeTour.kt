@@ -129,7 +129,7 @@ private fun StepWelcome() {
     Box(Modifier.padding(top = 24.dp).size(88.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(26.dp)), contentAlignment = Alignment.Center) {
         Icon(Icons.Default.Visibility, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(48.dp))
     }
-    Title("Dumela. I'm OpenVision.")
+    Title("Dumela. I'm Ubuntu Vision.")
     Body("Your helper by voice, through your phone camera or your glasses.")
     listOf(
         "I can describe what's in front of you",

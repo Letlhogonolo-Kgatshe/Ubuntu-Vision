@@ -143,7 +143,7 @@ fun SettingsScreen(
         toolPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val denied = result.filterValues { !it }.keys.map { it.substringAfterLast('.').lowercase().replace('_', ' ') }
             toolPermissionResult = if (denied.isEmpty()) "All phone tools allowed."
-                else "Not allowed: ${denied.joinToString(", ")}. You can change this in Android Settings > Apps > OpenVision."
+                else "Not allowed: ${denied.joinToString(", ")}. You can change this in Android Settings > Apps > Ubuntu Vision."
         }
         scope = rememberCoroutineScope()
         androidx.compose.runtime.LaunchedEffect(Unit) { FaceRecognition.known.collect { knownFaces = it } }

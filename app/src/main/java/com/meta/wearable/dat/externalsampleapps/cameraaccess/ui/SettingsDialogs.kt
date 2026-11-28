@@ -165,8 +165,8 @@ internal fun DeleteAllDialog(onDismiss: () -> Unit) {
         title = { Text("Delete all your data?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("This deletes everything OpenVision keeps on this phone:")
-                Text("Conversations and memories · the “What OpenVision did” log · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
+                Text("This deletes everything Ubuntu Vision keeps on this phone:")
+                Text("Conversations and memories · the “What Ubuntu Vision did” log · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
                 Text("It can't be undone. The app closes and opens again as if new.", fontWeight = FontWeight.SemiBold)
                 Hint("Not affected: events added to your phone's calendar, texts already sent, and anything kept by AI providers (delete that with them).")
                 Column(Modifier.selectableGroup()) {
@@ -275,7 +275,7 @@ internal fun BackupDialog(onDismiss: () -> Unit) {
                             if (includeKeys) "Anyone with the file and the passphrase could use your keys." else "Off: you type your keys again after restoring on another phone.",
                             includeKeys,
                         ) { includeKeys = it }
-                        Hint("Next you choose where the file goes: Downloads, Google Drive, a USB stick. OpenVision itself sends nothing anywhere.")
+                        Hint("Next you choose where the file goes: Downloads, Google Drive, a USB stick. Ubuntu Vision itself sends nothing anywhere.")
                     }
                 }
                 error?.let { Hint(it, error = true) }
@@ -330,7 +330,7 @@ internal fun RestoreDialog(onDismiss: () -> Unit) {
                 ready = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.prepare(context, u, chars)
                 pass = ""
             } catch (e: com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupContents.BadContents) {
-                error = "This file isn't a backup OpenVision can restore. Nothing was changed."
+                error = "This file isn't a backup Ubuntu Vision can restore. Nothing was changed."
             } catch (e: java.io.IOException) {
                 // BackupCrypto's own messages (wrong passphrase, damaged, not a backup, too new) say nothing changed.
                 error = if (e.javaClass.name.contains("BackupCrypto")) e.message else "Couldn't read that file. Nothing was changed."
@@ -361,7 +361,7 @@ internal fun RestoreDialog(onDismiss: () -> Unit) {
                             "an unknown date"
                         }
                         Text("Backup from $made, ${m.fileCount} files" + (if (m.includesKeys) ", with API keys." else ", without API keys."))
-                        Text("Everything OpenVision keeps on this phone now (conversations, memories, faces, notes, meetings, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
+                        Text("Everything Ubuntu Vision keeps on this phone now (conversations, memories, faces, notes, meetings, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
                         Hint(if (m.includesKeys) "The backup's API keys replace the ones on this phone." else "Your API keys on this phone stay as they are.")
                         Hint("Downloaded packs stay. The app closes and opens again.")
                         Text("This can't be undone. Back up first if you want to keep today's data.", fontWeight = FontWeight.SemiBold)

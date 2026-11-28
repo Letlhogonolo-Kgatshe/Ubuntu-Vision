@@ -147,7 +147,7 @@ internal fun SettingsUi.SettingsAccessPage(onBack: () -> Unit, onTalk: () -> Uni
         // ---- Appearance ----
         val themeMode by ThemeState.mode.collectAsStateWithLifecycle()
         val accentId by ThemeState.accent.collectAsStateWithLifecycle()
-        val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "OpenVision teal"
+        val accentName = ACCENTS.firstOrNull { it.id == accentId }?.name ?: "Ubuntu Vision teal"
         SettingsSection("Appearance", summary = (when (themeMode) { ThemeState.LIGHT -> "Light"; ThemeState.DARK -> "Dark"; else -> "Follow phone" }) + " · " + accentName, startOpen = true) {
             Text("Theme", style = MaterialTheme.typography.titleSmall)
             Segmented(

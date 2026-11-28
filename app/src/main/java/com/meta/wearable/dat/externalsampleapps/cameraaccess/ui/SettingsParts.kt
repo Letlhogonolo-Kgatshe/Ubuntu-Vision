@@ -501,7 +501,7 @@ internal fun PermissionRow(
                     Text(" Off when closed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (onCloseNow != null) {
-                    TextButton(onClick = onCloseNow, modifier = Modifier.semantics { contentDescription = "Close OpenVision now to turn off $title" }) { Text("Close now") }
+                    TextButton(onClick = onCloseNow, modifier = Modifier.semantics { contentDescription = "Close Ubuntu Vision now to turn off $title" }) { Text("Close now") }
                 }
             }
         } else if (granted) {
@@ -537,14 +537,14 @@ internal fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone
     val effect = when (row) {
         PermissionOff.Row.TOOLS -> "Timers, reminders and Pomodoro can't alert you, and the assistant can't read or add calendar events. Approximate location stays (the daily briefing uses it for weather)."
         PermissionOff.Row.PRECISE_LOCATION -> "Location reminders and place-tagged notes stop, and \"all the time\" goes with it. Approximate location stays for the weather."
-        PermissionOff.Row.BACKGROUND_LOCATION -> "Location reminders then only work while OpenVision is open."
-        PermissionOff.Row.NOTIFICATION_ACCESS -> "OpenVision stops reading your notifications aloud and can't answer or end calls by voice."
+        PermissionOff.Row.BACKGROUND_LOCATION -> "Location reminders then only work while Ubuntu Vision is open."
+        PermissionOff.Row.NOTIFICATION_ACCESS -> "Ubuntu Vision stops reading your notifications aloud and can't answer or end calls by voice."
         PermissionOff.Row.SMS -> "SOS and Share my trip can't text your emergency contact any more. Think twice: this is your safety net."
     }
     val inApp = PermissionOff.canRevokeInApp(row)
     val how = when {
-        inApp -> "Android turns it off when OpenVision is closed, not straight away. Until then it stays allowed."
-        row == PermissionOff.Row.NOTIFICATION_ACCESS -> "Android only lets you change this in its own settings: switch OpenVision off on the next screen."
+        inApp -> "Android turns it off when Ubuntu Vision is closed, not straight away. Until then it stays allowed."
+        row == PermissionOff.Row.NOTIFICATION_ACCESS -> "Android only lets you change this in its own settings: switch Ubuntu Vision off on the next screen."
         else -> "This phone's Android version only lets you change this in its own settings: open Permissions and choose Don't allow."
     }
     AlertDialog(
@@ -569,7 +569,7 @@ internal fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone
                         onDone(null)
                     }
                     inApp && PermissionOff.requestOnClose(context, row) ->
-                        onDone("${name.replaceFirstChar(Char::titlecase)} will be turned off when OpenVision closes. Tap Close now, or just leave the app.")
+                        onDone("${name.replaceFirstChar(Char::titlecase)} will be turned off when Ubuntu Vision closes. Tap Close now, or just leave the app.")
                     else -> { PermissionOff.openAppSettings(context); onDone(null) }
                 }
             }) { Text(if (inApp) "Turn off" else "Open settings") }

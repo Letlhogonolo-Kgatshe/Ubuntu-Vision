@@ -121,7 +121,7 @@ object CallControlTool : NativeTool {
     override suspend fun execute(args: JSONObject): String {
         val want = args.optString("action").lowercase().let { if (it == "hangup" || it == "hang up") "end" else it }
         val words = WORDS[want] ?: return "Say answer, decline or hang up."
-        val service = NotificationReaderService.instance ?: return "Allow notification access for OpenVision (Settings, Phone tools) so I can control calls."
+        val service = NotificationReaderService.instance ?: return "Allow notification access for Ubuntu Vision (Settings, Phone tools) so I can control calls."
         val calls = runCatching { service.activeNotifications.toList() }.getOrDefault(emptyList())
             .filter { it.notification.category == Notification.CATEGORY_CALL || it.packageName == "com.whatsapp" }
         for (sbn in calls) {

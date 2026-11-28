@@ -37,7 +37,7 @@
     <string name="no_captured_image" description="No captured image">No captured image</string>
 
     <!-- Getting Started Sheet -->
-    <string name="shortcut_ask_short">Ask OpenVision</string>
+    <string name="shortcut_ask_short">Ask Ubuntu Vision</string>
     <string name="shortcut_ask_long">Start the assistant</string>
-    <string name="tile_label">Ask OpenVision</string>
+    <string name="tile_label">Ask Ubuntu Vision</string>
 </resources>

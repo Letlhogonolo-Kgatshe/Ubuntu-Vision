@@ -189,7 +189,7 @@ object NativeTools {
         JSONObject().put("name", it.name).put("description", it.description).put("parameters", specParameters(it))
     }
 
-    /** Which AI is asking, for the "What OpenVision did" log (the backend chosen in Settings). */
+    /** Which AI is asking, for the "What Ubuntu Vision did" log (the backend chosen in Settings). */
     private fun currentSource(): String = when (runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.aiBackend }.getOrNull()) {
         com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_OPENAI -> "OpenAI"
         com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.BACKEND_CLAUDE -> "Claude"
@@ -199,7 +199,7 @@ object NativeTools {
     }
 
     /**
-     * Runs a tool for the AI, through the safety guards, and writes one line to the "What OpenVision did" log
+     * Runs a tool for the AI, through the safety guards, and writes one line to the "What Ubuntu Vision did" log
      * ([ActivityLog]) for every call, whatever the outcome. [source] names the AI; by default the chosen backend.
      */
     suspend fun execute(name: String, args: JSONObject, source: String? = null): String {
@@ -242,7 +242,7 @@ object NativeTools {
                 .let { if (name in UNTRUSTED_RESULTS) Untrusted.wrap(name.replace('_', ' '), it) else it }
         } catch (e: SecurityException) {
             log(ActivityOutcome.NO_PERMISSION, "A phone permission is off.")
-            "I don't have permission for that yet. Open OpenVision Settings and tap Allow phone tools."
+            "I don't have permission for that yet. Open Ubuntu Vision Settings and tap Allow phone tools."
         } catch (e: kotlinx.coroutines.CancellationException) {
             log(ActivityOutcome.CANCELLED, "Stopped before it finished.")
             throw e
@@ -411,7 +411,7 @@ object Alerts {
         if (seconds !in 1..com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan.MAX_SECONDS) {
             return "A timer needs a duration between 1 second and about 19 years."
         }
-        if (!notificationsAllowed(context)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
+        if (!notificationsAllowed(context)) return "Notifications are off for Ubuntu Vision, so I can't alert you. Allow them in Settings."
         val d = NativeTools.duration(seconds)
         schedule(
             context, System.currentTimeMillis() + seconds * 1000L,
@@ -438,7 +438,7 @@ class AlertReceiver : BroadcastReceiver() {
         if (!AlertSwitches.isOn(context, kind)) return
         val n = NotificationCompat.Builder(context, Alerts.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(intent.getStringExtra("title") ?: "OpenVision")
+            .setContentTitle(intent.getStringExtra("title") ?: "Ubuntu Vision")
             .setContentText(intent.getStringExtra("body") ?: "")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -540,7 +540,7 @@ object ReminderTool : NativeTool {
             return "Saved to your notes as a reminder: $title. Give me a time if you want an alert."
         }
         val ctx = NativeTools.context
-        if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
+        if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for Ubuntu Vision, so I can't alert you. Allow them in Settings."
         Alerts.schedule(ctx, due, "Reminder", title)
         val off = if (AlertSwitches.isOn(ctx, AlertStore.REMINDER)) "" else AlertSwitches.offNote(AlertStore.REMINDER)
         return "Reminder set: $title, ${NativeTools.friendly(due)}.$off"
@@ -563,7 +563,7 @@ object CalendarTool : NativeTool {
         val ctx = NativeTools.context
         val action = args.optString("action", "today").lowercase()
         if (action == "add") {
-            if (!NativeTools.granted(Manifest.permission.WRITE_CALENDAR)) return@withContext "I need calendar access. Open OpenVision Settings and tap Allow phone tools."
+            if (!NativeTools.granted(Manifest.permission.WRITE_CALENDAR)) return@withContext "I need calendar access. Open Ubuntu Vision Settings and tap Allow phone tools."
             val title = args.optString("title").trim()
             if (title.isEmpty()) return@withContext "What should I call the event?"
             NativeTools.timeArgsProblem(args)?.let { return@withContext it }
@@ -585,7 +585,7 @@ object CalendarTool : NativeTool {
             return@withContext "Added \"$title\" ${NativeTools.friendly(start)} to $calName."
         }
 
-        if (!NativeTools.granted(Manifest.permission.READ_CALENDAR)) return@withContext "I need calendar access. Open OpenVision Settings and tap Allow phone tools."
+        if (!NativeTools.granted(Manifest.permission.READ_CALENDAR)) return@withContext "I need calendar access. Open Ubuntu Vision Settings and tap Allow phone tools."
         val now = System.currentTimeMillis()
         val end = if (action == "upcoming") now + 7L * 86_400_000L
             else Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 23); set(Calendar.MINUTE, 59); set(Calendar.SECOND, 59) }.timeInMillis
@@ -704,7 +704,7 @@ object ClipboardTool : NativeTool {
         if (text.isBlank()) return "What should I copy?"
         Handler(Looper.getMainLooper()).post {
             NativeTools.context.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("OpenVision", text))
+                .setPrimaryClip(ClipData.newPlainText("Ubuntu Vision", text))
         }
         return "Copied to your clipboard."
     }

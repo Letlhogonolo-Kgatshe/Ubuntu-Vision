@@ -9,8 +9,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and
       add four lines to `local.properties` (steps in [`docs/store/README.md`](docs/store/README.md)). Until then
       releases use the public sample key ([`docs/SECURITY.md`](docs/SECURITY.md) item 1)
-- [ ] **Name**: keep "OpenVision" for now (CIPC check skipped by the owner, 28 Nov); backups if a rename comes up:
-      **Community Eyes**, **Eyes of the Nation** ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md))
+- [x] **Name**: renamed to Ubuntu Vision (29 Nov, owner); backups if Canonical objects: Community Eyes, Eyes of the Nation
 - [x] **Icon**: Ubuntu Vision icon in the app (29 Nov); `docs/store/icon-512.png` for Play
 - [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
       `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.

@@ -208,7 +208,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmDownload = null },
             title = { Text("Download ${pack.title}?") },
-            text = { Text("About ${pack.approxMb} MB from Hugging Face (${pack.repo}). Use Wi-Fi. Keep OpenVision open until it finishes.\n\nLicense: ${pack.license}") },
+            text = { Text("About ${pack.approxMb} MB from Hugging Face (${pack.repo}). Use Wi-Fi. Keep Ubuntu Vision open until it finishes.\n\nLicense: ${pack.license}") },
             confirmButton = { TextButton(onClick = { TranslationPacks.download(pack); confirmDownload = null }) { Text("Download") } },
             dismissButton = { TextButton(onClick = { confirmDownload = null }) { Text("Cancel") } },
         )

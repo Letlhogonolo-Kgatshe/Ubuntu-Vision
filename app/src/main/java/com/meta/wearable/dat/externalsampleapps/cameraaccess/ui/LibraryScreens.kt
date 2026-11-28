@@ -109,7 +109,7 @@ fun DocumentsScreen(onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text("Delete “${d.name}”?") },
-            text = { Text("It's removed from OpenVision. The original file isn't touched.") },
+            text = { Text("It's removed from Ubuntu Vision. The original file isn't touched.") },
             confirmButton = { TextButton(onClick = { Documents.delete(d.id); toDelete = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } },
         )

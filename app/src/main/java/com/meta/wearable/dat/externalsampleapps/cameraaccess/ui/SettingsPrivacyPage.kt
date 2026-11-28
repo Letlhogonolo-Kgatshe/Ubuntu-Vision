@@ -157,7 +157,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
             else -> "Off"
         }) {
             if (canLock) {
-                SwitchRow("Lock OpenVision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
+                SwitchRow("Lock Ubuntu Vision", "Ask for your fingerprint, face or phone PIN when the app opens and after a minute away.", appLock) { want ->
                     appLockError = null
                     if (!want) setAppLock(false)
                     else {
@@ -179,7 +179,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                     }
                 }
             } else {
-                Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first. Until then nothing in OpenVision is locked: not the app, and not the private screens (keys, faces, memories, SOS recordings, documents, history).")
+                Hint("Set up a fingerprint, face unlock or screen lock (PIN, pattern or password) in Android settings first. Until then nothing in Ubuntu Vision is locked: not the app, and not the private screens (keys, faces, memories, SOS recordings, documents, history).")
             }
             appLockError?.let { Hint(it, error = true) }
         }
@@ -230,7 +230,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                     Icon(Icons.Default.Sms, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(if (smsBlocked) "Allow texts in Android settings" else "Allow texts for SOS", modifier = Modifier.padding(start = 8.dp))
                 }
-                Hint(if (smsBlocked) "Android won't ask again: turn on SMS for OpenVision there, then come back." else "Without this, SOS can't text your emergency contact.")
+                Hint(if (smsBlocked) "Android won't ask again: turn on SMS for Ubuntu Vision there, then come back." else "Without this, SOS can't text your emergency contact.")
                 sosPermissionResult?.let { Hint(it) }
             }
         }
@@ -288,7 +288,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = {
                         context.getSystemService(android.content.ClipboardManager::class.java)
-                            .setPrimaryClip(android.content.ClipData.newPlainText("OpenVision stream", url))
+                            .setPrimaryClip(android.content.ClipData.newPlainText("Ubuntu Vision stream", url))
                     }) { Text("Copy link") }
                     Hint("${share.viewers} watching · shows frames only while the camera is running")
                 }
@@ -310,7 +310,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
 
         // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
         SettingsSection("Delete all my data", summary = "Everything on this phone") {
-            Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What OpenVision did” log, your API keys and settings. The app then starts again as if new.")
+            Hint("Deletes everything Ubuntu Vision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What Ubuntu Vision did” log, your API keys and settings. The app then starts again as if new.")
             OutlinedButton(
                 onClick = { showDeleteAll = true },
                 modifier = Modifier.fillMaxWidth(),

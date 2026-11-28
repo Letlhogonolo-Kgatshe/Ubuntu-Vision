@@ -185,14 +185,14 @@ object LocationNudgeTool : NativeTool {
             }
             else -> {
                 val message = args.optString("message").trim().ifEmpty { return "What should I remind you about?" }
-                if (!LocationNudges.hasForegroundLocation(ctx)) return "I need precise location for that. Open OpenVision Settings > Location reminders and allow location."
+                if (!LocationNudges.hasForegroundLocation(ctx)) return "I need precise location for that. Open Ubuntu Vision Settings > Location reminders and allow location."
                 val (place, lat, lng) = LocationNudges.resolve(ctx, args.optString("place"))
                     ?: return "I couldn't find that place. Try a fuller name or address."
                 val nudge = LocationNudges.Nudge(UUID.randomUUID().toString(), message, place, lat, lng,
                     args.optInt("radius_m", 150).coerceIn(80, 2000).toFloat(), args.optBoolean("every_time", false))
                 LocationNudges.add(ctx, nudge)
                 val bg = if (LocationNudges.hasBackgroundLocation(ctx)) "" else
-                    " It only works while OpenVision is open until you allow location 'All the time' in Settings > Location reminders."
+                    " It only works while Ubuntu Vision is open until you allow location 'All the time' in Settings > Location reminders."
                 val off = if (AlertSwitches.isOn(ctx, AlertSwitches.PLACE)) "" else AlertSwitches.offNote(AlertSwitches.PLACE)
                 "Okay, I'll remind you to $message when you get to $place.$bg$off"
             }

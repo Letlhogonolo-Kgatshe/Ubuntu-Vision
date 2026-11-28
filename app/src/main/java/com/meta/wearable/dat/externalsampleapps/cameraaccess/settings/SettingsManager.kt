@@ -236,7 +236,7 @@ object SettingsManager {
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
     /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
-    /** The one-time "Lock OpenVision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
+    /** The one-time "Lock Ubuntu Vision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
     var appLockSuggestionDone: Boolean
         get() = prefs.getBoolean("appLockSuggestionDone", false)
         set(value) = prefs.edit().putBoolean("appLockSuggestionDone", value).apply()
@@ -421,7 +421,7 @@ object SettingsManager {
 
     val GEMINI_VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
 
-    const val GEMINI_ONLY_SYSTEM_PROMPT = """You are OpenVision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.
+    const val GEMINI_ONLY_SYSTEM_PROMPT = """You are Ubuntu Vision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.
 
 Keep answers short, natural and spoken: one to three sentences unless they ask for more. Describe what you see when it helps. If you can't see something clearly, say so and ask them to look closer or hold still.
 

@@ -70,7 +70,7 @@ object SettingsIndex {
         // ---- Screens of their own (from the Settings menu) ----
         Entry("What can I say?", MORE, opens = "commands", keywords = "commands voice help examples"),
         Entry("Conversation history", MORE, opens = "history", keywords = "past conversations chats transcript"),
-        Entry("What OpenVision did", MORE, opens = "activity", keywords = "activity log actions tools history audit"),
+        Entry("What Ubuntu Vision did", MORE, opens = "activity", keywords = "activity log actions tools history audit"),
         Entry("Memory", MORE, opens = "memory", keywords = "remembers memories forget facts about me"),
         Entry("Meetings", MORE, opens = "meetings", keywords = "meeting notes summaries recordings minutes"),
         Entry("Photos", MORE, opens = "photos", keywords = "pictures gallery photo button"),

@@ -50,7 +50,7 @@ have the privacy policy read by someone who knows POPIA before the app is offere
 - [ ] **Graphics**: feature graphic (1024 × 500) and at least 4 phone screenshots (no personal data)
 
 ### Confirm (marked "Owner to confirm" in the documents)
-- [ ] Name: keep "OpenVision" or rename to "Ubuntu Vision" after a trademark check (Canonical owns "Ubuntu")
+- [ ] Name: keep "Ubuntu Vision" or rename to "Ubuntu Vision" after a trademark check (Canonical owns "Ubuntu")
 - [ ] What Google ML Kit (Play services) and Meta's DAT SDK send to Google / Meta; add to Data safety if needed
 - [ ] Each AI provider's current terms and data use (e.g. Gemini free tier may use data to improve products);
       the policy links to them

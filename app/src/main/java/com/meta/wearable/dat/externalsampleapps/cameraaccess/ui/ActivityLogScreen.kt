@@ -77,7 +77,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "What OpenVision did" (More → Settings): every tool the assistant ran, newest first, grouped by day.
+ * "What Ubuntu Vision did" (More → Settings): every tool the assistant ran, newest first, grouped by day.
  * Tap a row for its details. Kept on this phone only; [ActivityLog] holds the last 500 actions or 30 days.
  */
 @Composable
@@ -89,7 +89,7 @@ fun ActivityLogScreen(onBack: () -> Unit) {
     BackHandler { onBack() }
 
     Column(Modifier.fillMaxSize()) {
-        SubHeader("What OpenVision did", onBack = onBack) {
+        SubHeader("What Ubuntu Vision did", onBack = onBack) {
             if (entries.isNotEmpty()) {
                 IconButton(onClick = { confirmClear = true }) {
                     Icon(Icons.Default.DeleteSweep, contentDescription = "Clear log")
@@ -142,7 +142,7 @@ fun ActivityLogScreen(onBack: () -> Unit) {
             onDismissRequest = { confirmClear = false },
             icon = { Icon(Icons.Default.DeleteSweep, contentDescription = null) },
             title = { Text("Clear the log?") },
-            text = { Text("This removes the list of everything OpenVision did from this phone. It doesn't undo any of it. It can't be undone.") },
+            text = { Text("This removes the list of everything Ubuntu Vision did from this phone. It doesn't undo any of it. It can't be undone.") },
             confirmButton = { TextButton(onClick = { ActivityLog.clear(); openId = null; confirmClear = false }) { Text("Clear log") } },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
         )

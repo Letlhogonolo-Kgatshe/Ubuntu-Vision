@@ -135,7 +135,7 @@ class OpenClawEventClient {
                 put("maxProtocol", 3)
                 put("client", JSONObject().apply {
                     put("id", "android-node")
-                    put("displayName", "OpenVision Glass")
+                    put("displayName", "Ubuntu Vision Glass")
                     put("version", "1.0")
                     put("platform", "android")
                     put("mode", "node")

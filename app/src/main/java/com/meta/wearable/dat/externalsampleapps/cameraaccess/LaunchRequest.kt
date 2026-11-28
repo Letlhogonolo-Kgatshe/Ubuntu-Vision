@@ -51,7 +51,7 @@ object LaunchRequest {
     fun tokensMatch(expected: String, given: String?): Boolean =
         given != null && MessageDigest.isEqual(expected.toByteArray(), given.toByteArray())
 
-    /** The long-press "Ask OpenVision" shortcut, carrying the token (replaces the old static one in shortcuts.xml). */
+    /** The long-press "Ask Ubuntu Vision" shortcut, carrying the token (replaces the old static one in shortcuts.xml). */
     fun publishShortcut(context: Context) {
         val sm = context.getSystemService(ShortcutManager::class.java) ?: return
         val shortcut = ShortcutInfo.Builder(context, SHORTCUT_ID)

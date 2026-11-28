@@ -72,7 +72,7 @@ fun YourInstructionsCard(value: String, onChange: (String) -> Unit) {
         }
         if (!open) return@ScreenCard
         Text(
-            "How OpenVision should talk to you. Used by every AI: Gemini, Claude, OpenAI and the offline brain.",
+            "How Ubuntu Vision should talk to you. Used by every AI: Gemini, Claude, OpenAI and the offline brain.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
         )

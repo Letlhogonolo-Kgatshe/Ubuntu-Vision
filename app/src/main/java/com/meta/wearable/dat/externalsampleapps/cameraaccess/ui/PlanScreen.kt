@@ -136,7 +136,7 @@ fun planItems(context: Context, dayStart: Long): List<PlanItem> {
                     items += PlanItem(
                         "event:$eventId:$begin", if (allDay) dayStart else begin, if (allDay) null else end,
                         c.getString(1) ?: "(no title)",
-                        (if (allDay) "All day" else "${hm.format(Date(begin))} – ${hm.format(Date(end))} ($mins min)") + if (ours) " · added by OpenVision" else " · calendar",
+                        (if (allDay) "All day" else "${hm.format(Date(begin))} – ${hm.format(Date(end))} ($mins min)") + if (ours) " · added by Ubuntu Vision" else " · calendar",
                         Icons.Default.Event, EventColor, allDay = allDay, deletable = ours,
                     )
                 }

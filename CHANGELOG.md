@@ -44,7 +44,10 @@
   31 tool descriptions went down to 23.
 - **New app icon: Ubuntu Vision** (owner's design, 29 Nov): an eye whose iris holds three people, orange to teal,
   as a vector adaptive icon (sharp at every size, themed icon on Android 13+). A 512 px copy for the store listing is
-  in `docs/store/icon-512.png`. The app's name is unchanged.
+  in `docs/store/icon-512.png`.
+- **Renamed to Ubuntu Vision** (owner, 29 Nov): the app name, the assistant's name ("Dumela. I'm Ubuntu Vision."),
+  every screen and message, the SOS text, the backup file name and the store listing and privacy policy. "Ok Vision"
+  stays the wake word; the package id and internal names are unchanged.
 - **Justified text that still looks normal** (owner, 29 Nov): paragraph text (descriptions, hints, answers) is
   justified with Android's paragraph line breaking and hyphenation, so word gaps stay close to normal. Titles, row
   names, labels and text beside a switch, arrow or button stay left-aligned, where justifying made wide gaps. Off with

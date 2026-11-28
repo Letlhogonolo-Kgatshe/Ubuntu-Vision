@@ -248,7 +248,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
                 if (it && !NotificationPrefs.hasAccess(context)) NotificationPrefs.openAccessSettings(context)
             }
             if (readNotifications) {
-                SwitchRow("Only while OpenVision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
+                SwitchRow("Only while Ubuntu Vision is open", "Off = also read them when the app is in the background.", readNotificationsOnlyWhenOpen) {
                     readNotificationsOnlyWhenOpen = it
                 }
                 if (seenApps.isEmpty()) {
@@ -271,7 +271,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
         SettingsSection("Location reminders", summary = if (nudges.isEmpty()) "None" else "${nudges.size} active") {
             Hint("Say \"remind me to buy bread when I get to Checkers Sandton\" or \"...when I'm back here\".")
             LearnMore("How your data is stored", "Reminders stay on this phone. Nothing is uploaded.") {
-                Hint("Each reminder (text, place name, coordinates) is saved only in OpenVision's private storage and deleted if you uninstall. Android itself watches for arrival; OpenVision keeps no location history. Looking up a place name sends just that name to the phone's map service (usually Google).")
+                Hint("Each reminder (text, place name, coordinates) is saved only in Ubuntu Vision's private storage and deleted if you uninstall. Android itself watches for arrival; Ubuntu Vision keeps no location history. Looking up a place name sends just that name to the phone's map service (usually Google).")
             }
             nudges.forEach { n ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

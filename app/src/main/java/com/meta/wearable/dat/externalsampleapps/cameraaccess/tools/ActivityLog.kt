@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// "What OpenVision did" (More → Settings): every tool the assistant ran, when, which AI asked for it, with what
+// "What Ubuntu Vision did" (More → Settings): every tool the assistant ran, when, which AI asked for it, with what
 // (short, redacted) details and how it ended. Kept on this phone only (files/activity_log.json, removed by
 // "Delete all my data" with everything else), newest first, capped at MAX_ENTRIES and MAX_AGE_MS.
 //

@@ -311,7 +311,7 @@ object Trip {
         if (ContextCompat.checkSelfPermission(c, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return
         runCatching {
             val sms = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(SmsManager::class.java) else @Suppress("DEPRECATION") SmsManager.getDefault()
-            sms.sendMultipartTextMessage(to, null, sms.divideMessage("OpenVision: $text"), null, null)
+            sms.sendMultipartTextMessage(to, null, sms.divideMessage("Ubuntu Vision: $text"), null, null)
         }
     }
 }

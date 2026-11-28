@@ -17,12 +17,12 @@ class ToolCallRouter(
     companion object {
         private const val TAG = "ToolCallRouter"
         private const val MAX_CONSECUTIVE_FAILURES = 3
-        /** For the "What OpenVision did" log: Gemini asked, OpenClaw's gateway did it. */
+        /** For the "What Ubuntu Vision did" log: Gemini asked, OpenClaw's gateway did it. */
         private const val SOURCE = "OpenClaw (asked by Gemini Live)"
     }
 
     private val inFlightJobs = mutableMapOf<String, Job>()
-    /** The calls behind [inFlightJobs], so a cancel can be written to the "What OpenVision did" log. */
+    /** The calls behind [inFlightJobs], so a cancel can be written to the "What Ubuntu Vision did" log. */
     private val inFlightCalls = mutableMapOf<String, GeminiFunctionCall>()
     private var consecutiveFailures = 0
 

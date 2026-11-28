@@ -140,7 +140,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             save(); settingsQuery = ""
             when (e.opens) {
                 "history" -> PS.open(context, "To see your conversation history") { showHistory = true }
-                "activity" -> PS.open(context, "To see what OpenVision did") { showActivityLog = true }
+                "activity" -> PS.open(context, "To see what Ubuntu Vision did") { showActivityLog = true }
                 "memory" -> PS.open(context, "To see what the assistant remembers") { showMemory = true }
                 "documents" -> PS.open(context, "To see your documents") { showDocuments = true }
                 "meetings" -> showMeetings = true
@@ -225,7 +225,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
             HorizontalDivider(Modifier.padding(start = 56.dp))
-            NavRow(Icons.Default.ManageHistory, "What OpenVision did", "Every action the assistant took, when and how it went", RowHue.GREY) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what OpenVision did") { showActivityLog = true } }
+            NavRow(Icons.Default.ManageHistory, "What Ubuntu Vision did", "Every action the assistant took, when and how it went", RowHue.GREY) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what Ubuntu Vision did") { showActivityLog = true } }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
             HorizontalDivider(Modifier.padding(start = 56.dp))
@@ -256,7 +256,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
         ) { Text("Reset all settings") }
 
         Text(
-            "OpenVision ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
+            "Ubuntu Vision ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),

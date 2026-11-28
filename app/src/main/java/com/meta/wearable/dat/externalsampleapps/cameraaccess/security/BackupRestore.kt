@@ -43,7 +43,7 @@ object BackupRestore {
 
     const val MIME = "application/octet-stream"
 
-    fun suggestedName(now: java.time.LocalDate = java.time.LocalDate.now()) = "OpenVision backup $now.ovbackup"
+    fun suggestedName(now: java.time.LocalDate = java.time.LocalDate.now()) = "Ubuntu Vision backup $now.ovbackup"
 
     private fun staging(context: Context) = File(context.dataDir, STAGING)
 

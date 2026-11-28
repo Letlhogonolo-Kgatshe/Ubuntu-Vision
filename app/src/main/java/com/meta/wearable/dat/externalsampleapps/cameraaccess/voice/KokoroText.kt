@@ -7,7 +7,7 @@ import java.io.File
  *
  * sherpa-onnx 2.x only reads words found in its English dictionary and silently skips the rest (numbers,
  * names, "rooibos"). So the app does the reading itself: numbers and money become words, joined words are split
- * ("OpenVision"), a few South African words have hand-written sounds, short capitals are spelled out (GPU), and
+ * ("Ubuntu Vision"), a few South African words have hand-written sounds, short capitals are spelled out (GPU), and
  * anything still unknown is sounded out letter by letter with simple rules (good for most SA names).
  * Pure Kotlin, so it's unit-tested.
  */
@@ -96,7 +96,7 @@ class KokoroText(private val lexicon: Map<String, String>) {
         return sb.toString().replace(Regex(" +"), " ")
     }
 
-    /** "OpenVision" → Open Vision; "iPhone" stays one word. */
+    /** "Ubuntu Vision" → Open Vision; "iPhone" stays one word. */
     private fun splitJoined(w: String): List<String> =
         if (w.length > 3 && w.drop(1).any { it.isUpperCase() } && w.any { it.isLowerCase() } && w[0].isUpperCase())
             w.split(Regex("(?<=[a-z])(?=[A-Z])")) else listOf(w)

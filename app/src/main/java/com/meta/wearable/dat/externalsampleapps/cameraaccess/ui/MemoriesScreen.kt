@@ -74,7 +74,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text(
-                    "Things OpenVision remembers about you, so you don't have to repeat them. Stored on this phone only.",
+                    "Things Ubuntu Vision remembers about you, so you don't have to repeat them. Stored on this phone only.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
