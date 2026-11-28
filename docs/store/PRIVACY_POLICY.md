@@ -29,11 +29,11 @@ policy will then apply under the new name.
 
 Under the Protection of Personal Information Act, 2013 (POPIA), the responsible party is:
 
-- **Name:** [OWNER NAME]
-- **Contact email:** [CONTACT EMAIL]
+- **Name:** Letlhogonolo Kgatshe
+- **Contact email:** tlhogikgatshe@gmail.com
 - **Postal / physical address:** [ADDRESS] (**Owner to confirm** whether a business is registered; if so use its
   details)
-- **Information Officer:** [OWNER NAME] (by default the head of a private body is its Information Officer; register
+- **Information Officer:** Letlhogonolo Kgatshe (by default the head of a private body is its Information Officer; register
   with the Information Regulator if required: **Owner to confirm**)
 
 Because the app has no server, we act as the responsible party only for the design of the app and for any
@@ -190,7 +190,7 @@ You have the right to:
   - General enquiries: enquiries@inforegulator.org.za
   - (**Owner to confirm** these contact details on the Regulator's website before publishing.)
 
-To ask us anything about your information, email [CONTACT EMAIL]. We will reply within a reasonable time and in
+To ask us anything about your information, email tlhogikgatshe@gmail.com. We will reply within a reasonable time and in
 any case within the period POPIA and PAIA allow.
 
 ## 9. Security
@@ -222,4 +222,4 @@ top. Important changes will be shown in the app or the store listing.
 
 ## 12. Contact
 
-[OWNER NAME] · [CONTACT EMAIL] · [ADDRESS]
+Letlhogonolo Kgatshe · tlhogikgatshe@gmail.com · [ADDRESS]

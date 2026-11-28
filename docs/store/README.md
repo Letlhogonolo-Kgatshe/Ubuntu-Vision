@@ -32,11 +32,12 @@ have the privacy policy read by someone who knows POPIA before the app is offere
       Play-signed one without uninstalling (data is lost: no backup yet)
 - [ ] **Google Play developer account** (once-off USD 25 fee; identity verification; a personal account needs
       the closed test with 12+ testers for 14 days before production)
-- [ ] **Real contact details**: replace `[OWNER NAME]`, `[CONTACT EMAIL]`, `[ADDRESS]`, `[DATE]` in the policy;
-      use an email you're happy to show publicly
-- [ ] **Host the privacy policy at a public URL** (Play needs a live, non-PDF web page). Simple options: GitHub
-      Pages from a small public repo (this repo is private), or Google Sites. Then put the URL in Play Console
-      and, later, in the app
+- [x] **Contact details**: name and contact email filled in (tlhogikgatshe@gmail.com). Still open: `[ADDRESS]`
+      and `[DATE]` (set the date on the day you publish)
+- [ ] **Privacy policy URL**: hosted on GitHub in this repo's docs:
+      https://github.com/Letlhogonolo-Kgatshe/OpenVisionAndroid/blob/master/docs/store/PRIVACY_POLICY.md.
+      Play needs a page anyone can open, so it only works once the repository is public (it's private today)
+      and the policy is on master (next release PR). Then put the URL in Play Console and, later, in the app
 - [ ] **Target SDK**: `targetSdk = 34`; Play requires a newer target for new apps. Raise it and retest
 - [ ] **SMS permission declaration** for SOS / share my trip: may be refused. Decide: apply with the
       Permissions Declaration Form, or switch to opening the SMS app with the message filled in

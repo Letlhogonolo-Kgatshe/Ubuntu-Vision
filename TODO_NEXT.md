@@ -9,13 +9,13 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and
       add four lines to `local.properties` (steps in [`docs/store/README.md`](docs/store/README.md)). Until then
       releases use the public sample key ([`docs/SECURITY.md`](docs/SECURITY.md) item 1)
-- [ ] **Name**: search CIPC (Classes 9 and 42) for "Ubuntu" and decide whether to ask Canonical
-      ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md)); backups if not: **Community Eyes**, **Eyes of the Nation** (check them
-      the same way). Then rename the app label, welcome, README and store listing; "Ok Vision" and the package id stay
+- [ ] **Name**: keep "OpenVision" for now (CIPC check skipped by the owner, 28 Nov); backups if a rename comes up:
+      **Community Eyes**, **Eyes of the Nation** ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md))
 - [ ] **Icon**: new ideas around the chosen name (the first six weren't liked), mockup first
-- [ ] **Store listing details**: a public contact email (your choice), where to host the privacy policy (a small
-      public GitHub Pages repo or Google Sites), feature graphic (mockup first), Play declarations
-      ([`docs/store/README.md`](docs/store/README.md); the policy now covers weather warnings)
+- [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
+      `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.
+      Still open: address, feature graphic (mockup first), Play declarations
+      ([`docs/store/README.md`](docs/store/README.md))
 
 ## 2. Testing that needs the owner (on the S21)
 - [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): a briefing, a real banknote, a real
@@ -55,7 +55,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Finish combining the voice tools** ([`docs/FEATURE_AUDIT.md`](docs/FEATURE_AUDIT.md); 31 → 27 done): timers,
       reminders, place reminders and Pomodoro into one tool; notes and memory into one. Then 27 → about 21
 - [ ] **Split `SettingsScreen.kt`** (about 1,950 lines) into one file per page, ready for Option A's grouped Settings
-- [ ] **Option A (full colour, four tabs)**: on hold until the owner says go; the mockups are on the app tour canvas
+- [ ] **Option A (full colour, four tabs)**: owner said go (28 Nov); Settings v2 cards first, then the tabs
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)

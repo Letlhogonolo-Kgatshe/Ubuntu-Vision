@@ -89,4 +89,4 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 Done 28 Nov: start-assistant token (7), app lock suggestion on Home (1), meeting recording reminder (6).
 
 ## Reporting a problem
-This is a personal project. Report security issues privately to the owner at [CONTACT EMAIL], not in a public issue.
+This is a personal project. Report security issues privately to the owner at tlhogikgatshe@gmail.com, not in a public issue.

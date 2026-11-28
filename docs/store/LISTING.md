@@ -84,8 +84,8 @@ Meta logos).
 
 - **Category:** Tools (alternatives: Productivity, Lifestyle). Don't choose Medical or Health.
 - **Tags:** AI assistant, Translator, Accessibility, Productivity (pick from Play's list).
-- **Contact details** (required, shown publicly): [CONTACT EMAIL], optional website, optional phone.
-- **Privacy policy URL** (required): the public URL of `PRIVACY_POLICY.md` once hosted.
+- **Contact details** (required, shown publicly): tlhogikgatshe@gmail.com, optional website, optional phone.
+- **Privacy policy URL** (required): https://github.com/Letlhogonolo-Kgatshe/OpenVisionAndroid/blob/master/docs/store/PRIVACY_POLICY.md (live once the repository is public and the policy is on master)
 
 ## Content rating (IARC questionnaire) notes
 
