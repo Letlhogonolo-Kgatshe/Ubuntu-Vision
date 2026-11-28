@@ -37,6 +37,9 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       that can be interrupted (all now share one voice)
 - [ ] **Offline & data** page: the three Data saver choices, Download / Pause / Remove for each pack, and the link
       from the Languages tab
+- [ ] **"Brief me" on the camera screen**: the Your day card shows weather, food, timers and five markets with green /
+      red changes, and the spoken answer gives the figures (markets checked by the on-phone test 28 Nov)
+- [ ] **Your instructions**: add a few lines (or More ideas), then check Gemini Live, Claude and the offline brain follow them
 - [ ] **Light theme, every colour pair, large text and TalkBack** on the new screens (screen-by-screen list in
       [`LAYOUT_TODO.md`](LAYOUT_TODO.md))
 - [ ] **Glasses**: HFP audio routing, auto-reconnect, `VideoQuality.HIGH`, DAT SDK 0.9 upgrade if streaming fails
