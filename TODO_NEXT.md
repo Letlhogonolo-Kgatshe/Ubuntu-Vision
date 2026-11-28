@@ -1,4 +1,4 @@
-# Next to-do (cleaned up 28 Nov 2026)
+# Next to-do (cleaned up 28 Nov 2026, evening)
 
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
@@ -52,6 +52,10 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
+- [ ] **Finish combining the voice tools** ([`docs/FEATURE_AUDIT.md`](docs/FEATURE_AUDIT.md); 31 → 27 done): timers,
+      reminders, place reminders and Pomodoro into one tool; notes and memory into one. Then 27 → about 21
+- [ ] **Split `SettingsScreen.kt`** (about 1,950 lines) into one file per page, ready for Option A's grouped Settings
+- [ ] **Option A (full colour, four tabs)**: on hold until the owner says go; the mockups are on the app tour canvas
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)

@@ -244,37 +244,6 @@ private fun LanguagePicker(selected: SaLanguage, modifier: Modifier = Modifier, 
     LanguagePill(selected, modifier, onPick)
 }
 
-/** One translation pack: name, short description, size, and its action on the right. */
-@Composable
-private fun PackRow(pack: TranslationPack, s: TranslationPacks.Status, tag: String?, onDownload: () -> Unit, onDelete: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(pack.title, fontWeight = FontWeight.SemiBold)
-                tag?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
-            }
-            if (s.installed) InstalledChip()
-            when {
-                s.downloading -> TextButton(onClick = { TranslationPacks.cancel(pack) }) { Text("Cancel") }
-                s.installed -> TextButton(onClick = onDelete) { Text("Delete") }
-                pack.downloadable -> OutlinedButton(onClick = onDownload) { Text("Download") }
-            }
-        }
-        Text(pack.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val size = if (s.installed) "${TranslationPacks.diskBytes(pack) / 1_000_000} MB used" else "~${pack.approxMb} MB"
-        Text(
-            listOfNotNull(size, pack.license, if (!s.installed && !pack.downloadable) "installed from a computer" else null).joinToString(" · "),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (s.downloading) LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
-        s.error?.let { Text("Download failed: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-    }
-}
-
 /** A tap-to-open group with a one-line summary. */
 @Composable
 private fun Fold(title: String, summary: String, content: @Composable () -> Unit) {

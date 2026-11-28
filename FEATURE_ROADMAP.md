@@ -27,12 +27,13 @@ paid service · ⬜ not done yet (reason given) · ✋ not recommended
 | Starting a WhatsApp call by voice | ⬜ | WhatsApp has no public way; answering and hanging up already work |
 
 ## New ideas
-Mock up first, then build after approval.
+Mock up first, then build after approval. (Built 28 Nov: Device health tile, Grocery trolley screen, Meals week chart,
+welcome tour, web search in Gemini Live; see CHANGELOG.) Design directions A, B and C are on the app tour canvas; A is
+the one on hold.
 
 | Idea | From | Size | Why here |
 |---|---|---|---|
 | Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now (Home mockup option C) |
-| Heat check / device health tile on the new dashboard | Owner, 28 Nov | S | Phone temperature from `HeatGuard`, battery and glasses connection in one tile |
 
 ## Needs a server or a paid service
 - 🌐 Connected apps (Gmail, Slack, Notion) through MCP: needs the gateway and OAuth apps
