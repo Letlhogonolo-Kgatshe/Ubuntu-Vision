@@ -37,6 +37,8 @@ interface ChatBackend {
     /** One user turn → the reply to speak. [onToolRunning] reports tool activity (null = done). */
     suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)? = null): String
     fun reset()
+    /** Runs on the phone without internet: speech recognition is asked to stay offline too. */
+    val offline: Boolean get() = false
 }
 
 /** OpenAI (or any OpenAI-compatible server) through [CloudChat]. */

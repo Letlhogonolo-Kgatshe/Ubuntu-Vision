@@ -241,7 +241,7 @@ fun StreamScreen(
                 // Status: which AI and what it's doing, which camera, data saver, and one-tap privacy.
                 val backendName = when (SettingsManager.aiBackend) {
                     SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
-                    SettingsManager.BACKEND_CLAUDE -> "Claude"; else -> "Gemini Live"
+                    SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
                 }
                 val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
                 androidx.compose.foundation.layout.Row(

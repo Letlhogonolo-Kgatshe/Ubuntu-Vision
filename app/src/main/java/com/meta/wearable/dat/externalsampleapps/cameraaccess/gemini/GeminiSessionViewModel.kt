@@ -11,6 +11,10 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ClaudeBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OpenAICompatibleBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.FallbackBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineChatBackend
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
@@ -74,6 +78,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
     init {
         Speaker.init(application)
+        // Talk screen opened with the offline brain chosen: load Gemma now, so the first answer doesn't wait for it.
+        OfflineBrain.init(application)
+        if (SettingsManager.aiBackend == SettingsManager.BACKEND_OFFLINE) OfflineBrain.preload()
         MeetingRecorder.speak = { Speaker.say(it) }
         FaceRecognition.frameProvider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         CameraFrame.provider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
@@ -115,6 +122,12 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
 
         if (SettingsManager.isChatBackend) {
             startChatSession()
+            return
+        }
+
+        // Gemini Live with no internet: the offline brain takes the conversation (automatic fallback).
+        if (SettingsManager.offlineFallback && OfflineBrain.isInstalled() && !OfflineBrain.online()) {
+            startChatSession(forceOffline = true)
             return
         }
 
@@ -297,12 +310,19 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (ai.isNotBlank()) ConversationStore.addAssistantMessage(ai)
     }
 
-    private fun startChatSession() {
-        val endpoint: ChatBackend? = when (SettingsManager.aiBackend) {
-            SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
+    private fun startChatSession(forceOffline: Boolean = false) {
+        val offline = forceOffline || SettingsManager.aiBackend == SettingsManager.BACKEND_OFFLINE
+        if (offline && !OfflineBrain.isInstalled()) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Download the offline brain in Settings, AI & voice first (Wi-Fi, ${OfflineText.size(OfflineBrain.MODEL_BYTES)}).")
+            return
+        }
+        val endpoint: ChatBackend? = when {
+            // Fell back from Gemini Live: the first answer says why it's shorter.
+            offline -> OfflineChatBackend(firstNotice = if (forceOffline) "No signal, so I'm answering offline." else null)
+            SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
                 ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
             else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }
-        }
+        }?.let { if (offline) it else FallbackBackend(it) }
         if (endpoint == null) {
             val what = if (SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE) "your Anthropic (Claude) API key" else "an OpenAI API key"
             _uiState.value = _uiState.value.copy(errorMessage = "Add $what in Settings first.")
@@ -315,6 +335,10 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         )
         endpoint.reset()
 
+        if (offline) {
+            OfflineBrain.inUse = true
+            OfflineBrain.preload()
+        }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         session.onPhase = { phase ->
@@ -363,6 +387,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.reset(getApplication())
         chatSession?.stop()
         chatSession = null
+        OfflineBrain.inUse = false
         CloudChat.clearContext()
         saveTurnToHistory()
         // Long-term memory: pick up facts from what was said in this session (runs in the background).
@@ -414,6 +439,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     override fun onCleared() {
         super.onCleared()
         stopSession()
+        // Talk screen closed: give Gemma's 2 GB back.
+        OfflineBrain.unload()
         StartMeetingTool.onStartRequested = null
         FaceRecognition.frameProvider = null
         CameraFrame.provider = null
