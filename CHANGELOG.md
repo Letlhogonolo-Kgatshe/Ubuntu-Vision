@@ -42,11 +42,11 @@
   `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
   check, run-once for repeats, spoken yes) and the "What OpenVision did" log still use the original tool's name;
   31 tool descriptions went down to 23.
-- **Option A: Home, Plan, Tools, You** (full-colour mockup, owner said go 28 Nov): Tools replaces the Languages tab
-  with colour-coded tiles (see and read, shopping and food, languages, safety; SOS and Share my trip open their
-  settings and send nothing); You replaces More (notes and memories, photos, meetings, conversations, help, Settings,
-  What OpenVision did). Settings opens from You with a back button and is grouped: Assistant, Accessibility, Phone and
-  alerts, Privacy and safety, Advanced.
+- **More and Languages polished, original tabs kept** (owner, 28 Nov: "keep the original layout but make it this
+  clean"): Home, Plan, Languages and More stay. More has small-caps groups (Settings, Your things and help, Advanced)
+  and each row a coloured icon circle (blue AI and help, purple accessibility, amber alerts, red safety, teal your saved
+  things, green trolley); the Live interpreter and downloads rows on Languages match. The Tools / You tabs tried
+  earlier that evening were taken out again.
 - **Settings pages in the v2 style** (approved mockup, 28 Nov): each group is a small-caps label over a rounded card,
   always open, instead of the fold-out headers; the theme (Follow phone, Light, Dark) is one segmented control.
 - **Settings split into one file per page** (no change on screen): `SettingsScreen.kt` (about 1,950 lines) is now a

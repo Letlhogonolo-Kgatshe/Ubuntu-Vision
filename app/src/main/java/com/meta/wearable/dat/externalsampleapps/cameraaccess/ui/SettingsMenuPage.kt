@@ -196,31 +196,52 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             SettingsManager.BACKEND_OPENCLAW -> "OpenClaw"; SettingsManager.BACKEND_OPENAI -> "OpenAI"
             SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
         }
-        // Option A (28 Nov): four groups. Saved things, help and the log moved to the You tab; trolley to Tools.
-        SettingsLabel("Assistant")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search") { page = "ai" }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsLabel("Settings")
+        Column(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+        ) {
+            NavRow(Icons.Default.RecordVoiceOver, "AI & voice", "$backendName · keys, voice, wake word, web search", RowHue.BLUE) { page = "ai" }
             HorizontalDivider(Modifier.padding(start = 56.dp))
-            NavRow(Icons.Default.CloudDownload, "Offline & data", "Data saver, natural voices, offline translator and brain") { page = "data" }
-        }
-        SettingsLabel("Accessibility")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            NavRow(Icons.Default.Accessibility, "Accessibility & display", "Captions, tones, theme, assistive mode") { page = "access" }
-        }
-        SettingsLabel("Phone and alerts")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Permissions, timers, read notifications, location reminders") { page = "tools" }
+            NavRow(Icons.Default.Accessibility, "Accessibility & display", "Captions, tones, theme, assistive mode", RowHue.PURPLE) { page = "access" }
             HorizontalDivider(Modifier.padding(start = 56.dp))
-            NavRow(Icons.Default.Info, "Daily summary", "What “brief me” covers, and the weather location") { save(); showDailySummary = true }
+            NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders", RowHue.AMBER) { page = "tools" }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, back up or delete my data", RowHue.RED) { page = "privacy" }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.CloudDownload, "Offline & data", "Data saver, natural voices, offline translator and brain", RowHue.TEAL) { page = "data" }
         }
-        SettingsLabel("Privacy and safety")
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact and SOS, app lock, known faces, back up or delete") { page = "privacy" }
         }
-        SettingsLabel("Advanced")
+
+        // ---- Places with no tab of their own (Languages and Plan are tabs) ----
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsLabel("Your things and help")
+        Column(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
+        ) {
+            NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it", RowHue.BLUE) { save(); showCommands = true }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.Info, "Replay the welcome tour", "Choose your AI, permissions, voice and a first question", RowHue.BLUE) { save(); WelcomeTourState.replay() }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.History, "Conversation history", "Past conversations with the assistant", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your conversation history") { showHistory = true } }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.ManageHistory, "What OpenVision did", "Every action the assistant took, when and how it went", RowHue.GREY) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what OpenVision did") { showActivityLog = true } }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries", RowHue.TEAL) { save(); showMeetings = true }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.ShoppingCart, "Grocery trolley", "Running total in rand against your budget", RowHue.GREEN) { save(); showTrolley = true }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.PhotoLibrary, "Photos", "Pictures taken with the Photo button", RowHue.TEAL) { save(); showPhotos = true }
+            HorizontalDivider(Modifier.padding(start = 56.dp))
+            NavRow(Icons.Default.Description, "Your documents", "Manuals, recipes and guides to ask about", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see your documents") { showDocuments = true } }
+        }
+        }
         }
 
         // ---- Developer ----
+        SettingsLabel("Advanced")
         if (BuildConfig.DEBUG) {
             SingleControl {
                 SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }

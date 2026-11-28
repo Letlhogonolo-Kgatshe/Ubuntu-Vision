@@ -203,7 +203,7 @@ fun SettingsScreen(
         Column(modifier = modifier.fillMaxSize()) {
             // The menu is a tab (big title, no back arrow); its pages get a back button.
             val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
-            if (pageTitle == null) SubHeader("Settings", onBack = { save(); onBack() })
+            if (pageTitle == null) TabHeader("Settings")
             else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
                 if (page == "access") {
                     // Big text: just the icon, so the page title keeps its room.

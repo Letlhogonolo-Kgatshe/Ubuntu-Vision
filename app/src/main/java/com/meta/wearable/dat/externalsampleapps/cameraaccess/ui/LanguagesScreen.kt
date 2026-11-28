@@ -131,7 +131,7 @@ fun LanguagesScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(Icons.Default.Translate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    IconDot(Icons.Default.Translate, RowHue.PURPLE)
                     Column(Modifier.weight(1f)) {
                         Text("Live interpreter", style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                         Text("${from.name} ⇄ ${to.name}, out loud", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

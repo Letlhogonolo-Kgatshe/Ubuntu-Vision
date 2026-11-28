@@ -287,7 +287,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
         // ---- Daily summary: what "give me a summary of the day" includes ----
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
             val on = com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailySummary.decode(SettingsManager.dailySummaryItems).filter { it.on }
-            NavRow(Icons.Default.WbSunny, "Daily summary", if (on.isEmpty()) "Everything switched off" else on.joinToString(", ") { it.part?.title ?: it.text }) { save(); showDailySummary = true }
+            NavRow(Icons.Default.WbSunny, "Daily summary", if (on.isEmpty()) "Everything switched off" else on.joinToString(", ") { it.part?.title ?: it.text }, RowHue.AMBER) { save(); showDailySummary = true }
         }
 
     }

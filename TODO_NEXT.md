@@ -52,8 +52,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
-- [ ] **Option A, next steps** (tabs built 28 Nov): Home's Today's summary card (weather, markets), Plan's Timers
-      section, tighter gap between Settings group labels and cards, then a phone check with TalkBack and large text
+- [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)

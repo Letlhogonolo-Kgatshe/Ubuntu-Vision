@@ -257,7 +257,7 @@ fun ManageDownloadsRow(summary: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.Default.CloudDownload, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            IconDot(Icons.Default.CloudDownload, RowHue.TEAL)
             Column(Modifier.weight(1f)) {
                 Text("Manage downloads in Offline & data", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -218,19 +218,40 @@ internal fun Hint(text: String, error: Boolean = false) {
 }
 
 @Composable
-internal fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+internal fun NavRow(icon: ImageVector, title: String, subtitle: String, hue: RowHue = RowHue.BLUE, onClick: () -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.4f
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+        // A coloured circle per kind of setting (polish, 28 Nov): blue AI and help, purple accessibility, amber
+        // alerts and your day, red safety, teal your saved things, green shopping, grey the log.
+        Box(Modifier.size(38.dp).background(Color(if (dark) hue.dark else hue.light), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = if (dark) Color(0xFF111827) else Color.White)
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Hint(subtitle)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+/** An icon in a coloured circle, as on the More list (also Languages). */
+@Composable
+internal fun IconDot(icon: ImageVector, hue: RowHue) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.4f
+    Box(Modifier.size(38.dp).background(Color(if (dark) hue.dark else hue.light), CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = if (dark) Color(0xFF111827) else Color.White)
+    }
+}
+
+/** Icon-circle colours for [NavRow], light and dark theme. */
+internal enum class RowHue(val light: Long, val dark: Long) {
+    BLUE(0xFF2563EB, 0xFF60A5FA), GREEN(0xFF15803D, 0xFF4ADE80), PURPLE(0xFF7C3AED, 0xFFA78BFA),
+    RED(0xFFDC2626, 0xFFF87171), TEAL(0xFF0F766E, 0xFF2DD4BF), AMBER(0xFFB45309, 0xFFFBBF24), GREY(0xFF4B5563, 0xFF9CA3AF),
+}
+
 
 @Composable
 internal fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
