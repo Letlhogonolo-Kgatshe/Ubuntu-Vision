@@ -35,7 +35,7 @@ The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT
   with the repo's sample keystore, so they install over debug builds with `-r -d`.
 - Language packs are sideloaded with `sa-translate/tools/sideload.ps1`. On the phone now: **NLLB-200 SA edition**
   (513 MB). The full NLLB pack and the OPUS-MT Tshivenda → English pack were removed (owner's requests); Tshivenda
-  is to be added into the NLLB SA edition (TODO_NEXT §11).
+  is to be added into the NLLB SA edition (TODO_NEXT §8).
 - Editing tips: change Kotlin with small Python scripts (`model-convert/.venv/Scripts/python.exe -I`) rather than
   heredocs with quotes; Gemini for one-off requests is `gemini-3.8-flash` with a busy fallback to another Flash model.
 
@@ -62,7 +62,7 @@ tool cards, gallery, documents), `tools/AlertStore.kt` (timers/reminders store, 
 - NLLB: the trimmed "SA edition" (95.1 % identical to the full model, 98.96 chrF, 525 MB) is the one to use;
   keep sideloading the Tshivenda model; Tshivenda/isiNdebele otherwise online-only.
 - Natural voices (Kokoro) built 27 Nov (`voice/`). On hold: "Call my helper" until the glasses arrive. On-device AI: Gemma 4 E2B benchmarked on the S21
-  (27 Nov 2026: 14 tokens/s CPU, 16–17 GPU, `docs/ON_DEVICE_AI.md`): go, not built yet (TODO_NEXT §7). Dropped: load-shedding alerts; wallpaper (Material You) colours.
+  (27 Nov 2026: 14 tokens/s CPU, 16–17 GPU, `docs/ON_DEVICE_AI.md`): go, built 28 Nov as the "Offline brain" backend (follow-ups: TODO_NEXT §5). Dropped: load-shedding alerts; wallpaper (Material You) colours.
 - Claude backend is built; the owner adds their key when ready. Repos stay private.
 - UI direction: Home from "Glanceable home" (WHOOP/Oura), camera from "Calm glass"; inspiration from BitePal
   (meals), Opal (timer), Structured (plan), Apple-style colour pairs.
