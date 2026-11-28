@@ -217,6 +217,13 @@ object Trip {
         return "Trip ended. I've told your contact you arrived."
     }
 
+    /** "Delete all my data": stops the check-ins without texting anyone. */
+    fun stopSilently(c: Context) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("on", false).putBoolean("waiting", false).commit()
+        cancel(c, "checkin"); cancel(c, "missed")
+        c.getSystemService(NotificationManager::class.java).cancel(NOTIFY_ID)
+    }
+
     /** The user answered "I'm fine". */
     fun fine(c: Context) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("waiting", false).apply()

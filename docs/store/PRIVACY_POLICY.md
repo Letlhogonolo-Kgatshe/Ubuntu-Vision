@@ -20,7 +20,8 @@ policy will then apply under the new name.
   OpenAI-compatible server), using **your own API key**. Those providers are outside South Africa.
 - Some features send small pieces of information to other services (web search, weather, food barcodes). They
   are listed in section 5.
-- You can delete your data in the app, or all of it by uninstalling the app (section 8).
+- You can delete your data in the app, all of it at once with **Delete all my data** (Settings → Safety & privacy),
+  or by uninstalling the app (section 8).
 
 ## 2. Who is responsible (the "responsible party")
 
@@ -132,12 +133,13 @@ You can avoid cross-border transfers for many features by using the offline feat
 |---|---|
 | Conversations | The last 100; older ones are removed automatically. You can delete one or all |
 | Memories, notes, meetings, meals, photos, documents, known faces, location reminders | Until you delete them or uninstall the app |
-| SOS recordings | Until you uninstall the app (**Owner to confirm**: the app does not yet delete them automatically or offer a delete button for them) |
+| SOS recordings | Until you use "Delete all my data" or uninstall the app (**Owner to confirm**: they are not yet deleted automatically, and there is no button for deleting them one by one) |
 | Camera frames | Not stored (kept in memory only for a few moments; "where are my keys" looks back over recent views held in memory) |
-| API keys and settings | Until you change them or uninstall the app |
+| API keys and settings | Until you change them, use "Delete all my data" or uninstall the app |
 | Information held by AI providers | Under each provider's own retention policy |
 
-Uninstalling the app deletes everything it stored on the phone. Android backups of the app's data are turned off
+**Delete all my data** (Settings → Safety & privacy) and uninstalling the app both delete everything it stored on the
+phone. Android backups of the app's data are turned off
 (`allowBackup="false"`), so app data is not copied to your Google backup.
 
 ## 8. Your rights under POPIA
@@ -149,8 +151,15 @@ You have the right to:
 - **Correction**: edit or replace it (for example edit a meal, change the emergency contact, ask the assistant to
   forget a memory).
 - **Deletion**: delete conversations (one or all), memories (one or all), notes, meetings, meals, photos,
-  documents and known faces in the app; or delete everything by uninstalling. (A single "delete all my data"
-  button is planned but not built yet.)
+  documents and known faces in the app one by one; or delete everything at once with **Delete all my data**
+  (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, memories, known
+  faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
+  cancelled), location reminders, daily summary choices, the emergency contact, trip sharing, API keys and
+  OpenClaw tokens (and the phone's encryption key that protected them) and all settings. It asks for your
+  fingerprint, face or phone PIN first, can't be undone, and the app then starts again as if new. You can keep
+  the downloaded language, voice and offline-brain packs (they hold none of your information) or remove them too.
+  It does not remove events the app added to your phone's own calendar, texts already sent, or information held
+  by AI providers (see below).
 - **Objection**: refuse or withdraw permissions at any time in Android Settings, turn off features, or stop
   using the app.
 - **Withdraw consent**: for example, remove a known face, turn off location reminders or remove your API key.

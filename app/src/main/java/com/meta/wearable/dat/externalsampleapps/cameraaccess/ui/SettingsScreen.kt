@@ -108,6 +108,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DeleteForever
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
@@ -139,6 +140,7 @@ fun SettingsScreen(
     var videoStreamingEnabled by remember { mutableStateOf(SettingsManager.videoStreamingEnabled) }
     var proactiveNotificationsEnabled by remember { mutableStateOf(SettingsManager.proactiveNotificationsEnabled) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showDeleteAll by remember { mutableStateOf(false) }
     var aiBackend by remember { mutableStateOf(SettingsManager.aiBackend) }
     var geminiVoice by remember { mutableStateOf(SettingsManager.geminiVoice) }
     var voiceMenuOpen by remember { mutableStateOf(false) }
@@ -361,7 +363,7 @@ fun SettingsScreen(
                 HorizontalDivider(Modifier.padding(start = 56.dp))
                 NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders") { page = "tools" }
                 HorizontalDivider(Modifier.padding(start = 56.dp))
-                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera and data saver") { page = "privacy" }
+                NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, delete all my data") { page = "privacy" }
             }
 
             // ---- Places with no tab of their own (Languages and Plan are tabs) ----
@@ -815,6 +817,20 @@ fun SettingsScreen(
                 }
             }
 
+            // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
+            Section("Delete all my data", summary = "Everything on this phone") {
+                Hint("Deletes everything OpenVision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, your API keys and settings. The app then starts again as if new.")
+                OutlinedButton(
+                    onClick = { showDeleteAll = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                    Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text("Delete all my data", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+
             }
 
             if (page == null) {
@@ -858,6 +874,8 @@ fun SettingsScreen(
         )
     }
 
+    if (showDeleteAll) DeleteAllDialog(onDismiss = { showDeleteAll = false })
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
@@ -871,6 +889,77 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { showResetDialog = false }) { Text("Cancel") } },
         )
     }
+}
+
+/**
+ * "Delete all my data": says exactly what goes, lets the owner keep or remove the downloaded packs (with their size),
+ * then asks for the phone's own check (fingerprint, face or PIN) before [DeleteMyData] wipes and restarts the app.
+ */
+@Composable
+private fun DeleteAllDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var keepPacks by remember { mutableStateOf(true) }
+    var packBytes by remember { mutableStateOf<Long?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        packBytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DeleteMyData.packBytes(context) }.getOrDefault(0L)
+        }
+    }
+    fun wipe() {
+        val host = context.findFragmentActivity()
+        if (host == null) { error = "Couldn't start from here. Close Settings and try again."; return }
+        val go = { com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DeleteMyData.start(host, keepPacks) }
+        if (com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.isAvailable(context)) {
+            com.meta.wearable.dat.externalsampleapps.cameraaccess.security.Biometrics.prompt(
+                activity = host, title = "Delete all my data", subtitle = "Check it's you first",
+                onSuccess = { go() },
+                onError = { error = it },
+            )
+        } else {
+            go() // no fingerprint, face or screen lock on this phone: this dialog is the check
+        }
+    }
+    val size = packBytes
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text("Delete all your data?") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("This deletes everything OpenVision keeps on this phone:")
+                Text("Conversations and memories · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
+                Text("It can't be undone. The app closes and opens again as if new.", fontWeight = FontWeight.SemiBold)
+                Hint("Not affected: events added to your phone's calendar, texts already sent, and anything kept by AI providers (delete that with them).")
+                Column(Modifier.selectableGroup()) {
+                    listOf(true, false).forEach { keep ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(selected = keepPacks == keep, role = Role.RadioButton) { keepPacks = keep }.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = keepPacks == keep, onClick = null)
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text(if (keep) "Keep downloaded packs" else "Also remove downloaded packs", style = MaterialTheme.typography.bodyLarge)
+                                Hint(
+                                    when {
+                                        keep -> "Languages, natural voices and the offline brain stay, so you don't download them again. They hold none of your data."
+                                        size == null -> "Working out their size…"
+                                        size == 0L -> "None downloaded"
+                                        else -> "Frees ${com.meta.wearable.dat.externalsampleapps.cameraaccess.security.DataWipe.formatBytes(size)}"
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                error?.let { Hint(it, error = true) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { error = null; wipe() }) { Text("Delete everything", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 /** Category pages of Settings: id to title. */
