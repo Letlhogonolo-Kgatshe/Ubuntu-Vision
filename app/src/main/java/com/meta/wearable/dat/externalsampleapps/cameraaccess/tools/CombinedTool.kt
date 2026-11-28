@@ -23,9 +23,21 @@ class CombinedTool(
             "kind",
             JSONObject().put("type", "string").put("description", "Which one: " + kinds.joinToString(" or ") { it.first }),
         )
-        kinds.forEach { (_, t) ->
+        kinds.forEach { (k, t) ->
             val p = t.parameters.optJSONObject("properties") ?: return@forEach
-            p.keys().forEach { key -> if (!props.has(key)) props.put(key, p.get(key)) }
+            p.keys().forEach { key ->
+                val mine = p.optJSONObject(key)
+                val there = props.optJSONObject(key)
+                when {
+                    there == null -> props.put(key, JSONObject(p.get(key).toString()))
+                    // Same name in two kinds (e.g. 'action'): keep both meanings so the AI sees each kind's values.
+                    mine != null && key != "kind" -> {
+                        val d = mine.optString("description")
+                        if (d.isNotBlank() && d !in there.optString("description"))
+                            there.put("description", there.optString("description") + " | for kind '$k': " + d)
+                    }
+                }
+            }
         }
         JSONObject().put("type", "object").put("properties", props).put("required", JSONArray().put("kind"))
     }
@@ -35,6 +47,9 @@ class CombinedTool(
         val k = kind?.trim()?.lowercase()?.replace(' ', '_')
         return kinds.firstOrNull { it.first == k }?.second ?: kinds.first().second
     }
+
+    /** The name of the tool that will do the work, for the guards and the log (e.g. set_timer for kind 'timer'). */
+    fun routedName(args: JSONObject): String = toolFor(args.optString("kind")).name
 
     override suspend fun execute(args: JSONObject): String = toolFor(args.optString("kind")).execute(args)
 }

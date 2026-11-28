@@ -12,7 +12,8 @@ class WhatCanISayTest {
     private val notListed = setOf("web_search")
 
     /** Tools that now only run as a kind of a combined tool (feature audit, 28 Nov), so the AI never sees their names. */
-    private val partsOfCombined = setOf("scam_check", "fact_check", "read_page", "explain_document", "start_interpreter", "start_meeting_notes")
+    private val partsOfCombined = setOf("scam_check", "fact_check", "read_page", "explain_document", "start_interpreter", "start_meeting_notes",
+        "set_timer", "start_pomodoro", "create_reminder", "location_reminder", "note", "memory")
 
     /** The tool names the AI is offered: every NativeTool and CombinedTool, minus the parts of combined tools. */
     private val declaredTools: Set<String> by lazy {
@@ -47,7 +48,7 @@ class WhatCanISayTest {
     @Test
     fun searchLooksAcrossGroups() {
         assertTrue(VoiceCommands.search("  ").isEmpty())
-        assertTrue(VoiceCommands.search("TIMER").any { it.tool == "set_timer" })
+        assertTrue(VoiceCommands.search("TIMER").any { it.tool == "timer_or_reminder" })
         assertTrue(VoiceCommands.search("sars").any { it.tool == "read" })
     }
 }

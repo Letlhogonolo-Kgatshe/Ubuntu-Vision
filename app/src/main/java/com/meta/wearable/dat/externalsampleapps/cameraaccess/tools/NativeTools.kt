@@ -62,7 +62,7 @@ object NativeTools {
     @Volatile private var lastCommandAt = 0L
 
     private val all: List<NativeTool> by lazy {
-        listOf(CheckThisTool, ReadTool, TranslateTools, MeetingTools, TimerTool, PomodoroTool, ReminderTool, CalendarTool, NoteTool, ClipboardTool, FacesTool, MemoryTool, LookAndDoTool, SosTool, LocationNudgeTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.WebSearchTool)
+        listOf(CheckThisTool, ReadTool, TranslateTools, MeetingTools, TimeTools, CalendarTool, NotesTools, ClipboardTool, FacesTool, LookAndDoTool, SosTool, StopSpeakingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.CountMoneyTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.GroceryTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.sa.ShareTripTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.FindObjectTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool, com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.WebSearchTool)
     }
 
     fun init(context: Context) {
@@ -113,6 +113,10 @@ object NativeTools {
     val MeetingTools = CombinedTool("meetings", "The user's meetings: start recording notes now, or look up recorded ones.",
         listOf("look_up" to com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingsTool,
             "start" to com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool))
+    val TimeTools = CombinedTool("timer_or_reminder", "Timers and reminders: a countdown timer, a focus session, a reminder at a time, or a reminder on arriving at a place.",
+        listOf("timer" to TimerTool, "pomodoro" to PomodoroTool, "reminder" to ReminderTool, "place" to LocationNudgeTool))
+    val NotesTools = CombinedTool("notes", "The user's notes and long-term memory, kept on the phone: quick notes tagged with place and time, or facts to remember.",
+        listOf("note" to NoteTool, "memory" to MemoryTool))
 
     /** Tools whose results carry text from outside the user (web, documents, OCR, recordings of others). daily_briefing marks its web part itself. */
     private val UNTRUSTED_RESULTS = setOf(
@@ -194,15 +198,19 @@ object NativeTools {
      */
     suspend fun execute(name: String, args: JSONObject, source: String? = null): String {
         val who = source ?: currentSource()
+        var logName = name
         fun log(outcome: ActivityOutcome, note: String? = null) = ActivityLog.record(
-            name, who, outcome, args.keys().asSequence().associateWith { args.opt(it) }, note,
+            logName, who, outcome, args.keys().asSequence().associateWith { args.opt(it) }, note,
         )
         val tool = all.firstOrNull { it.name == name } ?: return "I don't have a tool called $name."
             .also { log(ActivityOutcome.FAILED, "No such tool.") }
-        if (name == "calendar" || name == "create_reminder" || (name == "set_timer" && args.has("hour"))) applyRelativeTimeGuard(args)
+        // A combined tool runs the guards, the log and the card of the tool that does the work (e.g. set_timer).
+        val routed = (tool as? CombinedTool)?.routedName(args) ?: name
+        logName = routed
+        if (routed == "calendar" || routed == "create_reminder" || (routed == "set_timer" && args.has("hour"))) applyRelativeTimeGuard(args)
         Log.d(TAG, "▶ $name ${Redact.text(args)}")
         val key = argsKey(name, args)
-        val repeatWindow = repeatWindowMs(name, args)
+        val repeatWindow = repeatWindowMs(routed, args)
         repeatWindow?.let { w ->
             repeatGuard.repeated(key, w)?.let {
                 Log.d(TAG, "↺ $name repeated, skipped")
@@ -210,7 +218,7 @@ object NativeTools {
                 return it
             }
         }
-        confirmationFor(name, args)?.let { what ->
+        confirmationFor(routed, args)?.let { what ->
             val decision = if (isConfirmed(args)) confirmGate.confirm(name, key, lastUserText()) else ConfirmGate.Decision.NotPending
             when (decision) {
                 is ConfirmGate.Decision.Proceed -> Log.d(TAG, "✓ $name confirmed by the user")
@@ -222,7 +230,7 @@ object NativeTools {
         return try {
             tool.execute(args)
                 .also { result -> repeatWindow?.let { repeatGuard.record(key, result) } }
-                .also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); if (!it.startsWith("Not done")) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(name, it) }
+                .also { Log.d(TAG, "✔ $name: ${Redact.text(it)}"); if (!it.startsWith("Not done")) com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post(routed, it) }
                 // look_and_do asks inside the tool ("Not done yet: … Ask the user to confirm").
                 .also { if (it.startsWith("Not done")) log(ActivityOutcome.ASKED, "Waiting for your spoken yes.") else log(ActivityOutcome.DONE) }
                 .let { if (name in UNTRUSTED_RESULTS) Untrusted.wrap(name.replace('_', ' '), it) else it }
@@ -240,7 +248,7 @@ object NativeTools {
     }
 
     /** Short guidance for the system prompt. */
-    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), memory (when the user says remember…, or asks what you remember), check_this (kind scam: whether a message, SMS, WhatsApp, email, notification or letter is a scam or real, pass the text if the user read it out, else it reads the camera or the latest notification; kind fact: whether something heard or read is true), read (kind word_for_word: read a whole page, letter, menu or label word for word; kind explain: explain a bill, SARS letter, school form or lease simply, in the user's language), camera_privacy (pause or resume what you can see when the user asks for privacy), set_timer (for any 'timer', including 'a timer until 5pm' or 'a timer to call Mom at 17:00': it counts down on the Timer screen), start_pomodoro, create_reminder (only for 'remind me…' without a timer), location_reminder (remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), note (save/search/list/delete notes auto-tagged with place and time), copy_to_clipboard, translate (kind once: between South Africa's official languages, offline when a model is installed; kind live: the live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing ('give me a summary of the day' or 'brief me': the parts the user chose, in their order; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (kind start: record and summarise a meeting now; kind look_up: questions about their recorded meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
+    const val PROMPT_GUIDE = "You can handle productivity hands-free by calling the matching tool: sos (only in a real emergency, when the user asks for help), look_and_do (save a business card as a contact, a poster or invite as a calendar event, join a Wi-Fi network from a card, or keep a receipt as a note, from what the camera sees), check_this (kind scam: whether a message, SMS, WhatsApp, email, notification or letter is a scam or real, pass the text if the user read it out, else it reads the camera or the latest notification; kind fact: whether something heard or read is true), read (kind word_for_word: read a whole page, letter, menu or label word for word; kind explain: explain a bill, SARS letter, school form or lease simply, in the user's language), camera_privacy (pause or resume what you can see when the user asks for privacy), timer_or_reminder (kind timer for any 'timer', including 'a timer until 5pm' or 'a timer to call Mom at 17:00': it counts down on the Timer screen; kind pomodoro for a focus session; kind reminder only for 'remind me…' without a timer; kind place to remind when arriving at a place, or at the current spot), calendar (read today's or upcoming events, or add one), notes (kind note: save/search/list/delete notes auto-tagged with place and time; kind memory: when the user says remember…, or asks what you remember), copy_to_clipboard, translate (kind once: between South Africa's official languages, offline when a model is installed; kind live: the live two-way interpreter for talking to someone face to face, or mode listen for one-way live translation of a speaker, lecture or radio), faces (remember / identify / forget people using the camera; only enrol someone when the user says they agreed), log_meal (log food and calories from the camera or a description), count_money (identify and add up Rand notes and coins in view), grocery_total (shopping trolley running total and budget, reading price labels), share_trip (share a taxi or Uber trip with the emergency contact, with check-ins), hearing_boost (turn up the voices in front of the user, into headphones or glasses), call_control (answer, decline or hang up a WhatsApp or phone call), find_object (where did I leave my keys: looks back over recent camera views), daily_briefing ('give me a summary of the day' or 'brief me': the parts the user chose, in their order; say its results in a few short sentences), search_documents (the user's own imported manuals, recipes and guides) and meetings (kind start: record and summarise a meeting now; kind look_up: questions about their recorded meetings, decisions or action items). For a specific time of day (e.g. '6pm', '9:30am') pass the tool's hour (24-hour) and minute, plus day_offset (0=today, 1=tomorrow); let the tool do the date math. Use minutes_from_now only for 'in N minutes'. After a tool runs, briefly confirm what you did in one sentence."
 
     // LLMs often turn "in 20 minutes" into a wrong clock time; trust the user's words instead.
     private fun applyRelativeTimeGuard(args: JSONObject) {
@@ -460,7 +468,7 @@ object TimerTool : NativeTool {
     override val description = "Set a countdown timer that shows on the app's Timer screen and alerts the user when it ends. " +
         "Use it whenever the user says 'timer': for a length ('a 10 minute timer', 'timer for the pasta': seconds) and for a " +
         "clock time ('a timer until 5pm', 'set a timer to call Mom at 17:00': hour, minute, day_offset and a label like 'call Mom'). " +
-        "Use create_reminder only when the user says 'remind me' and doesn't ask for a timer."
+        "Use kind 'reminder' only when the user says 'remind me' and doesn't ask for a timer."
     override val parameters = NativeTools.schema(
         emptyList(),
         "seconds" to ("integer" to "Length in seconds, for 'a 10 minute timer'. Leave out when counting down to a clock time."),

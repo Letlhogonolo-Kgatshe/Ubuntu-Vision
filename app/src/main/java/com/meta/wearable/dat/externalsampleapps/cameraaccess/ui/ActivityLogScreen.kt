@@ -221,11 +221,11 @@ private fun ActivityOutcome.isProblem() =
         this == ActivityOutcome.DUPLICATE
 
 private fun activityIcon(tool: String): ImageVector = when (tool) {
-    "set_timer" -> Icons.Default.Timer
+    "set_timer", "timer_or_reminder" -> Icons.Default.Timer
     "start_pomodoro" -> Icons.Default.HourglassTop
     "create_reminder" -> Icons.Default.Alarm
     "calendar" -> Icons.Default.Event
-    "note" -> Icons.Default.EditNote
+    "note", "notes" -> Icons.Default.EditNote
     "copy_to_clipboard" -> Icons.Default.ContentCopy
     "meetings", "start_meeting_notes" -> Icons.Default.EventNote
     "faces" -> Icons.Default.Face

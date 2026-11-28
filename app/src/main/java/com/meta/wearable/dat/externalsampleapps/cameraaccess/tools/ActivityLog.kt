@@ -87,6 +87,7 @@ class ActivityLogBook(
             "grocery_total" to "Trolley total", "share_trip" to "Share my trip", "hearing_boost" to "Hearing boost",
             "call_control" to "Call control", "find_object" to "Find my things", "daily_briefing" to "Daily summary",
             "search_documents" to "Searched your documents", "web_search" to "Web search",
+            "timer_or_reminder" to "Timer or reminder", "notes" to "Notes",
         )
 
         /** Plain name of a tool. */
