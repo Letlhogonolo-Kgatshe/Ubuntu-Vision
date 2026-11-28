@@ -15,6 +15,14 @@
 - **Duplicate-action guard**: the same action with the same details runs once: trip texts and Look and do saves
   within 60 s, call buttons within 15 s, timers, reminders, calendar adds, notes and meals within 10 s.
 
+### Added
+- **A switch per kind of alert** (Settings → Phone tools & alerts → Alerts): timers and Pomodoro, reminders at a
+  time, location reminders, plus the existing "say it out loud" and "read notifications aloud". Off means that kind
+  neither notifies nor speaks (timers still count down on the Timer screen), and the assistant says so when it sets
+  one. Trip check-ins always show. **Turn permissions off again**: each allowed row on the Permissions card has
+  *Turn off*. On Android 13+ runtime permissions are revoked by Android when OpenVision closes (the row shows
+  "Off when closed" with *Close now*); notification access and alarms open Android's own settings page.
+
 ### Changed
 - **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question

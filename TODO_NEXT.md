@@ -74,7 +74,8 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
       every push (HustleHub runs `npm audit`, ESLint security and Semgrep)
 
 ### Usability (from Collective, Penny Wise, Salimboji)
-- [ ] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place
+- [x] **A switch per kind of alert** (timers, reminders, notifications aloud) in one place (done 28 Nov, branch `alert-switches`)
+- [x] **Turn permissions off again** (owner, 28 Nov): "Turn off" on each allowed row of the Permissions card; Android 13+ revokes when the app closes, special access opens Android's settings (done 28 Nov, branch `alert-switches`)
 - [x] **Store readiness** (Collective): POPIA privacy policy, Data safety answers, store listing (drafts done 28 Nov in
       [`docs/store/`](docs/store/README.md); the owner's to-do list is there: signing key, contact details, hosting,
       feature graphic and screenshots, Play declarations)

@@ -316,7 +316,7 @@ object Alerts {
         val id = UUID.randomUUID().hashCode()
         AlertStore.add(AlertStore.Item(id, kind, title, atMillis, totalSeconds))
         val intent = Intent(context, AlertReceiver::class.java)
-            .putExtra("id", id).putExtra("title", title).putExtra("body", body)
+            .putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("kind", kind)
         val pi = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val am = context.getSystemService(AlarmManager::class.java)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
@@ -338,7 +338,8 @@ object Alerts {
             label?.let { "Time's up: your $it timer is done." } ?: "Time's up! Your $d timer is done.",
             kind = AlertStore.TIMER, totalSeconds = seconds,
         )
-        return label?.let { "Timer set: $it for $d." } ?: "Timer set for $d."
+        val off = if (AlertSwitches.isOn(context, AlertStore.TIMER)) "" else AlertSwitches.offNote(AlertStore.TIMER)
+        return (label?.let { "Timer set: $it for $d." } ?: "Timer set for $d.") + off
     }
 }
 
@@ -347,6 +348,13 @@ class AlertReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Alerts.ensureChannel(context)
         if (!Alerts.notificationsAllowed(context)) return
+        // This kind of alert is switched off (Settings > Phone tools & alerts): no notification, no voice. Alarms set
+        // before the kind was sent along are looked up in the store.
+        val kind = intent.getStringExtra("kind") ?: run {
+            AlertStore.init(context)
+            AlertStore.items.value.firstOrNull { it.id == intent.getIntExtra("id", 0) }?.kind
+        }
+        if (!AlertSwitches.isOn(context, kind)) return
         val n = NotificationCompat.Builder(context, Alerts.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(intent.getStringExtra("title") ?: "OpenVision")
@@ -417,7 +425,8 @@ object PomodoroTool : NativeTool {
         val now = System.currentTimeMillis()
         Alerts.schedule(ctx, now + work * 60_000L, "Focus done", "Take a $brk-minute break.", AlertStore.POMODORO, work * 60)
         Alerts.schedule(ctx, now + (work + brk) * 60_000L, "Break over", "Back to focus.", AlertStore.POMODORO, brk * 60)
-        return "Pomodoro started: $work minutes focus, then a $brk-minute break."
+        val off = if (AlertSwitches.isOn(ctx, AlertStore.POMODORO)) "" else AlertSwitches.offNote(AlertStore.POMODORO)
+        return "Pomodoro started: $work minutes focus, then a $brk-minute break.$off"
     }
 }
 
@@ -448,7 +457,8 @@ object ReminderTool : NativeTool {
         val ctx = NativeTools.context
         if (!Alerts.notificationsAllowed(ctx)) return "Notifications are off for OpenVision, so I can't alert you. Allow them in Settings."
         Alerts.schedule(ctx, due, "Reminder", title)
-        return "Reminder set: $title, ${NativeTools.friendly(due)}."
+        val off = if (AlertSwitches.isOn(ctx, AlertStore.REMINDER)) "" else AlertSwitches.offNote(AlertStore.REMINDER)
+        return "Reminder set: $title, ${NativeTools.friendly(due)}.$off"
     }
 }
 
