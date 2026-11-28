@@ -65,8 +65,9 @@ project state is in [`PROGRESS.md`](PROGRESS.md).
 - [x] **Network**: turn off app-wide cleartext HTTP; allow plain HTTP only for the user's OpenClaw host on the
       local network (network security config), everything else HTTPS (done 27 Nov: localhost and .local / .home.arpa /
       .lan names only; bare LAN IPs need https or a .local name)
-- [ ] **"Delete all my data"** (Collective's account deletion): one button that wipes conversations, memories,
-      faces, meals, photos, documents, SOS clips and settings, with a clear confirmation
+- [x] **"Delete all my data"** (Collective's account deletion): one button that wipes conversations, memories,
+      faces, meals, photos, documents, SOS clips and settings, with a clear confirmation (done 28 Nov: Settings →
+      Safety & privacy; keeps or removes downloaded packs; fingerprint check; restarts to first run)
 - [ ] **Export / back up my data** (Ascend's sync idea): an encrypted file the owner keeps, and restore from it
 - [ ] **Security notes** `docs/SECURITY.md`: threat model (lost phone, stolen key, malicious web page, bystanders),
       what's stored where, and the controls (like HustleHub's threat-model table)

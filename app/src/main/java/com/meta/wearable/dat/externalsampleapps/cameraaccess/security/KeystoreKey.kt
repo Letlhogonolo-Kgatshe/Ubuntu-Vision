@@ -21,6 +21,12 @@ object KeystoreKey {
 
     fun get(): SecretKey = cached ?: synchronized(this) { cached ?: load().also { cached = it } }
 
+    /** "Delete all my data": removes the key, so anything sealed with it can never be opened again. */
+    fun delete() = synchronized(this) {
+        cached = null
+        runCatching { KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS) }.isSuccess
+    }
+
     private fun load(): SecretKey {
         val ks = KeyStore.getInstance(STORE).apply { load(null) }
         try {

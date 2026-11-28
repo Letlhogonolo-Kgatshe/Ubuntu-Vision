@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### Security
+- **Delete all my data** (Settings → Safety & privacy): one button that deletes everything OpenVision keeps on the
+  phone (conversations, memories, faces, notes, meetings, meals, photos, documents, SOS clips, timers and reminders
+  with their alarms, location reminders, trip sharing, API keys and tokens plus their Keystore key, all settings).
+  Choose to keep the downloaded language, voice and offline-brain packs (default) or remove them too (size shown).
+  The dialog says exactly what goes and that it can't be undone, then the phone's fingerprint / face / PIN check;
+  the app restarts to the first run. Deletes the whole app folder except the packs, so new stores are covered too
+  (`security/DataWipe.kt`, `security/DeleteMyData.kt`, unit-tested with temp folders).
 - **Say yes before it acts on the outside world**: sharing a trip (texts your contact), answering a call and Look and
   do saving a contact, event or note now ask first ("I'm about to text Thabo your location. Shall I?") and only go
   ahead on a spoken yes (English, Afrikaans, isiZulu, isiXhosa, Setswana, Sesotho); no or ~10 s of silence cancels.

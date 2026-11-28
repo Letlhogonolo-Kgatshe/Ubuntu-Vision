@@ -81,6 +81,14 @@
             </intent-filter>
         </activity>
 
+        <!-- "Delete all my data": wipes the app's files from its own process, then reopens the app (security/DeleteMyData.kt) -->
+        <activity
+            android:name=".security.WipeActivity"
+            android:exported="false"
+            android:process=":wipe"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
