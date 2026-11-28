@@ -113,10 +113,16 @@ object NativeTools {
     val MeetingTools = CombinedTool("meetings", "The user's meetings: start recording notes now, or look up recorded ones.",
         listOf("look_up" to com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingsTool,
             "start" to com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool))
-    val TimeTools = CombinedTool("timer_or_reminder", "Timers and reminders: a countdown timer, a focus session, a reminder at a time, or a reminder on arriving at a place.",
-        listOf("timer" to TimerTool, "pomodoro" to PomodoroTool, "reminder" to ReminderTool, "place" to LocationNudgeTool))
-    val NotesTools = CombinedTool("notes", "The user's notes and long-term memory, kept on the phone: quick notes tagged with place and time, or facts to remember.",
-        listOf("note" to NoteTool, "memory" to MemoryTool))
+    // Lazy: TimerTool, ReminderTool and NoteTool read NativeTools.timeProps / schema while they start, so building them
+    // while NativeTools itself is still starting crashed the app on launch (28 Nov).
+    val TimeTools by lazy {
+        CombinedTool("timer_or_reminder", "Timers and reminders: a countdown timer, a focus session, a reminder at a time, or a reminder on arriving at a place.",
+            listOf("timer" to TimerTool, "pomodoro" to PomodoroTool, "reminder" to ReminderTool, "place" to LocationNudgeTool))
+    }
+    val NotesTools by lazy {
+        CombinedTool("notes", "The user's notes and long-term memory, kept on the phone: quick notes tagged with place and time, or facts to remember.",
+            listOf("note" to NoteTool, "memory" to MemoryTool))
+    }
 
     /** Tools whose results carry text from outside the user (web, documents, OCR, recordings of others). daily_briefing marks its web part itself. */
     private val UNTRUSTED_RESULTS = setOf(
