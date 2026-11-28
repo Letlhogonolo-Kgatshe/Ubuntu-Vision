@@ -94,7 +94,7 @@ except a local OpenClaw server on your own Wi-Fi network, which may use plain HT
 | **Anthropic (Claude)** | Text, camera images, conversation context, memories, tool results; Claude may also run web searches for you | When Claude is your AI backend | Outside South Africa (USA) |
 | **Your OpenClaw gateway** | Requests to act in your other apps | Only if you set up OpenClaw | Your own computer or server |
 | **DuckDuckGo** or **Tavily** (if you add a Tavily key) | The search words the assistant chose | Web search, fact-check, market news in the daily briefing | Outside South Africa |
-| **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing | Outside South Africa (Europe) |
+| **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing, and the morning weather warning (about 06:30, also when the app is closed) | Outside South Africa (Europe) |
 | **Open Food Facts** | The barcode number of a product you scan | Meal barcode scan | Outside South Africa (France) |
 | **Your phone's map service** (Android Geocoder, usually Google) | A place name you said, such as "Checkers" | Location reminders by place name | Usually outside South Africa |
 | **GitHub / Hugging Face** | A normal download request (your IP address) | Only when you download optional packs (natural voices, offline translator) | Outside South Africa |
@@ -140,6 +140,7 @@ You can avoid cross-border transfers for many features by using the offline feat
 | SOS recordings | Until you use "Delete all my data" or uninstall the app (**Owner to confirm**: they are not yet deleted automatically, and there is no button for deleting them one by one) |
 | Camera frames | Not stored (kept in memory only for a few moments; "where are my keys" looks back over recent views held in memory) |
 | API keys and settings | Until you change them, use "Delete all my data" or uninstall the app |
+| Your weather area (location rounded to about 1 km) | Saved the first time you ask for the daily briefing, so the morning weather warning can check the forecast with the app closed. Until "Delete all my data" or uninstall; turn the warning off in Settings → Phone tools & alerts |
 | Information held by AI providers | Under each provider's own retention policy |
 
 **Delete all my data** (Settings → Safety & privacy) and uninstalling the app both delete everything it stored on the

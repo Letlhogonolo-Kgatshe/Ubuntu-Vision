@@ -37,7 +37,7 @@ library is found that does it.
 ### Location
 | Type | Collected | Shared | Ephemeral | Required? | Purpose | Reasoning |
 |---|---|---|---|---|---|---|
-| Approximate location | **Yes** | **Yes** | Yes | Optional | App functionality | Daily briefing sends latitude/longitude rounded to 2 decimals (~1 km) to Open-Meteo for the weather. Open-Meteo is a third party, so shared |
+| Approximate location | **Yes** | **Yes** | Yes | Optional | App functionality | Daily briefing sends latitude/longitude rounded to 2 decimals (~1 km) to Open-Meteo for the weather; the same rounded area is saved on the phone and sent again each morning (about 06:30, app closed) for the weather warning. Open-Meteo is a third party, so shared |
 | Precise location | **Yes** | **Yes** | No | Optional | App functionality | SOS and "share my trip" text a Google Maps link with 5-decimal coordinates to the emergency contact by SMS. Google's guidance treats data sent at the user's specific request to someone they choose as possibly exempt from "sharing"; declaring it is the safer answer. Also: place names for location reminders go to the Android Geocoder. Location reminders themselves stay on the phone |
 
 ### Personal info

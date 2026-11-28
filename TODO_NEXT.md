@@ -6,16 +6,16 @@ Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature 
 Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
-- [ ] **Release signing key**: releases are still signed with Meta's public sample keystore; make a private upload key
-      before any Play upload ([`docs/store/README.md`](docs/store/README.md), [`docs/SECURITY.md`](docs/SECURITY.md) item 1)
-- [ ] **Turn on GitHub's dependency graph** (repo Settings → Code security → Dependency graph): until then the
-      Security checks only report dependencies, they can't upload them
+- [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and
+      add four lines to `local.properties` (steps in [`docs/store/README.md`](docs/store/README.md)). Until then
+      releases use the public sample key ([`docs/SECURITY.md`](docs/SECURITY.md) item 1)
 - [ ] **Name**: search CIPC (Classes 9 and 42) for "Ubuntu" and decide whether to ask Canonical
       ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md)); backups if not: **Community Eyes**, **Eyes of the Nation** (check them
       the same way). Then rename the app label, welcome, README and store listing; "Ok Vision" and the package id stay
 - [ ] **Icon**: new ideas around the chosen name (the first six weren't liked), mockup first
-- [ ] **Store listing details**: contact email, privacy policy hosted at a public URL, feature graphic, Play
-      declarations ([`docs/store/README.md`](docs/store/README.md))
+- [ ] **Store listing details**: a public contact email (your choice), where to host the privacy policy (a small
+      public GitHub Pages repo or Google Sites), feature graphic (mockup first), Play declarations
+      ([`docs/store/README.md`](docs/store/README.md); the policy now covers weather warnings)
 
 ## 2. Testing that needs the owner (on the S21)
 - [ ] **A real conversation** with each backend (Gemini Live, Claude, OpenAI): a briefing, a real banknote, a real

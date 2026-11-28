@@ -8,6 +8,26 @@
 
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Properties
+
+// The private upload key for Play (docs/store/README.md). Never in git: the four values come from local.properties
+// (upload.storeFile, upload.storePassword, upload.keyAlias, upload.keyPassword) or, on CI, from environment variables
+// (UPLOAD_STORE_FILE, UPLOAD_STORE_PASSWORD, UPLOAD_KEY_ALIAS, UPLOAD_KEY_PASSWORD). Without them, release builds
+// fall back to the public sample key, which is fine for testing but must never go to Play.
+val uploadSigning: Map<String, String>? = run {
+  val local = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+  }
+  fun value(prop: String, env: String) = local.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+  val m = mapOf(
+    "storeFile" to value("upload.storeFile", "UPLOAD_STORE_FILE"),
+    "storePassword" to value("upload.storePassword", "UPLOAD_STORE_PASSWORD"),
+    "keyAlias" to value("upload.keyAlias", "UPLOAD_KEY_ALIAS"),
+    "keyPassword" to value("upload.keyPassword", "UPLOAD_KEY_PASSWORD"),
+  )
+  if (m.values.all { it != null } && rootProject.file(m["storeFile"]!!).exists()) m.mapValues { it.value!! } else null
+}
 
 plugins {
   alias(libs.plugins.android.application)
@@ -36,12 +56,22 @@ android {
     ndk { abiFilters += "arm64-v8a" }
   }
 
+  if (uploadSigning != null) {
+    signingConfigs.create("upload") {
+      storeFile = rootProject.file(uploadSigning.getValue("storeFile"))
+      storePassword = uploadSigning.getValue("storePassword")
+      keyAlias = uploadSigning.getValue("keyAlias")
+      keyPassword = uploadSigning.getValue("keyPassword")
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("debug")
+      // The private upload key when it's set up; otherwise the public sample key (testing only, never Play).
+      signingConfig = if (uploadSigning != null) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
     }
   }
   compileOptions {
