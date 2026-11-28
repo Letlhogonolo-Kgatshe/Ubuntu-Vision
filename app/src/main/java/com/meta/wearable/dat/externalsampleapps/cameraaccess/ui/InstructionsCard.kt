@@ -48,18 +48,29 @@ const val MAX_USER_INSTRUCTIONS = 3000
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun YourInstructionsCard(value: String, onChange: (String) -> Unit) {
-    val language = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
-    val quickAdds = listOf(
-        "My name" to "Call me ",
-        "Shorter answers" to "Keep answers short: one or two sentences unless I ask for more.",
-        "Answer in my language" to "Answer in $language.",
-        "Describe more for low vision" to "I have low vision: describe what you see in detail, including colours, text and where things are.",
-    )
+    // Closed by default (owner, 28 Nov): the text starts with every ready-made line, so it's long. The pills and
+    // "More ideas" were removed for a cleaner card now that all the lines are in the text.
+    var open by rememberSaveable { mutableStateOf(false) }
+    val lines = value.lines().count { it.isNotBlank() }
     ScreenCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(Icons.Default.RecordVoiceOver, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
-            Text("Your instructions", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Column(Modifier.weight(1f)) {
+                Text("Your instructions", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (!open) Text(
+                    if (lines == 0) "None yet · tap to add" else "$lines ${if (lines == 1) "line" else "lines"} · tap to read or edit",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (open) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = if (open) "Close your instructions" else "Open your instructions",
+            )
         }
+        if (!open) return@ScreenCard
         Text(
             "How OpenVision should talk to you. Used by every AI: Gemini, Claude, OpenAI and the offline brain.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -78,39 +89,7 @@ fun YourInstructionsCard(value: String, onChange: (String) -> Unit) {
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            quickAdds.forEach { (label, line) -> IdeaPill(label, line, value, onChange) }
-        }
-        // Ready-made lines for most situations, grouped (owner, 28 Nov); closed until asked for.
-        var more by rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { more = !more }, modifier = Modifier.padding(top = 4.dp)) {
-            Icon(if (more) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-                modifier = Modifier.padding(end = 6.dp).size(18.dp))
-            Text(if (more) "Fewer ideas" else "More ideas: reading, walking, money, food, safety…")
-        }
-        if (more) InstructionIdeas.GROUPS.forEach { g ->
-            Text(g.title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                g.ideas.forEach { IdeaPill(it.label, it.line, value, onChange) }
-            }
-        }
     }
-}
-
-/** A pill that adds its line; a tick once the line is in the text (tapping again does nothing). */
-@Composable
-private fun IdeaPill(label: String, line: String, value: String, onChange: (String) -> Unit) {
-    val added = line.trim().length > 8 && value.contains(line.trim())
-    AssistChip(
-        onClick = { onChange(addLine(value, line)) },
-        label = { Text(label) },
-        leadingIcon = {
-            Icon(if (added) Icons.Default.Check else Icons.Default.Add, contentDescription = if (added) "Added" else null,
-                modifier = Modifier.size(AssistChipDefaults.IconSize))
-        },
-        modifier = Modifier.height(40.dp),
-    )
 }
 
 /** Adds [line] on a new line at the end (once). Unchanged when it's already there or wouldn't fit whole. */
