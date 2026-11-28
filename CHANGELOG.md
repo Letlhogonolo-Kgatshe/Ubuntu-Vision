@@ -42,6 +42,9 @@
   `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
   check, run-once for repeats, spoken yes) and the "What OpenVision did" log still use the original tool's name;
   31 tool descriptions went down to 23.
+- **New app icon: Ubuntu Vision** (owner's design, 29 Nov): an eye whose iris holds three people, orange to teal,
+  as a vector adaptive icon (sharp at every size, themed icon on Android 13+). A 512 px copy for the store listing is
+  in `docs/store/icon-512.png`. The app's name is unchanged.
 - **Justified text that still looks normal** (owner, 29 Nov): paragraph text (descriptions, hints, answers) is
   justified with Android's paragraph line breaking and hyphenation, so word gaps stay close to normal. Titles, row
   names, labels and text beside a switch, arrow or button stay left-aligned, where justifying made wide gaps. Off with

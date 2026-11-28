@@ -11,7 +11,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
       releases use the public sample key ([`docs/SECURITY.md`](docs/SECURITY.md) item 1)
 - [ ] **Name**: keep "OpenVision" for now (CIPC check skipped by the owner, 28 Nov); backups if a rename comes up:
       **Community Eyes**, **Eyes of the Nation** ([`docs/NAME_CHECK.md`](docs/NAME_CHECK.md))
-- [ ] **Icon**: new ideas around the chosen name (the first six weren't liked), mockup first
+- [x] **Icon**: Ubuntu Vision icon in the app (29 Nov); `docs/store/icon-512.png` for Play
 - [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
       `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.
       Still open: address, feature graphic (mockup first), Play declarations
