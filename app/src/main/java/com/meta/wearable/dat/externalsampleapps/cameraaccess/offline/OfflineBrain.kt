@@ -1,0 +1,371 @@
+package com.meta.wearable.dat.externalsampleapps.cameraaccess.offline
+
+import android.app.ActivityManager
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.wifi.WifiManager
+import android.os.PowerManager
+import android.util.Log
+import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.Conversation
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.MessageCallback
+import com.google.ai.edge.litertlm.SamplerConfig
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
+import java.io.File
+import java.io.IOException
+import java.io.RandomAccessFile
+import java.security.MessageDigest
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+/**
+ * The "offline brain": Gemma 4 E2B running on the phone with LiteRT-LM (TODO_NEXT §7, docs/ON_DEVICE_AI.md).
+ *
+ * - The model (2.6 GB) downloads once into filesDir after the owner agrees: Wi-Fi only, resumable, checked by SHA-256.
+ * - GPU by default with a CPU fallback; the GPU's compiled cache lives in noBackupFilesDir/gemma-cache, apart from the
+ *   app's cache folder, so clearing caches never costs the 41 s first GPU load again.
+ * - Loaded in the background when the talk screen opens, unloaded when it closes or the app goes to the background.
+ * - Never held at the same time as the NLLB translator (they don't fit in memory together).
+ *
+ * All engine calls run on one thread ([engineThread]); LiteRT-LM isn't meant to be used from several at once.
+ */
+object OfflineBrain {
+    private const val TAG = "OfflineBrain"
+
+    const val MODEL_URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"
+    const val MODEL_NAME = "gemma-4-E2B-it.litertlm"
+    const val MODEL_BYTES = 2_588_147_712L
+    private const val MODEL_SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
+
+    /** Context window, as measured in the benchmark. A conversation that grows past [RESET_AT] starts afresh. */
+    private const val MAX_TOKENS = 2048
+    private const val RESET_AT = 1500
+    /** Cap on one spoken reply (about 90 words): the prompt asks for two sentences, this stops rambling. */
+    const val MAX_REPLY_TOKENS = 128
+
+    sealed class Pack {
+        object Missing : Pack()
+        data class Downloading(val done: Long, val total: Long) : Pack()
+        /** Stopped part-way (Wi-Fi lost, app closed, cancelled); [done] bytes are kept for resuming. */
+        data class Paused(val done: Long, val reason: String) : Pack()
+        object Verifying : Pack()
+        object Ready : Pack()
+        data class Failed(val message: String) : Pack()
+    }
+
+    sealed class Brain {
+        object Unloaded : Brain()
+        /** [firstGpu]: the one-time GPU compile (about 40 s on the S21) is running. */
+        data class Loading(val firstGpu: Boolean) : Brain()
+        data class Loaded(val backend: String) : Brain()
+        data class Failed(val message: String) : Brain()
+    }
+
+    private lateinit var appContext: Context
+    private val prefs by lazy { appContext.getSharedPreferences("offline_brain", Context.MODE_PRIVATE) }
+
+    private val _pack = MutableStateFlow<Pack>(Pack.Missing)
+    val pack: StateFlow<Pack> = _pack
+    private val _brain = MutableStateFlow<Brain>(Brain.Unloaded)
+    val brain: StateFlow<Brain> = _brain
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val engineThread = Executors.newSingleThreadExecutor { r -> Thread(r, "gemma").apply { isDaemon = true } }
+        .asCoroutineDispatcher()
+    private var downloadJob: Job? = null
+    private var loadJob: Job? = null
+
+    // Touched only on engineThread.
+    private var engine: Engine? = null
+    private var conversation: Conversation? = null
+    private var conversationPrompt: String? = null
+
+    /** True while a talk session uses the brain: the app going to the background doesn't unload it then. */
+    @Volatile var inUse = false
+
+    fun init(context: Context) {
+        if (::appContext.isInitialized) return
+        appContext = context.applicationContext
+        _pack.value = when {
+            isInstalled() -> Pack.Ready
+            partFile().length() > 0 -> Pack.Paused(partFile().length(), "Download paused")
+            else -> Pack.Missing
+        }
+        // The translator frees Gemma before loading NLLB.
+        za.openvision.satranslate.Translator.beforeLoad = { unloadNow() }
+    }
+
+    private fun dir() = File(appContext.filesDir, "gemma").apply { mkdirs() }
+    fun modelFile() = File(dir(), MODEL_NAME)
+    private fun partFile() = File(dir(), "$MODEL_NAME.part")
+    /** The GPU's compiled program cache (about 1.4 GB). Kept out of cacheDir so "clear cache" doesn't drop it. */
+    private fun gpuCacheDir() = File(appContext.noBackupFilesDir, "gemma-cache").apply { mkdirs() }
+
+    fun isInstalled(): Boolean = ::appContext.isInitialized && modelFile().length() == MODEL_BYTES
+
+    /** Space the model takes now (model + GPU cache + any partial download). */
+    fun bytesOnPhone(): Long = if (!::appContext.isInitialized) 0 else
+        modelFile().length() + partFile().length() + (gpuCacheDir().listFiles()?.sumOf { it.length() } ?: 0L)
+
+    /** Wi-Fi (or another unmetered network): the only kind the 2.6 GB download uses. */
+    fun onWifi(): Boolean {
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    /** Any working internet right now (for the automatic fallback). */
+    fun online(): Boolean {
+        if (!::appContext.isInitialized) return true
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    // ---------------- download ----------------
+
+    /** Start or resume the download. Refuses on mobile data. */
+    fun download() {
+        if (downloadJob?.isActive == true || isInstalled()) return
+        if (!onWifi()) {
+            _pack.value = Pack.Paused(partFile().length(), "Connect to Wi-Fi to download. It never uses mobile data.")
+            return
+        }
+        val needed = MODEL_BYTES - partFile().length() + 200_000_000L
+        if (appContext.filesDir.usableSpace < needed) {
+            _pack.value = Pack.Failed("Not enough space: free up ${OfflineText.size(needed)} on the phone first.")
+            return
+        }
+        downloadJob = scope.launch {
+            val wifiLock = (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
+                ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "openvision:gemma")
+            val wakeLock = (appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "openvision:gemma-download")
+            try {
+                wifiLock?.acquire(); wakeLock?.acquire(TimeUnit.HOURS.toMillis(2))
+                fetch()
+                _pack.value = Pack.Verifying
+                if (sha256(partFile()) != MODEL_SHA256) {
+                    partFile().delete()
+                    _pack.value = Pack.Failed("The download was damaged. Please download it again.")
+                    return@launch
+                }
+                if (!partFile().renameTo(modelFile())) throw IOException("Couldn't save the model")
+                _pack.value = Pack.Ready
+                prepareGpu()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _pack.value = Pack.Paused(partFile().length(), "Download paused")
+            } catch (e: WifiLost) {
+                _pack.value = Pack.Paused(partFile().length(), "Wi-Fi was lost. It carries on when you tap Resume on Wi-Fi.")
+            } catch (e: Exception) {
+                Log.e(TAG, "Model download failed: ${Redact.clean(e.message)}")
+                _pack.value = if (partFile().length() > 0) Pack.Paused(partFile().length(), "Download stopped. Tap Resume to carry on.")
+                    else Pack.Failed("Download failed. Check your Wi-Fi and try again.")
+            } finally {
+                runCatching { if (wifiLock?.isHeld == true) wifiLock.release() }
+                runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
+            }
+        }
+    }
+
+    private class WifiLost : IOException("Wi-Fi lost")
+
+    /** Resumable: asks for the bytes after what's already in the .part file. */
+    private suspend fun fetch() = withContext(Dispatchers.IO) {
+        val part = partFile()
+        val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+        var have = part.length()
+        if (have >= MODEL_BYTES) return@withContext
+        val req = Request.Builder().url(MODEL_URL).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
+        http.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+            // The server ignored the range: start again from zero.
+            if (have > 0 && resp.code != 206) { part.delete(); have = 0 }
+            val body = resp.body ?: throw IOException("Empty download")
+            RandomAccessFile(part, "rw").use { out ->
+                out.seek(have)
+                val buf = ByteArray(1 shl 16)
+                val src = body.byteStream()
+                var sinceCheck = 0L
+                _pack.value = Pack.Downloading(have, MODEL_BYTES)
+                var lastShown = have
+                while (isActive) {
+                    val n = src.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    have += n
+                    sinceCheck += n
+                    if (have - lastShown > 4_000_000L) { _pack.value = Pack.Downloading(have, MODEL_BYTES); lastShown = have }
+                    // Every 16 MB: still on Wi-Fi? Never carry on over mobile data.
+                    if (sinceCheck > 16_000_000L) { sinceCheck = 0; if (!onWifi()) throw WifiLost() }
+                }
+            }
+        }
+        if (part.length() != MODEL_BYTES) throw IOException("Download incomplete (${part.length()} of $MODEL_BYTES bytes)")
+    }
+
+    private fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().buffered(1 shl 20).use { input ->
+            val buf = ByteArray(1 shl 20)
+            while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    fun pauseDownload() { downloadJob?.cancel() }
+
+    /** Delete the model, the GPU cache and any partial download. */
+    fun remove() {
+        downloadJob?.cancel()
+        scope.launch {
+            unloadNow()
+            modelFile().delete(); partFile().delete(); gpuCacheDir().deleteRecursively()
+            prefs.edit().remove("gpuFailed").remove("gpuReady").apply()
+            _pack.value = Pack.Missing
+        }
+    }
+
+    // ---------------- engine ----------------
+
+    /** Right after the download: do the slow first GPU load now ("getting ready"), then let go of the memory. */
+    private suspend fun prepareGpu() {
+        if (!useGpuNow()) return
+        load()
+        if (!inUse) unloadNow()
+    }
+
+    /** Load in the background (talk screen opened). Safe to call repeatedly. */
+    fun preload() {
+        if (!isInstalled() || engineLoadedOrLoading()) return
+        loadJob = scope.launch { runCatching { load() } }
+    }
+
+    private fun engineLoadedOrLoading() = _brain.value is Brain.Loaded || _brain.value is Brain.Loading
+
+    private fun useGpuNow(): Boolean {
+        val am = appContext.getSystemService(ActivityManager::class.java)
+        val mem = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+        return OfflineText.useGpu(mem.availMem, prefs.getBoolean("gpuFailed", false), SettingsManager.offlineSaveMemory)
+    }
+
+    /** Loads the engine if needed (GPU first, CPU if the GPU fails). Frees the translator first. */
+    suspend fun load() {
+        if (!isInstalled()) throw IllegalStateException("The offline brain isn't downloaded yet. Get it in Settings, AI & voice.")
+        // Outside the engine thread, so the translator's own beforeLoad (which waits for this thread) can't deadlock.
+        za.openvision.satranslate.Translator.unloadAll()
+        withContext(engineThread) {
+            if (engine != null) return@withContext
+            val gpu = useGpuNow()
+            _brain.value = Brain.Loading(firstGpu = gpu && !prefs.getBoolean("gpuReady", false))
+            val t0 = System.currentTimeMillis()
+            val e = (if (gpu) tryEngine(Backend.GPU(), "GPU") else null) ?: tryEngine(Backend.CPU(), "CPU")
+            if (e == null) {
+                _brain.value = Brain.Failed("The offline brain couldn't start on this phone.")
+                throw IllegalStateException("The offline brain couldn't start on this phone.")
+            }
+            engine = e.first
+            if (e.second == "GPU") prefs.edit().putBoolean("gpuReady", true).apply()
+            Log.i(TAG, "Gemma loaded on ${e.second} in ${System.currentTimeMillis() - t0} ms")
+            _brain.value = Brain.Loaded(e.second)
+        }
+    }
+
+    private fun tryEngine(backend: Backend, name: String): Pair<Engine, String>? = try {
+        val e = Engine(EngineConfig(modelPath = modelFile().path, backend = backend, cacheDir = gpuCacheDir().path, maxNumTokens = MAX_TOKENS))
+        e.initialize()
+        e to name
+    } catch (t: Throwable) {
+        Log.w(TAG, "Gemma on $name failed: ${Redact.clean(t.message)}")
+        if (name == "GPU") prefs.edit().putBoolean("gpuFailed", true).apply()
+        null
+    }
+
+    /** Unload in the background (talk screen closed). */
+    fun unload() { scope.launch { unloadNow() } }
+
+    suspend fun unloadNow() {
+        loadJob?.cancel()
+        withContext(engineThread) {
+            runCatching { conversation?.cancelProcess() }
+            runCatching { conversation?.close() }
+            conversation = null; conversationPrompt = null
+            runCatching { engine?.close() }
+            if (engine != null) Log.i(TAG, "Gemma unloaded")
+            engine = null
+            if (_brain.value !is Brain.Failed) _brain.value = Brain.Unloaded
+        }
+    }
+
+    /** App went to the background: give the memory back unless a talk session is still running. */
+    fun onAppBackground() { if (!inUse && engine != null) unload() }
+
+    /** Forget the conversation so far (a new talk session). */
+    fun resetConversation() {
+        scope.launch { withContext(engineThread) { runCatching { conversation?.close() }; conversation = null; conversationPrompt = null } }
+    }
+
+    /**
+     * One spoken question → the reply, streamed to [onPiece] as it comes. The conversation is kept between turns
+     * (earlier turns aren't read again) and started afresh when it nears the context limit or the prompt changes.
+     */
+    suspend fun ask(question: String, systemPrompt: String, onPiece: (String) -> Unit): String {
+        load()
+        return withContext(engineThread) {
+            val eng = engine ?: throw IllegalStateException("The offline brain isn't loaded.")
+            val old = conversation
+            if (old != null && (conversationPrompt != systemPrompt || !old.isAlive || runCatching { old.getTokenCount() }.getOrDefault(0) > RESET_AT)) {
+                runCatching { old.close() }
+                conversation = null
+            }
+            val active = conversation ?: eng.createConversation(
+                ConversationConfig(
+                    systemInstruction = Contents.of(systemPrompt),
+                    samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7, seed = 0),
+                    maxOutputToken = MAX_REPLY_TOKENS,
+                )
+            ).also { conversation = it; conversationPrompt = systemPrompt }
+            val text = StringBuilder()
+            // Callback API: the Flow variant needs a newer kotlinx-coroutines than the app ships.
+            suspendCancellableCoroutine<String> { cont ->
+                cont.invokeOnCancellation { runCatching { active.cancelProcess() } }
+                active.sendMessageAsync(question, object : MessageCallback {
+                    override fun onMessage(message: Message) {
+                        val piece = message.toString()
+                        if (piece.isNotEmpty()) { text.append(piece); onPiece(piece) }
+                    }
+                    override fun onDone() { if (cont.isActive) cont.resume(text.toString()) }
+                    override fun onError(throwable: Throwable) {
+                        if (!cont.isActive) return
+                        // A cancelled reply still has the words so far.
+                        if (text.isNotEmpty()) cont.resume(text.toString()) else cont.resumeWithException(throwable)
+                    }
+                })
+            }
+        }
+    }
+}

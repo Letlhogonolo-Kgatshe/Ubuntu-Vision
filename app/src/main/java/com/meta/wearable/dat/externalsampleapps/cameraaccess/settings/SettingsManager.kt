@@ -78,10 +78,22 @@ object SettingsManager {
     const val BACKEND_OPENCLAW = "openclaw"
     const val BACKEND_OPENAI = "openai"
     const val BACKEND_CLAUDE = "claude"
+    /** Gemma 4 on the phone (offline/OfflineBrain): no internet, no key. */
+    const val BACKEND_OFFLINE = "offline"
 
-    /** OpenAI / Claude: turn-based, using phone speech recognition + text-to-speech. */
+    /** OpenAI / Claude / offline: turn-based, using phone speech recognition + text-to-speech. */
     val isChatBackend: Boolean
-        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_CLAUDE
+        get() = aiBackend == BACKEND_OPENAI || aiBackend == BACKEND_CLAUDE || aiBackend == BACKEND_OFFLINE
+
+    /** Offline brain on the CPU only: slower first word, but 0.7 GB less memory than the GPU. */
+    var offlineSaveMemory: Boolean
+        get() = prefs.getBoolean("offlineSaveMemory", false)
+        set(value) = prefs.edit().putBoolean("offlineSaveMemory", value).apply()
+
+    /** With a cloud AI chosen: answer short questions with the offline brain when there's no signal or the cloud is busy. */
+    var offlineFallback: Boolean
+        get() = prefs.getBoolean("offlineFallback", true)
+        set(value) = prefs.edit().putBoolean("offlineFallback", value).apply()
 
     /** Anthropic API key and model for the Claude backend. */
     var claudeAPIKey: String

@@ -136,6 +136,10 @@ class ChatVoiceSession(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
+            // Offline brain, or no signal: use the phone's on-device speech recognition.
+            if (backend.offline || !com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
         }
         try {
             recognizer?.cancel()
@@ -208,7 +212,10 @@ class ChatVoiceSession(
                     consecutiveErrors++
                     Log.w(TAG, "Recognizer error $error (x$consecutiveErrors)")
                     if (consecutiveErrors >= 5) {
-                        onError?.invoke("Speech recognition keeps failing (error $error). Check your internet connection.")
+                        onError?.invoke(
+                            if (backend.offline) "Speech recognition keeps failing (error $error). For offline use, download your language in the Google app (Settings, Voice, Offline speech recognition)."
+                            else "Speech recognition keeps failing (error $error). Check your internet connection."
+                        )
                         consecutiveErrors = 0
                     }
                     main.postDelayed({ listen() }, 600)

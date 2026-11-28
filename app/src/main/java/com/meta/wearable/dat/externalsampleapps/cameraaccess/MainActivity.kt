@@ -96,6 +96,7 @@ class MainActivity : FragmentActivity() {
     MeetingStore.init(this)
     FaceRecognition.init(this)
     TranslationPacks.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this)
@@ -158,6 +159,8 @@ class MainActivity : FragmentActivity() {
   override fun onStop() {
     super.onStop()
     AppLock.onBackground()
+    // Gemma holds about 2 GB: let it go in the background unless a talk session is still running.
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.onAppBackground()
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
