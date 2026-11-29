@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- **Offline brain download keeps going in the background**: a foreground service with a progress notification
+  (size, percent, Pause). Pause, Resume and Remove on Offline & data work as before.
+- **Offline brain can use phone tools**: timers and reminders, notes and memories, and reading the calendar, through
+  LiteRT-LM tool calling, via the same safety guards and "What Ubuntu Vision did" log. Offline the calendar is read
+  only and nothing is deleted.
+- **Offline "what am I looking at"**: one camera frame (512 px) per question, when the model takes images.
+
 ### Changed
 - **More consistent look** (29 Nov, from tester feedback; mockups approved on the app tour canvas, page
   "Consistency fixes"):
@@ -21,6 +29,9 @@
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
 - **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
   it's removed from the app's manifest so the translator still sends nothing anywhere.
+- **Offline answers start speaking sooner**: the voice starts on the first short phrase, not the whole first sentence.
+- **Offline brain uses speculative decoding** on the GPU when the model supports it (LiteRT-LM 0.20; up to ~1.7×
+  faster replies), and starts without it if it won't load.
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
