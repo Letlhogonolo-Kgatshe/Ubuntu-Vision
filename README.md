@@ -111,6 +111,12 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 - **Releases**: every passing build of `master` publishes an APK on the repo's [Releases](../../releases)
   page (`Ubuntu Vision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
   apps" for your browser or files app when asked).
+- **Installed a version up to 0.13.0? Reinstall once.** Releases after 0.13.0 are signed with the app's own private
+  key (earlier APKs used a public sample key), so Android won't install them over an older APK ("App not
+  installed" / "package conflicts"). Before updating: **More > Safety & privacy > Back up** (save the file somewhere
+  you can reach), uninstall Ubuntu Vision, install the new APK, then **Restore** the backup. After that, updates
+  install normally again. The release certificate's SHA-1 is
+  `89:91:BF:94:C2:AB:D7:9B:12:E7:36:EE:D5:DF:50:6A:7A:3A:77:D1`.
 - Or [build it yourself](#build-from-source).
 
 ## Setup
