@@ -52,7 +52,6 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 
 ## 3. Build next (roughly quickest first)
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
-- [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
 - [x] **Certificate pinning** for the AI providers: decided 29 Nov, not pinned (providers rotate their CAs and a stale
@@ -72,11 +71,11 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 Keep in mind: use **LiteRT-LM** (MediaPipe's `LlmInference` is deprecated); **stay on E2B** (E4B is 3.65 GB, ~3× slower
 and won't fit); the glasses camera streams at most 720×1280 and the glasses mic over HFP is 8 kHz (start HFP before the
 camera stream); `largeHeap` doesn't help (the model lives in native memory).
-- [ ] Phone tools offline (timers, notes, calendar) through LiteRT-LM's tool calling; documents and memories added to
-      the prompt only when the question needs them
-- [ ] Offline "what am I looking at": one frame downscaled to 512 px per question, never continuous
-- [ ] Speak sooner: start the voice on the first short phrase (Kokoro takes ~2.8 s for a short first sentence), or use
-      the phone's faster voice for offline answers
+- [ ] **Phone check of the offline follow-ups** (built 29 Nov, branch `offline-brain-followups`): the download
+      notification (Pause, closing the app mid-download), a timer / note / "what's on my calendar" in airplane mode
+      (check the activity log), "what am I looking at" offline (load time and memory with vision), and how soon the
+      voice starts ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md), "In the app")
+- [ ] Documents added to the offline prompt only when the question needs them
 - [ ] Speculative decoding (up to ~1.7× faster on GPU): LiteRT-LM 0.20 is in since 29 Nov, so it can be tried now
 - [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a

@@ -2,12 +2,21 @@
 
 ## Unreleased
 
+### Added
+- **Offline brain download keeps going in the background**: a foreground service with a progress notification
+  (size, percent, Pause). Pause, Resume and Remove on Offline & data work as before.
+- **Offline brain can use phone tools**: timers and reminders, notes and memories, and reading the calendar, through
+  LiteRT-LM tool calling, via the same safety guards and "What Ubuntu Vision did" log. Offline the calendar is read
+  only and nothing is deleted.
+- **Offline "what am I looking at"**: one camera frame (512 px) per question, when the model takes images.
+
 ### Changed
 - **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
   2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
 - **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
   it's removed from the app's manifest so the translator still sends nothing anywhere.
+- **Offline answers start speaking sooner**: the voice starts on the first short phrase, not the whole first sentence.
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
