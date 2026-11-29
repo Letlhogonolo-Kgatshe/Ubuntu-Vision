@@ -31,9 +31,7 @@ Mock up first, then build after approval. (Built 28 Nov: Device health tile, Gro
 welcome tour, web search in Gemini Live; see CHANGELOG.) Design directions A, B and C are on the app tour canvas; A is
 the one on hold.
 
-| Idea | From | Size | Why here |
-|---|---|---|---|
-| Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now (Home mockup option C) |
+No new ideas waiting right now.
 
 ## Needs a server or a paid service
 - 🌐 Connected apps (Gmail, Slack, Notion) through MCP: needs the gateway and OAuth apps

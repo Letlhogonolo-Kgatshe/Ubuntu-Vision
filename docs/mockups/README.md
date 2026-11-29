@@ -50,4 +50,4 @@ Settings; one long Settings menu; 20 single accent colours with fixed green-grey
 month with the day in a pull-up sheet, and deleting timers, meals and app-added events with a confirmation.
 
 The live, clickable canvas is the "Ubuntu Vision app mockup" design artifact in the owner's Claude account.
-Regenerate the images with `tools/render_mockups.md`.
+Regenerate the images with `tools/render_mockups.md`; `tools/render_boards.py` names them as above.
