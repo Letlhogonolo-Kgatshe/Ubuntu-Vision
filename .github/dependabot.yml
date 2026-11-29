@@ -21,11 +21,6 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "com.meta.wearable*"
-      # Need AGP 8.9+ and compileSdk 36 first (TODO_NEXT): CameraX 1.7 and LiteRT-LM 0.20 don't build on AGP 8.6.
-      - dependency-name: "androidx.camera*"
-        versions: [">= 1.5.0"]
-      - dependency-name: "com.google.ai.edge.litertlm*"
-        versions: [">= 0.20.0"]
 
   # The CI workflow actions (.github/workflows)
   - package-ecosystem: "github-actions"

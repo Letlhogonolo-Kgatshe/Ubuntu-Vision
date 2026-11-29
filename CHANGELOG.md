@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+- **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
+  2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
+  opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
+- **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
+  it's removed from the app's manifest so the translator still sends nothing anywhere.
+
 ## 0.12.0 (29 Nov 2026)
 
 Renamed **Ubuntu Vision**, with a new icon. New: Grocery trolley screen, Device health tile, Meals week chart, welcome

@@ -143,5 +143,11 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- ONNX Runtime 1.32+ starts a telemetry client at app launch (ai.onnxruntime.TelemetryInitializer). Removed:
+             the offline translator must send nothing anywhere (privacy policy, section 5). -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
     </application>
 </manifest>

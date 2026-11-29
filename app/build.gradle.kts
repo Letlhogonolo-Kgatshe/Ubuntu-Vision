@@ -37,7 +37,7 @@ plugins {
 
 android {
   namespace = "com.meta.wearable.dat.externalsampleapps.cameraaccess"
-  compileSdk = 35
+  compileSdk = 36
 
   buildFeatures { buildConfig = true }
 
@@ -140,8 +140,8 @@ dependencies {
   androidTestImplementation(libs.androidx.test.uiautomator)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.atf)
-  // Offline brain: Gemma 4 on the phone (offline/OfflineBrain.kt). 0.20+ needs a newer AGP (Java 25 class files).
-  implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+  // Offline brain: Gemma 4 on the phone (offline/OfflineBrain.kt). 0.20 needs AGP 8.9+ (upgraded 29 Nov).
+  implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
 }
 
 // LiteRT-LM is built with a newer Kotlin than this project (2.1): read its metadata anyway. Upgrading Kotlin removes this.
