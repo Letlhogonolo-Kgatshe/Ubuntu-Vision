@@ -119,7 +119,7 @@ fun InterpreterScreen() {
                 ModeSegment("Listen (captions)", listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.LISTEN) }
             }
             Text(
-                "You → them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → you: ${Translator.routeLabel(s.them, s.you)}",
+                "You → Them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → You: ${Translator.routeLabel(s.them, s.you)}",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )

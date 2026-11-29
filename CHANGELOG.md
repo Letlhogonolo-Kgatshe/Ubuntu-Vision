@@ -3,6 +3,15 @@
 ## Unreleased
 
 ### Changed
+- **Settings back navigation** (29 Nov, owner testing): Back now goes one page back instead of to the menu
+  (AI & voice > Assistant voice > Offline & data returns the same way), each page comes back where you left it, and
+  pages slide in and out. Tapping More while on More goes back to the menu, like the other tabs. Every screen, what
+  opens it and where Back goes is in `docs/NAVIGATION_MAP.md`.
+- **Accessibility text controls**: text size, line spacing and letter spacing are compact sliders (the size applies
+  when you let go). The one-tap profiles (Low vision, Easy reading, Older adults…) are gone: they repeated the text
+  settings. Reset on the page still clears anything a profile had switched on.
+- **Show debug tools** applies the moment it's switched (the button used to appear only after leaving Settings).
+- Interpreter: "You → Them · Them → You".
 - **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
   2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
