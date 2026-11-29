@@ -91,4 +91,4 @@ jobs:
           # Release notes: this version's section of CHANGELOG.md (falls back to the commit message).
           awk -v v="## ${{ steps.version.outputs.name }} " 'index($0, v) == 1 {on = 1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
           [ -s notes.md ] || git log -1 --pretty=%B | head -20 > notes.md
-          gh release create "$TAG" UbuntuVision-*.apk --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA" --latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          gh release create "$TAG" UbuntuVision-*.apk --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA" --latest
