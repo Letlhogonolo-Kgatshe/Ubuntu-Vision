@@ -9,8 +9,8 @@ phone, a minute on how it came to be, and what's next. It replaces the jargon-he
 - **Script:** [`script.md`](script.md) (every spoken line, with what's on screen)
 - **Thumbnail:** [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720)
 - **Video and subtitles** (private, in `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\`, not in the repo):
-  - `ubuntu-vision-v2-1.25x.mp4` + `.srt`: the current cut, 2 min 41 s, voice at 1.25 times normal speed
-  - `ubuntu-vision-v2-1.5x.mp4` + `.srt`: the same at 1.5 times, 2 min 28 s, to compare
+  - `ubuntu-vision-v2-1.25x.mp4` + `.srt`: **the chosen cut** (owner, 29 Nov), 2 min 41 s, voice at 1.25 times normal speed
+  - `ubuntu-vision-v2-1.5x.mp4` + `.srt`: the same at 1.5 times, 2 min 28 s, made to compare and not chosen
   - `ubuntu-vision-v2.mp4`: the first round (4 min 14 s, slower voice, typing on screen), kept for reference
 - **Stock footage** (free [Pexels licence](https://www.pexels.com/license/), in `tools/video/v2work/stock/`, not in the
   repo): [reading a label](https://www.pexels.com/video/a-person-reading-the-label-of-a-plastic-container-8986483/),
