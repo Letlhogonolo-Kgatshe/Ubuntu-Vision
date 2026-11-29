@@ -1,7 +1,7 @@
 name: Android build & release
 
 # Pull requests into master, master and manual runs: compile, test and build the APKs.
-# Pushes to develop: debug build and unit tests only (fast). Pull requests, master and manual runs also build the
+# They also build the
 # release APK and keep it as an artifact (that's the one to test on a phone before a release).
 # When master passes: publish/update a GitHub release with the release APK, named after the app version
 # and build number (e.g. "Ubuntu Vision 0.12.0 (build 290)").
