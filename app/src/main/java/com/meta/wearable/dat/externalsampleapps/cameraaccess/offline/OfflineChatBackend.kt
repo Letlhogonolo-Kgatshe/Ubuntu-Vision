@@ -5,8 +5,12 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.SentenceSplitter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 
-/** The offline brain as a voice backend: text questions only for now (no camera, no phone tools). */
+/**
+ * The offline brain as a voice backend. It can use the simple phone tools (timers and reminders, notes and memories,
+ * reading the calendar) when the model supports tool calling ([OfflinePhoneTools]); no camera yet.
+ */
 class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend {
     override val label = "Offline brain"
     override val offline = true
@@ -16,9 +20,16 @@ class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend 
         if (OfflineBrain.brain.value !is OfflineBrain.Brain.Loaded) onToolRunning("Waking up the offline brain")
         val splitter = onSentence?.let { emit -> SentenceSplitter { s -> OfflineText.clean(s).takeIf { it.isNotEmpty() }?.let(emit) } }
         var started = false
-        val reply = OfflineBrain.ask(text, prompt()) { piece ->
-            if (!started) { started = true; onToolRunning(null) }
-            splitter?.add(piece)
+        // For the guards' relative-time check ("in 20 minutes"), as the cloud backends do.
+        NativeTools.setLastCommand(text)
+        OfflinePhoneTools.onRunning = onToolRunning
+        val reply = try {
+            OfflineBrain.ask(text, { caps -> prompt(tools = caps.tools) }, tools = OfflinePhoneTools.all) { piece ->
+                if (!started) { started = true; onToolRunning(null) }
+                splitter?.add(piece)
+            }
+        } finally {
+            OfflinePhoneTools.onRunning = null
         }
         splitter?.flush()
         val answer = OfflineText.clean(reply).ifEmpty { "Sorry, I didn't get an answer for that." }
@@ -28,7 +39,7 @@ class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend 
     override fun reset() = OfflineBrain.resetConversation()
 
     companion object {
-        fun prompt() = OfflineText.systemPrompt(SettingsManager.userPrompt, Assistive.promptBlock())
+        fun prompt(tools: Boolean = false) = OfflineText.systemPrompt(SettingsManager.userPrompt, Assistive.promptBlock(), tools = tools)
     }
 }
 

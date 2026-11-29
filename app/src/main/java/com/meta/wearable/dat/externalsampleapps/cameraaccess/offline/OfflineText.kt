@@ -17,12 +17,17 @@ object OfflineText {
     const val BASE_PROMPT =
         "You are Ubuntu Vision, a voice assistant running offline on the user's phone in South Africa. " +
             "Your replies are spoken aloud: answer in one or two short sentences, plain words, " +
-            "no lists, markdown, emoji or links. You have no internet, camera or phone tools right now; " +
+            "no lists, markdown, emoji or links. You have no internet: " +
             "if a question needs live information (news, weather, prices, scores), say you're offline and can't check."
 
-    /** The full offline system prompt: base + date + the owner's own instructions and accessibility lines. */
-    fun systemPrompt(custom: String, accessibility: String, now: Date = Date()): String = buildString {
+    /**
+     * The full offline system prompt: base + what it can do + date + the owner's own instructions and accessibility
+     * lines. [tools]: the phone tools are on (the model supports tool calling).
+     */
+    fun systemPrompt(custom: String, accessibility: String, now: Date = Date(), tools: Boolean = false): String = buildString {
         append(BASE_PROMPT)
+        append('\n').append(if (tools) OfflineTools.PROMPT_LINE else "You have no phone tools right now.")
+        append(" You can't see the camera right now.")
         append("\nToday is ").append(SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(now)).append('.')
         accessibility.trim().takeIf { it.isNotEmpty() }?.let { append('\n').append(it) }
         // The owner's custom instructions, capped so a long one can't slow every reply.
