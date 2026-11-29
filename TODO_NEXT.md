@@ -77,7 +77,7 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
 - [ ] Offline "what am I looking at": one frame downscaled to 512 px per question, never continuous
 - [ ] Speak sooner: start the voice on the first short phrase (Kokoro takes ~2.8 s for a short first sentence), or use
       the phone's faster voice for offline answers
-- [ ] Speculative decoding (up to ~1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP / Kotlin
+- [ ] Speculative decoding (up to ~1.7× faster on GPU): LiteRT-LM 0.20 is in since 29 Nov, so it can be tried now
 - [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a
       few hundred chunks in a plain file; load it only while searching
