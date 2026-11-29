@@ -97,7 +97,6 @@ to use); the video is rebuilt from the same scenes in a few minutes.
 - End screen (last 20 seconds, over the closing card): "Subscribe" and "Best for viewer"
 - A card at 7:13 (Chapter 6, Today) linking to the GitHub repository once it's public
 
-## After uploading
+## Uploaded
 
-Send me the link, or replace the `YOUTUBE_LINK` lines in the main [`README.md`](../../README.md) and in
-[`README.md`](README.md) here.
+Live on YouTube since 29 Nov 2026: https://youtu.be/2vl9s5Ke0tI

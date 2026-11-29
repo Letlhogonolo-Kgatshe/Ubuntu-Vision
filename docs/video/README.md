@@ -6,9 +6,9 @@ How the app came together in four days, from the first error message on 25 Novem
 own requests, the mockups, the releases and the small details that made it usable. Narrated by Sarah, one of the
 app's own voices, over *Behind the Bars (Slow Jam)*.
 
-[![Ubuntu Vision: behind the scenes](poster.jpg)](ubuntu-vision-behind-the-scenes.mp4)
+[![Ubuntu Vision: behind the scenes](poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
 
-- **Watch on YouTube:** _link coming soon_ <!-- YOUTUBE_LINK: replace this line with the link once uploaded -->
+- **Watch on YouTube:** https://youtu.be/2vl9s5Ke0tI
 - **Watch here:** [`ubuntu-vision-behind-the-scenes.mp4`](ubuntu-vision-behind-the-scenes.mp4) (8 min 5 s, 1920 × 1080,
   compressed for the repo)
 - **Subtitles:** [`ubuntu-vision-behind-the-scenes.srt`](ubuntu-vision-behind-the-scenes.srt) (upload them with the video
