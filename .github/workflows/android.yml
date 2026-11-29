@@ -81,6 +81,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # One release per version: a later merge with the same version (docs, links) builds and tests but doesn't
+          # publish again. Bump appVersionName in gradle.properties to release.
+          if gh release list --limit 100 --json tagName -q '.[].tagName' | grep -q "^v${{ steps.version.outputs.name }}-build"; then
+            echo "Release ${{ steps.version.outputs.name }} already published; nothing to do."; exit 0
+          fi
           TAG="v${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}"
           TITLE="Ubuntu Vision ${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})"
           # Release notes: this version's section of CHANGELOG.md (falls back to the commit message).
