@@ -32,8 +32,8 @@ have the privacy policy read by someone who knows POPIA before the app is offere
       Play-signed one without uninstalling (data is lost: no backup yet)
 - [ ] **Google Play developer account** (once-off USD 25 fee; identity verification; a personal account needs
       the closed test with 12+ testers for 14 days before production)
-- [x] **Contact details**: name and contact email filled in (tlhogikgatshe@gmail.com). Still open: `[ADDRESS]`
-      and `[DATE]` (set the date on the day you publish)
+- [x] **Contact details**: name and contact email filled in (tlhogikgatshe@gmail.com). Address: Cape Town, South
+      Africa. Still open: `[DATE]` (set the date on the day you publish)
 - [ ] **Privacy policy URL**: hosted on GitHub in this repo's docs:
       https://github.com/Letlhogonolo-Kgatshe/OpenVisionAndroid/blob/master/docs/store/PRIVACY_POLICY.md.
       Play needs a page anyone can open, so it only works once the repository is public (it's private today)

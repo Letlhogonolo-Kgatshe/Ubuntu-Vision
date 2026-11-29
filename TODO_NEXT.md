@@ -13,7 +13,7 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 - [x] **Icon**: Ubuntu Vision icon in the app (29 Nov); `docs/store/icon-512.png` for Play
 - [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
       `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.
-      Still open: address, feature graphic (mockup first), Play declarations
+      Still open: feature graphic (mockup first), Play declarations
       ([`docs/store/README.md`](docs/store/README.md))
 
 ## 2. Testing that needs the owner (on the S21)
