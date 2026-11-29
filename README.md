@@ -17,9 +17,9 @@ Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Start 
 How the app came together in four days, from the first error message to version 0.12, narrated by Sarah, one of
 the app's own voices (8 minutes, with subtitles).
 
-[![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](docs/video/ubuntu-vision-behind-the-scenes.mp4)
+[![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
 
-**Watch on YouTube:** _link coming soon_ <!-- YOUTUBE_LINK: replace this line, and the poster link above, with the YouTube link -->
+**[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)**
 · [Watch the file in this repo](docs/video/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
 
 ## Screenshots
