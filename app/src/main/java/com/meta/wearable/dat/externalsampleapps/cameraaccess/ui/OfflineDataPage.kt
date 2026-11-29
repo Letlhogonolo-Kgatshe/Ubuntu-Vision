@@ -222,7 +222,7 @@ fun OfflineDataPage() {
         if (confirmBrain) AlertDialog(
             onDismissRequest = { confirmBrain = false },
             title = { Text("Download the offline brain?") },
-            text = { Text("Gemma 4 is $brainSize. It downloads on Wi-Fi only, never on mobile data, can be paused and resumed, and can be removed here any time. It needs about ${OfflineText.size(OfflineBrain.MODEL_BYTES + 1_500_000_000L)} of free space, including its speed-up cache.") },
+            text = { Text("Gemma 4 is $brainSize. It downloads on Wi-Fi only, never on mobile data, and keeps going if you leave the app (a notification shows how far it is). It can be paused, resumed and removed here any time. It needs about ${OfflineText.size(OfflineBrain.MODEL_BYTES + 1_500_000_000L)} of free space, including its speed-up cache.") },
             confirmButton = { TextButton(onClick = { confirmBrain = false; OfflineBrain.download() }) { Text("Download") } },
             dismissButton = { TextButton(onClick = { confirmBrain = false }) { Text("Not now") } },
         )

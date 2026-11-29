@@ -64,4 +64,12 @@ class OfflineTextTest {
         assertFalse(OfflineText.useGpu(2_500_000_000L, gpuFailedBefore = false, saveMemory = true))
         assertFalse(OfflineText.useGpu(1_500_000_000L, gpuFailedBefore = false, saveMemory = false))
     }
+
+    @Test fun downloadProgressLine() {
+        assertEquals(0, OfflineText.percent(0, OfflineBrain.MODEL_BYTES))
+        assertEquals(50, OfflineText.percent(OfflineBrain.MODEL_BYTES / 2, OfflineBrain.MODEL_BYTES))
+        assertEquals(100, OfflineText.percent(OfflineBrain.MODEL_BYTES, OfflineBrain.MODEL_BYTES))
+        assertEquals(0, OfflineText.percent(5, 0))
+        assertEquals("1.3 GB of 2.6 GB · 50%", OfflineText.downloadLine(OfflineBrain.MODEL_BYTES / 2, OfflineBrain.MODEL_BYTES))
+    }
 }

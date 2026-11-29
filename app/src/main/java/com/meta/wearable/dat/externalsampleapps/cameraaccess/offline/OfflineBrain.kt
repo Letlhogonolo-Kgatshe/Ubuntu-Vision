@@ -90,6 +90,9 @@ object OfflineBrain {
     val pack: StateFlow<Pack> = _pack
     private val _brain = MutableStateFlow<Brain>(Brain.Unloaded)
     val brain: StateFlow<Brain> = _brain
+    /** True while the download runs (and the first GPU load straight after it): [ModelDownloadService] stays up. */
+    private val _working = MutableStateFlow(false)
+    val working: StateFlow<Boolean> = _working
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val engineThread = Executors.newSingleThreadExecutor { r -> Thread(r, "gemma").apply { isDaemon = true } }
@@ -148,18 +151,41 @@ object OfflineBrain {
 
     // ---------------- download ----------------
 
-    /** Start or resume the download. Refuses on mobile data. */
+    /**
+     * Start or resume the download. Refuses on mobile data. The work runs inside [ModelDownloadService], a foreground
+     * service with a progress notification, so it keeps going when the app is closed or Android stops the screen.
+     */
     fun download() {
         if (downloadJob?.isActive == true || isInstalled()) return
+        if (!canStart()) return
+        // Remembered so the service can carry on if Android restarts it; cleared whenever the download ends.
+        prefs.edit().putBoolean(WANT_DOWNLOAD, true).apply()
+        if (!ModelDownloadService.start(appContext)) runDownload()
+    }
+
+    /** True when a download was running and never ended (the process was stopped part-way). */
+    internal fun downloadWanted(): Boolean = ::appContext.isInitialized && prefs.getBoolean(WANT_DOWNLOAD, false) && !isInstalled()
+
+    private const val WANT_DOWNLOAD = "wantDownload"
+
+    private fun canStart(): Boolean {
         if (!onWifi()) {
             _pack.value = Pack.Paused(partFile().length(), "Connect to Wi-Fi to download. It never uses mobile data.")
-            return
+            return false
         }
         val needed = MODEL_BYTES - partFile().length() + 200_000_000L
         if (appContext.filesDir.usableSpace < needed) {
             _pack.value = Pack.Failed("Not enough space: free up ${OfflineText.size(needed)} on the phone first.")
-            return
+            return false
         }
+        return true
+    }
+
+    /** The download itself; called by [ModelDownloadService] (or directly if the service couldn't start). */
+    internal fun runDownload() {
+        if (downloadJob?.isActive == true || isInstalled()) return
+        if (!canStart()) { prefs.edit().remove(WANT_DOWNLOAD).apply(); return }
+        _working.value = true
         downloadJob = scope.launch {
             val wifiLock = (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
                 ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ubuntuvision:gemma")
@@ -176,7 +202,8 @@ object OfflineBrain {
                 }
                 if (!partFile().renameTo(modelFile())) throw IOException("Couldn't save the model")
                 _pack.value = Pack.Ready
-                prepareGpu()
+                // A failed first load is shown by [brain]; the download itself is done either way.
+                runCatching { prepareGpu() }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 _pack.value = Pack.Paused(partFile().length(), "Download paused")
             } catch (e: WifiLost) {
@@ -188,6 +215,8 @@ object OfflineBrain {
             } finally {
                 runCatching { if (wifiLock?.isHeld == true) wifiLock.release() }
                 runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
+                prefs.edit().remove(WANT_DOWNLOAD).apply()
+                _working.value = false
             }
         }
     }
@@ -237,7 +266,7 @@ object OfflineBrain {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun pauseDownload() { downloadJob?.cancel() }
+    fun pauseDownload() { prefs.edit().remove(WANT_DOWNLOAD).apply(); downloadJob?.cancel() }
 
     /** Delete the model, the GPU cache and any partial download. */
     fun remove() {
@@ -245,7 +274,7 @@ object OfflineBrain {
         scope.launch {
             unloadNow()
             modelFile().delete(); partFile().delete(); gpuCacheDir().deleteRecursively()
-            prefs.edit().remove("gpuFailed").remove("gpuReady").apply()
+            prefs.edit().remove("gpuFailed").remove("gpuReady").remove(WANT_DOWNLOAD).apply()
             _pack.value = Pack.Missing
         }
     }
