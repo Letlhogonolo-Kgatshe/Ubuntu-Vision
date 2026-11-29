@@ -1,12 +1,13 @@
 """Reads v2_narration.json aloud with Microsoft's neural voice (edge-tts), one WAV per line (48 kHz mono), and their lengths.
-usage: v2_voice.py [voice] [rate]     defaults: en-ZA-LeahNeural, -8% (calm)"""
+usage: v2_voice.py [voice] [rate] [out folder]   defaults: en-ZA-LeahNeural, +25%, v2_voice
+(the owner asked for a faster voice, 29 Nov: +25% is the main cut, +50% the one to compare)"""
 import asyncio, json, os, subprocess, sys
 import edge_tts
 V = os.path.dirname(os.path.abspath(__file__))
 FF = r"C:\Users\tlhog\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe"
 VOICE = sys.argv[1] if len(sys.argv) > 1 else "en-ZA-LeahNeural"
-RATE = sys.argv[2] if len(sys.argv) > 2 else "-8%"
-OUT = os.path.join(V, "v2_voice"); os.makedirs(OUT, exist_ok=True)
+RATE = sys.argv[2] if len(sys.argv) > 2 else "+25%"
+OUT = os.path.join(V, sys.argv[3] if len(sys.argv) > 3 else "v2_voice"); os.makedirs(OUT, exist_ok=True)
 lines = json.load(open(os.path.join(V, "v2_narration.json"), encoding="utf-8"))
 durs = {}
 async def main():
