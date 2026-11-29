@@ -167,12 +167,14 @@ val SHERPA_AAR = "sherpa-onnx-static-link-onnxruntime-2.0.3.aar"
 
 val downloadSherpaOnnx by tasks.registering {
   val target = file("libs/$SHERPA_AAR")
+  val tmp = file("libs/$SHERPA_AAR.part")   // resolved here: the configuration cache doesn't allow project.file() at run time
+  // Plain strings captured here: the run-time code below must not reach back into the build script.
+  val urlText = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/$SHERPA_AAR"
   outputs.file(target)
   doLast {
     if (target.exists()) return@doLast
     target.parentFile.mkdirs()
-    val url = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/$SHERPA_AAR").toURL()
-    val tmp = file("libs/$SHERPA_AAR.part")
+    val url = URI(urlText).toURL()
     url.openStream().use { input: java.io.InputStream -> tmp.outputStream().use { out -> input.copyTo(out) } }
     val sha = MessageDigest.getInstance("SHA-256").digest(tmp.readBytes()).joinToString("") { "%02x".format(it) }
     check(sha == "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4") { "sherpa-onnx AAR checksum mismatch: $sha" }
@@ -182,7 +184,11 @@ val downloadSherpaOnnx by tasks.registering {
 tasks.named("preBuild") { dependsOn(downloadSherpaOnnx) }
 
 /** Commit count of the current checkout (1 if git isn't available, e.g. a source zip). */
+// Through providers.exec, so the configuration cache can store it and notices when the commit count changes.
 fun gitCommitCount(): Int = try {
-  val p = ProcessBuilder("git", "rev-list", "--count", "HEAD").directory(rootDir).redirectErrorStream(true).start()
-  p.inputStream.bufferedReader().readText().trim().toInt().also { p.waitFor() }
+  providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+    workingDir = rootDir
+    isIgnoreExitValue = true
+  }.standardOutput.asText.get().trim().toIntOrNull() ?: 1
 } catch (e: Exception) { 1 }
