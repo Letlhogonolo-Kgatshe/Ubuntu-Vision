@@ -112,4 +112,11 @@ object OfflineText {
 
     /** The progress notification's line while the model downloads: "1.2 GB of 2.6 GB · 46%". */
     fun downloadLine(done: Long, total: Long): String = "${size(done)} of ${size(total)} · ${percent(done, total)}%"
+
+    /**
+     * Speculative decoding (LiteRT-LM 0.20) only where it pays and is known to work: the model supports it, the
+     * engine runs on the GPU (the ~1.7× speed-up was measured there), and it hasn't failed to start before.
+     */
+    fun useSpeculative(modelSupports: Boolean, gpu: Boolean, failedBefore: Boolean): Boolean =
+        modelSupports && gpu && !failedBefore
 }

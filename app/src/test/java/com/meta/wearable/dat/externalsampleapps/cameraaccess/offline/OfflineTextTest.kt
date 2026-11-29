@@ -98,4 +98,11 @@ class OfflineTextTest {
         assertEquals(512 to 1, OfflineText.fitWithin(5000, 2))
         assertEquals(0 to 0, OfflineText.fitWithin(0, 0))
     }
+
+    @Test fun speculativeOnlyOnGpuWhenSupported() {
+        assertTrue(OfflineText.useSpeculative(modelSupports = true, gpu = true, failedBefore = false))
+        assertFalse(OfflineText.useSpeculative(modelSupports = false, gpu = true, failedBefore = false))
+        assertFalse(OfflineText.useSpeculative(modelSupports = true, gpu = false, failedBefore = false))
+        assertFalse(OfflineText.useSpeculative(modelSupports = true, gpu = true, failedBefore = true))
+    }
 }

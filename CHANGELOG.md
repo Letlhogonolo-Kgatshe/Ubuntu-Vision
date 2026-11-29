@@ -17,6 +17,8 @@
 - **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
   it's removed from the app's manifest so the translator still sends nothing anywhere.
 - **Offline answers start speaking sooner**: the voice starts on the first short phrase, not the whole first sentence.
+- **Offline brain uses speculative decoding** on the GPU when the model supports it (LiteRT-LM 0.20; up to ~1.7×
+  faster replies), and starts without it if it won't load.
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities

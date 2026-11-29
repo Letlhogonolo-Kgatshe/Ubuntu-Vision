@@ -73,10 +73,9 @@ and won't fit); the glasses camera streams at most 720×1280 and the glasses mic
 camera stream); `largeHeap` doesn't help (the model lives in native memory).
 - [ ] **Phone check of the offline follow-ups** (built 29 Nov, branch `offline-brain-followups`): the download
       notification (Pause, closing the app mid-download), a timer / note / "what's on my calendar" in airplane mode
-      (check the activity log), "what am I looking at" offline (load time and memory with vision), and how soon the
-      voice starts ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md), "In the app")
+      (check the activity log), "what am I looking at" offline (load time and memory with vision), how soon the voice
+      starts, and whether speculative decoding is on (logcat `OfflineBrain`) and faster ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md), "In the app")
 - [ ] Documents added to the offline prompt only when the question needs them
-- [ ] Speculative decoding (up to ~1.7× faster on GPU): LiteRT-LM 0.20 is in since 29 Nov, so it can be tried now
 - [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a
       few hundred chunks in a plain file; load it only while searching

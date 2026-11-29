@@ -20,6 +20,8 @@ import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.ModelInfo
 import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.tool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Redact
@@ -81,7 +83,7 @@ object OfflineBrain {
     }
 
     /** What the downloaded model can do, read from the model file itself (LiteRT-LM's ModelInfo). */
-    data class Caps(val tools: Boolean, val vision: Boolean)
+    data class Caps(val tools: Boolean, val vision: Boolean, val speculative: Boolean = false)
 
     sealed class Brain {
         object Unloaded : Brain()
@@ -144,12 +146,14 @@ object OfflineBrain {
     /** Tool calling and image input, as the model file reports them; read once, on the engine thread. */
     private fun caps(): Caps = caps ?: runCatching {
         ModelInfo.from(modelFile().path).use { info ->
-            Caps(tools = (info as? LlmCapability)?.supportsFunctionCalling() == true, vision = info.inputModalities().vision)
+            val llm = info as? LlmCapability
+            Caps(tools = llm?.supportsFunctionCalling() == true, vision = info.inputModalities().vision,
+                speculative = llm?.hasSpeculativeDecodingSupport() == true)
         }
     }.getOrElse {
         Log.w(TAG, "Couldn't read what the model supports: ${Redact.clean(it.message)}")
         Caps(tools = false, vision = false)
-    }.also { caps = it; Log.i(TAG, "Gemma supports tools=${it.tools} vision=${it.vision}") }
+    }.also { caps = it; Log.i(TAG, "Gemma supports tools=${it.tools} vision=${it.vision} speculative=${it.speculative}") }
 
     /** Space the model takes now (model + GPU cache + any partial download). */
     fun bytesOnPhone(): Long = if (!::appContext.isInitialized) 0 else
@@ -297,7 +301,7 @@ object OfflineBrain {
         scope.launch {
             unloadNow()
             modelFile().delete(); partFile().delete(); gpuCacheDir().deleteRecursively()
-            prefs.edit().remove("gpuFailed").remove("gpuReady").remove(WANT_DOWNLOAD).apply()
+            prefs.edit().remove("gpuFailed").remove("gpuReady").remove(SPEC_FAILED).remove(WANT_DOWNLOAD).apply()
             withContext(engineThread) { caps = null; visionFailed = false }
             _pack.value = Pack.Missing
         }
@@ -362,13 +366,37 @@ object OfflineBrain {
         }
     }
 
-    /** [vision]: also load the image part, on the CPU (lighter on memory; one 512 px frame per question). */
-    private fun tryEngine(backend: Backend, name: String, vision: Boolean = false): Pair<Engine, String>? = try {
-        val e = Engine(EngineConfig(
-            modelPath = modelFile().path, backend = backend,
-            visionBackend = if (vision) Backend.CPU() else null, maxNumImages = if (vision) 1 else null,
-            cacheDir = gpuCacheDir().path, maxNumTokens = MAX_TOKENS,
-        ))
+    /**
+     * [vision]: also load the image part, on the CPU (lighter on memory; one 512 px frame per question).
+     * Speculative decoding (LiteRT-LM 0.20; up to ~1.7× faster replies on GPU) is asked for on the GPU when the model
+     * supports it; if the engine won't start with it, that's remembered and it starts without.
+     */
+    private fun tryEngine(backend: Backend, name: String, vision: Boolean = false): Pair<Engine, String>? {
+        val speculative = OfflineText.useSpeculative(caps().speculative, gpu = name == "GPU", prefs.getBoolean(SPEC_FAILED, false))
+        if (speculative) {
+            try {
+                return Engine(engineConfig(backend, vision, SpeculativeDecodingConfig(SpeculativeDecodingMode.ADAPTIVE)))
+                    .also { it.initialize() }
+                    .also { Log.i(TAG, "Speculative decoding on") } to name
+            } catch (t: Throwable) {
+                Log.w(TAG, "Speculative decoding wouldn't start: ${Redact.clean(t.message)}")
+                prefs.edit().putBoolean(SPEC_FAILED, true).apply()
+            }
+        }
+        return tryPlainEngine(backend, name, vision)
+    }
+
+    private const val SPEC_FAILED = "speculativeFailed"
+
+    private fun engineConfig(backend: Backend, vision: Boolean, speculative: SpeculativeDecodingConfig? = null) = EngineConfig(
+        modelPath = modelFile().path, backend = backend,
+        visionBackend = if (vision) Backend.CPU() else null, maxNumImages = if (vision) 1 else null,
+        cacheDir = gpuCacheDir().path, maxNumTokens = MAX_TOKENS,
+        speculativeDecodingConfig = speculative,
+    )
+
+    private fun tryPlainEngine(backend: Backend, name: String, vision: Boolean): Pair<Engine, String>? = try {
+        val e = Engine(engineConfig(backend, vision))
         e.initialize()
         e to name
     } catch (t: Throwable) {

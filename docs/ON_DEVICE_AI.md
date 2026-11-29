@@ -60,7 +60,7 @@ answers. Sample: *"Pack a waterproof and comfortable raincoat or umbrella, along
 - The GPU needs `<uses-native-library>` entries for `libOpenCL.so` and `libvndksupport.so`, both optional; they are
   in the manifest. The NPU isn't available on Exynos, so the "NPU could not be loaded" warning is expected.
 
-## In the app (29 Nov 2026, LiteRT-LM 0.19.1)
+## In the app (29 Nov 2026, LiteRT-LM 0.20)
 What the app does with Gemma now, and what 0.19.1 offers for it. None of this has been tried on the S21 yet.
 - **Download as a foreground service:** `ModelDownloadService` (type `dataSync`) runs the download with a progress
   notification (size, percent, Pause), so it keeps going when the app is closed. If Android restarts the service
@@ -82,7 +82,9 @@ What the app does with Gemma now, and what 0.19.1 offers for it. None of this ha
 - **Speak sooner:** the first spoken piece of an offline answer ends at the first short phrase (a comma, semicolon,
   colon or dash after 3+ words, or after 10 words), not the whole first sentence, so the natural voice starts sooner.
   Later pieces are whole sentences.
-- **Not done:** speculative decoding needs LiteRT-LM 0.20 (and the AGP upgrade first).
+- **Speculative decoding** (LiteRT-LM 0.20): asked for (`SpeculativeDecodingMode.ADAPTIVE`) on the GPU when
+  `LlmCapability.hasSpeculativeDecodingSupport()` says the model has it. If the engine won't start with it, the app
+  remembers that and starts without it. To measure on the phone: replies per second with it on and off.
 
 ## Re-run
 1. Push the model: `adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/com.openvision.android/files/`. In Git
