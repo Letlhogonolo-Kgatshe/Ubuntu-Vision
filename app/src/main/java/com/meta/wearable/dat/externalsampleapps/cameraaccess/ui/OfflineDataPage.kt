@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -122,7 +121,7 @@ fun OfflineDataPage() {
 
         // Natural voices (Kokoro)
         PackCard(
-            Icons.Default.RecordVoiceOver, "Natural voices", "Sarah, Adam, Michael · English",
+            Icons.Default.RecordVoiceOver, RowHue.BLUE, "Natural voices", "Sarah, Adam, Michael · English",
             status = when (val p = voicePack) {
                 NaturalVoice.Pack.Ready -> "Downloaded · ${NaturalVoice.PACK_MB} MB"
                 is NaturalVoice.Pack.Downloading -> "${p.step}… ${p.percent}%"
@@ -147,7 +146,7 @@ fun OfflineDataPage() {
             val s = tStatus[pack.id] ?: TranslationPacks.Status(false)
             if (!s.installed && !pack.downloadable) return@forEach // sideload-only packs that aren't here: nothing to do
             PackCard(
-                Icons.Default.Translate, "Offline translator", pack.title,
+                Icons.Default.Translate, RowHue.PURPLE, "Offline translator", pack.title,
                 status = when {
                     s.error != null -> "Download failed: ${s.error}"
                     s.downloading -> "Downloading… ${(s.progress * 100).toInt()}%"
@@ -170,7 +169,7 @@ fun OfflineDataPage() {
         var confirmBrainRemove by remember { mutableStateOf(false) }
         val brainSize = OfflineText.size(OfflineBrain.MODEL_BYTES)
         PackCard(
-            Icons.Default.AutoAwesome, "Offline brain", "Gemma 4 E2B · answers with no signal",
+            Icons.Default.AutoAwesome, RowHue.TEAL, "Offline brain", "Gemma 4 E2B · answers with no signal",
             status = when (val p = brainPack) {
                 OfflineBrain.Pack.Missing -> "Not downloaded · $brainSize, Wi-Fi only"
                 is OfflineBrain.Pack.Downloading -> "Downloading ${OfflineText.size(p.done)} of ${OfflineText.size(p.total)}"
@@ -269,15 +268,12 @@ fun ManageDownloadsRow(summary: String, onClick: () -> Unit) {
 
 @Composable
 private fun PackCard(
-    icon: ImageVector, title: String, subtitle: String, status: String, ready: Boolean, error: Boolean,
+    icon: ImageVector, hue: RowHue, title: String, subtitle: String, status: String, ready: Boolean, error: Boolean,
     progress: Float?, action: String?, onAction: () -> Unit,
 ) {
     ScreenCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier.size(44.dp).background(MaterialTheme.colorScheme.background, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+            IconDot(icon, hue) // coloured circle, as on the More list
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -287,7 +283,7 @@ private fun PackCard(
                 )
                 progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
             }
-            action?.let { OutlinedButton(onClick = onAction) { Text(it) } }
+            action?.let { PillButton(onClick = onAction) { Text(it) } }
         }
     }
 }

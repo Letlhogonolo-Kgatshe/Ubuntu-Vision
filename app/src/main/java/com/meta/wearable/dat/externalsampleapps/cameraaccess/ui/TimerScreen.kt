@@ -30,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,7 +123,7 @@ fun TimerScreen(onBack: () -> Unit) {
         if (top != null) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(top.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = { toConfirm = top }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Cancel this timer") }
+                PillButton(onClick = { toConfirm = top }, modifier = Modifier.fillMaxWidth()) { Text("Cancel this timer") }
                 running.drop(1).forEach { t ->
                     val left = ((t.atMillis - now) / 1000).coerceAtLeast(0)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -91,7 +91,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -157,7 +156,7 @@ internal fun SingleControl(content: @Composable () -> Unit) {
 @Composable
 internal fun SettingsCard(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(ItemGap),
     ) { content() }
 }
@@ -166,7 +165,7 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
 @Composable
 internal fun SettingsLabel(text: String) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = TypeScale.LABEL_SPACING, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp).semantics { heading() },
     )
 }
@@ -194,7 +193,8 @@ internal fun <T> Segmented(
     spoken: List<String?> = emptyList(), onPick: (T) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+        // At large text a label wraps and the control grows; all options stay the same height. Never clipped.
+        Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).heightIn(min = 56.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -211,8 +211,8 @@ internal fun <T> Segmented(
             ) {
                 icons.getOrNull(i)?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp).padding(end = 0.dp)) }
                 if (icons.getOrNull(i) != null) Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
-                    fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
+                Text(label, style = MaterialTheme.typography.labelLarge, color = fg, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(vertical = 6.dp), fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
             }
         }
     }
@@ -366,7 +366,7 @@ internal fun PrivateHidden(text: String, onShow: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
-        OutlinedButton(onClick = onShow) { Text("Show") }
+        PillButton(onClick = onShow) { Text("Show") }
     }
 }
 
@@ -640,11 +640,11 @@ internal fun OfflineBrainSection(chosen: Boolean) {
                 }
             }
             when (pack) {
-                OfflineBrain.Pack.Ready -> OutlinedButton(onClick = { confirmRemove = true }) { Text("Remove") }
-                is OfflineBrain.Pack.Downloading -> OutlinedButton(onClick = { OfflineBrain.pauseDownload() }) { Text("Pause") }
+                OfflineBrain.Pack.Ready -> PillButton(onClick = { confirmRemove = true }) { Text("Remove") }
+                is OfflineBrain.Pack.Downloading -> PillButton(onClick = { OfflineBrain.pauseDownload() }) { Text("Pause") }
                 OfflineBrain.Pack.Verifying -> {}
-                is OfflineBrain.Pack.Paused -> OutlinedButton(onClick = { OfflineBrain.download() }) { Text("Resume") }
-                else -> OutlinedButton(onClick = { confirmDownload = true }) {
+                is OfflineBrain.Pack.Paused -> PillButton(onClick = { OfflineBrain.download() }) { Text("Resume") }
+                else -> PillButton(onClick = { confirmDownload = true }) {
                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Download")
                 }
             }

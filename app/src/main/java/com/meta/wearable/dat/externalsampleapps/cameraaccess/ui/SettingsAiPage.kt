@@ -90,7 +90,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -160,14 +159,14 @@ internal fun SettingsUi.SettingsAiPage(onBack: () -> Unit, onTalk: () -> Unit) {
                 SecretField(geminiAPIKey, { geminiAPIKey = it }, "Gemini API key", "From aistudio.google.com/apikey", error = geminiKeyError)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box {
-                        OutlinedButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
+                        PillButton(onClick = { voiceMenuOpen = true }) { Text("Voice: $geminiVoice") }
                         DropdownMenu(expanded = voiceMenuOpen, onDismissRequest = { voiceMenuOpen = false }) {
                             SettingsManager.GEMINI_VOICES.forEach { v ->
                                 DropdownMenuItem(text = { Text(v) }, onClick = { geminiVoice = v; voiceMenuOpen = false })
                             }
                         }
                     }
-                    OutlinedButton(enabled = !voiceTesting, onClick = {
+                    PillButton(enabled = !voiceTesting, onClick = {
                         voiceTesting = true; voiceTestResult = null
                         val key = InputChecks.cleanKey(geminiAPIKey)
                         scope.launch {
@@ -226,7 +225,7 @@ internal fun SettingsUi.SettingsAiPage(onBack: () -> Unit, onTalk: () -> Unit) {
         }
         if (isChat) {
             if (aiBackend != SettingsManager.BACKEND_OFFLINE) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = {
+                PillButton(onClick = {
                     save()
                     testResult = "Testing…"
                     scope.launch {

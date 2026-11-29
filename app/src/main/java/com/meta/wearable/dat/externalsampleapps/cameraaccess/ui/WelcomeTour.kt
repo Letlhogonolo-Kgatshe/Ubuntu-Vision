@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -238,7 +237,7 @@ private fun PermissionAsk(title: String, why: String, permissions: Array<String>
             Text(why, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (allowed) Text("Allowed", style = MaterialTheme.typography.labelLarge, color = Color(0xFF15803D))
-        else OutlinedButton(onClick = {
+        else PillButton(onClick = {
             if (blocked) openSettings() else { askedAt = System.currentTimeMillis(); launcher.launch(permissions) }
         }) { Text(if (blocked) "Open settings" else "Allow") }
     }

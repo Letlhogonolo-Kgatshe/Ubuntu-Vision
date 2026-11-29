@@ -94,7 +94,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -201,7 +200,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                     if (sosCheck.isMobile) Hint("Valid: ${sosCheck.national} · ${sosCheck.networks.joinToString(" / ") { it.displayName }}")
                     else Hint("${sosCheck.national} is a landline: SOS sends a text, which a landline can't receive. Use a cellphone number.", error = true)
             }
-            OutlinedButton(onClick = { contactPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
+            PillButton(onClick = { contactPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Contacts, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("Choose from contacts", modifier = Modifier.padding(start = 8.dp))
             }
@@ -286,7 +285,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
             share.url?.let { url ->
                 Text(url, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = {
+                    PillButton(onClick = {
                         context.getSystemService(android.content.ClipboardManager::class.java)
                             .setPrimaryClip(android.content.ClipData.newPlainText("Ubuntu Vision stream", url))
                     }) { Text("Copy link") }
@@ -298,11 +297,11 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
         // ---- Back up / restore (POPIA: the owner can take a copy of their data) ----
         SettingsSection("Back up my data", summary = "An encrypted file you keep") {
             Hint("Saves your conversations, memories, known faces, notes, meetings, meals, photos, documents, timers and reminders, and settings in one file locked with a passphrase you choose. You pick where it goes. Restore it on this phone or a new one.")
-            OutlinedButton(onClick = { showBackup = true }, modifier = Modifier.fillMaxWidth()) {
+            PillButton(onClick = { showBackup = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text("Back up my data", modifier = Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = { showRestore = true }, modifier = Modifier.fillMaxWidth()) {
+            PillButton(onClick = { showRestore = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text("Restore from a backup", modifier = Modifier.padding(start = 8.dp))
             }
@@ -311,10 +310,10 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
         // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
         SettingsSection("Delete all my data", summary = "Everything on this phone") {
             Hint("Deletes everything Ubuntu Vision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What Ubuntu Vision did” log, your API keys and settings. The app then starts again as if new.")
-            OutlinedButton(
+            PillButton(
                 onClick = { showDeleteAll = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                colors = dangerPillColors(),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
             ) {
                 Icon(Icons.Default.DeleteForever, contentDescription = null, modifier = Modifier.size(20.dp))

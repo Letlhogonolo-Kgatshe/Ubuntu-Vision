@@ -249,7 +249,7 @@ private fun WeatherLocationRow() {
                 style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        androidx.compose.material3.OutlinedButton(
+        PillButton(
             onClick = {
                 when {
                     allowed || blocked -> openSettings()

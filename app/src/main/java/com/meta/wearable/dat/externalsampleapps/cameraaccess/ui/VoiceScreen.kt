@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -119,7 +118,7 @@ fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
         )
 
         if (mode == SettingsManager.VOICE_PHONE) {
-            OutlinedButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview.phone() }) { Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Test phone voice") }
+            PillButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview.phone() }) { Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)); Text("Test phone voice") }
         }
 
         // ---- voices ----
@@ -203,7 +202,7 @@ fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
                             LinearProgressIndicator(progress = { it.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                         }
                     }
-                    OutlinedButton(onClick = {
+                    PillButton(onClick = {
                         when (pack) {
                             NaturalVoice.Pack.Ready -> NaturalVoice.remove()
                             is NaturalVoice.Pack.Downloading -> NaturalVoice.cancelDownload()
