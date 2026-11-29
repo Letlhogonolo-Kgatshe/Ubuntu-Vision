@@ -8,8 +8,13 @@ phone, a minute on how it came to be, and what's next. It replaces the jargon-he
 
 - **Script:** [`script.md`](script.md) (every spoken line, with what's on screen)
 - **Thumbnail:** [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720)
-- **Video and subtitles:** written to `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\` (`ubuntu-vision-v2.mp4`,
-  `ubuntu-vision-v2.srt`); not kept in the repo because of their size
+- **Video and subtitles:** `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\ubuntu-vision-v2.mp4` (4 min 14 s, 1920 × 1080,
+  27 MB, −16 LUFS) and `ubuntu-vision-v2.srt`; not kept in the repo because of their size
+
+Rendering notes (29 Nov): one ffmpeg graph cross-fading all 20 scenes held minutes of frames in memory and stalled on
+this PC, so `v2.py` renders each 0.6 s fade as its own short clip and plays the pieces end to end. ffmpeg 9.1's
+default AAC coder hangs on the voice track (its long silences), so the voice and the music mix use `-aac_coder fast`.
+`remix.py` also brings the mix to YouTube's loudness (−16 LUFS).
 
 ## What people said about video 1, and what changed
 
