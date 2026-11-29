@@ -10,10 +10,18 @@ name: Security checks
 on:
   push:
     branches: [master, develop]
+    paths-ignore: ['**.md', 'docs/**', 'tools/**', 'LICENSE*']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'tools/**', 'LICENSE*']
   schedule:
     - cron: '17 4 * * 1'   # Mondays 06:17 in South Africa
   workflow_dispatch:
+
+
+# A newer push to the same branch cancels the build still running (saves Actions minutes on the private repo).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write          # dependency graph submission

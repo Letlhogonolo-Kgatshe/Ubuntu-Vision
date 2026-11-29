@@ -78,7 +78,6 @@ android {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
   }
-  kotlinOptions { jvmTarget = "1.8" }
   buildFeatures { compose = true }
   // Lint reports everything; CI's Security checks fail only on Security-category errors (.github/workflows/security.yml).
   lint { abortOnError = false }
@@ -147,6 +146,8 @@ dependencies {
 
 // LiteRT-LM is built with a newer Kotlin than this project (2.1): read its metadata anyway. Upgrading Kotlin removes this.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  // Java 8 bytecode, set with the compilerOptions DSL (kotlinOptions.jvmTarget is an error from Kotlin 2.2).
+  compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
   compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
 }
 
