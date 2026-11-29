@@ -2,12 +2,22 @@
 
 ## Unreleased
 
+### Added
+- **UI implementation check** (`docs/UI_CHECK.md`): an on-phone test, `UiCheckTest`, opens every main screen and
+  Settings page in one run and checks the key controls the README and CHANGELOG describe are there, listing every
+  miss at the end. It only taps navigation, so it sends nothing, starts no camera, downloads nothing and changes no
+  settings. Run it with `am instrument`; a manual checklist covers voice, camera and glasses.
+
 ### Changed
 - **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
   2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
 - **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
   it's removed from the app's manifest so the translator still sends nothing anywhere.
+- **README matches 0.12**: the Offline brain backend, Gemini's Google Search, 9 colour pairs (not 20), offline
+  translation set up from Offline & data, Settings at a glance with the Offline & data page and the More tab, and
+  rows for Plan, Timer, Meals, Grocery trolley, Daily summary, What can I say?, app lock and backup.
+- `AccessibilityAuditTest` follows the 0.12 tabs (it still looked for the old Welcome screen and a Settings gear).
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
@@ -37,7 +47,7 @@ A behind-the-scenes video narrated by Sarah, with its script and tools, is in `d
   welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
   and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a
   first question (or straight to the phone camera), and glasses. Replaces the one-screen Welcome; replay it from
-  More, Settings, "Replay the welcome tour". Existing installs don't see it unless they replay it.
+  More, Your things and help, "Replay the welcome tour". Existing installs don't see it unless they replay it.
 - **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
   (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
   by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion
