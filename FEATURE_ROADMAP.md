@@ -1,6 +1,6 @@
 # Feature roadmap (updated 28 Nov 2026)
 
-Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (latest release 0.12.0, plus
+Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (latest release 0.13.0, plus
 "Unreleased"); the to-do list with checkboxes is [`TODO_NEXT.md`](TODO_NEXT.md). Most of the projects these ideas came
 from have no licence file, so we take *ideas* and write our own code (OpenVision is MIT; Tupo Vision says MIT).
 

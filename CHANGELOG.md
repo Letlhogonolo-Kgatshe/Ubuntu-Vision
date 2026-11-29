@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.13.0 (29 Nov 2026)
+
+A cleaner, more consistent look and a stronger offline brain. Text sizes, buttons and pills are the same on every
+screen (from testers' feedback), with a smaller centred talk button and a plain grey settings search. The offline
+brain now keeps downloading in the background, can set timers, take notes and read the calendar with no signal,
+answers about what the camera sees, starts speaking sooner and replies faster. Under the hood: newer build tools and
+libraries, no telemetry from the offline translator, and only the phone's own certificate authorities are trusted.
+
 ### Added
 - **Offline brain download keeps going in the background**: a foreground service with a progress notification
   (size, percent, Pause). Pause, Resume and Remove on Offline & data work as before.

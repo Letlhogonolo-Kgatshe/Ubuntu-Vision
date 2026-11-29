@@ -3,7 +3,7 @@
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
 [`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
-Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to `develop`; the next release when the owner says so.
+Released: **0.13.0** (29 Nov 2026). New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
 - [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and

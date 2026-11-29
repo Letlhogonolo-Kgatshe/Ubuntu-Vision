@@ -8,7 +8,7 @@ An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (iOS), bui
 translation, accessibility features, memory and more. Works with Ray-Ban Meta / Oakley Meta glasses through
 Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Ask with the phone camera** on Home).
 
-> **Status:** personal project, version **0.12.0** (29 Nov 2026), the first as Ubuntu Vision; the exact version and
+> **Status:** personal project, version **0.13.0** (29 Nov 2026); the exact version and
 > build are in **Settings**. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from
 > Meta's SDK and hasn't been tested on real glasses yet.
 
@@ -24,14 +24,14 @@ the app's own voices (8 minutes, with subtitles).
 
 ## Screenshots
 
-On the Galaxy S21, version 0.12 (light theme). More in [`docs/mockups/11-app-0.12/`](docs/mockups/11-app-0.12/); the
+On the Galaxy S21, version 0.13 (light theme). More in [`docs/mockups/12-app-0.13/`](docs/mockups/12-app-0.13/); the
 design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 
 | Home | Plan | Languages | More |
 |---|---|---|---|
-| <img src="docs/mockups/11-app-0.12/01-s21-screenshot-home-glasses-pick-up-where-you-left-off-device-health.png" width="200" alt="Home: your glasses, ask with the phone camera, pick up where you left off, device health and your latest note"> | <img src="docs/mockups/11-app-0.12/02-s21-screenshot-plan-month-calendar-and-today.png" width="200" alt="Plan: month calendar with today's sheet"> | <img src="docs/mockups/11-app-0.12/03-s21-screenshot-languages-translate-interpreter-offline-models.png" width="200" alt="Languages: translate, live interpreter and offline models"> | <img src="docs/mockups/11-app-0.12/04-s21-screenshot-more-settings-grouped-colour-icons.png" width="200" alt="More: settings in groups, each with a coloured icon"> |
+| <img src="docs/mockups/12-app-0.13/01-s21-screenshot-home-centred-talk-button-pick-up-where-you-left-off.png" width="200" alt="Home: your glasses, ask with the phone camera, pick up where you left off, device health and your latest note"> | <img src="docs/mockups/12-app-0.13/02-s21-screenshot-plan-month-calendar-and-today.png" width="200" alt="Plan: month calendar with today's sheet"> | <img src="docs/mockups/12-app-0.13/03-s21-screenshot-languages-translate-interpreter-offline-models.png" width="200" alt="Languages: translate, live interpreter and offline models"> | <img src="docs/mockups/12-app-0.13/04-s21-screenshot-more-settings-grey-search-colour-icons.png" width="200" alt="More: grey search, settings in groups with coloured icons"> |
 | **Grocery trolley** | **Offline & data** | **Accessibility** | **What can I say?** |
-| <img src="docs/mockups/11-app-0.12/08-s21-screenshot-grocery-trolley.png" width="200" alt="Grocery trolley: running total in rand, items, add an item"> | <img src="docs/mockups/11-app-0.12/07-s21-screenshot-offline-and-data-packs.png" width="200" alt="Offline and data: data saver and the downloaded packs"> | <img src="docs/mockups/11-app-0.12/06-s21-screenshot-accessibility-appearance-theme-switch.png" width="200" alt="Accessibility: captions and tones, theme switch and colour pairs"> | <img src="docs/mockups/11-app-0.12/09-s21-screenshot-what-can-i-say.png" width="200" alt="What can I say: voice commands by group"> |
+| <img src="docs/mockups/12-app-0.13/07-s21-screenshot-grocery-trolley-soft-pills.png" width="200" alt="Grocery trolley: running total in rand, soft pill buttons, items"> | <img src="docs/mockups/12-app-0.13/05-s21-screenshot-offline-and-data-packs.png" width="200" alt="Offline and data: data saver and the downloaded packs"> | <img src="docs/mockups/12-app-0.13/06-s21-screenshot-accessibility-captions-theme-switch.png" width="200" alt="Accessibility: captions, tones and the theme switch"> | <img src="docs/mockups/12-app-0.13/08-s21-screenshot-what-can-i-say.png" width="200" alt="What can I say: voice commands by group"> |
 
 ## Contents
 

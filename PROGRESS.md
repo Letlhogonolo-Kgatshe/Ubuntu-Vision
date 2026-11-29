@@ -1,6 +1,6 @@
 # Project state (29 Nov 2026)
 
-Version **0.12.0**, the first as **Ubuntu Vision** (renamed 29 Nov). Behind-the-scenes video and how it was made:
+Version **0.13.0** (29 Nov 2026); the app is **Ubuntu Vision** since 0.12. Behind-the-scenes video and how it was made:
 [`docs/video/`](docs/video/README.md).
 
 The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT.md) · layout:
