@@ -60,8 +60,8 @@ object ScamCheckTool : NativeTool {
     private fun noNotification(): String {
         val ctx = runCatching { NativeTools.context }.getOrNull()
         val access = ctx?.let { NotificationPrefs.hasAccess(it) } == true
-        return if (!access) "I can't see your notifications yet. Turn on notification access in OpenVision Settings, Read notifications, and allow the app; or read the message out to me."
-        else "I haven't seen a recent notification from an app you allowed. Allow the app in OpenVision Settings, Read notifications, or read the message out to me."
+        return if (!access) "I can't see your notifications yet. Turn on notification access in Ubuntu Vision Settings, Read notifications, and allow the app; or read the message out to me."
+        else "I haven't seen a recent notification from an app you allowed. Allow the app in Ubuntu Vision Settings, Read notifications, or read the message out to me."
     }
 
     private const val SYSTEM = "You check messages for scams for a South African user; your answer is spoken aloud. " +

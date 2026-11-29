@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -144,6 +145,8 @@ fun MealsScreen(onBack: () -> Unit, onOpenMeal: (String) -> Unit) {
                 MacroNumbers(today.sumOf { it.carbs }, today.sumOf { it.fat }, today.sumOf { it.protein })
             }
 
+            MealWeekCard(all, goal)
+
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = { scan(false) }, enabled = busy == null,
@@ -210,7 +213,7 @@ private fun MealRow(m: Meal, onClick: () -> Unit) {
         MealThumb(m, 48)
         Column(Modifier.weight(1f)) {
             Text(m.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text("${m.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.at))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${m.label} · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(m.at))}", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text("${m.kcal}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
@@ -264,7 +267,7 @@ fun MacroNumbers(carbs: Int, fat: Int, protein: Int) {
     }
 }
 
-/** A scanned meal: photo, OpenVision's comment, calories and macros (editable), ingredients. */
+/** A scanned meal: photo, Ubuntu Vision's comment, calories and macros (editable), ingredients. */
 @Composable
 fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
@@ -281,7 +284,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 72.dp),
             )
-            // Photo with OpenVision's comment
+            // Photo with Ubuntu Vision's comment
             Box(Modifier.fillMaxWidth().height(270.dp).padding(top = 12.dp), contentAlignment = Alignment.TopCenter) {
                 MealThumb(meal, 230)
                 if (meal.comment.isNotBlank()) {
@@ -312,7 +315,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                     MacroNumbers(meal.carbs, meal.fat, meal.protein)
                     HorizontalDivider(color = MaterialTheme.colorScheme.background)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Is this estimate right?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text("Is this estimate right?", style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         RateButton(Icons.Default.ThumbUp, "Good estimate", meal.rating == 1) { MealStore.update(meal.copy(rating = if (meal.rating == 1) 0 else 1)) }
                         RateButton(Icons.Default.ThumbDown, "Wrong estimate", meal.rating == -1) { MealStore.update(meal.copy(rating = if (meal.rating == -1) 0 else -1)); editing = true }
                     }
@@ -410,3 +413,63 @@ private fun loadPhoto(file: File, maxPx: Int): Bitmap? = runCatching {
     if (rotation == 0f) bmp else Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(rotation) }, true)
 }.getOrNull()
 
+
+/**
+ * This week (owner's approved mockup, 28 Nov): a bar per day for the last seven days against the calorie goal line;
+ * days over the goal in amber. Tap a bar to hear and read that day's total.
+ */
+@Composable
+private fun MealWeekCard(all: List<com.meta.wearable.dat.externalsampleapps.cameraaccess.food.Meal>, goal: Int) {
+    val days = remember(all) {
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealWeek.days(all, MealStore.startOfDay(System.currentTimeMillis()), { it.at }, { it.kcal })
+    }
+    var picked by remember(days) { mutableStateOf(days.lastIndex) }
+    val avg = com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealWeek.average(days)
+    val top = maxOf(goal * 1.2f, days.maxOf { it.kcal }.toFloat(), 1f)
+    val dayName = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+    val longName = java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault())
+    val primary = MaterialTheme.colorScheme.primary
+    val soft = primary.copy(alpha = 0.45f)
+    val over = Color(0xFFB45309)
+    val lineColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ScreenCard {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("This week", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(avg?.let { "Average ${"%,d".format(it).replace(',', ' ')} kcal a day" } ?: "Nothing logged yet",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Box(Modifier.fillMaxWidth().height(150.dp).padding(top = 8.dp)) {
+            // The goal line
+            val goalFrac = goal / top
+            Box(Modifier.fillMaxWidth().fillMaxHeight(1f - goalFrac).align(Alignment.TopStart)) {
+                Box(Modifier.fillMaxWidth().height(2.dp).background(lineColor.copy(alpha = 0.6f)).align(Alignment.BottomStart))
+                Text("Goal ${"%,d".format(goal).replace(',', ' ')}", style = MaterialTheme.typography.labelSmall, color = lineColor,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 4.dp))
+            }
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                days.forEachIndexed { i, d ->
+                    val frac = (d.kcal / top).coerceIn(0.02f, 1f)
+                    val color = when { i == picked -> primary; d.kcal > goal -> over; else -> soft }
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight(frac)
+                            .background(color, RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
+                            .clickable { picked = i }
+                            .semantics { contentDescription = "${longName.format(java.util.Date(d.start))}, ${d.kcal} kilocalories" },
+                    )
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            days.forEach { d ->
+                Text(if (d.isToday) "Today" else dayName.format(java.util.Date(d.start)), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+            }
+        }
+        val d = days[picked]
+        Text(
+            (if (d.isToday) "Today" else longName.format(java.util.Date(d.start))) + ": " +
+                if (d.meals == 0) "nothing logged" else "${"%,d".format(d.kcal).replace(',', ' ')} kcal from ${d.meals} meal${if (d.meals == 1) "" else "s"}",
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}

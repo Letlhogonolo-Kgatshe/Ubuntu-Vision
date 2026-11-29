@@ -108,6 +108,9 @@ class MainActivity : FragmentActivity() {
     com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.init(this)
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.init(this)
+    // Re-arm the morning weather check (alarms are lost on reboot); does nothing until a briefing saved an area.
+    runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.schedule(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this)
     // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
     za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
@@ -143,7 +146,7 @@ class MainActivity : FragmentActivity() {
     handleLaunchIntent(intent)
 
     setContent {
-      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
+      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.UbuntuVisionTheme {
         val lock by AppLock.state.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize()) {
           CameraAccessScaffold(
@@ -181,7 +184,7 @@ class MainActivity : FragmentActivity() {
   /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
   private fun handleLaunchIntent(intent: android.content.Intent?) {
     if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
-    // Only OpenVision's own tile and shortcut carry the token; from anywhere else this just opens the app.
+    // Only Ubuntu Vision's own tile and shortcut carry the token; from anywhere else this just opens the app.
     if (!LaunchRequest.isTrusted(this, intent)) return
     // While locked, wait: the assistant starts once the owner has unlocked.
     AppLock.afterUnlock {

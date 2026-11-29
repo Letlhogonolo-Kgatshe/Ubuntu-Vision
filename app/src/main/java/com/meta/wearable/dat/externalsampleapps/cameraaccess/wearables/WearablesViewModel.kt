@@ -27,7 +27,6 @@ import com.meta.wearable.dat.core.types.DeviceIdentifier
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.core.types.RegistrationState
-import com.meta.wearable.dat.mockdevice.MockDeviceKit
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,7 +78,7 @@ class WearablesViewModel(application: Application) : AndroidViewModel(applicatio
     // This automatically updates when devices are discovered, connected, or disconnected
     viewModelScope.launch {
       Wearables.devices.collect { value ->
-        val hasMockDevices = MockDeviceKit.getInstance(getApplication()).pairedDevices.isNotEmpty()
+        val hasMockDevices = com.meta.wearable.dat.externalsampleapps.cameraaccess.DebugHooks.hasMockDevices(getApplication())
         _uiState.update {
           it.copy(devices = value.toList().toImmutableList(), hasMockDevices = hasMockDevices)
         }

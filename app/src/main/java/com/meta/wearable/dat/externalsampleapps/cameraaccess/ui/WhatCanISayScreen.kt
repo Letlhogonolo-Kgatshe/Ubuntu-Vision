@@ -76,42 +76,42 @@ object VoiceCommands {
     val all: Map<CommandGroup, List<VoiceCommand>> = linkedMapOf(
         CommandGroup.SEEING to listOf(
             VoiceCommand("What's in front of me?", "Describes what the camera sees", null),
-            VoiceCommand("Read this page", "Reads it word for word", "read_page"),
-            VoiceCommand("Explain this letter", "Bills, SARS letters, forms", "explain_document"),
+            VoiceCommand("Read this page", "Reads it word for word", "read"),
+            VoiceCommand("Explain this letter", "Bills, SARS letters, forms", "read"),
             VoiceCommand("Count my money", "South African notes and coins", "count_money"),
             VoiceCommand("Save this card", "Business card to contact, poster to event", "look_and_do"),
-            VoiceCommand("Is this true?", "Checks a claim on the web", "fact_check"),
+            VoiceCommand("Is this true?", "Checks a claim on the web", "check_this"),
             VoiceCommand("Who is this?", "Faces you saved, with their OK", "faces"),
             VoiceCommand("Where did I leave my keys?", "When \"Remember where things are\" is on", "find_object"),
         ),
         CommandGroup.TIME to listOf(
             VoiceCommand("Brief me", "Weather, calendar, reminders and markets", "daily_briefing"),
-            VoiceCommand("Set a 10 minute timer", "Alerts you when it's done", "set_timer"),
-            VoiceCommand("Start a focus session", "25 minutes of work, then a 5 minute break", "start_pomodoro"),
-            VoiceCommand("Remind me to call Mom at 5pm", "A reminder, with or without a time", "create_reminder"),
+            VoiceCommand("Set a 10 minute timer", "Alerts you when it's done", "timer_or_reminder"),
+            VoiceCommand("Start a focus session", "25 minutes of work, then a 5 minute break", "timer_or_reminder"),
+            VoiceCommand("Remind me to call Mom at 5pm", "A reminder, with or without a time", "timer_or_reminder"),
             VoiceCommand("What's on my calendar today?", "Today or the next 7 days", "calendar"),
             VoiceCommand("Add lunch with Thandi tomorrow at 1", "Puts it in your calendar", "calendar"),
-            VoiceCommand("Remind me to buy milk when I get to Pick n Pay", "Reminds you when you arrive there", "location_reminder"),
+            VoiceCommand("Remind me to buy milk when I get to Pick n Pay", "Reminds you when you arrive there", "timer_or_reminder"),
         ),
         CommandGroup.NOTES to listOf(
-            VoiceCommand("Note that the gate code is 4512", "Saved with the place and time", "note"),
-            VoiceCommand("Read my notes", "Lists or searches your notes", "note"),
-            VoiceCommand("Remember I parked on level 3", "Kept in your memory on the phone", "memory"),
-            VoiceCommand("Where did I park?", "Answers from what you asked it to remember", "memory"),
-            VoiceCommand("Take notes for this meeting", "Records and summarises it", "start_meeting_notes"),
+            VoiceCommand("Note that the gate code is 4512", "Saved with the place and time", "notes"),
+            VoiceCommand("Read my notes", "Lists or searches your notes", "notes"),
+            VoiceCommand("Remember I parked on level 3", "Kept in your memory on the phone", "notes"),
+            VoiceCommand("Where did I park?", "Answers from what you asked it to remember", "notes"),
+            VoiceCommand("Take notes for this meeting", "Records and summarises it", "meetings"),
             VoiceCommand("What were the action items?", "From your recorded meetings", "meetings"),
             VoiceCommand("What does my manual say about the warranty?", "Searches your documents", "search_documents"),
             VoiceCommand("Copy that", "Puts the text on the clipboard", "copy_to_clipboard"),
         ),
         CommandGroup.LANGUAGES to listOf(
             VoiceCommand("How do you say thank you in isiZulu?", "All 11 official languages, offline", "translate"),
-            VoiceCommand("Help me talk to her in Sesotho", "Opens the live interpreter", "start_interpreter"),
-            VoiceCommand("Translate what they're saying into English", "Listens and translates into your ear", "start_interpreter"),
+            VoiceCommand("Help me talk to her in Sesotho", "Opens the live interpreter", "translate"),
+            VoiceCommand("Translate what they're saying into English", "Listens and translates into your ear", "translate"),
         ),
         CommandGroup.SAFETY to listOf(
             VoiceCommand("Help, SOS", "Texts your emergency contact after a 5 second countdown", "sos"),
             VoiceCommand("Share my trip", "Sends your location every 10 minutes", "share_trip"),
-            VoiceCommand("Is this a scam?", "Checks a message, letter or your last notification", "scam_check"),
+            VoiceCommand("Is this a scam?", "Checks a message, letter or your last notification", "check_this"),
             VoiceCommand("Stop looking", "Pauses the camera until you say \"you can look again\"", "camera_privacy"),
         ),
         CommandGroup.PHONE to listOf(
@@ -211,7 +211,7 @@ private fun CommandRow(command: VoiceCommand, onTalk: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text("“${command.phrase}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(command.hint, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(command.hint, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = colors.onSurfaceVariant)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary)
     }

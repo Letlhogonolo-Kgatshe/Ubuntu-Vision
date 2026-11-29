@@ -80,7 +80,7 @@ object AlertStore {
 }
 
 /**
- * Calendar events OpenVision added itself (by voice or Look and do). Only these can be deleted from Plan:
+ * Calendar events Ubuntu Vision added itself (by voice or Look and do). Only these can be deleted from Plan:
  * events made in the phone's own calendar stay under the calendar app's control.
  */
 object AppEvents {

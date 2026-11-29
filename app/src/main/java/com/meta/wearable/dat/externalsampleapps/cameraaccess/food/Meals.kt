@@ -162,7 +162,7 @@ Use "food": false (and zeros) if there's no food or drink in view."""
             .addOnCompleteListener { scanner.close() }
     }
 
-    private val http by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
+    private val http by lazy { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build() }
 
     /**
      * A packaged product from Open Food Facts (free, ODbL; https://world.openfoodfacts.org). Uses the serving
@@ -173,7 +173,7 @@ Use "food": false (and zeros) if there's no food or drink in view."""
             require(code.all { it.isDigit() } && code.length in 8..14) { "That barcode doesn't look right." }
             val req = Request.Builder()
                 .url("https://world.openfoodfacts.org/api/v2/product/$code.json?fields=product_name,brands,nutriments,serving_size")
-                .header("User-Agent", "OpenVision-Android/0.7 (open-source assistant)")
+                .header("User-Agent", "UbuntuVision-Android/0.11 (open-source assistant)")
                 .build()
             val body = http.newCall(req).execute().use { r ->
                 if (!r.isSuccessful) error("Open Food Facts didn't answer (${r.code}).")

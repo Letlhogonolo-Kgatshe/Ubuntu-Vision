@@ -35,7 +35,10 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -118,7 +121,7 @@ object CallControlTool : NativeTool {
     override suspend fun execute(args: JSONObject): String {
         val want = args.optString("action").lowercase().let { if (it == "hangup" || it == "hang up") "end" else it }
         val words = WORDS[want] ?: return "Say answer, decline or hang up."
-        val service = NotificationReaderService.instance ?: return "Allow notification access for OpenVision (Settings, Phone tools) so I can control calls."
+        val service = NotificationReaderService.instance ?: return "Allow notification access for Ubuntu Vision (Settings, Phone tools) so I can control calls."
         val calls = runCatching { service.activeNotifications.toList() }.getOrDefault(emptyList())
             .filter { it.notification.category == Notification.CATEGORY_CALL || it.packageName == "com.whatsapp" }
         for (sbn in calls) {
@@ -202,40 +205,73 @@ object DailyBriefingTool : NativeTool {
     override val description = "The user's daily summary, with the parts they chose in Settings and in their order (weather, today's calendar, reminders and timers, calories so far, markets, news headlines, and items of their own). Say the parts in the order given. Use for 'give me a summary of the day', 'brief me', 'what's my day like', 'morning update', 'how are the markets'."
     override val parameters = NativeTools.schema(emptyList(), "markets" to ("boolean" to "true only when the user asks about the markets or stocks; leave out otherwise"))
 
-    private val http by lazy { OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
+    private val http by lazy { com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
 
     override suspend fun execute(args: JSONObject): String = withContext(Dispatchers.IO) {
         val items = DailySummary.decode(SettingsManager.dailySummaryItems)
         val marketsAsked = if (args.has("markets")) args.optBoolean("markets") else null
-        DailySummary.assemble(items, marketsAsked) { fetch(it) }
+        // The figures for the "Your day" card, gathered in the spoken order while each part is fetched.
+        val rows = java.util.Collections.synchronizedList(mutableListOf<ToolCards.Row>())
+        DailySummary.assemble(items, marketsAsked) { fetch(it, rows) }
+            .also { ToolCards.rowsFor(name, rows.toList()) }
     }
 
-    private suspend fun fetch(item: DailySummary.Item): String? {
+    private suspend fun fetch(item: DailySummary.Item, rows: MutableList<ToolCards.Row>): String? {
         val c = NativeTools.context
         val now = System.currentTimeMillis()
         return when (item.part) {
-            DailySummary.Part.WEATHER -> weather(c)
+            DailySummary.Part.WEATHER -> weather(c, rows)
             DailySummary.Part.CALENDAR -> "Calendar: " + CalendarTool.execute(JSONObject().put("action", "today"))
             DailySummary.Part.REMINDERS -> {
                 val hm = SimpleDateFormat("HH:mm", Locale.getDefault())
+                val coming = AlertStore.items.value.filter { it.atMillis > now && it.atMillis < MealStore.startOfDay(now) + 86_400_000L }
+                coming.firstOrNull()?.let { first ->
+                    rows += ToolCards.Row("time", "Still to come", "${first.title} ${hm.format(Date(first.atMillis))}" + if (coming.size > 1) " +${coming.size - 1} more" else "")
+                }
                 listOfNotNull(
-                    AlertStore.items.value.filter { it.atMillis > now && it.atMillis < MealStore.startOfDay(now) + 86_400_000L }
-                        .takeIf { it.isNotEmpty() }?.let { list -> "Still to come: " + list.joinToString("; ") { "${it.title} at ${hm.format(Date(it.atMillis))}" } + "." },
+                    coming.takeIf { it.isNotEmpty() }?.let { list -> "Still to come: " + list.joinToString("; ") { "${it.title} at ${hm.format(Date(it.atMillis))}" } + "." },
                     LocationNudges.items.value.takeIf { it.isNotEmpty() }?.let { "Place reminders: " + it.joinToString("; ") { n -> "${n.message} at ${n.place}" } + "." },
                 ).joinToString("\n").ifEmpty { "Reminders and timers: nothing else today." }
             }
-            DailySummary.Part.MEALS -> MealStore.today().let { "Food today: ${it.sumOf { m -> m.kcal }} of ${SettingsManager.calorieGoal} kcal." }
-            DailySummary.Part.MARKETS -> WebSearch.search("JSE All Share index today and USD ZAR rand exchange rate today").take(1200).takeIf { it.isNotBlank() }
-                ?.let { "Market search results (summarise the JSE All Share and rand/dollar moves in one sentence): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
-            DailySummary.Part.NEWS -> WebSearch.search("top South Africa news headlines today").take(1500).takeIf { it.isNotBlank() }
-                ?.let { "News search results (give the three top South African stories, one short sentence each): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
-            null -> WebSearch.search(DailySummary.customQuery(item.text)).take(800).takeIf { it.isNotBlank() }
-                ?.let { "About \"${item.text}\" (the user's own summary item; search results, say what matters in one sentence): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
+            DailySummary.Part.MEALS -> MealStore.today().let { meals ->
+                val kcal = meals.sumOf { m -> m.kcal }
+                rows += ToolCards.Row("food", "Food", "%,d / %,d kcal".format(Locale.US, kcal, SettingsManager.calorieGoal))
+                "Food today: $kcal of ${SettingsManager.calorieGoal} kcal."
+            }
+            // Real quotes with the change since the last close; web search only if none of them came back.
+            DailySummary.Part.MARKETS -> marketQuotes().takeIf { it.isNotEmpty() }?.let { quotes ->
+                quotes.forEachIndexed { i, q ->
+                    rows += ToolCards.Row(
+                        "", q.symbol.name, Markets.value(q), Markets.changeLabel(q).orEmpty(),
+                        when (Markets.isGood(q)) { true -> ToolCards.Tone.GOOD; false -> ToolCards.Tone.BAD; null -> ToolCards.Tone.NEUTRAL },
+                        section = if (i == 0) "Markets · since last close" else null,
+                    )
+                }
+                Markets.summary(quotes)?.let { "$it Say every figure as given." }
+            }
+                ?: WebSearch.search("JSE All Share index today and USD ZAR rand exchange rate today").take(1500).takeIf { it.isNotBlank() }
+                    ?.let { "Market search results (give the JSE All Share level and the rand/dollar rate as numbers, with the change if the results have it; if they have no figures, say you couldn't get today's numbers): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
+            DailySummary.Part.NEWS -> WebSearch.search("top South Africa news headlines today").take(2000).takeIf { it.isNotBlank() }
+                ?.let { "News search results (give the three top South African stories, one short sentence each, with the actual figures in them: amounts, percentages, scores, numbers of people, dates; never just say that something was reported): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
+            null -> WebSearch.search(DailySummary.customQuery(item.text)).take(1200).takeIf { it.isNotBlank() }
+                ?.let { "About \"${item.text}\" (the user's own summary item; search results. Say what happened in one or two sentences with the actual figures: prices, scores, percentages, results. Never just say there were updates): " + com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.wrap("web search", it) }
         }
     }
 
+    /** All market quotes at once (each up to the client's timeouts), in the spoken order; the ones that fail are left out. */
+    private suspend fun marketQuotes(): List<Markets.Quote> = kotlinx.coroutines.coroutineScope {
+        Markets.SYMBOLS.map { s ->
+            async {
+                runCatching {
+                    val req = okhttp3.Request.Builder().url(Markets.url(s.code)).header("User-Agent", "Mozilla/5.0").build()
+                    http.newCall(req).execute().use { r -> if (r.isSuccessful) r.body?.string()?.let { Markets.parse(s, it) } else null }
+                }.getOrNull()
+            }
+        }.awaitAll().filterNotNull()
+    }
+
     @SuppressLint("MissingPermission")
-    private fun weather(c: Context): String? {
+    private fun weather(c: Context, rows: MutableList<ToolCards.Row>): String? {
         if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
         val lm = c.getSystemService(LocationManager::class.java)
@@ -243,17 +279,14 @@ object DailyBriefingTool : NativeTool {
         val loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
             ?: freshLocation(lm)
             ?: return null.also { android.util.Log.w("DailyBriefing", "No location") }
-        // Open-Meteo: free, no key, only the rounded location is sent.
-        val url = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto"
-            .format(Locale.US, loc.latitude, loc.longitude)
-        return runCatching {
-            val body = http.newCall(Request.Builder().url(url).build()).execute().use { it.body?.string().orEmpty() }
-            val o = JSONObject(body)
-            val cur = o.getJSONObject("current"); val d = o.getJSONObject("daily")
-            "Weather: ${cur.getDouble("temperature_2m").roundToInt()}°C now, ${describe(cur.getInt("weather_code"))}; " +
-                "high ${d.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}°, low ${d.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°, " +
-                "${d.getJSONArray("precipitation_probability_max").optInt(0)}% chance of rain."
-        }.onFailure { android.util.Log.w("DailyBriefing", "Weather failed: ${Redact.clean(it.message)}") }.getOrNull()
+        // Open-Meteo: free, no key, only the rounded location is sent. The rounded location is kept for the morning
+        // weather-warning check (Android gives no location in the background).
+        WeatherAlerts.remember(c, loc.latitude, loc.longitude)
+        val f = WeatherAlerts.fetch(loc.latitude, loc.longitude) ?: return null
+        val hourNow = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        rows += ToolCards.Row("weather", "Weather", "${f.nowC}° · ${f.day.maxC.roundToInt()}°/${f.day.minC.roundToInt()}° · ${f.rainPercent}% rain")
+        return "Weather: ${f.nowC}°C now, ${describe(f.code)}; high ${f.day.maxC.roundToInt()}°, low ${f.day.minC.roundToInt()}°, " +
+            "${f.rainPercent}% chance of rain." + (WeatherWarnings.briefingLine(f.day, hourNow)?.let { " $it" } ?: "")
     }
 
     /** A quick network-based fix (up to 8 s) when Android has no recent location for the app. */

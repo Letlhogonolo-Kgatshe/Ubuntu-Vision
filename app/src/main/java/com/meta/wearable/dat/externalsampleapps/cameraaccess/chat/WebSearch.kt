@@ -14,13 +14,13 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
-// Port of OpenVision's WebSearchService:
+// Port of the iOS OpenVision app's WebSearchService:
 // 1) Tavily when a key is set (live content, built for LLMs)
 // 2) DuckDuckGo Instant Answer (facts, definitions; no key)
 // 3) DuckDuckGo HTML result snippets (no key; unofficial endpoint, may rate-limit)
 object WebSearch {
     private const val TAG = "WebSearch"
-    private val client = OkHttpClient.Builder()
+    private val client = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .build()

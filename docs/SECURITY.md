@@ -1,6 +1,6 @@
-# OpenVision security notes
+# Ubuntu Vision security notes
 
-What OpenVision protects, against whom, how, and what is still open. Written 28 Nov 2026 from the code on `develop`;
+What Ubuntu Vision protects, against whom, how, and what is still open. Written 28 Nov 2026 from the code on `develop`;
 keep it in step when security-relevant code changes. Privacy rules for users are in
 [`docs/store/PRIVACY_POLICY.md`](store/PRIVACY_POLICY.md); this file is the engineering view.
 
@@ -9,7 +9,7 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 | Asset | Where it lives |
 |---|---|
 | AI provider keys and OpenClaw tokens (Gemini, OpenAI, Anthropic, Tavily) | App settings, sealed with AES-256-GCM by a key in the Android Keystore (`security/SecretBox`, `SecretStore`, `KeystoreKey`) |
-| Conversations, memories, notes, meetings, meals, documents, photos, known faces, SOS recordings, the "What OpenVision did" log | App-private storage (`files/`, `shared_prefs/`), never on shared storage |
+| Conversations, memories, notes, meetings, meals, documents, photos, known faces, SOS recordings, the "What Ubuntu Vision did" log | App-private storage (`files/`, `shared_prefs/`), never on shared storage |
 | The emergency contact and the owner's location (SOS, Share my trip, location reminders) | App-private storage; location is read only when a feature needs it |
 | What the camera and microphone pick up | Streamed to the chosen AI provider only during a conversation; frames otherwise stay in memory |
 | The owner's contacts and the outside world | Texts (SOS, trip), calls answered by voice, contacts/events saved by Look and do |
@@ -89,4 +89,4 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 Done 28 Nov: start-assistant token (7), app lock suggestion on Home (1), meeting recording reminder (6).
 
 ## Reporting a problem
-This is a personal project. Report security issues privately to the owner at [CONTACT EMAIL], not in a public issue.
+This is a personal project. Report security issues privately to the owner at tlhogikgatshe@gmail.com, not in a public issue.

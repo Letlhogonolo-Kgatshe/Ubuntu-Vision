@@ -116,6 +116,25 @@ object Grocery {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("items", arr.toString()).apply()
     }
 
+    /** One line on the Trolley screen: the same item at the same price, with how many (first-added order). */
+    data class Line(val name: String, val cents: Long, val qty: Int) { val total: Long get() = cents * qty }
+
+    fun lines(items: List<Item>): List<Line> =
+        items.groupBy { it.name to it.cents }.map { (k, v) -> Line(k.first, k.second, v.size) }
+
+    /** "R87.15 left", "R12.40 over budget", or null without a budget. */
+    fun budgetLine(totalCents: Long, budgetCents: Long): String? = when {
+        budgetCents <= 0 -> null
+        totalCents > budgetCents -> "${SaFirst.rand(totalCents - budgetCents)} over budget"
+        else -> "${SaFirst.rand(budgetCents - totalCents)} left"
+    }
+
+    /** Takes one of [line] off (the last one added). */
+    fun removeOne(items: List<Item>, line: Line): List<Item> {
+        val i = items.indexOfLast { it.name == line.name && it.cents == line.cents }
+        return if (i < 0) items else items.toMutableList().apply { removeAt(i) }
+    }
+
     fun budget(c: Context): Long = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("budget", 0)
     fun setBudget(c: Context, cents: Long) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("budget", cents).apply()
 }
@@ -292,7 +311,7 @@ object Trip {
         if (ContextCompat.checkSelfPermission(c, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return
         runCatching {
             val sms = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(SmsManager::class.java) else @Suppress("DEPRECATION") SmsManager.getDefault()
-            sms.sendMultipartTextMessage(to, null, sms.divideMessage("OpenVision: $text"), null, null)
+            sms.sendMultipartTextMessage(to, null, sms.divideMessage("Ubuntu Vision: $text"), null, null)
         }
     }
 }

@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object MjpegServer {
     private const val TAG = "MjpegServer"
     const val PORT = 8090
-    private const val BOUNDARY = "openvisionframe"
+    private const val BOUNDARY = "ubuntuvisionframe"
 
     data class State(val running: Boolean = false, val url: String? = null, val viewers: Int = 0, val error: String? = null)
     private val _state = MutableStateFlow(State())

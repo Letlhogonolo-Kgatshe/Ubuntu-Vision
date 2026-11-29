@@ -77,7 +77,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "What OpenVision did" (More → Settings): every tool the assistant ran, newest first, grouped by day.
+ * "What Ubuntu Vision did" (More → Settings): every tool the assistant ran, newest first, grouped by day.
  * Tap a row for its details. Kept on this phone only; [ActivityLog] holds the last 500 actions or 30 days.
  */
 @Composable
@@ -89,7 +89,7 @@ fun ActivityLogScreen(onBack: () -> Unit) {
     BackHandler { onBack() }
 
     Column(Modifier.fillMaxSize()) {
-        SubHeader("What OpenVision did", onBack = onBack) {
+        SubHeader("What Ubuntu Vision did", onBack = onBack) {
             if (entries.isNotEmpty()) {
                 IconButton(onClick = { confirmClear = true }) {
                     Icon(Icons.Default.DeleteSweep, contentDescription = "Clear log")
@@ -142,7 +142,7 @@ fun ActivityLogScreen(onBack: () -> Unit) {
             onDismissRequest = { confirmClear = false },
             icon = { Icon(Icons.Default.DeleteSweep, contentDescription = null) },
             title = { Text("Clear the log?") },
-            text = { Text("This removes the list of everything OpenVision did from this phone. It doesn't undo any of it. It can't be undone.") },
+            text = { Text("This removes the list of everything Ubuntu Vision did from this phone. It doesn't undo any of it. It can't be undone.") },
             confirmButton = { TextButton(onClick = { ActivityLog.clear(); openId = null; confirmClear = false }) { Text("Clear log") } },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
         )
@@ -175,7 +175,7 @@ private fun ActivityRow(e: ActivityEntry, onClick: () -> Unit) {
             Text(e.summary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 "${e.outcome.label} · ${e.source}",
-                style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -221,21 +221,21 @@ private fun ActivityOutcome.isProblem() =
         this == ActivityOutcome.DUPLICATE
 
 private fun activityIcon(tool: String): ImageVector = when (tool) {
-    "set_timer" -> Icons.Default.Timer
+    "set_timer", "timer_or_reminder" -> Icons.Default.Timer
     "start_pomodoro" -> Icons.Default.HourglassTop
     "create_reminder" -> Icons.Default.Alarm
     "calendar" -> Icons.Default.Event
-    "note" -> Icons.Default.EditNote
+    "note", "notes" -> Icons.Default.EditNote
     "copy_to_clipboard" -> Icons.Default.ContentCopy
     "meetings", "start_meeting_notes" -> Icons.Default.EventNote
     "faces" -> Icons.Default.Face
     "translate", "start_interpreter" -> Icons.Default.Translate
     "memory" -> Icons.Default.Psychology
-    "look_and_do", "read_page" -> Icons.Default.DocumentScanner
+    "look_and_do", "read_page", "read" -> Icons.Default.DocumentScanner
     "sos" -> Icons.Default.HealthAndSafety
     "location_reminder" -> Icons.Default.Place
     "fact_check" -> Icons.Default.FactCheck
-    "scam_check" -> Icons.Default.Shield
+    "scam_check", "check_this" -> Icons.Default.Shield
     "stop_speaking" -> Icons.AutoMirrored.Filled.VolumeOff
     "camera_privacy" -> Icons.Default.VisibilityOff
     "log_meal" -> Icons.Default.Restaurant

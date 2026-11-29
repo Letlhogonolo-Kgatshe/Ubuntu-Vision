@@ -102,6 +102,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Review new dependencies (pull requests)
         if: github.event_name == 'pull_request'
+        # Needs the dependency graph plus GitHub Advanced Security on a private repository; until then it reports
+        # instead of failing the pull request.
+        continue-on-error: true
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high

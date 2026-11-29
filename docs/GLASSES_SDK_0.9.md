@@ -31,7 +31,7 @@ app to **0.9**. The upgrade is on hold because it can only be tested with real g
 - **Audio**: for the glasses' mic and speakers, select the glasses' Bluetooth (HFP) device at the start of
   a session (planned as PROGRESS item 2).
 - **Battery**: streaming video drains the glasses quickly; the app's "Send video to the AI" switch helps.
-- **Ray-Ban Meta vs Display**: only the Display model has a screen; everything in OpenVision works on both,
+- **Ray-Ban Meta vs Display**: only the Display model has a screen; everything in Ubuntu Vision works on both,
   with audio-only output on the regular Ray-Ban / Oakley Meta.
 
 **When the glasses arrive**: test 0.4 first. If streaming fails or is poor, do the 0.9 upgrade (about a day,

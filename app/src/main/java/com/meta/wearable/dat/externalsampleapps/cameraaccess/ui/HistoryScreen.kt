@@ -105,7 +105,7 @@ fun HistoryScreen(onBack: () -> Unit) {
                     ScreenCard {
                         Text("No conversations yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Tap Start talking on Home. What you ask and what OpenVision answers is saved here, on this phone.",
+                            "Tap Start talking on Home. What you ask and what Ubuntu Vision answers is saved here, on this phone.",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

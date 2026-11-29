@@ -192,7 +192,17 @@ private fun TextStyle.adjusted(lineFactor: Float, letterEm: Float): TextStyle {
 }
 
 /** The Material type scale with the chosen line and letter spacing (text size is applied as a font scale). */
-fun accessibleTypography(base: Typography, prefs: AccessibilityPrefs): Typography {
+fun accessibleTypography(base0: Typography, prefs: AccessibilityPrefs): Typography {
+    // Justified text (owner, 29 Nov), but it should still look normal: only the paragraph styles (bodyMedium and
+    // bodySmall: descriptions, hints, answers) are justified, with Android's paragraph line breaking and hyphenation
+    // so word gaps stay close to normal. Titles, row names, labels and bodyLarge (often short lines beside a button)
+    // stay left-aligned, where justifying made wide gaps. Not with extra letter spacing (Easy reading).
+    val justify = prefs.letterSpacingEm == 0f
+    val base = base0.run {
+        fun TextStyle.even() = copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph, hyphens = androidx.compose.ui.text.style.Hyphens.Auto)
+        fun TextStyle.j() = if (justify) even().copy(textAlign = androidx.compose.ui.text.style.TextAlign.Justify) else this
+        copy(bodyMedium = bodyMedium.j(), bodySmall = bodySmall.j())
+    }
     val l = prefs.lineHeightFactor
     val e = prefs.letterSpacingEm
     if (l == 1f && e == 0f) return base

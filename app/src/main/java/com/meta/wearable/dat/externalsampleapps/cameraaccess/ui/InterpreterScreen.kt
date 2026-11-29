@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -117,19 +118,6 @@ fun InterpreterScreen() {
                 ModeSegment("Take turns", !listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }
                 ModeSegment("Listen (captions)", listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.LISTEN) }
             }
-            if (listenMode) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f))
-                    // "Speak" and its switch are one control for TalkBack.
-                    Row(
-                        Modifier.toggleable(value = s.speakInListen, role = Role.Switch, onValueChange = { Interpreter.setSpeakInListen(it) }),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("Speak  ", style = MaterialTheme.typography.labelMedium)
-                        androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = null)
-                    }
-                }
-            }
             Text(
                 "You → them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → you: ${Translator.routeLabel(s.them, s.you)}",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -206,7 +194,18 @@ fun InterpreterScreen() {
                     ),
                 ) { Text(if (s.running) "Stop" else "Start", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                 if (listenMode) {
-                    Box(Modifier.weight(1f))
+                    // Listen mode: the "Speak" switch sits beside Start, where "Them" is in Take turns.
+                    // Label and switch are one control for TalkBack.
+                    Row(
+                        Modifier.weight(1f).height(64.dp)
+                            .toggleable(value = s.speakInListen, role = Role.Switch, onValueChange = { Interpreter.setSpeakInListen(it) }),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Speak", style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.width(8.dp))
+                        androidx.compose.material3.Switch(checked = s.speakInListen, onCheckedChange = null)
+                    }
                 } else {
                     SideButton("Them", s.turn == Interpreter.Side.THEM && s.running, ThemColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.THEM) }
                 }

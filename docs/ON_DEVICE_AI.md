@@ -1,6 +1,6 @@
 # On-device AI: Gemma 4 E2B on the Galaxy S21
 
-Measured 27 Nov 2026 to decide whether OpenVision can answer offline (follow-ups: TODO_NEXT §5). **Verdict: go.** The S21 runs
+Measured 27 Nov 2026 to decide whether Ubuntu Vision can answer offline (follow-ups: TODO_NEXT §5). **Verdict: go.** The S21 runs
 Gemma 4 E2B fast enough for spoken replies on both CPU and GPU, with no heat warnings.
 
 ## Setup

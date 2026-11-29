@@ -94,7 +94,7 @@ fun DocumentsScreen(onBack: () -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
                                 Text(d.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                                Text("${(d.chars / 1000).coerceAtLeast(1)} k characters", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${(d.chars / 1000).coerceAtLeast(1)} k characters", style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton(onClick = { toDelete = d }) { Icon(Icons.Default.Delete, contentDescription = "Delete ${d.name}") }
                         }
@@ -109,7 +109,7 @@ fun DocumentsScreen(onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text("Delete “${d.name}”?") },
-            text = { Text("It's removed from OpenVision. The original file isn't touched.") },
+            text = { Text("It's removed from Ubuntu Vision. The original file isn't touched.") },
             confirmButton = { TextButton(onClick = { Documents.delete(d.id); toDelete = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } },
         )

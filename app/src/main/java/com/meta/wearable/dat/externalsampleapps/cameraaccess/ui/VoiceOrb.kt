@@ -33,7 +33,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiUiStat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.ToolCallStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 
-// Port of OpenVision's voice orb: idle / connecting / listening / thinking / speaking.
+// Port of the iOS OpenVision app's voice orb: idle / connecting / listening / thinking / speaking.
 enum class AgentState(val label: String, val color: Color) {
     IDLE("Tap to talk", Color(0xFF6B7280)),
     CONNECTING("Connecting…", Color(0xFFF59E0B)),

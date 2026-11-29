@@ -455,7 +455,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) return
         val now = System.currentTimeMillis()
         // Data saver: one smaller frame every 3 s instead of one a second (~85% less video data).
-        val saver = SettingsManager.dataSaver || heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.WARM
+        val saver = SettingsManager.dataSaverNow || heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.WARM
         if (now - lastVideoFrameTime < (if (saver) 3000L else GeminiConfig.VIDEO_FRAME_INTERVAL_MS)) return
         lastVideoFrameTime = now
         geminiService.sendVideoFrame(downscale(bitmap, if (saver) 512 else 1024))

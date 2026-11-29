@@ -74,7 +74,7 @@ object Sos {
             return
         }
         val text = buildString {
-            append("SOS from OpenVision: I need help.")
+            append("SOS from Ubuntu Vision: I need help.")
             if (reason.isNotBlank()) append(" ").append(reason.take(100))
             lastLocation(c)?.let { (lat, lon) -> append(" My location: https://maps.google.com/?q=%.5f,%.5f".format(lat, lon)) }
                 ?: append(" (Location unavailable.)")

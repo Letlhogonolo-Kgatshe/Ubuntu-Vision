@@ -3,10 +3,10 @@
 Checked 26 Nov 2026. Reddit threads didn't surface in search, so the user voice below comes from the AppleVis
 "what do you want from Meta Ray-Bans" thread, Meta's community forum, accessibility reviews (AFB, Consumer
 Reports), tech reviews, and open-source projects built on Meta's DAT SDK (VisionClaw, OpenGlasses, Matcha,
-xg.glass). ✅ = OpenVision already has it.
+xg.glass). ✅ = Ubuntu Vision already has it.
 
 ## Most used / most asked for
-| Feature | Source | OpenVision |
+| Feature | Source | Ubuntu Vision |
 |---|---|---|
 | "What am I looking at?" / describe the scene | Consumer Reports blind tester's go-to; Meta accessibility page | ✅ Gemini Live vision, Claude/OpenAI with frame |
 | Read text: signs, labels, menus | AppleVis, Meta forum | ✅ (assistive mode reads exactly) |
@@ -14,7 +14,7 @@ xg.glass). ✅ = OpenVision already has it.
 | Reminders that use location | Gizmodo review | ✅ Location reminders |
 | Call a sighted helper (Be My Eyes) | Meta / Be My Eyes; AFB review | ⬜ idea 4 below |
 
-## Unique to OpenVision (keep leading on these)
+## Unique to Ubuntu Vision (keep leading on these)
 - All 12 South African official languages: offline NLLB/OPUS-MT, live interpreter, one-way live translation.
 - Pick any brain: Gemini Live, OpenAI, Claude, or your own OpenClaw gateway.
 - Look and do (business card → contact, poster → calendar, Wi-Fi card → join).

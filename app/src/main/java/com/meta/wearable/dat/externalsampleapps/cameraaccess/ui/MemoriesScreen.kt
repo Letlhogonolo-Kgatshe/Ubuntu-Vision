@@ -74,7 +74,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text(
-                    "Things OpenVision remembers about you, so you don't have to repeat them. Stored on this phone only.",
+                    "Things Ubuntu Vision remembers about you, so you don't have to repeat them. Stored on this phone only.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -123,7 +123,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
                                 val until = m.expiresAt?.let { " · until " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) } ?: ""
                                 Text(
                                     "${m.category.label} · $origin, " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(m.updatedAt)) + until,
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             IconButton(onClick = { Memory.delete(m.id) }) { Icon(Icons.Default.Delete, contentDescription = "Forget: ${m.text.take(40)}") }
@@ -204,7 +204,7 @@ private fun MemorySwitch(title: String, subtitle: String, checked: Boolean, onCh
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = null)
     }

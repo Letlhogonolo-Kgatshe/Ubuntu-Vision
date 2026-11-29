@@ -162,9 +162,9 @@ object OfflineBrain {
         }
         downloadJob = scope.launch {
             val wifiLock = (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
-                ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "openvision:gemma")
+                ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ubuntuvision:gemma")
             val wakeLock = (appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "openvision:gemma-download")
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ubuntuvision:gemma-download")
             try {
                 wifiLock?.acquire(); wakeLock?.acquire(TimeUnit.HOURS.toMillis(2))
                 fetch()
@@ -197,7 +197,7 @@ object OfflineBrain {
     /** Resumable: asks for the bytes after what's already in the .part file. */
     private suspend fun fetch() = withContext(Dispatchers.IO) {
         val part = partFile()
-        val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+        val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
         var have = part.length()
         if (have >= MODEL_BYTES) return@withContext
         val req = Request.Builder().url(MODEL_URL).apply { if (have > 0) header("Range", "bytes=$have-") }.build()

@@ -15,14 +15,18 @@ object AlertSwitches {
     const val KEY_TIMERS = "alertTimers"
     const val KEY_REMINDERS = "alertReminders"
     const val KEY_PLACES = "alertPlaces"
+    const val KEY_WEATHER = "alertWeather"
 
     /** Location reminders aren't in [AlertStore]; this is their kind here. */
     const val PLACE = "place"
+    /** The morning weather warning (everyday/WeatherAlerts). */
+    const val WEATHER = "weather"
 
     /** Which switch an alert kind belongs to. Pomodoro blocks are timers; anything unknown counts as a reminder. */
     fun keyFor(kind: String?): String = when (kind) {
         AlertStore.TIMER, AlertStore.POMODORO -> KEY_TIMERS
         PLACE -> KEY_PLACES
+        WEATHER -> KEY_WEATHER
         else -> KEY_REMINDERS
     }
 
@@ -38,6 +42,7 @@ object AlertSwitches {
     fun offNote(kind: String?): String = when (keyFor(kind)) {
         KEY_TIMERS -> " Timer alerts are off in Settings, so it will count down on the Timer screen but won't ring or speak."
         KEY_PLACES -> " Location reminder alerts are off in Settings, so it won't notify you until you turn them on."
+        KEY_WEATHER -> " Weather warnings are off in Settings."
         else -> " Reminder alerts are off in Settings, so it won't notify you until you turn them on."
     }
 }

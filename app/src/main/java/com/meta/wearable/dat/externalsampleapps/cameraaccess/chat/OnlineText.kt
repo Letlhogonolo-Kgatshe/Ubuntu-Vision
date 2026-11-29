@@ -21,7 +21,7 @@ import org.json.JSONObject
  */
 object OnlineText {
     // 45 s per attempt: long enough for a meeting summary, short enough that a stuck request is retried.
-    private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build()
+    private val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build()
 
     val isAvailable: Boolean
         get() = SettingsManager.geminiAPIKey.isNotBlank() ||

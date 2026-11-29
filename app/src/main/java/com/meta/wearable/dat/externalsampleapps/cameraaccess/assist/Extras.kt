@@ -50,13 +50,33 @@ object AudioRouting {
 
 /** A tool's result shown as a card on the camera screen while the assistant talks about it. */
 object ToolCards {
-    data class Card(val title: String, val body: String, val at: Long = System.currentTimeMillis())
+    enum class Tone { NEUTRAL, GOOD, BAD }
+
+    /**
+     * One line of figures on a card ("Your day", owner's approved mockup 28 Nov): an [icon] key ("weather", "food",
+     * "time" or "" for none), a label, the figure, and an optional [change] coloured by [tone]. A row with a [section]
+     * starts a small heading above it ("Markets · since last close").
+     */
+    data class Row(
+        val icon: String, val label: String, val value: String,
+        val change: String = "", val tone: Tone = Tone.NEUTRAL, val section: String? = null,
+    )
+
+    data class Card(val title: String, val body: String, val at: Long = System.currentTimeMillis(), val rows: List<Row> = emptyList())
+
+    /** Rows a tool prepared for the card of its next result (read once by [post]). */
+    private val pendingRows = java.util.concurrent.ConcurrentHashMap<String, List<Row>>()
+
+    /** Called by a tool while it runs; the card that [post] makes for its result shows these rows instead of the text. */
+    fun rowsFor(tool: String, rows: List<Row>) {
+        if (rows.isEmpty()) pendingRows.remove(tool) else pendingRows[tool] = rows
+    }
 
     private val _card = MutableStateFlow<Card?>(null)
     val card: StateFlow<Card?> = _card.asStateFlow()
 
     private val TITLES = mapOf(
-        "calendar" to "Calendar", "note" to "Notes", "memory" to "Memory", "meetings" to "Meetings", "fact_check" to "Fact check", "scam_check" to "Scam check",
+        "calendar" to "Calendar", "note" to "Notes", "memory" to "Memory", "meetings" to "Meetings", "check_this" to "Check", "read" to "Page", "fact_check" to "Fact check", "scam_check" to "Scam check",
         "log_meal" to "Meal logged", "count_money" to "Money", "explain_document" to "Document", "grocery_total" to "Trolley",
         "daily_briefing" to "Your day", "find_object" to "Found it?", "translate" to "Translation", "look_and_do" to "Look and do",
         "read_page" to "Page", "set_timer" to "Timer", "create_reminder" to "Reminder", "location_reminder" to "Place reminder",
@@ -64,8 +84,9 @@ object ToolCards {
     )
 
     fun post(tool: String, result: String) {
+        val rows = pendingRows.remove(tool).orEmpty()
         val title = TITLES[tool] ?: return
-        _card.value = Card(title, result.take(400))
+        _card.value = Card(title, result.take(400), rows = rows)
     }
 
     fun dismiss() { _card.value = null }

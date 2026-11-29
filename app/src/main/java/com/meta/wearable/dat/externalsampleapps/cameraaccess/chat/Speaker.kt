@@ -12,38 +12,22 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.PhoneVoice
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor
 import java.util.Locale
 
 /** One-off spoken messages outside a conversation (Read page, meeting recaps, SOS, errors). */
 object Speaker {
-    private var tts: TextToSpeech? = null
-    private var ready = false
-    private val pending = mutableListOf<String>()
+    private var started = false
     private lateinit var appContext: Context
     private val main = Handler(Looper.getMainLooper())
 
     fun init(context: Context) {
         NaturalVoice.init(context)
-        if (tts != null) return
+        PhoneVoice.init(context)
+        if (started) return
+        started = true
         appContext = context.applicationContext
-        tts = TextToSpeech(context.applicationContext) { status ->
-            ready = status == TextToSpeech.SUCCESS
-            tts?.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            tts?.language = Locale.getDefault()
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
-                override fun onDone(utteranceId: String?) = SpeechFloor.phoneFinished()
-                @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = SpeechFloor.phoneFinished()
-                override fun onStop(utteranceId: String?, interrupted: Boolean) = SpeechFloor.phoneFinished()
-            })
-            if (ready) synchronized(pending) { pending.forEach { say(it) }; pending.clear() }
-        }
         // While the app reads something aloud outside an AI session, listen for "stop".
         SpeechFloor.listeners += { speaking -> main.post { if (speaking) StopListener.start() else StopListener.stop() } }
     }
@@ -51,18 +35,15 @@ object Speaker {
     fun say(text: String) {
         // The natural voice (when chosen and downloaded) speaks English; other languages keep the phone's voice.
         if (NaturalVoice.isActive && Locale.getDefault().language == "en") { NaturalVoice.say(text); return }
-        val engine = tts
-        if (engine == null || !ready) { synchronized(pending) { pending += text }; return }
-        engine.setSpeechRate(com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager.voiceSpeed)
+        // The shared phone voice (one TextToSpeech for the app); it waits for the engine if it's still starting.
         SpeechFloor.phoneStarted()
-        if (engine.speak(text, TextToSpeech.QUEUE_ADD, null, "say-${System.nanoTime()}") != TextToSpeech.SUCCESS) SpeechFloor.phoneFinished()
+        PhoneVoice.speak(text, id = "say-${System.nanoTime()}") { SpeechFloor.phoneFinished() }
     }
 
     /** Stops whatever the app is saying now (both voices) and drops what was waiting. */
     fun stop() {
-        synchronized(pending) { pending.clear() }
         NaturalVoice.stop()
-        tts?.stop()
+        PhoneVoice.stop()
         SpeechFloor.reset()
     }
 

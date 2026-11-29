@@ -96,7 +96,7 @@ object NaturalVoice {
             val tmp = File(appContext.cacheDir, "kokoro.tar.bz2")
             val out = dir().apply { mkdirs() }
             try {
-                val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+                val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
                 fetch(http, PACK_URL, tmp) { _pack.value = Pack.Downloading(it * 85 / 100, "Downloading") }
                 _pack.value = Pack.Downloading(85, "Unpacking")
                 TarArchiveInputStream(BZip2CompressorInputStream(tmp.inputStream().buffered(1 shl 16))).use { tar ->
@@ -251,7 +251,7 @@ object NaturalVoice {
         _previewing.value = voiceId
         SpeechFloor.sampleStarted()
         val name = VOICES.firstOrNull { it.id == voiceId }?.name ?: "your assistant"
-        say("Hi, I'm $name. This is how I'll sound when OpenVision talks to you.", voiceId = voiceId) {
+        say("Hi, I'm $name. This is how I'll sound when Ubuntu Vision talks to you.", voiceId = voiceId) {
             if (_previewing.value == voiceId) { _previewing.value = null; SpeechFloor.sampleFinished() }
         }
     }

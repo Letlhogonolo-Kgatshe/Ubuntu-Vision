@@ -20,7 +20,7 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * The encryption of an OpenVision backup file ("Back up my data"). Pure JVM, unit-tested.
+ * The encryption of an Ubuntu Vision backup file ("Back up my data"). Pure JVM, unit-tested.
  *
  * File layout (all numbers big-endian):
  * ```
@@ -51,10 +51,10 @@ object BackupCrypto {
     const val HEADER_LEN = 4 + 2 + 1 + 4 + SALT_LEN + PREFIX_LEN + CHECK_LEN
     private val CHECK_LABEL = "openvision-backup-check".toByteArray()
 
-    /** Not an OpenVision backup at all (another file was picked). */
-    class NotABackup : IOException("This isn't an OpenVision backup file.")
-    /** Made by a newer OpenVision that changed the format. */
-    class TooNew(val version: Int) : IOException("This backup was made by a newer version of OpenVision. Update the app, then try again.")
+    /** Not an Ubuntu Vision backup at all (another file was picked). */
+    class NotABackup : IOException("This isn't an Ubuntu Vision backup file.")
+    /** Made by a newer Ubuntu Vision that changed the format. */
+    class TooNew(val version: Int) : IOException("This backup was made by a newer version of Ubuntu Vision. Update the app, then try again.")
     class WrongPassphrase : IOException("That passphrase doesn't open this backup. Nothing was changed.")
     /** The file was cut off or changed after it was made. */
     class Damaged : IOException("This backup file is damaged or incomplete. Nothing was changed.")

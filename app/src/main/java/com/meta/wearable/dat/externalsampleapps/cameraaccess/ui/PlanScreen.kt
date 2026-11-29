@@ -100,7 +100,7 @@ data class PlanItem(
     val color: Color,
     val open: String? = null,
     val allDay: Boolean = false,
-    /** Can be deleted from Plan: timers, reminders, meals and calendar events OpenVision added. */
+    /** Can be deleted from Plan: timers, reminders, meals and calendar events Ubuntu Vision added. */
     val deletable: Boolean = false,
 )
 
@@ -136,7 +136,7 @@ fun planItems(context: Context, dayStart: Long): List<PlanItem> {
                     items += PlanItem(
                         "event:$eventId:$begin", if (allDay) dayStart else begin, if (allDay) null else end,
                         c.getString(1) ?: "(no title)",
-                        (if (allDay) "All day" else "${hm.format(Date(begin))} – ${hm.format(Date(end))} ($mins min)") + if (ours) " · added by OpenVision" else " · calendar",
+                        (if (allDay) "All day" else "${hm.format(Date(begin))} – ${hm.format(Date(end))} ($mins min)") + if (ours) " · added by Ubuntu Vision" else " · calendar",
                         Icons.Default.Event, EventColor, allDay = allDay, deletable = ours,
                     )
                 }
@@ -207,7 +207,7 @@ private fun setDone(context: Context, key: String, done: Boolean) {
 
 /**
  * Structured-style planner: the whole month on top, the chosen day's timeline in a sheet you can pull up.
- * Hold an item (timer, reminder, meal, or an event OpenVision added) to delete it.
+ * Hold an item (timer, reminder, meal, or an event Ubuntu Vision added) to delete it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -420,7 +420,7 @@ private fun AddOption(icon: ImageVector, color: Color, title: String, subtitle: 
             Box(Modifier.size(42.dp).background(color, CircleShape), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = iconOn(color), modifier = Modifier.size(22.dp)) }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

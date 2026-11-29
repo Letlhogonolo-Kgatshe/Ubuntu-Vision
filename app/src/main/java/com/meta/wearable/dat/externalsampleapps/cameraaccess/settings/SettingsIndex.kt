@@ -10,11 +10,11 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.settings
 object SettingsIndex {
     data class Entry(
         val title: String,
-        /** Breadcrumb shown under the title, e.g. "AI & voice › Gemini". */
+        /** Breadcrumb shown under the title, e.g. "AI & voice › Gemini". Pages: ai, voice, access, tools, privacy, data. */
         val where: String,
         val page: String? = null,
         val section: String? = null,
-        /** A screen of its own instead of a page: "history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary". */
+        /** A screen of its own instead of a page: "history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary", "welcomeTour", "trolley". */
         val opens: String? = null,
         val keywords: String = "",
     )
@@ -24,11 +24,16 @@ object SettingsIndex {
     private const val TOOLS = "Phone tools & alerts"
     private const val PRIVACY = "Safety & privacy"
     private const val MORE = "Settings"
+    private const val DATA = "Offline & data"
 
     val entries: List<Entry> = listOf(
         // ---- AI & voice ----
         Entry("AI backend", "$AI › AI backend", "ai", "AI backend", keywords = "gemini live openclaw openai chatgpt gpt claude anthropic offline brain gemma model which ai"),
-        Entry("Gemini API key", "$AI › Gemini", "ai", "Gemini", keywords = "key google aistudio system prompt instructions"),
+        Entry("Gemini API key", "$AI › Gemini", "ai", "Gemini", keywords = "key google aistudio system prompt advanced"),
+        Entry("Web search (Gemini)", "$AI › Gemini", "ai", "Gemini", keywords = "google search internet news prices opening hours sources grounding"),
+        Entry("Grocery trolley", MORE, opens = "trolley", keywords = "shopping groceries total budget rand price scan till change"),
+        Entry("Replay the welcome tour", MORE, opens = "welcomeTour", keywords = "welcome tour walkthrough introduction start again help getting started onboarding"),
+        Entry("Your instructions", AI, "ai", keywords = "custom instructions prompt my name shorter answers language low vision how to talk"),
         Entry("Gemini's voice", "$AI › Gemini", "ai", "Gemini", keywords = "puck charon kore fenrir aoede leda orus zephyr voice gemini live"),
         Entry("OpenClaw gateway", "$AI › OpenClaw gateway", "ai", "OpenClaw gateway", keywords = "host port token hook messages smart home lists proactive notifications"),
         Entry("OpenAI key and model", "$AI › OpenAI", "ai", "OpenAI", keywords = "chatgpt gpt key base url server compatible"),
@@ -47,7 +52,7 @@ object SettingsIndex {
         Entry("Assistive mode", ACCESS, "access", keywords = "blind low vision hazards clock directions glance checks"),
         // ---- Phone tools & alerts ----
         Entry("Permissions", "$TOOLS › Permissions", "tools", keywords = "allow turn off revoke notifications calendar alarms location sms access"),
-        Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch"),
+        Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch weather warnings rain storm heat cold"),
         Entry("Read notifications aloud", "$TOOLS › Notifications", "tools", keywords = "notifications whatsapp messages read aloud apps"),
         Entry("Location reminders", "$TOOLS › Location reminders", "tools", "Location reminders", keywords = "place arrive when I get to geofence"),
         Entry("Daily summary", "$TOOLS › Daily summary", opens = "dailySummary", keywords = "briefing brief me morning weather calendar markets news what's on today"),
@@ -56,13 +61,16 @@ object SettingsIndex {
         Entry("Emergency contact", "$PRIVACY › Emergency contact", "privacy", "Emergency contact", keywords = "sos help emergency share my trip sms text number contact"),
         Entry("SOS recordings", "$PRIVACY › SOS recordings", "privacy", "SOS recordings", keywords = "sos audio clips recordings"),
         Entry("Known faces", "$PRIVACY › Known faces", "privacy", "Known faces", keywords = "faces people recognise who is this forget"),
-        Entry("Camera and data saver", "$PRIVACY › Camera", "privacy", "Camera", keywords = "video send video data saver mobile data blur faces remember where things are keys obs browser share view"),
+        Entry("Camera", "$PRIVACY › Camera", "privacy", "Camera", keywords = "video send video blur faces remember where things are keys obs browser share view"),
+        // ---- Offline & data ----
+        Entry("Data saver", DATA, "data", keywords = "mobile data wifi wi-fi save data always never video quality cheaper"),
+        Entry("Downloads and offline packs", DATA, "data", keywords = "download remove offline pack natural voices kokoro translator nllb translation offline brain gemma storage space load-shedding no signal"),
         Entry("Back up or restore my data", "$PRIVACY › Back up my data", "privacy", "Back up my data", keywords = "backup export restore passphrase file move phone"),
         Entry("Delete all my data", "$PRIVACY › Delete all my data", "privacy", "Delete all my data", keywords = "wipe erase reset remove everything privacy popia"),
         // ---- Screens of their own (from the Settings menu) ----
         Entry("What can I say?", MORE, opens = "commands", keywords = "commands voice help examples"),
         Entry("Conversation history", MORE, opens = "history", keywords = "past conversations chats transcript"),
-        Entry("What OpenVision did", MORE, opens = "activity", keywords = "activity log actions tools history audit"),
+        Entry("What Ubuntu Vision did", MORE, opens = "activity", keywords = "activity log actions tools history audit"),
         Entry("Memory", MORE, opens = "memory", keywords = "remembers memories forget facts about me"),
         Entry("Meetings", MORE, opens = "meetings", keywords = "meeting notes summaries recordings minutes"),
         Entry("Photos", MORE, opens = "photos", keywords = "pictures gallery photo button"),

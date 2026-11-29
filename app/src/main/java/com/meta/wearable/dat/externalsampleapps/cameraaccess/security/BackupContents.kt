@@ -16,7 +16,7 @@ import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
 /**
- * What goes into an OpenVision backup and how it's laid out inside the (encrypted) file. Pure java.io, unit-tested
+ * What goes into an Ubuntu Vision backup and how it's laid out inside the (encrypted) file. Pure java.io, unit-tested
  * with temp folders; [BackupRestore] does the Android side.
  *
  * Contents: the owner's own data, the same stores "Delete all my data" removes, i.e. everything under `files/` and

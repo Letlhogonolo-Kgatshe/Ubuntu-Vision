@@ -57,7 +57,7 @@ fun LockScreen() {
         error = null
         Biometrics.prompt(
             activity = host,
-            title = "Unlock OpenVision",
+            title = "Unlock Ubuntu Vision",
             subtitle = "Use your fingerprint, face or phone PIN",
             // A fresh check also opens the private screens for their 5 minutes, so they don't ask again right away.
             onSuccess = { AppLock.unlock(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.unlocked() },
@@ -83,7 +83,7 @@ fun LockScreen() {
                 }
                 Spacer(Modifier.height(28.dp))
                 Text(
-                    "OpenVision is locked", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                    "Ubuntu Vision is locked", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.height(10.dp))

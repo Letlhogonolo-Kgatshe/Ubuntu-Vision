@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// "What OpenVision did" (More → Settings): every tool the assistant ran, when, which AI asked for it, with what
+// "What Ubuntu Vision did" (More → Settings): every tool the assistant ran, when, which AI asked for it, with what
 // (short, redacted) details and how it ended. Kept on this phone only (files/activity_log.json, removed by
 // "Delete all my data" with everything else), newest first, capped at MAX_ENTRIES and MAX_AGE_MS.
 //
@@ -78,7 +78,7 @@ class ActivityLogBook(
         private val LABELS = mapOf(
             "set_timer" to "Set a timer", "start_pomodoro" to "Started a focus timer", "create_reminder" to "Reminder",
             "calendar" to "Calendar", "note" to "Notes", "copy_to_clipboard" to "Copied to the clipboard",
-            "meetings" to "Meeting notes", "start_meeting_notes" to "Started meeting notes", "faces" to "Known faces",
+            "meetings" to "Meetings", "check_this" to "Checked", "read" to "Read", "start_meeting_notes" to "Started meeting notes", "faces" to "Known faces",
             "translate" to "Translated", "start_interpreter" to "Started the interpreter", "memory" to "Memory",
             "look_and_do" to "Look and do", "sos" to "SOS", "location_reminder" to "Place reminder",
             "fact_check" to "Fact check", "scam_check" to "Scam check", "read_page" to "Read a page",
@@ -87,6 +87,7 @@ class ActivityLogBook(
             "grocery_total" to "Trolley total", "share_trip" to "Share my trip", "hearing_boost" to "Hearing boost",
             "call_control" to "Call control", "find_object" to "Find my things", "daily_briefing" to "Daily summary",
             "search_documents" to "Searched your documents", "web_search" to "Web search",
+            "timer_or_reminder" to "Timer or reminder", "notes" to "Notes",
         )
 
         /** Plain name of a tool. */

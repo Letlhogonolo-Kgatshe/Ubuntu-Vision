@@ -129,7 +129,7 @@ class NotificationReaderService : NotificationListenerService() {
             (extras0.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras0.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty(),
         )
         if (!SettingsManager.readNotifications) return
-        // By default only while OpenVision's camera screen is open (CameraFrame has a provider then).
+        // By default only while Ubuntu Vision's camera screen is open (CameraFrame has a provider then).
         if (SettingsManager.readNotificationsOnlyWhenOpen && CameraFrame.provider == null) return
 
         val extras = n.extras

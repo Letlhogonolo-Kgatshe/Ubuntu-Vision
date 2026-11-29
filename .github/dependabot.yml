@@ -1,0 +1,35 @@
+# Dependabot version updates: one grouped pull request a month per ecosystem, into develop (never master).
+# Security fixes come separately, as soon as GitHub finds them (turn on "Dependabot security updates" in
+# Settings -> Code security).
+version: 2
+updates:
+  # App libraries (gradle/libs.versions.toml and the build.gradle.kts files)
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels: ["dependencies"]
+    groups:
+      # Small, usually safe upgrades together in one PR
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Big jumps that tend to break the build or the glasses kit: upgrade these by hand
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.jetbrains.kotlin*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.meta.wearable*"
+
+  # The CI workflow actions (.github/workflows)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "monthly"
+    labels: ["dependencies"]
+    groups:
+      actions:
+        patterns: ["*"]

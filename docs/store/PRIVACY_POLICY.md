@@ -1,4 +1,4 @@
-# OpenVision privacy policy
+# Ubuntu Vision privacy policy
 
 > **Draft for the owner (28 Nov 2026).** Written from what version 0.10.0 of the app actually does. Before
 > publishing: fill in every `[PLACEHOLDER]`, check each item marked **Owner to confirm**, and have it read by
@@ -6,12 +6,12 @@
 > certified or audited against POPIA or any other law.
 
 **Effective date:** [DATE]
-**App:** OpenVision for Android (package `com.openvision.android`). The app may be renamed "Ubuntu Vision"; this
+**App:** Ubuntu Vision for Android (package `com.openvision.android`). The app may be renamed "Ubuntu Vision"; this
 policy will then apply under the new name.
 
 ## 1. In short
 
-- OpenVision has **no account and no server of its own**. We (the developer) do not receive your conversations,
+- Ubuntu Vision has **no account and no server of its own**. We (the developer) do not receive your conversations,
   photos, location or anything else you do in the app.
 - Most of what you save (conversations, notes, memories, meals, photos, documents, known faces, SOS recordings)
   stays **on your phone**, in the app's private storage.
@@ -29,11 +29,11 @@ policy will then apply under the new name.
 
 Under the Protection of Personal Information Act, 2013 (POPIA), the responsible party is:
 
-- **Name:** [OWNER NAME]
-- **Contact email:** [CONTACT EMAIL]
+- **Name:** Letlhogonolo Kgatshe
+- **Contact email:** tlhogikgatshe@gmail.com
 - **Postal / physical address:** [ADDRESS] (**Owner to confirm** whether a business is registered; if so use its
   details)
-- **Information Officer:** [OWNER NAME] (by default the head of a private body is its Information Officer; register
+- **Information Officer:** Letlhogonolo Kgatshe (by default the head of a private body is its Information Officer; register
   with the Information Regulator if required: **Owner to confirm**)
 
 Because the app has no server, we act as the responsible party only for the design of the app and for any
@@ -60,7 +60,7 @@ which you accept when you create the key.
 | **Meals** | When you log food | Calorie and food diary | On the phone. Meal photos and descriptions are sent to your AI provider to estimate calories |
 | **Your documents** | When you import a PDF or text file | So you can search and ask about them | On the phone. Matching passages are sent to your AI provider when you ask about them |
 | **API keys** | When you enter them in Settings | To connect to the AI provider you chose | On the phone, encrypted with a key held in the Android Keystore. Each key is sent only to its own provider |
-| **"What OpenVision did" log** | Every time the assistant runs a tool (sets a timer, saves a note, checks a message, shares a trip …) | So you can see what the assistant did for you, when, which AI asked for it and how it went (done, stopped for your spoken yes, blocked as a repeat, failed) | On the phone only (`files/activity_log.json`), the last 500 actions or 30 days. It holds the tool name, time, AI and outcome; what you said, messages, phone numbers and keys are never kept, only their length. Never sent anywhere. Clear it in Settings → What OpenVision did |
+| **"What Ubuntu Vision did" log** | Every time the assistant runs a tool (sets a timer, saves a note, checks a message, shares a trip …) | So you can see what the assistant did for you, when, which AI asked for it and how it went (done, stopped for your spoken yes, blocked as a repeat, failed) | On the phone only (`files/activity_log.json`), the last 500 actions or 30 days. It holds the tool name, time, AI and outcome; what you said, messages, phone numbers and keys are never kept, only their length. Never sent anywhere. Clear it in Settings → What Ubuntu Vision did |
 | **Settings** | Always | To run the app the way you chose | On the phone |
 
 The app does **not** use advertising, does not sell or rent information, does not build profiles of you for
@@ -70,7 +70,7 @@ note on third-party libraries in section 5.)
 ## 4. Special personal information
 
 POPIA treats some information as **special personal information**, including **biometric information** and
-information about health. In OpenVision:
+information about health. In Ubuntu Vision:
 
 - **Faces**: the app only remembers a person when you ask it to, and the assistant is told to do so only after
   you say that the person agreed. Getting that person's consent is your responsibility. The face description stays on your phone. You can forget a person at any time
@@ -84,7 +84,7 @@ You decide whether to use these features. They are all optional.
 
 ## 5. Who receives information, and cross-border transfers (POPIA section 72)
 
-OpenVision sends information directly from your phone. We do not see it. All connections use encrypted HTTPS,
+Ubuntu Vision sends information directly from your phone. We do not see it. All connections use encrypted HTTPS,
 except a local OpenClaw server on your own Wi-Fi network, which may use plain HTTP if you set it up that way.
 
 | Recipient | What is sent | When | Where it is processed |
@@ -94,7 +94,9 @@ except a local OpenClaw server on your own Wi-Fi network, which may use plain HT
 | **Anthropic (Claude)** | Text, camera images, conversation context, memories, tool results; Claude may also run web searches for you | When Claude is your AI backend | Outside South Africa (USA) |
 | **Your OpenClaw gateway** | Requests to act in your other apps | Only if you set up OpenClaw | Your own computer or server |
 | **DuckDuckGo** or **Tavily** (if you add a Tavily key) | The search words the assistant chose | Web search, fact-check, market news in the daily briefing | Outside South Africa |
-| **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing | Outside South Africa (Europe) |
+| **Google Search (through Gemini)** | Search words Gemini makes from your question (only when Web search is on and Gemini decides to search) | Answers about current things: news, prices, opening hours | Google's servers, under the Gemini API terms |
+| **Yahoo Finance** | Nothing about you (a request for public market prices) | Market figures in the daily summary, when Markets is on or you ask about the markets | Outside South Africa (United States) |
+| **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing, and the morning weather warning (about 06:30, also when the app is closed) | Outside South Africa (Europe) |
 | **Open Food Facts** | The barcode number of a product you scan | Meal barcode scan | Outside South Africa (France) |
 | **Your phone's map service** (Android Geocoder, usually Google) | A place name you said, such as "Checkers" | Location reminders by place name | Usually outside South Africa |
 | **GitHub / Hugging Face** | A normal download request (your IP address) | Only when you download optional packs (natural voices, offline translator) | Outside South Africa |
@@ -136,10 +138,11 @@ You can avoid cross-border transfers for many features by using the offline feat
 |---|---|
 | Conversations | The last 100; older ones are removed automatically. You can delete one or all |
 | Memories, notes, meetings, meals, photos, documents, known faces, location reminders | Until you delete them or uninstall the app |
-| "What OpenVision did" log | The last 500 actions, and nothing older than 30 days; older entries are removed automatically. You can clear it at any time |
+| "What Ubuntu Vision did" log | The last 500 actions, and nothing older than 30 days; older entries are removed automatically. You can clear it at any time |
 | SOS recordings | Until you use "Delete all my data" or uninstall the app (**Owner to confirm**: they are not yet deleted automatically, and there is no button for deleting them one by one) |
 | Camera frames | Not stored (kept in memory only for a few moments; "where are my keys" looks back over recent views held in memory) |
 | API keys and settings | Until you change them, use "Delete all my data" or uninstall the app |
+| Your weather area (location rounded to about 1 km) | Saved the first time you ask for the daily briefing, so the morning weather warning can check the forecast with the app closed. Until "Delete all my data" or uninstall; turn the warning off in Settings → Phone tools & alerts |
 | Information held by AI providers | Under each provider's own retention policy |
 
 **Delete all my data** (Settings → Safety & privacy) and uninstalling the app both delete everything it stored on the
@@ -151,13 +154,13 @@ phone. Android backups of the app's data are turned off
 
 You have the right to:
 
-- **Access**: see what the app holds about you. It is all on your phone, in the app's screens (History, What OpenVision did, Memory,
+- **Access**: see what the app holds about you. It is all on your phone, in the app's screens (History, What Ubuntu Vision did, Memory,
   Meetings, Meals, Photos, Your documents, Known faces, Settings).
 - **Correction**: edit or replace it (for example edit a meal, change the emergency contact, ask the assistant to
   forget a memory).
 - **Deletion**: delete conversations (one or all), memories (one or all), notes, meetings, meals, photos,
   documents and known faces in the app one by one; or delete everything at once with **Delete all my data**
-  (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, the "What OpenVision did" log, memories, known
+  (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, the "What Ubuntu Vision did" log, memories, known
   faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
   cancelled), location reminders, daily summary choices, the emergency contact, trip sharing, API keys and
   OpenClaw tokens (and the phone's encryption key that protected them) and all settings. It asks for your
@@ -187,7 +190,7 @@ You have the right to:
   - General enquiries: enquiries@inforegulator.org.za
   - (**Owner to confirm** these contact details on the Regulator's website before publishing.)
 
-To ask us anything about your information, email [CONTACT EMAIL]. We will reply within a reasonable time and in
+To ask us anything about your information, email tlhogikgatshe@gmail.com. We will reply within a reasonable time and in
 any case within the period POPIA and PAIA allow.
 
 ## 9. Security
@@ -207,7 +210,7 @@ fix it and, where POPIA section 22 requires, tell you and the Information Regula
 
 ## 10. Children
 
-OpenVision is not made for children and is meant for adults (18+). The AI providers it connects to have their own
+Ubuntu Vision is not made for children and is meant for adults (18+). The AI providers it connects to have their own
 age limits. We do not knowingly process information about children. If you believe a child's information is in
 the app, it is on that phone and can be deleted there; contact us if you need help. (**Owner to confirm** the age
 rating and audience chosen in the Play Console.)
@@ -219,4 +222,4 @@ top. Important changes will be shown in the app or the store listing.
 
 ## 12. Contact
 
-[OWNER NAME] · [CONTACT EMAIL] · [ADDRESS]
+Letlhogonolo Kgatshe · tlhogikgatshe@gmail.com · [ADDRESS]

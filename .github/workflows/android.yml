@@ -1,9 +1,10 @@
 name: Android build & release
 
 # Every push and pull request: compile, run lint-free checks and build the APKs.
-# Pushes to develop only build and test (no release).
+# Pushes to develop: debug build and unit tests only (fast). Pull requests, master and manual runs also build the
+# release APK and keep it as an artifact (that's the one to test on a phone before a release).
 # When master passes: publish/update a GitHub release with the release APK, named after the app version
-# and build number (e.g. "OpenVision 0.6.0 (build 23)").
+# and build number (e.g. "Ubuntu Vision 0.12.0 (build 290)").
 
 on:
   push:
@@ -34,13 +35,25 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # develop writes the Gradle cache too (by default only the default branch does), so its runs reuse it.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/develop' }}
 
       - name: Placeholder secrets (real keys are entered in the app's Settings)
         run: |
           cp app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/Secrets.kt.example \
              app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/Secrets.kt
 
+      # Pushes to develop: debug build + unit tests only (fast). The slow release build (R8) runs on pull requests,
+      # master and manual runs, which is where a release APK is needed.
+      - name: Build debug, run unit tests (develop pushes)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GPR_TOKEN || secrets.GITHUB_TOKEN }}
+        run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" assembleDebug testDebugUnitTest
+
       - name: Build debug + release, run unit tests
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop') }}
         env:
           # Meta's SDK is on GitHub Packages, which needs a token with read:packages.
           # Set a repository secret GPR_TOKEN (classic PAT, read:packages) if GITHUB_TOKEN isn't enough.
@@ -48,18 +61,20 @@ jobs:
         run: chmod +x gradlew && ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8" assembleDebug assembleRelease testDebugUnitTest
 
       - name: Read version
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop') }}
         id: version
         run: |
           NAME=$(grep '^appVersionName=' gradle.properties | cut -d= -f2)
           CODE=$(git rev-list --count HEAD)
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          cp app/build/outputs/apk/release/app-release.apk "OpenVision-$NAME-build$CODE.apk"
+          cp app/build/outputs/apk/release/app-release.apk "UbuntuVision-$NAME-build$CODE.apk"
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop') }}
         with:
-          name: OpenVision-${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}
-          path: OpenVision-*.apk
+          name: UbuntuVision-${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}
+          path: UbuntuVision-*.apk
 
       - name: Publish release (master only)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -67,6 +82,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}"
-          TITLE="OpenVision ${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})"
-          NOTES=$(git log -1 --pretty=%B | head -20)
-          gh release create "$TAG" OpenVision-*.apk --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          TITLE="Ubuntu Vision ${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})"
+          # Release notes: this version's section of CHANGELOG.md (falls back to the commit message).
+          awk -v v="## ${{ steps.version.outputs.name }} " 'index($0, v) == 1 {on = 1; next} on && /^## / {exit} on {print}' CHANGELOG.md > notes.md
+          [ -s notes.md ] || git log -1 --pretty=%B | head -20 > notes.md
+          gh release create "$TAG" UbuntuVision-*.apk --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA" --latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --latest

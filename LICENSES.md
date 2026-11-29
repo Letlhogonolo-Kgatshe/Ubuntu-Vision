@@ -1,6 +1,6 @@
 # Licences
 
-What each part of OpenVision for Android is licensed under. People and projects are credited in
+What each part of Ubuntu Vision for Android is licensed under. People and projects are credited in
 [`CREDITS.md`](CREDITS.md).
 
 | Part | Where it's used | Licence / terms |

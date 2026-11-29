@@ -14,10 +14,10 @@ import android.provider.Settings
  * Taking a permission back (Settings > Phone tools & alerts > Permissions > Turn off).
  *
  * Runtime permissions: on Android 13+ the app asks Android to revoke them with `revokeSelfPermissionsOnKill`.
- * Android only does that once OpenVision is closed (not in the foreground, no running service), so until then
+ * Android only does that once Ubuntu Vision is closed (not in the foreground, no running service), so until then
  * the permission is still allowed and the row says "Turns off when closed". The pending list lives in memory on
  * purpose: when the app process ends, Android has applied it and the rows read the real state again.
- * On Android 12 apps can't revoke their own permissions, so the row opens OpenVision's page in Android Settings.
+ * On Android 12 apps can't revoke their own permissions, so the row opens Ubuntu Vision's page in Android Settings.
  *
  * Special access (notification access, alarms) can only be changed in Android's own settings screens.
  */
@@ -62,31 +62,31 @@ object PermissionOff {
         }.getOrDefault(false)
     }
 
-    /** OpenVision's own page in Android Settings (Permissions is one tap from there). */
+    /** Ubuntu Vision's own page in Android Settings (Permissions is one tap from there). */
     fun openAppSettings(context: Context) = start(
         context,
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
     )
 
-    /** Android's notification access page, straight at OpenVision's entry where the phone supports that. */
+    /** Android's notification access page, straight at Ubuntu Vision's entry where the phone supports that. */
     fun openNotificationAccess(context: Context, listener: Class<*>) {
         val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
             .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(context, listener).flattenToString())
         if (!start(context, detail)) start(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
-    /** "Alarms & reminders" special access for OpenVision (exact alarms for timers). */
+    /** "Alarms & reminders" special access for Ubuntu Vision (exact alarms for timers). */
     fun openAlarmAccess(context: Context) {
         val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
         if (!start(context, intent)) openAppSettings(context)
     }
 
-    /** Whether OpenVision may set exact alarms right now (Android 12+ "Alarms & reminders"). */
+    /** Whether Ubuntu Vision may set exact alarms right now (Android 12+ "Alarms & reminders"). */
     fun exactAlarmsAllowed(context: Context): Boolean =
         context.getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms()
 
     /**
-     * Closes OpenVision so Android can apply the pending revocations: removes the task, then ends the process
+     * Closes Ubuntu Vision so Android can apply the pending revocations: removes the task, then ends the process
      * a moment later (after settings writes are flushed). Android revokes once the app has gone.
      */
     fun closeApp(activity: Activity?) {

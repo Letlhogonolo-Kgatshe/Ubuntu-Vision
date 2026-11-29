@@ -37,14 +37,14 @@ data class ChatEndpoint(
 
 class ChatException(message: String) : Exception(message)
 
-// Port of OpenVision's CloudChat: prompt, web_search tool and the tool-calling loop shared by the
+// Port of the iOS OpenVision app's CloudChat: prompt, web_search tool and the tool-calling loop shared by the
 // cloud chat backends. Each backend only supplies where to send and how to authenticate.
 object CloudChat {
     private const val TAG = "CloudChat"
     private const val MAX_CONTEXT_MESSAGES = 12
     private const val MAX_SPOKEN_CHARS = 600
 
-    private val baseClient = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).build()
+    private val baseClient = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).build()
 
     /** Prior turns so follow-ups work ("what's its population?"). Cleared when a session ends. */
     private val context = mutableListOf<Pair<String, String>>()
@@ -211,7 +211,7 @@ object CloudChat {
     fun systemPrompt(): String {
         val now = SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.getDefault()).format(Date())
         val parts = mutableListOf(
-            "You are OpenVision, a helpful voice assistant for smart glasses. Answer conversationally and briefly (1-3 short sentences) since your reply is spoken aloud. Don't use markdown, lists or emoji. If the user asks about current or real-time information, or anything you're not certain of, call the web_search tool and answer from its results; never say you can't access real-time data. When a photo is attached, it's what the user is looking at through their glasses.",
+            "You are Ubuntu Vision, a helpful voice assistant for smart glasses. Answer conversationally and briefly (1-3 short sentences) since your reply is spoken aloud. Don't use markdown, lists or emoji. If the user asks about current or real-time information, or anything you're not certain of, call the web_search tool and answer from its results; never say you can't access real-time data. When a photo is attached, it's what the user is looking at through their glasses.",
             NativeTools.PROMPT_GUIDE,
             com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Untrusted.PROMPT,
             "The current date and time is $now.",

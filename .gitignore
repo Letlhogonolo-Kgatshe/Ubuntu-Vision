@@ -16,3 +16,6 @@ app/src/main/java/**/Secrets.kt
 # Downloaded at build time (see downloadSherpaOnnx)
 app/libs/*.aar
 app/libs/*.part
+# The private upload key (docs/store/README.md): never in git
+*.jks
+upload*.keystore

@@ -66,7 +66,7 @@ object SettingsManager {
     val defaultPromptForBackend: String
         get() = if (useOpenClaw) DEFAULT_SYSTEM_PROMPT else GEMINI_ONLY_SYSTEM_PROMPT
 
-    // --- OpenVision additions ---
+    // --- Ubuntu Vision additions ---
 
     /** "gemini_live" = voice + vision only; "openclaw" = Gemini Live + OpenClaw tools. */
     var aiBackend: String
@@ -80,6 +80,11 @@ object SettingsManager {
     var geminiVoice: String
         get() = prefs.getString("geminiVoice", null) ?: "Puck"
         set(value) = prefs.edit().putString("geminiVoice", value).apply()
+
+    /** Gemini Live searches the web with Google (its built-in search tool, on the Gemini key). On unless switched off. */
+    var geminiWebSearch: Boolean
+        get() = prefs.getBoolean("geminiWebSearch", true)
+        set(value) = prefs.edit().putBoolean("geminiWebSearch", value).apply()
 
     const val BACKEND_GEMINI_LIVE = "gemini_live"
     const val BACKEND_OPENCLAW = "openclaw"
@@ -209,7 +214,7 @@ object SettingsManager {
         set(value) = prefs.edit().putString("themeMode", value).apply()
 
 
-    /** Accent colour id (see ACCENTS in OpenVisionTheme.kt); "teal" = OpenVision's own. */
+    /** Accent colour id (see ACCENTS in UbuntuVisionTheme.kt); "teal" = Ubuntu Vision's own. */
     var accentColor: String
         get() = prefs.getString("accentColor", null) ?: "teal"
         set(value) = prefs.edit().putString("accentColor", value).apply()
@@ -231,7 +236,7 @@ object SettingsManager {
 
     /** Data saver: Gemini Live video at one 512 px frame every 3 s; chat photos stay on-demand. */
     /** The welcome screen shows until the user connects glasses or chooses the phone camera. */
-    /** The one-time "Lock OpenVision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
+    /** The one-time "Lock Ubuntu Vision with your fingerprint?" card on Home was answered (docs/SECURITY.md, item 3). */
     var appLockSuggestionDone: Boolean
         get() = prefs.getBoolean("appLockSuggestionDone", false)
         set(value) = prefs.edit().putBoolean("appLockSuggestionDone", value).apply()
@@ -282,6 +287,16 @@ object SettingsManager {
     var rememberWhereThingsAre: Boolean
         get() = prefs.getBoolean("rememberWhereThingsAre", false)
         set(value) = prefs.edit().putBoolean("rememberWhereThingsAre", value).apply()
+
+    /** Data saver switches itself on when the phone is on mobile data (default on). */
+    var dataSaverOnMobile: Boolean
+        get() = prefs.getBoolean("dataSaverOnMobile", true)
+        set(value) = prefs.edit().putBoolean("dataSaverOnMobile", value).apply()
+
+    /** Data saver in effect now: switched on, or automatically on mobile data. */
+    val dataSaverNow: Boolean
+        get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.dataSaverActive(
+            dataSaver, dataSaverOnMobile, com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.onMobileData)
 
     var dataSaver: Boolean
         get() = prefs.getBoolean("dataSaver", false)
@@ -381,13 +396,32 @@ object SettingsManager {
         prefs.edit().apply { ACCESSIBILITY_KEYS.forEach { remove(it) }; if (slowed) remove("voiceSpeed") }.apply()
     }
 
+    /**
+     * "Your instructions". Starts filled with every ready-made line (owner, 28 Nov). Once, the first time it's read after
+     * this update, every line that's missing is added below what the user already wrote (their own lines stay first).
+     * Deleting lines afterwards keeps them deleted.
+     */
     var userPrompt: String
-        get() = prefs.getString("userPrompt", null) ?: ""
-        set(value) = prefs.edit().putString("userPrompt", value).apply()
+        get() {
+            if (!prefs.getBoolean(USER_PROMPT_FILLED, false)) {
+                val saved = prefs.getString("userPrompt", null).orEmpty()
+                val v = com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.InstructionIdeas.fillIn(saved)
+                prefs.edit().putString("userPrompt", v).putBoolean(USER_PROMPT_FILLED, true).apply()
+                return v
+            }
+            return prefs.getString("userPrompt", null) ?: ""
+        }
+        set(value) = prefs.edit().putString("userPrompt", value).putBoolean(USER_PROMPT_FILLED, true).apply()
+    private const val USER_PROMPT_FILLED = "userPromptIdeasFilledV2"
+
+    /** "Your instructions" for prompts that don't add them themselves (Gemini Live); "" when there are none. */
+    val userPromptBlock: String
+        get() = userPrompt.trim().takeIf { it.isNotEmpty() }
+            ?.let { "The user's own instructions (follow them unless they conflict with safety or the tool rules):\n$it" } ?: ""
 
     val GEMINI_VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
 
-    const val GEMINI_ONLY_SYSTEM_PROMPT = """You are OpenVision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.
+    const val GEMINI_ONLY_SYSTEM_PROMPT = """You are Ubuntu Vision, a helpful AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera (about one frame per second) and talk with them by voice.
 
 Keep answers short, natural and spoken: one to three sentences unless they ask for more. Describe what you see when it helps. If you can't see something clearly, say so and ask them to look closer or hold still.
 

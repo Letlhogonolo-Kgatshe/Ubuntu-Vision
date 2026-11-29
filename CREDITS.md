@@ -1,6 +1,6 @@
 # Credits
 
-**OpenVision for Android** is built and maintained by **Letlhogonolo Kgatshe**, with code written together with
+**Ubuntu Vision for Android** is built and maintained by **Letlhogonolo Kgatshe**, with code written together with
 **Claude** (Anthropic's AI assistant; credited as `Co-Authored-By: Claude` on each commit).
 
 It stands on the work of these projects and their contributors:

@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** "What OpenVision did": cap, age limit, ordering, redaction and saving. */
+/** "What Ubuntu Vision did": cap, age limit, ordering, redaction and saving. */
 class ActivityLogTest {
     private var now = 1_800_000_000_000L
     private var saved: String? = null

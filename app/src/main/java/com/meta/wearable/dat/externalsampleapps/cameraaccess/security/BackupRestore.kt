@@ -37,13 +37,13 @@ object BackupRestore {
     private const val TAG = "BackupRestore"
     internal const val EXTRA_PID = "pid"
     /** On MainActivity's intent after a restore: re-arm timers and reminders, say it worked. */
-    const val EXTRA_RESTORED = "openvision.restored"
+    const val EXTRA_RESTORED = "ubuntuvision.restored"
     private const val STAGING = "restore_staging"
     private const val SEALED_KEYS = "keys.sealed"
 
     const val MIME = "application/octet-stream"
 
-    fun suggestedName(now: java.time.LocalDate = java.time.LocalDate.now()) = "OpenVision backup $now.ovbackup"
+    fun suggestedName(now: java.time.LocalDate = java.time.LocalDate.now()) = "Ubuntu Vision backup $now.ovbackup"
 
     private fun staging(context: Context) = File(context.dataDir, STAGING)
 

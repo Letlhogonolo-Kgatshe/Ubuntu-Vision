@@ -1,4 +1,4 @@
-# OpenVision for Android
+# Ubuntu Vision for Android
 
 **A voice-and-vision AI assistant for Meta smart glasses (or just your phone), built for South Africa: it
 sees what you see, talks with you in any of the official languages, and gets things done hands-free.**
@@ -8,22 +8,34 @@ An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (iOS), bui
 translation, accessibility features, memory and more. Works with Ray-Ban Meta / Oakley Meta glasses through
 Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Start on Phone**).
 
-> **Status:** personal project, version in **Settings** (e.g. `0.10.0 (build 167)`). Tested on a Galaxy S21
-> (Android 15) with the phone camera. Glasses support comes from Meta's SDK and hasn't been tested on real
-> glasses yet.
+> **Status:** personal project, version **0.12.0** (29 Nov 2026), the first as Ubuntu Vision; the exact version and
+> build are in **Settings**. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from
+> Meta's SDK and hasn't been tested on real glasses yet.
+
+## Video: behind the scenes
+
+How the app came together in four days, from the first error message to version 0.12, narrated by Sarah, one of
+the app's own voices (8 minutes, with subtitles).
+
+[![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](docs/video/ubuntu-vision-behind-the-scenes.mp4)
+
+**Watch on YouTube:** _link coming soon_ <!-- YOUTUBE_LINK: replace this line, and the poster link above, with the YouTube link -->
+· [Watch the file in this repo](docs/video/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
 
 ## Screenshots
 
-On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mockups/10-app-0.11/).
+On the Galaxy S21, version 0.12 (light theme). More in [`docs/mockups/11-app-0.12/`](docs/mockups/11-app-0.12/); the
+design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 
-| Home | What can I say? | Accessibility | Safety & privacy |
+| Home | Plan | Languages | More |
 |---|---|---|---|
-| <img src="docs/mockups/10-app-0.11/01-home.png" width="200" alt="Home: glasses connected (camera ready, open-ear audio), last question and answer, recent items, next timer"> | <img src="docs/mockups/10-app-0.11/03-what-can-i-say.png" width="200" alt="What can I say: searchable voice commands by category"> | <img src="docs/mockups/10-app-0.11/06-accessibility.png" width="200" alt="Accessibility: text size and spacing, one-tap profiles"> | <img src="docs/mockups/10-app-0.11/07-safety-privacy.png" width="200" alt="Safety and privacy: app lock, private screens, emergency contact"> |
-| **Daily summary** | **Phone tools & alerts** | **Languages** | **Settings** |
-| <img src="docs/mockups/10-app-0.11/05-daily-summary.png" width="200" alt="Daily summary: choose and reorder what the briefing includes"> | <img src="docs/mockups/10-app-0.11/04-phone-tools-alerts.png" width="200" alt="Phone tools and alerts: permissions with Turn off, alert switches"> | <img src="docs/mockups/10-app-0.11/09-languages.png" width="200" alt="Languages: offline translation and live interpreter"> | <img src="docs/mockups/10-app-0.11/02-more.png" width="200" alt="Settings menu"> |
+| <img src="docs/mockups/11-app-0.12/01-s21-screenshot-home-glasses-pick-up-where-you-left-off-device-health.png" width="200" alt="Home: your glasses, ask with the phone camera, pick up where you left off, device health and your latest note"> | <img src="docs/mockups/11-app-0.12/02-s21-screenshot-plan-month-calendar-and-today.png" width="200" alt="Plan: month calendar with today's sheet"> | <img src="docs/mockups/11-app-0.12/03-s21-screenshot-languages-translate-interpreter-offline-models.png" width="200" alt="Languages: translate, live interpreter and offline models"> | <img src="docs/mockups/11-app-0.12/04-s21-screenshot-more-settings-grouped-colour-icons.png" width="200" alt="More: settings in groups, each with a coloured icon"> |
+| **Grocery trolley** | **Offline & data** | **Accessibility** | **What can I say?** |
+| <img src="docs/mockups/11-app-0.12/08-s21-screenshot-grocery-trolley.png" width="200" alt="Grocery trolley: running total in rand, items, add an item"> | <img src="docs/mockups/11-app-0.12/07-s21-screenshot-offline-and-data-packs.png" width="200" alt="Offline and data: data saver and the downloaded packs"> | <img src="docs/mockups/11-app-0.12/06-s21-screenshot-accessibility-appearance-theme-switch.png" width="200" alt="Accessibility: captions and tones, theme switch and colour pairs"> | <img src="docs/mockups/11-app-0.12/09-s21-screenshot-what-can-i-say.png" width="200" alt="What can I say: voice commands by group"> |
 
 ## Contents
 
+- [Video: behind the scenes](#video-behind-the-scenes)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Get the app](#get-the-app)
@@ -43,7 +55,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 | | |
 |---|---|
 | **Choose your AI** | **Gemini Live** (real-time voice + vision), **OpenAI** (or any OpenAI-compatible server), **Claude** (Anthropic), or **OpenClaw** (Gemini Live plus actions in your other apps). |
-| **Hands-free** | Tap the orb, say **"Ok Vision"**, use the **Ask OpenVision** Quick Settings tile, or long-press the app icon. Follow-ups within 20 seconds don't need the wake word. |
+| **Hands-free** | Tap the orb, say **"Ok Vision"**, use the **Ask Ubuntu Vision** Quick Settings tile, or long-press the app icon. Follow-ups within 20 seconds don't need the wake word. |
 | **Fast replies** | Claude and OpenAI speak sentence by sentence while the answer is still arriving. |
 | **Web search** | Up-to-date answers (DuckDuckGo, or Tavily with a key; Claude uses its own search). |
 | **Fact-check** | "Is that true?" searches the web and gives a verdict with the source. |
@@ -68,7 +80,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 |---|---|
 | **Assistive mode** | For blind and low-vision users: hazards first, clock-position directions, exact text reading, optional automatic "glance checks". |
 | **Captions & cues** | Live captions, tones and vibration when the assistant starts, stops or hears the wake word. |
-| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (OpenVision teal by default). |
+| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (Ubuntu Vision teal by default). |
 
 ### Everyday tools
 | | |
@@ -91,7 +103,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 ## Get the app
 
 - **Releases**: every passing build of `master` publishes an APK on the repo's [Releases](../../releases)
-  page (`OpenVision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
+  page (`Ubuntu Vision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
   apps" for your browser or files app when asked).
 - Or [build it yourself](#build-from-source).
 
@@ -109,7 +121,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 
 ## Using it
 
-- **Start**: tap the orb on the camera screen, or the **Ask OpenVision** tile. With OpenAI or Claude, begin with
+- **Start**: tap the orb on the camera screen, or the **Ask Ubuntu Vision** tile. With OpenAI or Claude, begin with
   "Ok Vision".
 - **Ask about what you see**: "What am I looking at?", "Read this page", "Who is this?".
 - **Translate**: "How do you say 'where is the station' in isiZulu?", "Interpret for me in Sesotho",
@@ -175,7 +187,7 @@ app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/
   translate/    The translate and interpreter voice tools
   interpreter/  Live interpreter and live translation
   memory/ meetings/ faces/ history/
-  ui/           Compose screens and the OpenVision theme
+  ui/           Compose screens and the Ubuntu Vision theme
   stream/ wearables/ phone/   Glasses and phone camera, view sharing (MJPEG)
 sa-translate/   South African translation engine (git subtree of the sa-translate repo):
                 NLLB-200 + OPUS-MT on ONNX Runtime, tokenizers, model packs, conversion tools

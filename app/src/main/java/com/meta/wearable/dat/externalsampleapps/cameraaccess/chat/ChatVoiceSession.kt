@@ -11,19 +11,18 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingLogic
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.PhoneVoice
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Voice loop for the turn-based cloud backends (OpenAI, Claude), like OpenVision's
+ * Voice loop for the turn-based cloud backends (OpenAI, Claude), like the iOS OpenVision app's
  * VoiceAgent: listen with Android speech recognition → send the text (plus the current camera
  * frame when the user asks about what they see) → speak the reply with text-to-speech → listen again.
  *
@@ -48,8 +47,8 @@ class ChatVoiceSession(
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
-    private var tts: TextToSpeech? = null
-    private var ttsReady = false
+    /** True while we stop the phone voice ourselves (stop / interrupt): those cut-offs don't reopen the mic. */
+    private var cuttingOff = false
     /** Replies in the natural voice (Kokoro) instead of the phone's text-to-speech; checked again before every reply (quick voice button). */
     private var natural = false
     private var active = false
@@ -74,35 +73,9 @@ class ChatVoiceSession(
         onPhase?.invoke(Phase.STARTING)
         NaturalVoice.init(appContext)
         natural = NaturalVoice.isActive
-        tts = TextToSpeech(appContext) { status ->
-            main.post {
-                ttsReady = status == TextToSpeech.SUCCESS
-                if (!ttsReady) Log.e(TAG, "TextToSpeech init failed: $status")
-                tts?.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build()
-                )
-                tts?.language = Locale.getDefault()
-                tts?.setSpeechRate(SettingsManager.voiceSpeed)
-                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) {
-                        // Streamed sentences ("chunk-…") are followed by more; only the final "reply-…" hands back the mic.
-                        if (utteranceId?.startsWith("chunk-") == true) return
-                        main.post {
-                            // Conversation mode: follow-ups for a while without the wake word.
-                            followUpUntil = System.currentTimeMillis() + FOLLOW_UP_MS
-                            if (active) listen()
-                        }
-                    }
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) { if (utteranceId?.startsWith("chunk-") != true) main.post { if (active) listen() } }
-                })
-                listen()
-            }
-        }
+        // The shared phone voice (voice/PhoneVoice): no engine of our own to start or shut down.
+        PhoneVoice.init(appContext)
+        main.post { listen() }
         recognizer = SpeechRecognizer.createSpeechRecognizer(appContext).apply { setRecognitionListener(listener) }
     }
 
@@ -114,10 +87,7 @@ class ChatVoiceSession(
         recognizer?.destroy()
         recognizer = null
         NaturalVoice.stop()
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
-        ttsReady = false
+        cutOff()
     }
 
     /** Stop speaking and go back to listening (tap-to-interrupt). */
@@ -125,7 +95,7 @@ class ChatVoiceSession(
         if (!active) return@post
         turnJob?.cancel()
         NaturalVoice.stop()
-        tts?.stop()
+        cutOff()
         listen()
     }
 
@@ -230,7 +200,6 @@ class ChatVoiceSession(
         onPhase?.invoke(Phase.THINKING)
         // The voice and speed may have changed mid-conversation (quick voice button): the next reply uses them.
         natural = NaturalVoice.isActive
-        tts?.setSpeechRate(SettingsManager.voiceSpeed)
         val image = if (wantsVision(text)) latestFrame() else null
         var streamed = false
         turnJob = scope.launch {
@@ -272,19 +241,15 @@ class ChatVoiceSession(
             NaturalVoice.say(sentence)
             return
         }
-        val engine = tts ?: return
-        if (!ttsReady) return
         recognizer?.cancel()
         onPhase?.invoke(Phase.SPEAKING)
-        engine.speak(sentence, TextToSpeech.QUEUE_ADD, null, "chunk-${chunkNo++}")
+        PhoneVoice.speak(sentence, id = "chunk-${chunkNo++}")
     }
 
     /** After the last streamed sentence: a tiny silent "reply" utterance whose end hands the mic back. */
     private fun finishStream() {
         if (natural) { NaturalVoice.then(::afterReply); return }
-        val engine = tts
-        if (engine == null || !ttsReady) { listen(); return }
-        engine.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, "reply-${System.currentTimeMillis()}")
+        PhoneVoice.marker("reply-${System.currentTimeMillis()}") { completed -> replyEnded(completed) }
     }
 
     private fun speak(text: String) {
@@ -294,11 +259,22 @@ class ChatVoiceSession(
             NaturalVoice.say(text, flush = true) { afterReply() }
             return
         }
-        val engine = tts
-        if (engine == null || !ttsReady) { listen(); return }
         recognizer?.cancel() // don't transcribe our own voice
         onPhase?.invoke(Phase.SPEAKING)
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "reply-${System.currentTimeMillis()}")
+        PhoneVoice.speak(text, flush = true, id = "reply-${System.currentTimeMillis()}") { completed -> replyEnded(completed) }
+    }
+
+    /** The phone voice finished the reply: follow-ups and the mic, or just the mic if it failed. Not after our own cut-off. */
+    private fun replyEnded(completed: Boolean) {
+        if (cuttingOff) return
+        if (completed) afterReply() else if (active) listen()
+    }
+
+    /** Stops the phone voice without its cancelled reply reopening the mic. */
+    private fun cutOff() {
+        cuttingOff = true
+        PhoneVoice.stop()
+        main.post { cuttingOff = false } // runs after PhoneVoice's stop, which is posted first
     }
 
     /**
@@ -328,7 +304,7 @@ class ChatVoiceSession(
         private const val TAG = "ChatVoiceSession"
         private const val FOLLOW_UP_MS = 20_000L
 
-        // Like OpenVision's photo commands: only send the camera frame when the user is asking
+        // Like the iOS OpenVision app's photo commands: only send the camera frame when the user is asking
         // about what they see, so ordinary questions stay fast and cheap.
         private val VISION_WORDS = Regex(
             "\\b(see|seeing|look|looking|this|that|these|those|here|read|describe|picture|photo|identify|what is it|what's this|in front of me|holding)\\b",

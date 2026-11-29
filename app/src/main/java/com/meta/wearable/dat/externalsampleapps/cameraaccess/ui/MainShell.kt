@@ -138,6 +138,7 @@ fun MainShell(
         overlay == "history" -> { HistoryScreen(onBack = { overlay = null }); return }
         overlay == "meetings" -> { MeetingsScreen(onBack = { overlay = null }); return }
         overlay == "photos" -> { GalleryScreen(onBack = { overlay = null }); return }
+        overlay == "trolley" -> { TrolleyScreen(onBack = { overlay = null }, onOpenCamera = ::openCamera); return }
         overlay == "timer" -> {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 TimerScreen(onBack = { overlay = null })
@@ -206,7 +207,7 @@ private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Un
         Surface(
             onClick = onTalk, shape = CircleShape, color = colors.surface, shadowElevation = 8.dp,
             border = androidx.compose.foundation.BorderStroke(1.5.dp, colors.primary),
-            modifier = Modifier.size(64.dp).semantics { contentDescription = "Talk to OpenVision" },
+            modifier = Modifier.size(64.dp).semantics { contentDescription = "Talk to Ubuntu Vision" },
         ) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp)) }
         }

@@ -1,5 +1,125 @@
 # Changelog
 
+## Unreleased
+
+## 0.12.0 (29 Nov 2026)
+
+Renamed **Ubuntu Vision**, with a new icon. New: Grocery trolley screen, Device health tile, Meals week chart, welcome
+tour, web search in Gemini Live, weather warnings, Offline & data page, daily summary with real figures. Settings
+split into pages and restyled (labelled cards, a theme switch), justified text that still reads normally, 31 voice
+tools combined into 23, emergency contact shows whether SOS can text. Store docs: contact email and privacy policy.
+A behind-the-scenes video narrated by Sarah, with its script and tools, is in `docs/video/`.
+
+### Added
+- **Grocery trolley screen** (approved mockup, 28 Nov; More → Grocery trolley): the running total in rand against a
+  budget (left or over), every item with its price (repeats grouped, take one off), add an item by hand, Scan an item
+  and Check my change (open the camera with what to say), and Start a new shop. Same list as the voice trolley.
+- **Device health tile on Home** (approved mockup, 28 Nov), in place of the photo tiles: cool / warm / hot with the
+  battery temperature, what Ubuntu Vision does about it, battery % and glasses. Tap for the full sentence. Photos stay in
+  More → Photos.
+- **Meals week chart** (approved mockup, 28 Nov): a bar per day for the last seven days against your goal line, over
+  the goal in amber, with the week's average; tap a bar for that day's total.
+- **Welcome tour for new users** (approved mockup, 28 Nov): six skippable steps on first install, before Home:
+  welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
+  and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a
+  first question (or straight to the phone camera), and glasses. Replaces the one-screen Welcome; replay it from
+  More, Settings, "Replay the welcome tour". Existing installs don't see it unless they replay it.
+- **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
+  (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
+  by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion
+  chip (opens the search in the browser). If Google search isn't available on the key (free tier, quota), the
+  session reconnects without it and Gemini gets a free `web_search` tool instead (DuckDuckGo, or Tavily with a key).
+- **Weather warnings**: the daily briefing adds a warning when rain is likely (60%+, "from about 14:00"), storms are
+  coming, it will be very hot (32°C+) or very cold (3°C or less). A "Weather warnings" alert (Phone tools & alerts →
+  Alerts, on unless switched off) checks once at about 06:30 and notifies only when one applies. It uses the rounded
+  area (about 1 km) from your last briefing, since Android gives apps no location in the background; Delete all my
+  data forgets it. Open-Meteo, as before: free, no key.
+- **Offline & data page** (Settings menu; approved mockup v4): Data saver as three choices (On mobile data, Always,
+  Never) with what it's doing right now, and one list of every download (natural voices, offline translator, offline
+  brain) with size and Download / Remove. The chosen Data saver pill is filled and "On mobile data" stays on one line. Languages and Assistant voice link to it instead of their own pack rows;
+  the Data saver switches left Safety & privacy → Camera. Settings search finds "data saver" and "downloads".
+
+### Changed
+- **Mock glasses kit restyled** (debug builds, Developer options): the app's rounded cards and theme colours instead of
+  Meta's sample buttons; Power, Hinges and Wearing as labelled On / Off pairs; readable status pills for the camera feed
+  and captured image in light and dark.
+- **Fixed:** the app closed on launch after the timer/notes tool combining (built while the tool list was starting); fixed the same evening.
+- **Fewer voice tools for the AI** (feature audit): scam check + fact check became `check_this`, read a page +
+  explain a document became `read`, translate + live interpreter became `translate`, and the two meeting tools became
+  `meetings`, timer + focus session + reminder + place reminder became `timer_or_reminder`, and notes + memory became
+  `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
+  check, run-once for repeats, spoken yes) and the "What Ubuntu Vision did" log still use the original tool's name;
+  31 tool descriptions went down to 23.
+- **New app icon: Ubuntu Vision** (owner's design, 29 Nov): an eye whose iris holds three people, orange to teal,
+  as a vector adaptive icon (sharp at every size, themed icon on Android 13+). A 512 px copy for the store listing is
+  in `docs/store/icon-512.png`.
+- **Renamed to Ubuntu Vision** (owner, 29 Nov): the app name, the assistant's name ("Dumela. I'm Ubuntu Vision."),
+  every screen and message, the SOS text, the backup file name and the store listing and privacy policy. "Ok Vision"
+  stays the wake word. Then the code (29 Nov): comments, the theme (`UbuntuVisionTheme`), log and wake-lock tags, the
+  web user agent and the docs say Ubuntu Vision; comments for code ported from the iOS OpenVision app credit it as
+  such; the app's voices now say "Ubuntu" properly. Kept on purpose, so nothing on existing phones breaks: the package
+  id `com.openvision.android`, the settings file names (they hold your encrypted keys), the backup format (old backups
+  still restore), the notification channel ids (your sound choices), the start-assistant shortcut id, and the
+  separate sa-translate library's `za.openvision` package (it lives in its own repo).
+- **Justified text that still looks normal** (owner, 29 Nov): paragraph text (descriptions, hints, answers) is
+  justified with Android's paragraph line breaking and hyphenation, so word gaps stay close to normal. Titles, row
+  names, labels and text beside a switch, arrow or button stay left-aligned, where justifying made wide gaps. Off with
+  extra letter spacing (Easy reading).
+- **Theme switch fixed**: Auto, Light and Dark each on one line with an icon, all the same height (TalkBack says
+  "Auto, follow the phone").
+- **Emergency contact: texts for SOS** show their real state ("Texts allowed: SOS can send your location") instead of
+  an "Allow SMS" button that wrapped and asked again; when not allowed, one full-width button asks, or opens Android
+  settings once Android won't ask any more.
+- **More and Languages polished, original tabs kept** (owner, 28 Nov: "keep the original layout but make it this
+  clean"): Home, Plan, Languages and More stay. More has small-caps groups (Settings, Your things and help, Advanced)
+  and each row a coloured icon circle (blue AI and help, purple accessibility, amber alerts, red safety, teal your saved
+  things, green trolley); the Live interpreter and downloads rows on Languages match. The Tools / You tabs tried
+  earlier that evening were taken out again.
+- **Settings pages in the v2 style** (approved mockup, 28 Nov): each group is a small-caps label over a rounded card,
+  always open, instead of the fold-out headers; the theme (Follow phone, Light, Dark) is one segmented control.
+- **Settings split into one file per page** (no change on screen): `SettingsScreen.kt` (about 1,950 lines) is now a
+  short screen plus `SettingsMenuPage`, `SettingsAiPage`, `SettingsAccessPage`, `SettingsToolsPage`,
+  `SettingsPrivacyPage`, the shared state in `SettingsState.kt` (`SettingsUi`), dialogs and shared parts.
+- **Clean-up from the feature audit** (`docs/FEATURE_AUDIT.md`): the old one-screen Welcome is gone (the welcome tour
+  replaced it; it could also show right after the tour on a new install), and the fake-glasses test kit
+  (`mwdat-mockdevice`) is in debug builds only, so release builds are smaller.
+- **Location "Allow" works after a denial** (owner, 28 Nov): when Android won't show its location dialog again ("don't
+  ask again", or turned off in Android Settings), Allow on Phone tools & alerts opens Ubuntu Vision's page in Android
+  Settings instead of doing nothing. The Daily summary page has its own "Location for the weather" row (Allow, or
+  Change once allowed).
+- **One phone voice for the whole app** (`voice/PhoneVoice`): one-off messages, the chat voice conversation and
+  spoken timer alerts share one Android TextToSpeech, which shuts itself down after 3 idle minutes, instead of each
+  starting their own. The live interpreter keeps its own engines (it searches every installed engine for SA voices).
+- **Data saver on mobile data** (on by default): video to the AI drops to Data saver's
+  pace whenever the phone is on mobile data (a metered network) and goes back to normal on Wi-Fi; the camera chip
+  says "Data saver · mobile data". The manual Data saver switch still forces it on everywhere.
+- **Security checks**: the pull-request dependency review reports instead of failing (it needs GitHub Advanced
+  Security on a private repository).
+- **"Set a timer to call Mom at 5" makes a real timer** (owner, 28 Nov): `set_timer` also counts down to a clock time
+  (hour, minute, day_offset, like reminders; after 5pm means tomorrow), so it shows and counts down on the Timer screen
+  instead of becoming a reminder. The AI is told: "timer" → Timer, "remind me" → reminder. On-phone test added.
+- **"Your day" card shows the figures** (approved mockup, 28 Nov): weather, food against your goal, what's still to
+  come and each market with its change, green or red (a stronger rand is green), instead of the raw text; it stays 25 s.
+- **Your instructions** (AI & voice; approved mockup, 28 Nov): one box every AI reads, now including Gemini Live,
+  starting filled with ready-made lines for most situations (reading, out and about, people, money and shopping,
+  food and medicine, safety, messages and plans, how to answer); edit or delete any. After updating, missing lines are
+  added once below what you'd written. The card is closed by default ("30 lines · tap to read or edit"), with a
+  3,000-character counter. It replaces "Custom instructions" inside Voice; Gemini's full prompt moved under a closed
+  "Advanced" row with Reset to default.
+- **Daily summary gives figures** (owner, 28 Nov): Markets now reads real quotes with the change since the last close
+  (JSE All Share, S&P 500, rand/dollar, gold, Brent oil; Yahoo Finance's public feed, no key) instead of describing
+  web results; news and your own items are told to say the actual amounts, percentages and scores.
+- **Timer screen**: the "For you" presets (Pomodoro, Rooibos, Pasta, Power nap) are gone (owner, 28 Nov); type the
+  minutes or ask by voice ("start a Pomodoro" still works).
+- **Interpreter, Listen (captions)**: the Speak switch sits beside Start, where "Them" is in Take turns, instead of on a
+  row of its own under the mode tabs.
+- **Release signing**: release builds sign with a private upload key when `local.properties` (or CI's `UPLOAD_*`
+  secrets) has one; otherwise still the public sample key. The privacy policy and Data safety answers cover weather
+  warnings.
+- **One shared web client** (`util/Http`): all OkHttp clients are built from it and share connections and threads.
+- **Faster CI**: pushes to develop build the debug app and run unit tests only; the release build runs on pull
+  requests, master and manual runs; develop also saves the Gradle cache.
+
 ## 0.11.0 (28 Nov 2026)
 
 ### Security
@@ -79,7 +199,7 @@
   one. Trip check-ins always show. **Turn permissions off again**: each allowed row on the Permissions card has
   *Turn off*. On Android 13+ runtime permissions are revoked by Android when OpenVision closes (the row shows
   "Off when closed" with *Close now*); notification access and alarms open Android's own settings page.
-- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-quick-voice.png`):
+- **Quick voice button** on the camera screen (mockup "Camera · quick voice button", `docs/mockups/7-from-testing/01-mockup-camera-quick-voice-and-speed-button.png`):
   a "Michael · 1.2×" chip opens a sheet to switch voice (Sarah, Adam, Michael or the phone's voice) and speed, hear
   it, or open all voice settings, without leaving the conversation. Claude and OpenAI replies pick up the change from
   the next reply; with Gemini Live the sheet lists Gemini's own voices (Puck…), used from the next conversation.
@@ -94,12 +214,12 @@
 - **Automatic fallback**: with OpenAI or Claude, short questions get a short offline answer when there's no signal or
   the AI is busy ("I'm offline, so this is a shorter answer."); with Gemini Live and no internet, the session starts on
   the offline brain. On by default once the model is downloaded; switch in the Offline brain section.
-- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-daily-summary.png`):
+- **Choose what the daily summary includes** (owner-approved mockup "Daily summary items", `docs/mockups/7-from-testing/03-mockup-daily-summary-choose-and-reorder-items.png`):
   Settings → Phone tools & alerts → Daily summary. Switch weather, calendar, reminders and timers, meals, markets and
   news headlines on or off, hold the handle to reorder them, and add up to eight items of your own ("Kaizer Chiefs
   score", "load-shedding for Soweto"), looked up on the web. "Give me a summary of the day" / "brief me" follows that
   choice and order; markets are off by default but still come when you ask about them.
-- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-what-can-i-say.png`), under More:
+- **"What can I say?"** (owner-approved mockup, `docs/mockups/7-from-testing/02-mockup-what-can-i-say-command-list.png`), under More:
   every voice command the app has, in six groups (Seeing, Time, Notes, Languages, Safety, Phone) with a search box;
   tap one to start the assistant and say it. A unit test (`WhatCanISayTest`) fails if a listed tool doesn't exist or
   a new tool isn't on the list.
@@ -122,7 +242,7 @@
 - **Home photos show a thumbnail** (decoded small in the background) instead of the word "Photo".
 - **Back closes the quick voice sheet** on the camera screen (from "All voice settings" it returns to the quick list);
   before, Back did nothing there. The conversation keeps going; a second Back ends it as usual.
-- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-HomeRecent.png`):
+- **Home: pick up where you left off** (owner-approved mockup "Home 6B", `docs/mockups/9-home-v6/02-mockup-home-6B-pick-up-where-you-left-off.png`):
   the Read / Translate / Count R / Safety tiles and *Try saying* are gone. Under the glasses card: your last question
   and the answer (Continue, Hear it again), up to four recent notes, photos and meetings (tap to open them), and one
   *Next* row (the running timer, else the next thing today). SOS stays on voice ("help") and in Safety & privacy.
@@ -158,7 +278,7 @@
   1 week, 2 days, 10 hours and 39 minutes"; a month counts as 30 days). Home, running timers and Recent timers use the
   same wording (`util/TimeSpan`, unit-tested).
 - **Timer "For you" presets** are now small pills (icon · name · minutes) instead of big square tiles.
-- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-AccessAdjust.png`):
+- **Accessibility page** (More → Settings → Accessibility & display; mockup `docs/mockups/8-new-home/05-mockup-accessibility-page-profiles-text-colour-motion.png`):
   one-tap profiles (Low vision, Blind, Seizure safe, Focus, Easy reading, Older adults) that set the ordinary
   switches, which can still be changed one by one; text size (up to 175%), line and letter spacing steppers
   applied app-wide through the theme; Dark contrast, Light contrast (7:1 accent), Mono (greyscale), Stop motion,

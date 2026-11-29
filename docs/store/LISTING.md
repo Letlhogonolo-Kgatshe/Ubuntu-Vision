@@ -5,16 +5,15 @@
 
 ## App name (max 30 characters)
 
-**OpenVision: AI for your glasses** (31, too long) → use one of:
+**Ubuntu Vision: AI for your glasses** (31, too long) → use one of:
 
-- `OpenVision` (10): the current name, matches `android:label`
-- `OpenVision AI Assistant` (23)
+- `Ubuntu Vision` (13): the app's name since 29 Nov 2026, matches `android:label`
+- `Ubuntu Vision AI Assistant` (26)
 
-**Pending:** the owner chose **Ubuntu Vision** (27 Nov 2026), but "Ubuntu" is a registered trademark of Canonical
-(Linux). Check Play, the CIPC trade mark register (South Africa) and WIPO before using it, and ideally ask
-Canonical. Don't publish under the new name until that's settled; changing a Play name later is easy, the
-package id `com.openvision.android` stays. Also check that "OpenVision" itself isn't taken on Play by another
-developer (the upstream iOS project is called OpenVision too).
+**Name:** the owner renamed the app to **Ubuntu Vision** on 29 Nov 2026 and chose to skip the CIPC check. "Ubuntu" is
+a registered trademark of Canonical (Linux), so a takedown request is possible; if one comes, the backups are
+**Community Eyes** or **Eyes of the Nation**. The package id `com.openvision.android` stays. The app started from
+the OpenVision project (iOS).
 
 ## Short description (max 80 characters)
 
@@ -26,10 +25,10 @@ Options (character counts included):
 ## Full description (max 4000 characters; this draft is about 3,060)
 
 ```
-OpenVision is a voice-and-vision AI assistant for Ray-Ban Meta and Oakley Meta glasses, or just your phone's camera. It sees what you see, talks with you, and gets things done hands-free. It's built for South Africa: our languages, our Rand, our paperwork.
+Ubuntu Vision is a voice-and-vision AI assistant for Ray-Ban Meta and Oakley Meta glasses, or just your phone's camera. It sees what you see, talks with you, and gets things done hands-free. It's built for South Africa: our languages, our Rand, our paperwork.
 
 YOUR AI, YOUR KEY
-Choose Google Gemini Live (real-time voice and vision), OpenAI or Claude, and connect it with your own API key. There's no OpenVision account and no OpenVision server: the app talks straight to the AI you choose.
+Choose Google Gemini Live (real-time voice and vision), OpenAI or Claude, and connect it with your own API key. There's no Ubuntu Vision account and no Ubuntu Vision server: the app talks straight to the AI you choose.
 
 SEE AND READ
 • "What am I looking at?" describes the scene
@@ -72,7 +71,7 @@ GOOD TO KNOW
 • You need your own API key from Google, OpenAI or Anthropic. A free Gemini key is enough to start; the AI provider may charge for heavy use
 • Online features use mobile data. Offline translation and natural voices are optional downloads, best over Wi-Fi
 • Glasses support uses Meta's Wearables Device Access Toolkit. The app also works fully with the phone's camera
-• OpenVision is an independent app and is not made or endorsed by Meta, Google, OpenAI or Anthropic
+• Ubuntu Vision is an independent app and is not made or endorsed by Meta, Google, OpenAI or Anthropic
 ```
 
 **Owner to confirm before using:** that glasses work (not yet tested on real glasses: say so or drop the glasses
@@ -84,8 +83,8 @@ Meta logos).
 
 - **Category:** Tools (alternatives: Productivity, Lifestyle). Don't choose Medical or Health.
 - **Tags:** AI assistant, Translator, Accessibility, Productivity (pick from Play's list).
-- **Contact details** (required, shown publicly): [CONTACT EMAIL], optional website, optional phone.
-- **Privacy policy URL** (required): the public URL of `PRIVACY_POLICY.md` once hosted.
+- **Contact details** (required, shown publicly): tlhogikgatshe@gmail.com, optional website, optional phone.
+- **Privacy policy URL** (required): https://github.com/Letlhogonolo-Kgatshe/OpenVisionAndroid/blob/master/docs/store/PRIVACY_POLICY.md (live once the repository is public and the policy is on master)
 
 ## Content rating (IARC questionnaire) notes
 
@@ -104,7 +103,7 @@ Answer honestly; expected result is about **PEGI 12 / Teen** because of the open
 
 | Asset | Size / format | Count | Status |
 |---|---|---|---|
-| App icon | 512 × 512 PNG, 32-bit, max 1 MB | 1 | Have a launcher icon; new "Ubuntu Vision" icon still being designed (TODO_NEXT §13) |
+| App icon | 512 × 512 PNG, 32-bit, max 1 MB | 1 | Done: `docs/store/icon-512.png` (Ubuntu Vision icon, 29 Nov) |
 | Feature graphic | 1024 × 500 PNG or JPEG, no alpha | 1 | **Missing**. Keep text short; no Meta logos |
 | Phone screenshots | PNG/JPEG, 16:9 or 9:16, each side 320–3840 px (e.g. 1080 × 2400 from the S21) | 2 minimum, up to 8; **4+ at 1080 px or more** to be eligible for Play's promotion spots | **Missing**: use `docs/mockups/5-app-on-s21/` style shots, status bar cropped, no personal data, no real API keys or phone numbers |
 | 7" and 10" tablet screenshots | same rules | optional | Skip (portrait phone app) |

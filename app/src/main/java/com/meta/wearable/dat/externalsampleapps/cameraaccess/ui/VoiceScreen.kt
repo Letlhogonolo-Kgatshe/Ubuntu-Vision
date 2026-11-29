@@ -76,7 +76,7 @@ fun AssistantVoiceRow(onClick: () -> Unit) {
         Avatar(if (mode == SettingsManager.VOICE_PHONE) null else voice, 40)
         Column(Modifier.weight(1f)) {
             Text("Assistant voice", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(summary, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
@@ -84,7 +84,7 @@ fun AssistantVoiceRow(onClick: () -> Unit) {
 
 /** The Assistant voice page: natural / phone / Gemini, the three natural voices with samples, speed and the voice pack. */
 @Composable
-fun VoiceSettingsPage() {
+fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
     var mode by remember { mutableStateOf(SettingsManager.voiceMode) }
     var voiceId by remember { mutableStateOf(SettingsManager.naturalVoice) }
     var speed by remember { mutableStateOf(SettingsManager.voiceSpeed) }
@@ -173,8 +173,18 @@ fun VoiceSettingsPage() {
             }
         }
 
-        // ---- voice pack ----
-        if (mode != SettingsManager.VOICE_PHONE) {
+        // ---- voice pack: managed on Settings > Offline & data when that page is reachable ----
+        if (mode != SettingsManager.VOICE_PHONE && onManageDownloads != null) {
+            ManageDownloadsRow(
+                when (val p = pack) {
+                    NaturalVoice.Pack.Ready -> "Natural voices pack downloaded · ${NaturalVoice.PACK_MB} MB"
+                    is NaturalVoice.Pack.Downloading -> "Natural voices pack: ${p.step}… ${p.percent}%"
+                    is NaturalVoice.Pack.Failed -> p.message
+                    NaturalVoice.Pack.Missing -> "Natural voices pack not downloaded · ${NaturalVoice.PACK_MB} MB. Until then the phone's voice speaks."
+                },
+                onManageDownloads,
+            )
+        } else if (mode != SettingsManager.VOICE_PHONE) {
             ScreenCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -186,7 +196,7 @@ fun VoiceSettingsPage() {
                                 is NaturalVoice.Pack.Failed -> p.message
                                 NaturalVoice.Pack.Missing -> "Not downloaded · ${NaturalVoice.PACK_MB} MB, best on Wi-Fi. Until then the phone's voice speaks."
                             },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                             color = if (pack is NaturalVoice.Pack.Failed) MaterialTheme.colorScheme.error else muted,
                         )
                         (pack as? NaturalVoice.Pack.Downloading)?.let {

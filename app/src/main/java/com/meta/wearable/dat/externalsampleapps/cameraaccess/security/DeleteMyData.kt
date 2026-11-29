@@ -22,13 +22,13 @@ import java.io.File
  * Order matters:
  *  1. In the app's own process, [start] cancels what lives outside the app's folders and would otherwise still fire:
  *     timers and reminders (AlarmManager), location reminders (proximity alerts), trip check-ins (silently: no text
- *     is sent), and every notification OpenVision is showing.
+ *     is sent), and every notification Ubuntu Vision is showing.
  *  2. It then hands over to [WipeActivity], which runs in a separate `:wipe` process, and the app's process ends.
  *     The wipe process makes sure the old process is gone (so no store writes its copy back from memory), deletes
  *     the files and the Keystore key that sealed the API keys, and opens the app again: with nothing saved, it's the
  *     first run (Welcome screen, no keys, app lock off).
  *
- * Not touched, and the confirmation says so: events OpenVision added to the phone's own calendar (they're the
+ * Not touched, and the confirmation says so: events Ubuntu Vision added to the phone's own calendar (they're the
  * owner's calendar now), texts already sent, and anything AI providers keep on their side.
  */
 object DeleteMyData {
@@ -58,6 +58,7 @@ object DeleteMyData {
     internal fun quiet(c: Context) {
         runCatching { AlertStore.items.value.forEach { AlertStore.cancel(c, it.id) } }.onFailure { Log.w(TAG, "alarms: ${it.javaClass.simpleName}") }
         runCatching { LocationNudges.items.value.forEach { LocationNudges.remove(c, it.id) } }.onFailure { Log.w(TAG, "nudges: ${it.javaClass.simpleName}") }
+        runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.forget(c) }.onFailure { Log.w(TAG, "weather: ${it.javaClass.simpleName}") }
         runCatching { Trip.stopSilently(c) }.onFailure { Log.w(TAG, "trip: ${it.javaClass.simpleName}") }
         runCatching { c.getSystemService(NotificationManager::class.java).cancelAll() }
         // The notification reader is bound by Android and would bring the app's process back mid-wipe (it notes which
@@ -109,7 +110,7 @@ class WipeActivity : Activity() {
             }
             DeleteMyData.wipeNow(applicationContext, keepPacks)
             // Notification access is the phone's setting and stays as it was; reconnect the reader (it reads
-            // nothing until it's switched on again in OpenVision, since that choice was deleted too).
+            // nothing until it's switched on again in Ubuntu Vision, since that choice was deleted too).
             runCatching {
                 android.service.notification.NotificationListenerService.requestRebind(
                     android.content.ComponentName(applicationContext, NotificationReaderService::class.java),

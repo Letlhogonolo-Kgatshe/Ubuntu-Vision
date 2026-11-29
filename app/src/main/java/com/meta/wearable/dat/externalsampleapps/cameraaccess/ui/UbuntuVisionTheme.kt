@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** OpenVision colours: deep teal (sight / calm) with a warm saffron accent. */
+/** Ubuntu Vision colours: deep teal (sight / calm) with a warm saffron accent. */
 private object Brand {
     val Teal = Color(0xFF0F766E)
     val TealLight = Color(0xFF5EEAD4)
@@ -33,7 +33,7 @@ private object Brand {
     val PaperVariant = Color(0xFFE6EEEC)
 }
 
-val OpenVisionLight: ColorScheme = lightColorScheme(
+val UbuntuVisionLight: ColorScheme = lightColorScheme(
     primary = Brand.Teal, onPrimary = Color.White,
     primaryContainer = Brand.TealContainer, onPrimaryContainer = Color(0xFF042F2E),
     secondary = Brand.Saffron, onSecondary = Color.White,
@@ -44,7 +44,7 @@ val OpenVisionLight: ColorScheme = lightColorScheme(
     outline = Color(0xFF8A9A98),
 )
 
-val OpenVisionDark: ColorScheme = darkColorScheme(
+val UbuntuVisionDark: ColorScheme = darkColorScheme(
     primary = Brand.TealLight, onPrimary = Color(0xFF003733),
     primaryContainer = Brand.TealContainerDark, onPrimaryContainer = Brand.TealContainer,
     secondary = Brand.SaffronLight, onSecondary = Color(0xFF3B2300),
@@ -132,7 +132,7 @@ fun withAccent(base: ColorScheme, accent: Accent, dark: Boolean): ColorScheme {
 }
 
 @Composable
-fun openVisionColors(): ColorScheme {
+fun ubuntuVisionColors(): ColorScheme {
     val mode by ThemeState.mode.collectAsStateWithLifecycle()
     val accentId by ThemeState.accent.collectAsStateWithLifecycle()
     val a11y by AccessibilityState.prefs.collectAsStateWithLifecycle()
@@ -145,7 +145,7 @@ fun openVisionColors(): ColorScheme {
         else -> isSystemInDarkTheme()
     }
     val accent = ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first()
-    var scheme = if (dark) withAccent(OpenVisionDark, accent, dark = true) else withAccent(OpenVisionLight, accent, dark = false)
+    var scheme = if (dark) withAccent(UbuntuVisionDark, accent, dark = true) else withAccent(UbuntuVisionLight, accent, dark = false)
     if (a11y.contrast != SettingsManager.CONTRAST_OFF) scheme = highContrast(scheme, dark)
     if (a11y.mono) scheme = scheme.greyscale()
     return scheme
@@ -153,18 +153,18 @@ fun openVisionColors(): ColorScheme {
 
 /** The camera home screen is always dark, in the user's accent. */
 @Composable
-fun openVisionCameraColors(): ColorScheme {
+fun ubuntuVisionCameraColors(): ColorScheme {
     val accentId by ThemeState.accent.collectAsStateWithLifecycle()
     val a11y by AccessibilityState.prefs.collectAsStateWithLifecycle()
-    var scheme = withAccent(OpenVisionDark, ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first(), dark = true)
+    var scheme = withAccent(UbuntuVisionDark, ACCENTS.firstOrNull { it.id == accentId } ?: ACCENTS.first(), dark = true)
     if (a11y.contrast != SettingsManager.CONTRAST_OFF) scheme = highContrast(scheme, dark = true)
     if (a11y.mono) scheme = scheme.greyscale()
     return scheme
 }
 
 @Composable
-fun OpenVisionTheme(content: @Composable () -> Unit) {
-    val colors = openVisionColors()
+fun UbuntuVisionTheme(content: @Composable () -> Unit) {
+    val colors = ubuntuVisionColors()
     // Dark status/navigation bar icons on light backgrounds, light icons on dark ones.
     val view = androidx.compose.ui.platform.LocalView.current
     val lightBars = colors.background.luminance() > 0.5f

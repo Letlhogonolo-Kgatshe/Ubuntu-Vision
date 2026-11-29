@@ -1,8 +1,8 @@
-# Feature roadmap
+# Feature roadmap (updated 28 Nov 2026)
 
-Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (0.7.0 and 0.8.0); the to-do
-list with checkboxes is [`TODO_NEXT.md`](TODO_NEXT.md). Most of the projects these ideas came from have no
-licence file, so we take *ideas* and write our own code (OpenVision is MIT; Tupo Vision says MIT).
+Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (latest release 0.12.0, plus
+"Unreleased"); the to-do list with checkboxes is [`TODO_NEXT.md`](TODO_NEXT.md). Most of the projects these ideas came
+from have no licence file, so we take *ideas* and write our own code (OpenVision is MIT; Tupo Vision says MIT).
 
 **Status:** 🧪 built, can only be tested with the glasses · ⏸ on hold (owner's decision) · 🌐 needs a server or
 paid service · ⬜ not done yet (reason given) · ✋ not recommended
@@ -15,25 +15,25 @@ paid service · ⬜ not done yet (reason given) · ✋ not recommended
 | Temple tap to pause/resume | ⬜ | DAT SDK 0.4 for Android has no tap event; check with the glasses and SDK 0.9 |
 | Instant replay (record the last minutes of video) | ⬜ | Needs recording the glasses stream |
 | Sharper glasses frames (`VideoQuality.HIGH`, ~5 fps high resolution) | ⬜ | Check battery and Bluetooth bandwidth |
+| Battery % for the glasses and case | ⬜ | DAT SDK 0.4 doesn't report it |
 | DAT SDK 0.4 → 0.9 | ⬜ | First fix to try if streaming fails on new firmware ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md)) |
+| "Call my helper" | ⏸ | On hold until the glasses arrive |
 
 ## Open, phone only
 | Feature | Status | Notes |
 |---|---|---|
-| On-device AI (Gemma 4 via LiteRT-LM) | ⬜ | Researched; benchmark E2B on the S21 first (TODO_NEXT §7) |
-| Natural Kokoro voices | ✅ | Sarah, Adam, Michael; offline, English; 330 MB pack downloaded in Settings |
+| Offline brain follow-ups (tools offline, offline "what am I looking at", offline Wikipedia) | ⬜ | The offline brain itself shipped in 0.11.0; follow-ups in TODO_NEXT §5 |
+| One translation model for all ten languages (NLLB-200 SA edition + Tshivenda) | ⬜ | Owner's plan, TODO_NEXT §8 |
 | Starting a WhatsApp call by voice | ⬜ | WhatsApp has no public way; answering and hanging up already work |
 
-## New ideas from the owner's other apps
-Mock up first, then build after approval. Details in `TODO_NEXT.md` §5.
+## New ideas
+Mock up first, then build after approval. (Built 28 Nov: Device health tile, Grocery trolley screen, Meals week chart,
+welcome tour, web search in Gemini Live; see CHANGELOG.) Design directions A, B and C are on the app tour canvas; A is
+the one on hold.
 
 | Idea | From | Size | Why here |
 |---|---|---|---|
-| Scam check ("is this a scam?") on messages, emails and letters | Cyber Aware Chatbot | S–M | SARS, bank and courier phishing are common |
-| Weather alerts (rain, heat) | Entice Feed | S | Open-Meteo is already used by the briefing |
-| Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now |
-| "What OpenVision did" activity log | Cyber Aware Chatbot | S | Transparency for every tool the assistant ran |
-| App lock, encrypted keys, delete/export all data | Collective, HustleHub+, Ascend | M | Security and POPIA |
+| Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now (Home mockup option C) |
 
 ## Needs a server or a paid service
 - 🌐 Connected apps (Gmail, Slack, Notion) through MCP: needs the gateway and OAuth apps
