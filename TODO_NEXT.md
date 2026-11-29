@@ -69,8 +69,6 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes (no presets), Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
-- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO; mockup on the app tour canvas, not approved yet),
-      Scam check result card, "What Ubuntu Vision did" log (built without a mockup), app-lock screen
 - [ ] `tools/render_boards.py`: write images with the descriptive names from `docs/mockups/README.md`
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
