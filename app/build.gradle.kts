@@ -100,6 +100,8 @@ android {
 
 dependencies {
   implementation(libs.androidx.activity.compose)
+  // Applies the startup profile (src/main/baseline-prof.txt) on install, so the app opens faster.
+  implementation(libs.androidx.profileinstaller)
   implementation(libs.androidx.biometric)
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.exifinterface)

@@ -1,0 +1,16 @@
+# Startup profile: Android compiles these ahead of time when the app is installed
+# (applied by androidx.profileinstaller), so launch and the first screens don't wait on the JIT.
+# Compose and the other AndroidX libraries ship their own profiles; these rules cover the app's code
+# on the launch path: the main screen, its view models, the settings store and the UI theme.
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/MainActivity**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/MainActivity**;
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/ui/**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/ui/**;
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/gemini/**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/gemini/**;
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/wearables/**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/wearables/**;
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/settings/**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/settings/**;
+HSPLcom/meta/wearable/dat/externalsampleapps/cameraaccess/security/**->**(**)**
+Lcom/meta/wearable/dat/externalsampleapps/cameraaccess/security/**;
