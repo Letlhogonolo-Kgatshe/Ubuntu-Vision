@@ -153,6 +153,30 @@ def next_card():
         d.ellipse((170, y + 18, 200, y + 48), fill=col); text(d, (240, y), s, font(REG, 50), MUTED, 1500); y += 120
     return im.convert("RGB")
 
+STOCK = os.path.join(V, "v2work", "stock")   # free Pexels clips (pexels.com licence), see docs/video/v2/README.md
+
+def stock_overlay(kicker_s, title, pills=None):
+    """Words over real-world footage: a dark fade from the left so white text reads on any picture."""
+    a = Image.new("L", (W, 1))
+    for x in range(W): a.putpixel((x, 0), int(235 * max(0.0, 1 - x / 1350) ** 1.1))
+    im = Image.new("RGBA", (W, H), (8, 12, 22, 0)); im.putalpha(a.resize((W, H)))
+    d = ImageDraw.Draw(im)
+    d.text((140, 610), kicker_s.upper(), font=font(BOLD, 30), fill=(253, 186, 116))
+    y = text(d, (140, 660), title, font(BOLD, 64), (255, 255, 255), 800, 10)
+    if pills:
+        x, y = 140, y + 30
+        for i, p in enumerate(pills):
+            f = font(SEMI, 34); w = d.textlength(p, font=f) + 64
+            d.rounded_rectangle((x, y, x + w, y + 70), 35, fill=[BLUE, ORANGE, TEAL][i % 3]); d.text((x + w / 2, y + 35), p, font=f, fill=(255, 255, 255), anchor="mm")
+            x += w + 22
+    return im
+
+def phone_scene(kicker_s, title, sub, path):
+    """Words on the left, a still screen in the S21 frame on the right (for AI moments with no recording)."""
+    im = clip_bg(kicker_s, title, sub).convert("RGBA")
+    p = s21.still(path, SCREEN_H); im.alpha_composite(p, (PHONE_XY[0], (H - p.height) // 2 + 8))
+    return im.convert("RGB")
+
 def credits():
     """Video 1's closing credits card (bts.py), kept as the owner asked."""
     im = background(dark=True).convert("RGBA"); d = ImageDraw.Draw(im)
@@ -179,27 +203,29 @@ S = lambda n: os.path.join(SHOTS, n)
 # ---------- the scenes: (line id, kind, picture or recording) ----------
 # clip: (recording, start s, length s, kicker, title, sub, blur boxes [(x, y, w, h, from s, to s)] in the phone's pixels)
 # The AI at work: phone recordings of each task, done by voice or with the camera (start and length set after recording).
+# The AI at work, from material already recorded (the owner chose not to record new clips, 29 Nov).
 AI = {
-    "describe": ("ai_describe.mp4", 0.5, 14.0, "Describe", "What's in front of me?", "Ask out loud. It answers out loud.", []),
-    "read": ("ai_read.mp4", 0.5, 14.0, "Read", "Word for word", "Labels, letters, menus, bills.", []),
-    "money": ("ai_money.mp4", 0.5, 14.0, "Count money", "Count my money", "It adds up the rand notes.", []),
-    "translate": ("ai_translate.mp4", 0.5, 14.0, "Translate", "Say it in Zulu", "Zulu, Xhosa, Sotho, Tswana and more. No signal needed.", []),
-    "timer": ("ai_timer.mp4", 0.5, 14.0, "Everyday jobs", "Just ask", "Timers, the calendar, reminders.", []),
+    "describe": ("camera.mp4", 1.0, 7.6, "Describe", "What's in front of me?", "Ask out loud. It answers out loud.", []),
+    "money": ("wcis.mp4", 6.0, 8.0, "Count money", "Count my money", "It adds up the rand notes.", []),
+    "translate": ("translate.mp4", 3.0, 11.0, "Translate", "Say it in Zulu", "Zulu, Xhosa, Sotho, Tswana and more. No signal needed.", []),
+    "timer": ("timer.mp4", 0.6, 15.0, "Everyday jobs", "Just ask", "Timers, the calendar, reminders.", []),
 }
 SCENES = [
-    (1, "img", lambda: card("The problem", "A price on the shelf you can't read.\nA letter you can't read.")),
-    (2, "img", lambda: card("Who it's for", "Everyday tasks shouldn't mean waiting for help",
-                            pills=["Blind and low vision", "Older adults"])),
+    (1, "stock", ([("label.mp4", 0.0), ("zoomphone.mp4", 1.0)], "The problem", "A label you can't read. A letter you can't read.", None)),
+    (2, "stock", ([("blindman.mp4", 4.0), ("braille.mp4", 6.0)], "Who it's for", "Everyday tasks shouldn't mean waiting for help",
+                  ["Blind and low vision", "Older adults"])),
     (3, "img", lambda: card("Living in South Africa", "Most helpers need the internet, and speak mostly English",
                             pills=["Signal comes and goes", "Data is expensive", "11 languages"])),
     (4, "img", lambda: brand("Ubuntu Vision", "An AI that sees, reads and speaks for you, through your phone or Meta smart glasses. You just talk to it.")),
     (5, "img", lambda: card("Part 1", "The AI at work", "Real recordings from a Galaxy S21")),
     (6, "clip", AI["describe"]),
-    (7, "clip", AI["read"]),
+    (7, "img", lambda: phone_scene("Read", "Word for word", "Labels, letters, menus, bills.",
+                                   M("1-directions", "1-mockup-home-calm-glass-camera-first-CHOSEN.png"))),
     (8, "clip", AI["money"]),
     (9, "clip", AI["translate"]),
     (10, "clip", AI["timer"]),
-    (11, "clip", ("camera.mp4", 1.0, 7.6, "Meta glasses", "Sees what you see", "Glasses on the way; here it's the phone camera.", [])),
+    (11, "img", lambda: phone_scene("Meta glasses", "Sees what you see", "Glasses on the way; here it's the phone camera.",
+                                    M("7-from-testing", "01-mockup-camera-quick-voice-and-speed-button.png"))),
     (12, "img", lambda: board("Just the interface", "A few clear screens. The AI does the work.",
                               [(M("11-app-0.12", "01-s21-screenshot-home-glasses-pick-up-where-you-left-off-device-health.png"), "Home"),
                                (M("11-app-0.12", "02-s21-screenshot-plan-month-calendar-and-today.png"), "Plan"),
@@ -247,6 +273,19 @@ for (n, kind, what), a, b in zip(SCENES, starts, cuts):
         run(["-loop", "1", "-i", png, "-filter_complex",
              f"[0:v]scale=3840:2160,zoompan=z='{zz}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps={FPS},format=yuv420p[v]",
              "-map", "[v]", "-frames:v", str(frames), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
+    elif kind == "stock":
+        # real-world footage, one or more pieces sharing the scene, with the words laid over it
+        segs, k, title, pills = what
+        ov = os.path.join(SC, f"{n:02d}-words.png"); stock_overlay(k, title, pills).save(ov)
+        share = dur / len(segs); ins, fc = [], []
+        for i, (f, ss) in enumerate(segs):
+            ins += ["-ss", str(ss), "-i", os.path.join(STOCK, f)]
+            fc.append(f"[{i}:v]fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
+                      f"tpad=stop_mode=clone:stop_duration=20,trim=duration={share:.3f},setpts=PTS-STARTPTS[s{i}]")
+        fc.append("".join(f"[s{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[c]")
+        fc.append(f"[c][{len(segs)}:v]overlay=0:0,format=yuv420p[v]")
+        run(ins + ["-loop", "1", "-i", ov, "-filter_complex", ";".join(fc), "-map", "[v]", "-frames:v", str(frames),
+                   "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
     else:
         src, ss, ln, k, title, sub, blurs = what
         bgp = os.path.join(SC, f"{n:02d}.png"); clip_bg(k, title, sub).save(bgp)
