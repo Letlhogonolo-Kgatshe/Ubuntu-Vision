@@ -6,7 +6,7 @@ sees what you see, talks with you in any of the official languages, and gets thi
 An Android port of [OpenVision](https://github.com/rayl15/OpenVision) (iOS), built on the Android sample from
 [VisionClaw](https://github.com/Intent-Lab/VisionClaw), and extended with offline South African language
 translation, accessibility features, memory and more. Works with Ray-Ban Meta / Oakley Meta glasses through
-Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Start on Phone**).
+Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Ask with the phone camera** on Home).
 
 > **Status:** personal project, version **0.12.0** (29 Nov 2026), the first as Ubuntu Vision; the exact version and
 > build are in **Settings**. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from
@@ -54,10 +54,10 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 ### Talk and see
 | | |
 |---|---|
-| **Choose your AI** | **Gemini Live** (real-time voice + vision), **OpenAI** (or any OpenAI-compatible server), **Claude** (Anthropic), or **OpenClaw** (Gemini Live plus actions in your other apps). |
+| **Choose your AI** | **Gemini Live** (real-time voice + vision), **OpenAI** (or any OpenAI-compatible server), **Claude** (Anthropic), **OpenClaw** (Gemini Live plus actions in your other apps), or the **Offline brain** (Gemma on the phone, no signal needed; a download in Offline & data). |
 | **Hands-free** | Tap the orb, say **"Ok Vision"**, use the **Ask Ubuntu Vision** Quick Settings tile, or long-press the app icon. Follow-ups within 20 seconds don't need the wake word. |
 | **Fast replies** | Claude and OpenAI speak sentence by sentence while the answer is still arriving. |
-| **Web search** | Up-to-date answers (DuckDuckGo, or Tavily with a key; Claude uses its own search). |
+| **Web search** | Up-to-date answers (Gemini Live uses Google Search with your Gemini key; otherwise DuckDuckGo, or Tavily with a key; Claude uses its own search). |
 | **Fact-check** | "Is that true?" searches the web and gives a verdict with the source. |
 
 ### South African languages
@@ -80,24 +80,32 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 |---|---|
 | **Assistive mode** | For blind and low-vision users: hazards first, clock-position directions, exact text reading, optional automatic "glance checks". |
 | **Captions & cues** | Live captions, tones and vibration when the assistant starts, stops or hears the wake word. |
-| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (Ubuntu Vision teal by default). |
+| **Appearance** | Light, dark or follow the phone, and your choice of 9 colour pairs (Teal & Mist, Ubuntu Vision's own, by default). |
 
 ### Everyday tools
 | | |
 |---|---|
 | **Phone tools** | Timers, Pomodoro, reminders, calendar, location-tagged notes, clipboard. |
+| **Plan** | A month calendar with today's events, timers and reminders; add a timer or a meal from it. |
+| **Timer** | Type the minutes or ask by voice; running and recent timers, said out loud if you want. |
+| **Meals** | Scan a plate or a barcode for calories and macros, a daily goal and a week chart. |
+| **Grocery trolley** | A running total in rand against your budget: scan price labels, add by hand or by voice, check your change. |
+| **Daily summary** | "Brief me": weather (with warnings), your day, markets with real figures, news and your own items. |
 | **Location reminders** | "Remind me to buy bread when I get to Checkers" / "…when I'm back here". |
 | **Meeting notes** | "Start taking notes" … "stop taking notes" → summary with decisions and action items. |
 | **Memory** | "Remember that my sister is Thandi"; it also learns lasting facts from conversations. |
 | **Notifications** | Reads notifications aloud from the apps you choose. |
 | **SOS** | "Help" / "SOS": 5-second countdown you can cancel, then a text with your location to your emergency contact. |
-| **History** | Every conversation saved on the phone. |
+| **History** | Every conversation saved on the phone, and a log of every action the assistant took ("What Ubuntu Vision did"). |
+| **Help** | "What can I say?" lists every voice command (tap one to try it); a welcome tour for new users, replayable from More. |
 
 ### Privacy and data
 | | |
 |---|---|
 | **Privacy pause** | "Stop looking" cuts the camera off completely until "you can look again". |
-| **Data saver** | One small frame every 3 seconds instead of one a second (~85% less video data). |
+| **App lock** | Fingerprint, face or PIN to open the app, and optionally again for private screens. |
+| **Back up** | One encrypted file with your data, to restore on this or another phone. |
+| **Data saver** | One small frame every 3 seconds instead of one a second (~85% less video data): on mobile data, always or never. |
 | **Share view** | Watch the camera in a browser or OBS on the same Wi-Fi (secret link, off by default). |
 
 ## Get the app
@@ -110,18 +118,18 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 ## Setup
 
 1. **An AI key** (one is enough): a free **Gemini** key from <https://aistudio.google.com/apikey> in
-   **Settings → AI & voice**. OpenAI and Claude keys go in the same place.
-2. **Permissions**: microphone and camera ("While using the app"). **Settings → Phone tools & alerts →
-   Allow phone tools** adds notifications, calendar and location.
-3. **Offline translation** (optional): **Settings → Languages & interpreter → Offline models → NLLB-200**
-   (~870 MB, over Wi-Fi). The Tshivenda → English pack is installed from a computer for now
+   **More → AI & voice** (or in the welcome tour). OpenAI and Claude keys go in the same place.
+2. **Permissions**: microphone and camera ("While using the app"). **More → Phone tools & alerts →
+   Permissions** has an Allow for notifications, calendar, location and SMS (for SOS).
+3. **Offline translation** (optional): **More → Offline & data → Offline translator** (NLLB-200, over Wi-Fi;
+   the Languages tab links there too). The Tshivenda → English pack is installed from a computer for now
    (`sa-translate/tools/sideload.ps1`).
-4. **Glasses**: turn on **Developer Mode** in the Meta AI app, then **Connect my glasses**. No glasses?
-   Use **Start on Phone**.
+4. **Glasses**: turn on **Developer Mode** in the Meta AI app, then tap **Your glasses** on Home (or
+   **Connect my glasses** in the welcome tour). No glasses? Use **Ask with the phone camera**.
 
 ## Using it
 
-- **Start**: tap the orb on the camera screen, or the **Ask Ubuntu Vision** tile. With OpenAI or Claude, begin with
+- **Start**: tap the round Talk button beside the tabs, the orb on the camera screen, or the **Ask Ubuntu Vision** tile. With OpenAI or Claude, begin with
   "Ok Vision".
 - **Ask about what you see**: "What am I looking at?", "Read this page", "Who is this?".
 - **Translate**: "How do you say 'where is the station' in isiZulu?", "Interpret for me in Sesotho",
@@ -134,13 +142,16 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 
 ## Settings at a glance
 
+Settings are on the **More** tab (Languages has its own tab).
+
 | Page | What's there |
 |---|---|
-| Languages & interpreter · Memory · Meetings · Conversation history | The app's own screens |
-| **AI & voice** | AI backend, keys and models, Gemini voice, wake word, web search, custom instructions |
-| **Accessibility & display** | Captions & cues, appearance (theme), assistive mode |
-| **Phone tools & alerts** | Read notifications aloud, phone tools, location reminders |
-| **Safety & privacy** | Emergency contact, known faces, camera (video to AI, data saver, share view) |
+| **AI & voice** | AI backend, keys and models, Gemini voice and web search, wake word, your instructions |
+| **Accessibility & display** | Captions & cues, appearance (theme and colour), assistive mode |
+| **Phone tools & alerts** | Permissions, alerts (timers, reminders, location reminders, weather warnings), read notifications aloud, daily summary |
+| **Safety & privacy** | App lock, emergency contact, known faces, camera (video to AI, share view), back up, restore or delete my data |
+| **Offline & data** | Data saver (on mobile data, always, never) and every download: natural voices, offline translator, offline brain |
+| Your things and help | What can I say?, replay the welcome tour, conversation history, What Ubuntu Vision did, memory, meetings, grocery trolley, photos, your documents |
 
 ## Privacy: what's stored where
 
@@ -172,6 +183,7 @@ Gradle/Kotlin), plus a GitHub token for Meta's SDK.
    $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"; .\gradlew assembleDebug
    ```
    Release (R8-shrunk, arm64 only): `.\gradlew assembleRelease`. Unit tests: `.\gradlew testDebugUnitTest`.
+   On-phone check of every screen: [`docs/UI_CHECK.md`](docs/UI_CHECK.md).
 
 **Versioning**: `appVersionName` in `gradle.properties` is the version; the build number is the git commit
 count.

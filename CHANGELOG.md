@@ -9,6 +9,10 @@
   LiteRT-LM tool calling, via the same safety guards and "What Ubuntu Vision did" log. Offline the calendar is read
   only and nothing is deleted.
 - **Offline "what am I looking at"**: one camera frame (512 px) per question, when the model takes images.
+- **UI implementation check** (`docs/UI_CHECK.md`): an on-phone test, `UiCheckTest`, opens every main screen and
+  Settings page in one run and checks the key controls the README and CHANGELOG describe are there, listing every
+  miss at the end. It only taps navigation, so it sends nothing, starts no camera, downloads nothing and changes no
+  settings. Run it with `am instrument`; a manual checklist covers voice, camera and glasses.
 
 ### Changed
 - **More consistent look** (29 Nov, from tester feedback; mockups approved on the app tour canvas, page
@@ -32,6 +36,10 @@
 - **Offline answers start speaking sooner**: the voice starts on the first short phrase, not the whole first sentence.
 - **Offline brain uses speculative decoding** on the GPU when the model supports it (LiteRT-LM 0.20; up to ~1.7×
   faster replies), and starts without it if it won't load.
+- **README matches 0.12**: the Offline brain backend, Gemini's Google Search, 9 colour pairs (not 20), offline
+  translation set up from Offline & data, Settings at a glance with the Offline & data page and the More tab, and
+  rows for Plan, Timer, Meals, Grocery trolley, Daily summary, What can I say?, app lock and backup.
+- `AccessibilityAuditTest` follows the 0.12 tabs (it still looked for the old Welcome screen and a Settings gear).
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
@@ -61,7 +69,7 @@ A behind-the-scenes video narrated by Sarah, with its script and tools, is in `d
   welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
   and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a
   first question (or straight to the phone camera), and glasses. Replaces the one-screen Welcome; replay it from
-  More, Settings, "Replay the welcome tour". Existing installs don't see it unless they replay it.
+  More, Your things and help, "Replay the welcome tour". Existing installs don't see it unless they replay it.
 - **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
   (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
   by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion
