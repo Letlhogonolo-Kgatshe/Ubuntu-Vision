@@ -1,4 +1,7 @@
-# Project state (27 Nov 2026)
+# Project state (29 Nov 2026)
+
+Version **0.12.0**, the first as **Ubuntu Vision** (renamed 29 Nov). Behind-the-scenes video and how it was made:
+[`docs/video/`](docs/video/README.md).
 
 The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT.md) · layout:
 [`LAYOUT_TODO.md`](LAYOUT_TODO.md) · features: [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md) · changes:
@@ -9,6 +12,7 @@ The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT
 |---|---|
 | App repo | `C:\Users\tlhog\AndroidStudioProjects\OpenVisionAndroid`, GitHub `Letlhogonolo-Kgatshe/OpenVisionAndroid` (private) |
 | Language engine | `sa-translate` repo (private), included here as a git subtree in `sa-translate/` (Gradle module `:satranslate`, package `za.openvision.satranslate`) |
+| Videos | [`docs/video/`](docs/video/README.md); the scripts that make them are in `tools/video/` |
 | Mockups (live, clickable) | "Ubuntu Vision app mockup" design canvas in the owner's Claude account: https://claude.ai/artifact/LnvJR6BVr4KL6sYu3mPtax (pages: v2 ideas, full app dark, full app light, explorations) |
 | Mockup images | `docs/mockups/` (1 directions, 2 full app dark, 3 light, 4 v2 ideas, 5 the app on the S21), regenerate with `tools/render_boards.py` |
 | Model conversion | `C:\Users\tlhog\AndroidStudioProjects\model-convert` (Python venv `.venv`, staged packs in `out/push/`) |

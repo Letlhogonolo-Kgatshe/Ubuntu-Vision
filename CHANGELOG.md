@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.12.0 (29 Nov 2026)
+
+Renamed **Ubuntu Vision**, with a new icon. New: Grocery trolley screen, Device health tile, Meals week chart, welcome
+tour, web search in Gemini Live, weather warnings, Offline & data page, daily summary with real figures. Settings
+split into pages and restyled (labelled cards, a theme switch), justified text that still reads normally, 31 voice
+tools combined into 23, emergency contact shows whether SOS can text. Store docs: contact email and privacy policy.
+A behind-the-scenes video narrated by Sarah, with its script and tools, is in `docs/video/`.
+
 ### Added
 - **Grocery trolley screen** (approved mockup, 28 Nov; More → Grocery trolley): the running total in rand against a
   budget (left or over), every item with its price (repeats grouped, take one off), add an item by hand, Scan an item

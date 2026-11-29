@@ -1,0 +1,239 @@
+1
+00:00:01,449 --> 00:00:09,949
+Hi, I'm Sarah, one of the voices inside Ubuntu Vision. This is the story of how the app came together, and the small details that make it work.
+
+2
+00:00:11,742 --> 00:00:21,112
+It began on the evening of the twenty fifth of November, with an error message. A Mac path in a Windows project. One quick fix, and the first build ran.
+
+3
+00:00:22,759 --> 00:00:30,419
+The question was simple. People had added clever extras to their Meta glasses. Where did they come from, and what was worth having?
+
+4
+00:00:31,873 --> 00:00:38,883
+The answer became the plan: take OpenVision, an assistant for the glasses on the iPhone, and rebuild it for Android.
+
+5
+00:00:40,604 --> 00:00:42,684
+Chapter one. The foundation.
+
+6
+00:00:45,422 --> 00:00:53,322
+Three projects met here. Meta's camera sample for Android, the OpenVision feature list, and a new app built for South Africa.
+
+7
+00:00:54,849 --> 00:01:06,539
+The first night was built in four phases. Choosing an AI, phone tools, a long term memory, and then translation and safety. Each phase was tested on a real phone before the next.
+
+8
+00:01:08,073 --> 00:01:18,013
+Can I add Claude? So Claude joined Gemini and OpenAI. Today there are five choices, including a brain that runs on the phone with no internet at all.
+
+9
+00:01:19,730 --> 00:01:29,810
+Language mattered from the start. Meta's translation model runs on the phone, trimmed into a South African edition, covering the official languages, even with no signal.
+
+10
+00:01:31,049 --> 00:01:39,809
+The brief was to think from a South African point of view. Rand first, patchy signal, safety on the road, and paperwork explained in plain words.
+
+11
+00:01:41,429 --> 00:01:50,149
+One request came straight from the shop floor. Add up my trolley as I shop. It became a voice tool that night, and its own screen two days later.
+
+12
+00:01:51,819 --> 00:01:58,750
+Then the small things. A swipe from the edge should go back, not close the app. Now it always steps back one screen.
+
+13
+00:02:00,202 --> 00:02:06,002
+Light, dark, or follow the phone. Then colour pairs, and finally one clean three way switch.
+
+14
+00:02:07,551 --> 00:02:09,711
+Chapter two. Making it real.
+
+15
+00:02:12,149 --> 00:02:21,699
+Work moved to a develop branch, so not every change became a release. Every push is built and tested. Releases go to master, one version at a time.
+
+16
+00:02:23,294 --> 00:02:30,764
+Why does the camera look so poor? Frames were being shrunk to save data. Now the quality follows your connection, and you choose.
+
+17
+00:02:32,292 --> 00:02:39,152
+Captions were cutting off long answers. Now they follow the newest words, and a clear button stops the camera looking.
+
+18
+00:02:40,489 --> 00:02:47,968
+From here, a rule. Refine on the canvas first. Every new screen is drawn, approved, built, and then checked on the phone.
+
+19
+00:02:49,405 --> 00:02:57,025
+Five directions for the home screen were drawn. Two were chosen and combined: calm and camera first, with a glanceable dashboard.
+
+20
+00:02:58,855 --> 00:03:03,515
+Then every screen was designed before a line of it was built. Dark first.
+
+21
+00:03:04,521 --> 00:03:09,021
+And light. Languages, offline models, and every page of settings.
+
+22
+00:03:10,500 --> 00:03:17,100
+Each version was saved as pictures, so the history of the design lives with the code. Eighty images so far.
+
+23
+00:03:18,256 --> 00:03:20,206
+Chapter three. A new look.
+
+24
+00:03:23,086 --> 00:03:28,716
+Version zero point eight brought new ideas for home, meals, the timer, a planner, and colour.
+
+25
+00:03:29,692 --> 00:03:36,372
+Here is how it looked on the phone, in the order it was built. From the very first home screen to the second design.
+
+26
+00:03:38,202 --> 00:03:44,112
+The timer, meals, languages and the interpreter, each one installed and checked before moving on.
+
+27
+00:03:45,748 --> 00:03:53,558
+Then voices. That's me, with Adam and Michael. Natural voices that run on the phone, for every AI, with no internet.
+
+28
+00:03:55,187 --> 00:04:03,437
+Faster, by taking things away. Unused code, old options and leftover sample screens were removed. A smaller, quicker app.
+
+29
+00:04:04,626 --> 00:04:13,246
+Is Gemma on my device? Yes. Google's Gemma runs on the phone's graphics chip, and answers short questions with no signal at all.
+
+30
+00:04:14,889 --> 00:04:20,769
+Downloads became optional packs, each with its size shown, and a data saver for mobile data.
+
+31
+00:04:22,250 --> 00:04:30,380
+The home tiles, it was decided, added nothing. So three new ideas were drawn, and the winner was simple. Pick up where you left off.
+
+32
+00:04:31,724 --> 00:04:37,554
+Your day, your last question, or suggestions for right now. Three ways to make home useful.
+
+33
+00:04:39,084 --> 00:04:45,274
+Accessibility moved onto one page, with profiles for low vision, easy reading and older adults.
+
+34
+00:04:46,387 --> 00:04:55,447
+Version zero point ten was quietly safer. Keys locked away, an app lock, encrypted connections, and an SOS with a countdown you can cancel.
+
+35
+00:04:56,430 --> 00:04:58,850
+Chapter four. Safety and trust.
+
+36
+00:05:00,992 --> 00:05:08,262
+An assistant that acts in the world should ask first. Before it texts anyone, it asks, and only your spoken yes counts.
+
+37
+00:05:09,305 --> 00:05:17,865
+Guards you never notice, until you need them. A scam check, protection from instructions hidden in web pages, and a heat guard for the phone.
+
+38
+00:05:18,895 --> 00:05:25,945
+And your data stays yours. A log of everything the assistant did, an encrypted backup, and one tap to delete it all.
+
+39
+00:05:27,161 --> 00:05:33,681
+One of the dashboard tiles became a heat check. Cool, warm or hot, the battery, and the glasses, at a glance.
+
+40
+00:05:34,638 --> 00:05:38,738
+Version zero point eleven was released on the twenty eighth of November.
+
+41
+00:05:40,292 --> 00:05:46,772
+New users now get a short welcome tour. Choose your AI, allow what is needed, pick a voice, and try it.
+
+42
+00:05:47,850 --> 00:05:50,180
+Chapter five. The little details.
+
+43
+00:05:52,343 --> 00:05:59,253
+In the interpreter, the speak button sat in the wrong place. Now it sits beside start, where your thumb expects it.
+
+44
+00:06:00,645 --> 00:06:04,805
+A button caption that didn't fit got room for its words, on one line.
+
+45
+00:06:06,101 --> 00:06:11,461
+Timers now read the way you'd say them, from seconds to years, and every unit has a test.
+
+46
+00:06:12,812 --> 00:06:18,692
+The daily summary gives real figures now. The weather, the markets, and the rand, not just words.
+
+47
+00:06:19,952 --> 00:06:24,652
+Your instructions start filled in, ready to edit, and every AI follows them.
+
+48
+00:06:26,245 --> 00:06:31,725
+Web search came to Gemini, with its sources shown, and a free search built in for everyone.
+
+49
+00:06:32,955 --> 00:06:40,095
+The trolley, a week of meals, and the device health tile. Each one designed, approved, built and checked on the same day.
+
+50
+00:06:41,988 --> 00:06:47,988
+Under the hood, thirty one voice tools became twenty three, so the AI picks the right one more often.
+
+51
+00:06:49,848 --> 00:06:57,408
+Keep the original layout, but make it clean and polished. So settings became grouped cards, with a colour for every kind of setting.
+
+52
+00:06:59,159 --> 00:07:05,499
+Even the gaps between words were checked, on every screen, so justified text still reads naturally.
+
+53
+00:07:06,520 --> 00:07:12,270
+Then a name and a face. Ubuntu. I am because we are. An eye that holds a community.
+
+54
+00:07:13,753 --> 00:07:15,533
+Chapter six. Today.
+
+55
+00:07:18,478 --> 00:07:23,978
+Four days after that first error, this is the app. Home, plan, languages, and more.
+
+56
+00:07:25,723 --> 00:07:30,103
+Four tabs, one round button to talk, and back always takes you back.
+
+57
+00:07:34,848 --> 00:07:42,188
+Over two hundred messages, more than two hundred and fifty commits, six releases, and two hundred and six tests, all passing.
+
+58
+00:07:43,973 --> 00:07:50,803
+Next, the glasses themselves, the Play Store, one language model for every language, and real people using it.
+
+59
+00:07:51,833 --> 00:07:56,293
+Designed and tested by Letlhogonolo Kgatshe. Built with Claude Code.
+
+60
+00:07:57,499 --> 00:08:00,709
+Ubuntu Vision. Just say, OK Vision.
