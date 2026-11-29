@@ -21,7 +21,8 @@ PNGs the same way.
 | 8 · New Home | [`8-new-home/`](8-new-home/) | For approval: three Home designs that put the glasses and South Africa first instead of calories (A glasses first, B Mzansi today, C hands-free), six app icon ideas, and an Accessibility page inspired by AccessiWay (one-tap profiles, text steps, colour and motion). |
 | 9 · Home without the tiles | [`9-home-v6/`](9-home-v6/) | For approval: what replaces the Read / Translate / Count R / Safety tiles on Home. A your day (weather, Next up, later today), B pick up where you left off (last question and answer, recent saved things), C right now (one-tap suggestions with a reason). |
 | 10 · The app on 28 Nov | [`10-app-0.11/`](10-app-0.11/) | Screenshots of `develop` on the S21 (status bar cropped, emergency number hidden): Home (option B), Settings, What can I say?, Phone tools & alerts, Daily summary, Accessibility, Safety & privacy, Languages. |
-| 11 · The app on 29 Nov (0.12) | [`11-app-0.12/`](11-app-0.12/) | Screenshots of 0.12 on the S21 (status bar cropped): Home, Plan, Languages, More (grouped, colour icons), Your things and help, the theme switch, Offline & data, Grocery trolley, What can I say?. Used in the main README. |
+| 11 · The app on 29 Nov (0.12) | [`11-app-0.12/`](11-app-0.12/) | Screenshots of 0.12 on the S21 (status bar cropped): Home, Plan, Languages, More (grouped, colour icons), Your things and help, the theme switch, Offline & data, Grocery trolley, What can I say?. |
+| 12 · The app 0.13 (29 Nov) | [`12-app-0.13/`](12-app-0.13/) | Screenshots of 0.13 on the S21 (status bar cropped) after the consistency fixes: Home with the centred talk button, Plan, Languages, More with the grey search, Offline & data, Accessibility, Grocery trolley with soft pills, What can I say?. Used in the main README. |
 
 ## What changed in each version
 
@@ -50,4 +51,4 @@ Settings; one long Settings menu; 20 single accent colours with fixed green-grey
 month with the day in a pull-up sheet, and deleting timers, meals and app-added events with a confirmation.
 
 The live, clickable canvas is the "Ubuntu Vision app mockup" design artifact in the owner's Claude account.
-Regenerate the images with `tools/render_mockups.md`.
+Regenerate the images with `tools/render_mockups.md`; `tools/render_boards.py` names them as above.

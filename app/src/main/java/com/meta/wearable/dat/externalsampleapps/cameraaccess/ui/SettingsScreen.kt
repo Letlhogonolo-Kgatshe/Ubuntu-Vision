@@ -90,7 +90,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -208,7 +207,7 @@ fun SettingsScreen(
                 if (page == "access") {
                     // Big text: just the icon, so the page title keeps its room.
                     if (isLargeText()) IconButton(onClick = { showA11yReset = true }) { Icon(Icons.Default.Refresh, contentDescription = "Reset accessibility") }
-                    else OutlinedButton(onClick = { showA11yReset = true }) {
+                    else PillButton(onClick = { showA11yReset = true }) {
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("Reset", modifier = Modifier.padding(start = 6.dp))
                     }

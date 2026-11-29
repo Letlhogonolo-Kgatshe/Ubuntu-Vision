@@ -50,7 +50,65 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 - No cleartext HTTP to the internet (`res/xml/network_security_config.xml`); plain HTTP only for localhost and
   local-network names (`.local`, `.home.arpa`, `.lan`) so a home OpenClaw gateway works. A `https://` OpenClaw host
   uses `wss://`.
-- *Limit*: no certificate pinning; the app trusts the phone's certificate store.
+- **Only the phone's system certificate authorities** are trusted, written out in the config (`<trust-anchors>` with
+  `src="system"` only, no `debug-overrides`), so a certificate a user or a fake "Wi-Fi login" page talks someone into
+  installing can't read the app's traffic. `NetworkSecurityConfigTest` fails if user CAs, extra anchors or pins appear.
+- Every web client (the shared OkHttp client in `util/Http.kt`, the Anthropic SDK's own OkHttp client, the Gemini Live
+  websocket) uses Android's default trust manager, so all of them follow `network_security_config.xml`.
+- *Limit*: no certificate pinning (decided, see below). A certificate wrongly issued by a CA the phone trusts, or a
+  rooted phone with a CA added to the system store, could still intercept traffic.
+
+#### Certificate pinning: decided against (29 Nov 2026)
+Weighed for the AI providers (Gemini, OpenAI, Anthropic, Tavily). Not done, because the risk it removes is small and
+the failure it adds would cut every user off at once.
+
+What the providers served on 29 Nov 2026 (leaf issuer, root):
+
+| Host | Issuing CA | Root |
+|---|---|---|
+| `generativelanguage.googleapis.com` (Gemini, also the Live websocket) | Google Trust Services WE2 | GTS Root R4 |
+| `api.openai.com` | Google Trust Services WE1 (via Cloudflare) | GTS Root R4 |
+| `api.anthropic.com` | Google Trust Services WE1 (via Cloudflare) | GTS Root R4 |
+| `api.tavily.com` | Amazon RSA 2048 S23 | Amazon Root CA 1 |
+| DuckDuckGo, Yahoo Finance | DigiCert Global G2 TLS RSA SHA256 2020 CA1 | DigiCert Global Root G2 |
+| Open-Meteo, Open Food Facts | Let's Encrypt YE2 / YR1 | ISRG Root YE / Root YR |
+| Hugging Face (offline brain download) | Amazon RSA 2048 M01 | Amazon Root CA 1 |
+| GitHub (voice and language downloads) | Sectigo DV E36 | Sectigo Root E46 |
+
+Why not:
+- **The providers rotate and say not to pin.** Google issues from several intermediates (WE1, WE2, WR1…) and roots
+  (GTS R1–R4) and publishes that it may switch without notice. OpenAI and Anthropic sit behind Cloudflare, which picks
+  the CA for its edge certificates itself (Google Trust Services, Let's Encrypt or SSL.com) and changes it. Even the
+  roots move: Let's Encrypt is already serving from its new "Root YE/YR" hierarchy. A pin to today's intermediate or
+  root is a guess about tomorrow.
+- **A wrong pin breaks the app for everyone at once, and fixing it is slow.** The app is sideloaded (no store
+  auto-update yet), so a stale pin means Gemini Live, chat and search stop for every installed copy until each owner
+  installs a new APK. An `expiration` date on the pin-set only limits *how long* that can last; it doesn't stop it.
+- **The gain is small on Android.** Since Android 7, apps targeting API 24+ ignore user-installed CAs, so the usual
+  public Wi-Fi interception (install this profile/certificate) already fails; we now state that explicitly. What
+  pinning would add is protection against a public CA wrongly issuing a certificate for one of these hosts, which is
+  rare and caught by Certificate Transparency. Anyone with root on the phone can strip pins anyway.
+- **Not all hosts can be pinned.** The OpenAI-compatible base URL and the OpenClaw gateway are typed in by the owner,
+  so their certificates are unknown at build time.
+- What's at stake is each owner's own API keys and conversations; keys can be revoked and re-created at the provider.
+
+What we did instead: the explicit system-only trust anchors and the test above, HTTPS everywhere except local-network
+names, keys kept out of logs, crash reports and backups (section 2), and this record.
+
+**Revisit when** the app ships through a store with auto-updates *and* the app can switch pins off remotely or by an
+in-app update prompt, or if a provider starts publishing a stable pin set.
+
+**If pins are ever added** (how to do it safely):
+1. Pin the **public keys of CA certificates**, never the leaf: for each host, at least two roots or intermediates from
+   *different* CAs the provider documents (e.g. for Google: GTS Root R1 and R4 plus the GlobalSign cross-sign).
+2. Get each pin with
+   `openssl s_client -connect HOST:443 -servername HOST -showcerts`, save the CA certificate as `ca.pem`, then
+   `openssl x509 -in ca.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64`.
+3. Add a `<domain-config>` per provider in `res/xml/network_security_config.xml` with
+   `<pin-set expiration="YYYY-MM-DD">` no more than 6 months out and the backup `<pin digest="SHA-256">` entries.
+4. Remove the `noCertificatePins` test, and add one that every `pin-set` has an `expiration` in the future and at
+   least two pins.
+5. Set a reminder to refresh the pins and ship a release well before the expiration date.
 
 ### 5. Backups
 - **Back up my data** writes one file encrypted with a passphrase (PBKDF2-HMAC-SHA256 with a random salt,
@@ -84,9 +142,9 @@ keep it in step when security-relevant code changes. Privacy rules for users are
 
 ## Open items (in order)
 1. Real signing key for releases (8).
-2. Consider certificate pinning for the AI providers (4), weighed against breaking when they rotate certificates.
 
 Done 28 Nov: start-assistant token (7), app lock suggestion on Home (1), meeting recording reminder (6).
+Decided 29 Nov: certificate pinning for the AI providers (4): not pinned; system-only trust anchors instead.
 
 ## Reporting a problem
 This is a personal project. Report security issues privately to the owner at tlhogikgatshe@gmail.com, not in a public issue.

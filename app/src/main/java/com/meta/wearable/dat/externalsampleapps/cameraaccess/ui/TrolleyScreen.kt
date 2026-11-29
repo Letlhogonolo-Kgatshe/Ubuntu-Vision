@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -101,11 +100,14 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Each button is as wide as its label; at large text the second moves to its own row. Labels never clip.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Button(onClick = { camera("Point at the price label and say: add this to my trolley") },
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(26.dp)) { Text("Scan an item", fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                OutlinedButton(onClick = { camera("Hold your change in view and say: count my money") },
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(26.dp)) { Text("Check my change", fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    modifier = Modifier.heightIn(min = PillHeight), shape = RoundedCornerShape(50), contentPadding = PillPadding) { Text("Scan an item") }
+                PillButton(onClick = { camera("Hold your change in view and say: count my money") }) { Text("Check my change") }
             }
 
             // The items
@@ -139,7 +141,7 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
                 val cents = parseRand(price)
                 Button(
                     onClick = { save(items + Grocery.Item(name.trim().ifBlank { "item" }, cents!!)); name = ""; price = "" },
-                    enabled = cents != null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    enabled = cents != null, modifier = Modifier.fillMaxWidth().heightIn(min = MainActionHeight),
                 ) { Text("Add to trolley") }
             }
 

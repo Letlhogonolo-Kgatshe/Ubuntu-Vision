@@ -1,6 +1,6 @@
 # Feature roadmap (updated 28 Nov 2026)
 
-Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (latest release 0.12.0, plus
+Only what's still open. Finished features are in [`CHANGELOG.md`](CHANGELOG.md) (latest release 0.13.0, plus
 "Unreleased"); the to-do list with checkboxes is [`TODO_NEXT.md`](TODO_NEXT.md). Most of the projects these ideas came
 from have no licence file, so we take *ideas* and write our own code (OpenVision is MIT; Tupo Vision says MIT).
 
@@ -31,9 +31,7 @@ Mock up first, then build after approval. (Built 28 Nov: Device health tile, Gro
 welcome tour, web search in Gemini Live; see CHANGELOG.) Design directions A, B and C are on the app tour canvas; A is
 the one on hold.
 
-| Idea | From | Size | Why here |
-|---|---|---|---|
-| Smart suggestions from habits | Smart-X | M | Home suggests what you usually do now (Home mockup option C) |
+No new ideas waiting right now.
 
 ## Needs a server or a paid service
 - 🌐 Connected apps (Gmail, Slack, Notion) through MCP: needs the gateway and OAuth apps

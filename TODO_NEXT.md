@@ -3,7 +3,7 @@
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
 [`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
-Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to `develop`; the next release when the owner says so.
+Released: **0.13.0** (29 Nov 2026). New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
 - [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and
@@ -13,7 +13,7 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 - [x] **Icon**: Ubuntu Vision icon in the app (29 Nov); `docs/store/icon-512.png` for Play
 - [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
       `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.
-      Still open: address, feature graphic (mockup first), Play declarations
+      Still open: feature graphic (mockup first), Play declarations
       ([`docs/store/README.md`](docs/store/README.md))
 
 ## 2. Testing that needs the owner (on the S21)
@@ -52,12 +52,11 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 
 ## 3. Build next (roughly quickest first)
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
-- [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
-- [ ] **Smart suggestions** on Home (Smart-X's "what to do next"; Home mockup option C on canvas "v6")
-- [ ] **Certificate pinning** for the AI providers, weighed against breaking when they rotate certificates
-      ([`docs/SECURITY.md`](docs/SECURITY.md))
+- [x] **Certificate pinning** for the AI providers: decided 29 Nov, not pinned (providers rotate their CAs and a stale
+      pin would cut off every user); trust only the phone's system CAs instead, enforced by a test. Reasons, current
+      CAs and how to add pins safely if ever needed in [`docs/SECURITY.md`](docs/SECURITY.md)
 - [ ] **Battery %** for the glasses and case once the DAT SDK reports it (0.4 doesn't)
 - [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps
 
@@ -65,8 +64,6 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes (no presets), Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
-- [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO; mockup on the app tour canvas, not approved yet),
-      Scam check result card, "What Ubuntu Vision did" log (built without a mockup), app-lock screen
 - [ ] `tools/render_boards.py`: write images with the descriptive names from `docs/mockups/README.md`
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
@@ -74,12 +71,11 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 Keep in mind: use **LiteRT-LM** (MediaPipe's `LlmInference` is deprecated); **stay on E2B** (E4B is 3.65 GB, ~3× slower
 and won't fit); the glasses camera streams at most 720×1280 and the glasses mic over HFP is 8 kHz (start HFP before the
 camera stream); `largeHeap` doesn't help (the model lives in native memory).
-- [ ] Phone tools offline (timers, notes, calendar) through LiteRT-LM's tool calling; documents and memories added to
-      the prompt only when the question needs them
-- [ ] Offline "what am I looking at": one frame downscaled to 512 px per question, never continuous
-- [ ] Speak sooner: start the voice on the first short phrase (Kokoro takes ~2.8 s for a short first sentence), or use
-      the phone's faster voice for offline answers
-- [ ] Speculative decoding (up to ~1.7× faster on GPU): needs LiteRT-LM 0.20+, so first upgrade AGP / Kotlin
+- [ ] **Phone check of the offline follow-ups** (built 29 Nov, branch `offline-brain-followups`): the download
+      notification (Pause, closing the app mid-download), a timer / note / "what's on my calendar" in airplane mode
+      (check the activity log), "what am I looking at" offline (load time and memory with vision), how soon the voice
+      starts, and whether speculative decoding is on (logcat `OfflineBrain`) and faster ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md), "In the app")
+- [ ] Documents added to the offline prompt only when the question needs them
 - [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a
       few hundred chunks in a plain file; load it only while searching

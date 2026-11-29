@@ -153,20 +153,7 @@ fun WhatCanISayScreen(onBack: () -> Unit, onTalk: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it },
-                    placeholder = { Text("Search commands") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = "Clear search") }
-                    },
-                    singleLine = true, shape = RoundedCornerShape(28.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = colors.surfaceVariant, focusedContainerColor = colors.surfaceVariant,
-                        unfocusedBorderColor = colors.surfaceVariant,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                SearchField(query, { query = it }, "Search commands")
             }
             if (query.isBlank()) item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

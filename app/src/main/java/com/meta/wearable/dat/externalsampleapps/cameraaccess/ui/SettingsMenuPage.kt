@@ -90,7 +90,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -152,20 +151,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
                 else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
             }
         }
-        androidx.compose.material3.OutlinedTextField(
-            value = settingsQuery, onValueChange = { settingsQuery = it.take(40) },
-            placeholder = { Text("Search settings") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (settingsQuery.isNotEmpty()) IconButton(onClick = { settingsQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = "Clear search") }
-            },
-            singleLine = true, shape = RoundedCornerShape(28.dp),
-            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant, focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
-            ),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search settings" },
-        )
+        SearchField(settingsQuery, { settingsQuery = it.take(40) }, "Search settings")
         if (settingsQuery.isNotBlank()) {
             val results = remember(settingsQuery) { com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsIndex.search(settingsQuery) }
             if (results.isEmpty()) {
@@ -197,6 +183,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         SettingsLabel("Settings")
         Column(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
@@ -248,10 +235,10 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             }
         }
 
-        OutlinedButton(
+        PillButton(
             onClick = { showResetDialog = true },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            colors = dangerPillColors(),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
         ) { Text("Reset all settings") }
 

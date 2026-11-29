@@ -27,7 +27,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -169,13 +168,13 @@ private fun MeetingDetail(m: Meeting, isSummarizing: Boolean) {
             }
         }
         if (s != null && !isSummarizing && !m.isRecording) {
-            item { OutlinedButton(onClick = { MeetingRecorder.summarize(m.id) }) { Text("Summarise again") } }
+            item { PillButton(onClick = { MeetingRecorder.summarize(m.id) }) { Text("Summarise again") } }
         }
         item { Text("Transcript", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp)) }
         if (m.segments.isEmpty()) item { Text("Nothing transcribed.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(m.segments) { seg ->
             Row {
-                Text(MeetingLogic.clock(seg.atSeconds), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp, top = 2.dp))
+                Text(MeetingLogic.clock(seg.atSeconds), fontSize = TypeScale.SMALL, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp, top = 2.dp))
                 Text(seg.text)
             }
         }

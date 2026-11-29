@@ -84,7 +84,7 @@ fun ScreenCard(modifier: Modifier = Modifier, padded: Boolean = true, content: @
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+        text.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = TypeScale.LABEL_SPACING,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() },
     )

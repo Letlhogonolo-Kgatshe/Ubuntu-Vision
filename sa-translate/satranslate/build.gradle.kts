@@ -7,7 +7,7 @@ plugins {
 
 android {
   namespace = "za.openvision.satranslate"
-  compileSdk = 35
+  compileSdk = 36
   defaultConfig {
     minSdk = 26
     consumerProguardFiles("consumer-rules.pro")
@@ -16,7 +16,11 @@ android {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
   }
-  kotlinOptions { jvmTarget = "1.8" }
+}
+
+// Java 8 bytecode via the compilerOptions DSL (kotlinOptions.jvmTarget is an error from Kotlin 2.2).
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+  compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
 }
 
 dependencies {

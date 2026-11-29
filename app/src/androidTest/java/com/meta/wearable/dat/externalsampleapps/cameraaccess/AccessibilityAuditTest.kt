@@ -20,7 +20,10 @@ import org.junit.runner.RunWith
  * (the engine behind Accessibility Scanner) on each, with a screenshot for contrast checks. Results go to
  * <app external files>/atf_results.tsv: screen, check, result type, element class, text, bounds, message.
  *
- *   .\gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=...AccessibilityAuditTest
+ *   adb shell am instrument -w -e class com.meta.wearable.dat.externalsampleapps.cameraaccess.AccessibilityAuditTest com.openvision.android.test/androidx.test.runner.AndroidJUnitRunner
+ *
+ * Navigation follows the 0.12 tabs (Home, Plan, Languages, More); the camera screen isn't opened (it would start
+ * the camera). For pass/fail checks of each screen's controls see UiCheckTest.
  */
 @RunWith(AndroidJUnit4::class)
 class AccessibilityAuditTest {
@@ -56,35 +59,35 @@ class AccessibilityAuditTest {
 
     private fun scrollDown() { device.swipe(540, 1900, 540, 600, 30); Thread.sleep(700) }
 
-    /** Fresh start on the welcome screen, so one screen's state can't break the next. */
+    /** Fresh start on Home, so one screen's state can't break the next. */
     private fun relaunch() {
         val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(launch)
-        device.wait(Until.hasObject(By.text("Start on Phone")), 8000)
+        device.wait(Until.hasObject(By.desc("Talk to Ubuntu Vision")), 8000)
     }
 
-    private fun openSettings(): Boolean {
-        relaunch()
-        val gear = device.wait(Until.findObject(By.desc("Settings")), 4000) ?: return false
-        gear.click(); return device.wait(Until.hasObject(By.text("AI & voice")), 4000)
-    }
+    /** Relaunches and opens a tab of the floating bar. */
+    private fun openTab(label: String): Boolean { relaunch(); return tapText(label) }
+
+    private fun openSettings(): Boolean =
+        openTab("More") && device.wait(Until.hasObject(By.text("AI & voice")), 4000)
 
     @Test
     fun auditMainScreens() {
         relaunch(); scan("home")
+        if (openTab("Plan")) scan("plan")
+        if (openTab("Languages")) { scan("languages"); scrollDown(); scan("languages_2") }
+        if (openTab("Languages") && tapText("Live interpreter")) scan("interpreter")
         if (openSettings()) { scan("settings_menu"); scrollDown(); scan("settings_menu_bottom") }
         for ((title, name) in listOf("AI & voice" to "page_ai", "Accessibility & display" to "page_access",
-                "Phone tools & alerts" to "page_tools", "Safety & privacy" to "page_privacy")) {
+                "Phone tools & alerts" to "page_tools", "Safety & privacy" to "page_privacy", "Offline & data" to "page_data")) {
             if (openSettings() && tapText(title)) { scan(name); scrollDown(); scan("${name}_2") }
         }
-        if (openSettings() && tapText("Languages & interpreter")) { scan("languages"); scrollDown(); scan("languages_2") }
-        if (openSettings() && tapText("Languages & interpreter") && tapText("Live interpreter", contains = true)) scan("interpreter")
-        for ((title, name) in listOf("Memory" to "memory", "Meetings" to "meetings", "Conversation history" to "history")) {
-            if (openSettings() && tapText(title)) scan(name)
+        // Private screens (history, memory) are left out: with "Also lock private screens" they ask for a fingerprint.
+        for ((title, name) in listOf("Meetings" to "meetings", "Grocery trolley" to "trolley", "What can I say?" to "commands")) {
+            if (openSettings()) { scrollDown(); if (tapText(title)) scan(name) }
         }
-        relaunch()
-        if (tapText("Start on Phone")) { Thread.sleep(3000); scan("stream"); back() }
         File(ctx.getExternalFilesDir(null), "atf_results.tsv").writeText(out.toString())
     }
 }

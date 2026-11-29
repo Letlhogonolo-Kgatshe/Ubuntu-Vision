@@ -31,8 +31,7 @@ Under the Protection of Personal Information Act, 2013 (POPIA), the responsible 
 
 - **Name:** Letlhogonolo Kgatshe
 - **Contact email:** tlhogikgatshe@gmail.com
-- **Postal / physical address:** [ADDRESS] (**Owner to confirm** whether a business is registered; if so use its
-  details)
+- **Postal / physical address:** Cape Town, South Africa
 - **Information Officer:** Letlhogonolo Kgatshe (by default the head of a private body is its Information Officer; register
   with the Information Regulator if required: **Owner to confirm**)
 
@@ -222,4 +221,4 @@ top. Important changes will be shown in the app or the store listing.
 
 ## 12. Contact
 
-Letlhogonolo Kgatshe · tlhogikgatshe@gmail.com · [ADDRESS]
+Letlhogonolo Kgatshe · tlhogikgatshe@gmail.com · Cape Town, South Africa

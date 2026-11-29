@@ -1,7 +1,7 @@
 # sa-translate
 
 Offline translation between South Africa's official languages, for Android, as a small library module.
-It powers the translator and live interpreter in [OpenVisionAndroid](https://github.com/Letlhogonolo-Kgatshe/OpenVisionAndroid).
+It powers the translator and live interpreter in [OpenVisionAndroid](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision).
 
 | Engine | Languages | Size |
 |---|---|---|

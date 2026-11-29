@@ -16,10 +16,9 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
     ignore:
-      # Big jumps that tend to break the build or the glasses kit: upgrade these by hand
-      - dependency-name: "com.android.tools.build:gradle"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "org.jetbrains.kotlin*"
+      # Major versions (AGP 9, OkHttp 5, ...) tend to break the build or the glasses kit: upgrade these by hand.
+      # "*" because the version catalog names some of them differently (AGP shows up as "agp").
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "com.meta.wearable*"
 

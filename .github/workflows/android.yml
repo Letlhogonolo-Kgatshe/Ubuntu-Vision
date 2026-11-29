@@ -1,16 +1,23 @@
 name: Android build & release
 
-# Every push and pull request: compile, run lint-free checks and build the APKs.
-# Pushes to develop: debug build and unit tests only (fast). Pull requests, master and manual runs also build the
+# Pull requests into master, master and manual runs: compile, test and build the APKs.
+# They also build the
 # release APK and keep it as an artifact (that's the one to test on a phone before a release).
 # When master passes: publish/update a GitHub release with the release APK, named after the app version
 # and build number (e.g. "Ubuntu Vision 0.12.0 (build 290)").
 
+# Saving Actions minutes (private repo, 2,000 free a month): nothing runs on pushes to develop (builds and tests
+# run locally before every push). CI runs on pull requests into master, on master itself (the release), on the
+# weekly security schedule, and by hand (Actions -> Run workflow, any branch).
 on:
   push:
-    branches: [master, develop]
+    branches: [master]
+    paths-ignore: ['**.md', 'docs/**', 'tools/**', 'LICENSE*']
   pull_request:
+    branches: [master]
+    paths-ignore: ['**.md', 'docs/**', 'tools/**', 'LICENSE*']
   workflow_dispatch:
+
 
 permissions:
   contents: write   # create/update releases
@@ -25,16 +32,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # full history: the build number is the commit count
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           # develop writes the Gradle cache too (by default only the default branch does), so its runs reuse it.
           cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/develop' }}
@@ -70,7 +77,7 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/release/app-release.apk "UbuntuVision-$NAME-build$CODE.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop') }}
         with:
           name: UbuntuVision-${{ steps.version.outputs.name }}-build${{ steps.version.outputs.code }}
