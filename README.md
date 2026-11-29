@@ -20,7 +20,7 @@ the app's own voices (8 minutes, with subtitles).
 [![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
 
 **[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)**
-· [Watch the file in this repo](docs/video/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
+· [Download the video](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
 
 ## Screenshots
 

@@ -19,3 +19,6 @@ app/libs/*.part
 # The private upload key (docs/store/README.md): never in git
 *.jks
 upload*.keystore
+
+# Videos live on the GitHub "videos" release, not in Git (keeps clones small)
+docs/video/*.mp4

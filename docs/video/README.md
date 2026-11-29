@@ -9,8 +9,8 @@ app's own voices, over *Behind the Bars (Slow Jam)*.
 [![Ubuntu Vision: behind the scenes](poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
 
 - **Watch on YouTube:** https://youtu.be/2vl9s5Ke0tI
-- **Watch here:** [`ubuntu-vision-behind-the-scenes.mp4`](ubuntu-vision-behind-the-scenes.mp4) (8 min 5 s, 1920 × 1080,
-  compressed for the repo)
+- **Watch here:** [`ubuntu-vision-behind-the-scenes.mp4`](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4) (8 min 5 s, 1920 × 1080,
+  compressed; a download on the [Videos release](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/tag/videos), kept out of the repo so it stays small)
 - **Subtitles:** [`ubuntu-vision-behind-the-scenes.srt`](ubuntu-vision-behind-the-scenes.srt) (upload them with the video
   on YouTube for captions)
 - **Script:** [`script.md`](script.md)
