@@ -55,8 +55,9 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
-- [ ] **Certificate pinning** for the AI providers, weighed against breaking when they rotate certificates
-      ([`docs/SECURITY.md`](docs/SECURITY.md))
+- [x] **Certificate pinning** for the AI providers: decided 29 Nov, not pinned (providers rotate their CAs and a stale
+      pin would cut off every user); trust only the phone's system CAs instead, enforced by a test. Reasons, current
+      CAs and how to add pins safely if ever needed in [`docs/SECURITY.md`](docs/SECURITY.md)
 - [ ] **Battery %** for the glasses and case once the DAT SDK reports it (0.4 doesn't)
 - [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps
 
