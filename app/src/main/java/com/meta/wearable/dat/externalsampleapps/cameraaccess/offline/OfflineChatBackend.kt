@@ -6,10 +6,12 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.SentenceSplitter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
+import java.io.ByteArrayOutputStream
 
 /**
  * The offline brain as a voice backend. It can use the simple phone tools (timers and reminders, notes and memories,
- * reading the calendar) when the model supports tool calling ([OfflinePhoneTools]); no camera yet.
+ * reading the calendar) when the model supports tool calling ([OfflinePhoneTools]). For "what am I looking at" it
+ * gets one camera frame, downscaled to 512 px, with that one question; never a continuous stream.
  */
 class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend {
     override val label = "Offline brain"
@@ -23,8 +25,11 @@ class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend 
         // For the guards' relative-time check ("in 20 minutes"), as the cloud backends do.
         NativeTools.setLastCommand(text)
         OfflinePhoneTools.onRunning = onToolRunning
+        // The session only passes a frame when the question is about what the camera sees.
+        val frame = image?.let { runCatching { jpeg(it) }.getOrNull() }
+        if (frame != null) onToolRunning("Looking")
         val reply = try {
-            OfflineBrain.ask(text, { caps -> prompt(tools = caps.tools) }, tools = OfflinePhoneTools.all) { piece ->
+            OfflineBrain.ask(text, { caps -> prompt(tools = caps.tools, camera = caps.vision) }, frame, OfflinePhoneTools.all) { piece ->
                 if (!started) { started = true; onToolRunning(null) }
                 splitter?.add(piece)
             }
@@ -39,7 +44,18 @@ class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend 
     override fun reset() = OfflineBrain.resetConversation()
 
     companion object {
-        fun prompt(tools: Boolean = false) = OfflineText.systemPrompt(SettingsManager.userPrompt, Assistive.promptBlock(), tools = tools)
+        fun prompt(tools: Boolean = false, camera: Boolean = false) =
+            OfflineText.systemPrompt(SettingsManager.userPrompt, Assistive.promptBlock(), tools = tools, camera = camera)
+
+        /** One frame as a JPEG, longest side 512 px. */
+        private fun jpeg(frame: Bitmap): ByteArray {
+            val (w, h) = OfflineText.fitWithin(frame.width, frame.height)
+            val small = if (w == frame.width && h == frame.height) frame else Bitmap.createScaledBitmap(frame, w, h, true)
+            return ByteArrayOutputStream().use { out ->
+                small.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                out.toByteArray()
+            }.also { if (small !== frame) small.recycle() }
+        }
     }
 }
 
