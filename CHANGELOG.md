@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed
+- **Settings back navigation** (29 Nov, owner testing): Back now goes one page back instead of to the menu
+  (AI & voice > Assistant voice > Offline & data returns the same way), each page comes back where you left it, and
+  pages slide in and out. Tapping More while on More goes back to the menu, like the other tabs. Every screen, what
+  opens it and where Back goes is in `docs/NAVIGATION_MAP.md`.
+- **Accessibility text controls**: text size, line spacing and letter spacing are compact sliders (the size applies
+  when you let go). The one-tap profiles (Low vision, Easy reading, Older adults…) are gone: they repeated the text
+  settings. Reset on the page still clears anything a profile had switched on.
+- **Show debug tools** applies the moment it's switched (the button used to appear only after leaving Settings).
+- Interpreter: "You → Them · Them → You".
+
 ## 0.13.0 (29 Nov 2026)
 
 A cleaner, more consistent look and a stronger offline brain. Text sizes, buttons and pills are the same on every
