@@ -14,6 +14,7 @@ app's own voices, over *Behind the Bars (Slow Jam)*.
 - **Subtitles:** [`ubuntu-vision-behind-the-scenes.srt`](ubuntu-vision-behind-the-scenes.srt) (upload them with the video
   on YouTube for captions)
 - **Script:** [`script.md`](script.md)
+- **YouTube upload details** (title, description, tags, settings) and **thumbnail**: [`YOUTUBE.md`](YOUTUBE.md), [`thumbnail.jpg`](thumbnail.jpg)
 
 **Chapters** (for the YouTube description):
 
@@ -40,6 +41,7 @@ Everything is scripted in [`tools/video/`](../../tools/video/), so a new version
 | 4 | `beatmap.py` | Finds every beat and bar of the song, so cuts land on the music |
 | 5 | `narrated.py` | Times each scene to Sarah's line, adds the camera moves and transitions, builds the video and subtitles |
 | 6 | `remix.py` | Mixes the music under Sarah: always audible, swelling up in every pause |
+| 7 | `thumbnail.py` | The YouTube thumbnail (1280 × 720) from the icon and two 0.12 screens |
 
 The shorter beat-synced cuts (no narration) come from `slides.py` and `assemble_beat.py`. Needs Python 3 with
 Pillow, numpy and onnxruntime, ffmpeg, and the Kokoro voice pack from the app (`files/voices/kokoro-en`).
