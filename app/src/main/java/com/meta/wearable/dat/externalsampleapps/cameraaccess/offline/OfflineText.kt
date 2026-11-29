@@ -85,4 +85,10 @@ object OfflineText {
 
     /** The GPU run peaked at 2.5 GB against 1.8 GB on CPU; below this much free memory, use the CPU. */
     const val GPU_MIN_FREE = 2_000_000_000L
+
+    /** Whole percent of the download, 0 to 100. */
+    fun percent(done: Long, total: Long): Int = if (total <= 0) 0 else ((done * 100) / total).toInt().coerceIn(0, 100)
+
+    /** The progress notification's line while the model downloads: "1.2 GB of 2.6 GB · 46%". */
+    fun downloadLine(done: Long, total: Long): String = "${size(done)} of ${size(total)} · ${percent(done, total)}%"
 }
