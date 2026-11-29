@@ -193,7 +193,8 @@ internal fun <T> Segmented(
     spoken: List<String?> = emptyList(), onPick: (T) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+        // At large text a label wraps and the control grows; all options stay the same height. Never clipped.
+        Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).heightIn(min = 56.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .padding(4.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -210,8 +211,8 @@ internal fun <T> Segmented(
             ) {
                 icons.getOrNull(i)?.let { Icon(it, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp).padding(end = 0.dp)) }
                 if (icons.getOrNull(i) != null) Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
-                    fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
+                Text(label, style = MaterialTheme.typography.labelLarge, color = fg, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(vertical = 6.dp), fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
             }
         }
     }

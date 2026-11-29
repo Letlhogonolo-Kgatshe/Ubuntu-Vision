@@ -189,7 +189,7 @@ fun InterpreterScreen() {
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
                     modifier = Modifier.heightIn(min = PillHeight),
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+                    contentPadding = PillPadding,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (s.running) Color(0xFFB91C1C) else MaterialTheme.colorScheme.primary,
                         contentColor = if (s.running) Color.White else MaterialTheme.colorScheme.onPrimary,

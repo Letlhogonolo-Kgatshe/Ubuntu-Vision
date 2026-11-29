@@ -100,11 +100,14 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Each button is as wide as its label; at large text the second moves to its own row. Labels never clip.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Button(onClick = { camera("Point at the price label and say: add this to my trolley") },
-                    modifier = Modifier.weight(1f).heightIn(min = PillHeight), shape = RoundedCornerShape(50)) { Text("Scan an item", maxLines = 1) }
-                PillButton(onClick = { camera("Hold your change in view and say: count my money") },
-                    modifier = Modifier.weight(1f)) { Text("Check my change", maxLines = 1) }
+                    modifier = Modifier.heightIn(min = PillHeight), shape = RoundedCornerShape(50), contentPadding = PillPadding) { Text("Scan an item") }
+                PillButton(onClick = { camera("Hold your change in view and say: count my money") }) { Text("Check my change") }
             }
 
             // The items

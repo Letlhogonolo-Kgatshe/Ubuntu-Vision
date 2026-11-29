@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 /** Every pill and button is this tall (owner-approved consistency fixes, 29 Nov); touch areas stay 48 dp. */
 val PillHeight = 40.dp
 
+/** Inside a pill: 16 dp at the sides, so labels fit in half-width pills. Labels are never clipped (no maxLines). */
+val PillPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+
 /** The one full-width main action on a screen (Ask with the phone camera, Add to trolley). */
 val MainActionHeight = 48.dp
 
@@ -30,7 +33,7 @@ fun PillButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PillPadding,
     content: @Composable RowScope.() -> Unit,
 ) = FilledTonalButton(
     onClick = onClick, modifier = modifier.heightIn(min = PillHeight), enabled = enabled, shape = CircleShape,

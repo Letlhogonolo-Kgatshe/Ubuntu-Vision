@@ -42,8 +42,8 @@ private val ItemHeight = 52.dp
 fun LanguagePill(selected: SaLanguage, modifier: Modifier = Modifier, onPick: (SaLanguage) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        PillButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(selected.name, maxLines = 1, fontWeight = FontWeight.SemiBold)
+        PillButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            Text(selected.name, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
             Icon(Icons.Default.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
         }
         // This Material version takes the menu's corners from the theme's smallest shape.

@@ -327,7 +327,7 @@ private fun HeroChip(icon: ImageVector, text: String, modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(16.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelMedium)
     }
 }
 
