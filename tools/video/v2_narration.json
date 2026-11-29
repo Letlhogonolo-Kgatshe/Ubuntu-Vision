@@ -1,0 +1,22 @@
+[
+{"id": 1, "part": "problem", "text": "Imagine standing in a shop, and you can't read the price on the shelf. Or a letter arrives, and you can't read it, or it isn't in your language."},
+{"id": 2, "part": "problem", "text": "For many South Africans who are blind or have low vision, and for many older people, that's everyday life. Small tasks mean waiting for someone to help."},
+{"id": 3, "part": "problem", "text": "And here, signal comes and goes, data is expensive, and we speak eleven languages. Most helpers need the internet, and mostly speak English."},
+{"id": 4, "part": "problem", "text": "Ubuntu Vision is a helper on your phone, and on Meta smart glasses. It sees, reads and speaks for you, in your language, even with no signal."},
+{"id": 5, "part": "app", "text": "Here it is, on a real phone."},
+{"id": 6, "part": "app", "text": "Need a timer while you cook? Just say, set a ten minute timer, or set it with a tap. It counts down, and tells you when it's done."},
+{"id": 7, "part": "app", "text": "Plan is your calendar. Tap plus, choose an event, and type what's coming up, like a clinic check-up. It goes straight into your phone's calendar."},
+{"id": 8, "part": "app", "text": "At the shops, the trolley keeps a running total in rand. Add the bread, and the total goes up. No surprises at the till."},
+{"id": 9, "part": "app", "text": "Type a sentence, and it's translated into isiZulu, right on the phone. No signal needed."},
+{"id": 10, "part": "app", "text": "The interpreter helps two people talk. You type or speak in English, and the other person gets it in isiZulu. If the phone can't say it out loud, it shows them the words."},
+{"id": 11, "part": "app", "text": "Not sure what to ask? This page lists everything you can say. Read this page. Explain this letter. Count my money."},
+{"id": 12, "part": "app", "text": "Settings are in a few clear groups, with a search, so nothing is hard to find."},
+{"id": 13, "part": "app", "text": "Ubuntu Vision also works through Meta smart glasses. Ours haven't arrived yet, so here's the phone camera instead. Point it, ask, and it tells you what's in front of you."},
+{"id": 14, "part": "story", "text": "So how did it come to be? It was made in South Africa, in just a few days."},
+{"id": 15, "part": "story", "text": "Every screen was drawn first, as a picture, and changed until it felt right. Only then was it built."},
+{"id": 16, "part": "story", "text": "Then it was tried on a real phone, and anything that felt awkward was fixed. Here are the settings, before and after."},
+{"id": 17, "part": "story", "text": "And the home screen. A wall of buttons became one simple card. Pick up where you left off."},
+{"id": 18, "part": "story", "text": "The name says why it exists. Ubuntu. I am, because we are."},
+{"id": 19, "part": "next", "text": "What's next? Trying it with the glasses as soon as they arrive, and testing it with the people it's made for. What they tell us will shape what comes next."},
+{"id": 20, "part": "next", "text": "Ubuntu Vision. It sees, reads and speaks, in your language. Made in South Africa."}
+]
