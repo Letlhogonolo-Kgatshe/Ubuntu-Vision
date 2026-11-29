@@ -10,8 +10,26 @@ phone, a minute on how it came to be, and what's next. It replaces the jargon-he
 
 - **Script:** [`script.md`](script.md) (every spoken line, with what's on screen)
 - **Thumbnail:** [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720)
-- **Video and subtitles:** written to `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\` (`ubuntu-vision-v2.mp4`,
-  `ubuntu-vision-v2.srt`); not kept in the repo because of their size
+- **Video and subtitles** (private, in `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\`, not in the repo):
+  - `ubuntu-vision-v2-1.25x.mp4` + `.srt`: **the chosen cut** (owner, 29 Nov), 2 min 41 s, voice at 1.25 times normal speed
+  - `ubuntu-vision-v2-1.5x.mp4` + `.srt`: the same at 1.5 times, 2 min 28 s, made to compare and not chosen
+  - `ubuntu-vision-v2.mp4`: the first round (4 min 14 s, slower voice, typing on screen), kept for reference
+- **Stock footage** (free [Pexels licence](https://www.pexels.com/license/), in `tools/video/v2work/stock/`, not in the
+  repo): [reading a label](https://www.pexels.com/video/a-person-reading-the-label-of-a-plastic-container-8986483/),
+  [reading on a phone](https://www.pexels.com/video/person-zooming-in-and-out-while-reading-on-his-mobile-phone-7657525/),
+  [blind man](https://www.pexels.com/video/blind-man-against-white-background-10140872/),
+  [reading braille](https://www.pexels.com/video/hands-of-blind-person-reading-braille-10140877/)
+
+Round two (owner, 29 Nov): a faster voice, the AI at work rather than typing (the app is just the interface), Zulu not
+isiZulu, video 1's credits and end card, always "Ubuntu Vision". With no new phone recordings, the AI scenes use the
+recordings and mockups already made; the opening uses the stock footage above. Render a cut with
+`V2_VOICE=v2_voice python tools/video/v2.py out.mp4` (1.25x) or `V2_VOICE=v2_voice_150 …` (1.5x), then `remix.py`
+with `v2_voice_track.wav` or `v2_voice_150_track.wav`.
+
+Rendering notes (29 Nov): one ffmpeg graph cross-fading all 20 scenes held minutes of frames in memory and stalled on
+this PC, so `v2.py` renders each 0.6 s fade as its own short clip and plays the pieces end to end. ffmpeg 9.1's
+default AAC coder hangs on the voice track (its long silences), so the voice and the music mix use `-aac_coder fast`.
+`remix.py` also brings the mix to YouTube's loudness (−16 LUFS).
 
 ## What people said about video 1, and what changed
 

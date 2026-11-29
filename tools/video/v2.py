@@ -28,7 +28,8 @@ INK, MUTED, BLUE, BG = (17, 24, 39), (71, 85, 105), (43, 108, 176), (246, 248, 2
 ORANGE, TEAL = (234, 120, 70), (15, 118, 110)
 
 def run(args):
-    r = subprocess.run([FF, "-v", "error", "-y"] + args, capture_output=True, text=True)
+    # -nostdin: ffmpeg otherwise listens for key presses, which can block it when it runs in the background
+    r = subprocess.run([FF, "-nostdin", "-v", "error", "-y"] + args, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode: raise SystemExit(r.stderr[-2500:])
 
 # ---------- drawing ----------
@@ -152,54 +153,106 @@ def next_card():
         d.ellipse((170, y + 18, 200, y + 48), fill=col); text(d, (240, y), s, font(REG, 50), MUTED, 1500); y += 120
     return im.convert("RGB")
 
+STOCK = os.path.join(V, "v2work", "stock")   # free Pexels clips (pexels.com licence), see docs/video/v2/README.md
+
+def stock_overlay(kicker_s, title, pills=None):
+    """Words over real-world footage: a dark fade from the left so white text reads on any picture."""
+    a = Image.new("L", (W, 1))
+    for x in range(W): a.putpixel((x, 0), int(235 * max(0.0, 1 - x / 1350) ** 1.1))
+    im = Image.new("RGBA", (W, H), (8, 12, 22, 0)); im.putalpha(a.resize((W, H)))
+    d = ImageDraw.Draw(im)
+    d.text((140, 610), kicker_s.upper(), font=font(BOLD, 30), fill=(253, 186, 116))
+    y = text(d, (140, 660), title, font(BOLD, 64), (255, 255, 255), 800, 10)
+    if pills:
+        x, y = 140, y + 30
+        for i, p in enumerate(pills):
+            f = font(SEMI, 34); w = d.textlength(p, font=f) + 64
+            d.rounded_rectangle((x, y, x + w, y + 70), 35, fill=[BLUE, ORANGE, TEAL][i % 3]); d.text((x + w / 2, y + 35), p, font=f, fill=(255, 255, 255), anchor="mm")
+            x += w + 22
+    return im
+
+def phone_scene(kicker_s, title, sub, path):
+    """Words on the left, a still screen in the S21 frame on the right (for AI moments with no recording)."""
+    im = clip_bg(kicker_s, title, sub).convert("RGBA")
+    p = s21.still(path, SCREEN_H); im.alpha_composite(p, (PHONE_XY[0], (H - p.height) // 2 + 8))
+    return im.convert("RGB")
+
+def credits():
+    """Video 1's closing credits card (bts.py), kept as the owner asked."""
+    im = background(dark=True).convert("RGBA"); d = ImageDraw.Draw(im)
+    rows = [("Idea, design decisions and testing", "Letlhogonolo Kgatshe"), ("Built with", "Claude Code"),
+            ("Based on", "Meta's VisionClaw sample and the OpenVision project"), ("Music", "Behind the Bars (Slow Jam)")]
+    for i, (a, b) in enumerate(rows):
+        y = 260 + i * 150
+        d.text((W // 2, y), a.upper(), font=font(BOLD, 26), fill=(148, 163, 184), anchor="mm")
+        d.text((W // 2, y + 50), b, font=font(SEMI, 48), fill=(255, 255, 255), anchor="mm")
+    return im.convert("RGB")
+
+def end_card():
+    """Video 1's end card (bts.py)."""
+    im = background(dark=True).convert("RGBA"); d = ImageDraw.Draw(im)
+    im.alpha_composite(icon(300), (W // 2 - 150, 150))
+    d.text((W // 2, 570), "Ubuntu Vision", font=font(BOLD, 130), fill=(255, 255, 255), anchor="mm")
+    d.text((W // 2, 690), "Say “Ok Vision”", font=font("segoeuil.ttf", 60), fill=(147, 197, 253), anchor="mm")
+    d.text((W // 2, 800), "Android · MIT licence · made in South Africa", font=font(REG, 34), fill=(148, 163, 184), anchor="mm")
+    return im.convert("RGB")
+
 M = lambda *p: os.path.join(MOCK, *p)
 S = lambda n: os.path.join(SHOTS, n)
 
 # ---------- the scenes: (line id, kind, picture or recording) ----------
 # clip: (recording, start s, length s, kicker, title, sub, blur boxes [(x, y, w, h, from s, to s)] in the phone's pixels)
+# The AI at work: phone recordings of each task, done by voice or with the camera (start and length set after recording).
+# The AI at work, from material already recorded (the owner chose not to record new clips, 29 Nov).
+AI = {
+    "describe": ("camera.mp4", 1.0, 7.6, "Describe", "What's in front of me?", "Ask out loud. It answers out loud.", []),
+    "money": ("wcis.mp4", 6.0, 8.0, "Count money", "Count my money", "It adds up the rand notes.", []),
+    "translate": ("translate.mp4", 3.0, 11.0, "Translate", "Say it in Zulu", "Zulu, Xhosa, Sotho, Tswana and more. No signal needed.", []),
+    "timer": ("timer.mp4", 0.6, 15.0, "Everyday jobs", "Just ask", "Timers, the calendar, reminders.", []),
+}
 SCENES = [
-    (1, "img", lambda: card("The problem", "A price on the shelf you can't read.\nA letter you can't read.")),
-    (2, "img", lambda: card("Who it's for", "Everyday tasks shouldn't mean waiting for help",
-                            pills=["Blind and low vision", "Older adults"])),
+    (1, "stock", ([("label.mp4", 0.0), ("zoomphone.mp4", 1.0)], "The problem", "A label you can't read. A letter you can't read.", None)),
+    (2, "stock", ([("blindman.mp4", 4.0), ("braille.mp4", 6.0)], "Who it's for", "Everyday tasks shouldn't mean waiting for help",
+                  ["Blind and low vision", "Older adults"])),
     (3, "img", lambda: card("Living in South Africa", "Most helpers need the internet, and speak mostly English",
                             pills=["Signal comes and goes", "Data is expensive", "11 languages"])),
-    (4, "img", lambda: brand("Ubuntu Vision", "A helper on your phone and on Meta smart glasses. It sees, reads and speaks for you, in your language, even with no signal.")),
-    (5, "img", lambda: card("Part 1", "See it working", "Real recordings from a Galaxy S21")),
-    (6, "clip", ("timer.mp4", 0.6, 15.0, "Timer", "Set a timer", "Say it, or tap it. It tells you when it's done.", [])),
-    (7, "clip", ("plan.mp4", 0.8, 15.6, "Plan", "Add it to your calendar", "Tap plus, choose an event, type what's coming up.",
-                 [(150, 1090, 900, 250, 5.0, 99), (150, 1360, 900, 170, 5.0, 8.6), (100, 900, 960, 1500, 5.0, 6.6)])),
-    (8, "clip", ("trolley.mp4", 0.4, 10.6, "Grocery trolley", "Know your total in rand", "Add an item, and the total goes up as you shop.", [])),
-    (9, "clip", ("translate.mp4", 0.4, 13.0, "Translate", "English to isiZulu", "On the phone itself. No signal needed.", [])),
-    (10, "clip", ("interp.mp4", 0.3, 16.5, "Interpreter", "Help two people talk", "English one way, isiZulu the other.", [])),
-    (11, "clip", ("wcis.mp4", 0.4, 14.0, "What can I say?", "Everything you can ask", "Read a page, explain a letter, count your money.", [])),
-    (12, "clip", ("settings.mp4", 0.4, 14.0, "Settings", "Easy to find", "A few clear groups, and a search.", [])),
-    (13, "clip", ("camera.mp4", 1.0, 7.6, "Phone camera", "Point it, and ask", "It also works through Meta smart glasses.", [])),
-    (14, "img", lambda: card("Part 2", "How it came to be", "Made in South Africa, in just a few days")),
-    (15, "img", lambda: board("Drawn first", "Every screen started as a picture",
-                              [(M("1-directions", "1-mockup-home-calm-glass-camera-first-CHOSEN.png"), "An early idea"),
-                               (M("1-directions", "4-mockup-home-glanceable-dashboard-CHOSEN.png"), "Another idea"),
-                               (M("9-home-v6", "02-mockup-home-6B-pick-up-where-you-left-off.png"), "The one that was built")])),
-    (16, "img", lambda: before_after("Tried on a real phone", "Settings, before and after",
+    (4, "img", lambda: brand("Ubuntu Vision", "An AI that sees, reads and speaks for you, through your phone or Meta smart glasses. You just talk to it.")),
+    (5, "img", lambda: card("Part 1", "The AI at work", "Real recordings from a Galaxy S21")),
+    (6, "clip", AI["describe"]),
+    (7, "img", lambda: phone_scene("Read", "Word for word", "Labels, letters, menus, bills.",
+                                   M("1-directions", "1-mockup-home-calm-glass-camera-first-CHOSEN.png"))),
+    (8, "clip", AI["money"]),
+    (9, "clip", AI["translate"]),
+    (10, "clip", AI["timer"]),
+    (11, "img", lambda: phone_scene("Meta glasses", "Sees what you see", "Glasses on the way; here it's the phone camera.",
+                                    M("7-from-testing", "01-mockup-camera-quick-voice-and-speed-button.png"))),
+    (12, "img", lambda: board("Just the interface", "A few clear screens. The AI does the work.",
+                              [(M("11-app-0.12", "01-s21-screenshot-home-glasses-pick-up-where-you-left-off-device-health.png"), "Home"),
+                               (M("11-app-0.12", "02-s21-screenshot-plan-month-calendar-and-today.png"), "Plan"),
+                               (M("11-app-0.12", "08-s21-screenshot-grocery-trolley.png"), "Trolley"),
+                               (M("11-app-0.12", "04-s21-screenshot-more-settings-grouped-colour-icons.png"), "Settings")])),
+    (13, "img", lambda: card("Part 2", "How Ubuntu Vision came to be", "Made in South Africa, in just a few days")),
+    (14, "img", lambda: before_after("Drawn, tried, fixed", "Settings, before and after",
                                      M("10-app-0.11", "02-s21-screenshot-more-menu.png"),
                                      M("11-app-0.12", "04-s21-screenshot-more-settings-grouped-colour-icons.png"))),
-    (17, "img", lambda: before_after("Simpler every time", "The home screen, before and after",
-                                     M("5-app-on-s21", "02-s21-screenshot-home-first-version.png"),
-                                     M("11-app-0.12", "01-s21-screenshot-home-glasses-pick-up-where-you-left-off-device-health.png"))),
-    (18, "img", lambda: brand("Ubuntu", "I am, because we are.")),
-    (19, "img", next_card),
-    (20, "img", lambda: brand("Ubuntu Vision", "It sees, reads and speaks, in your language.", "Made in South Africa")),
+    (15, "img", lambda: brand("Ubuntu Vision", "I am, because we are.")),
+    (16, "img", next_card),
+    (17, "img", credits),
+    (18, "img", end_card),
 ]
-SECTION = {5, 14, 19}
+SECTION = {5, 13, 16}
 
 lines = {str(l["id"]): l["text"] for l in json.load(open(os.path.join(V, "v2_narration.json"), encoding="utf-8"))}
-durs = json.load(open(os.path.join(V, "v2_voice", "durations.json")))
+VOICE = os.environ.get("V2_VOICE", "v2_voice")   # v2_voice (1.25x) or v2_voice_150 (1.5x)
+TRACK = os.path.join(V, VOICE + "_track.wav")
+durs = json.load(open(os.path.join(V, VOICE, "durations.json")))
 
 # ---------- timing: each scene lasts its line plus a breath, or the recording if that's longer ----------
 starts, cuts, t = [], [], 0.0
 for n, kind, what in SCENES:
     d = LEAD + durs[str(n)] + PAD + (0.8 if n in SECTION or n == 4 else 0)
     if kind == "clip": d = max(d, what[2] + 0.3)
-    if n == 20: d += 3.0          # hold the end card while the music fades
+    if n == SCENES[-1][0]: d += 3.0          # hold the end card while the music fades
     starts.append(t); t += d; cuts.append(t)
 total = t
 print(f"{len(SCENES)} scenes, {total:.1f}s ({total / 60:.1f} min)")
@@ -212,6 +265,7 @@ for (n, kind, what), a, b in zip(SCENES, starts, cuts):
     dur = (b - a) + (0 if last else XF); frames = int(round(dur * FPS))
     out = os.path.join(CL, f"{n:02d}.mp4"); clips.append(out)
     if ONLY and n not in ONLY: continue
+    if os.environ.get("V2_REUSE") and os.path.exists(out): continue   # V2_REUSE=1: keep scenes already rendered
     if kind == "img":
         png = os.path.join(SC, f"{n:02d}.png"); what().save(png)
         z = f"(0.035*on/{frames})"
@@ -219,6 +273,19 @@ for (n, kind, what), a, b in zip(SCENES, starts, cuts):
         run(["-loop", "1", "-i", png, "-filter_complex",
              f"[0:v]scale=3840:2160,zoompan=z='{zz}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps={FPS},format=yuv420p[v]",
              "-map", "[v]", "-frames:v", str(frames), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
+    elif kind == "stock":
+        # real-world footage, one or more pieces sharing the scene, with the words laid over it
+        segs, k, title, pills = what
+        ov = os.path.join(SC, f"{n:02d}-words.png"); stock_overlay(k, title, pills).save(ov)
+        share = dur / len(segs); ins, fc = [], []
+        for i, (f, ss) in enumerate(segs):
+            ins += ["-ss", str(ss), "-i", os.path.join(STOCK, f)]
+            fc.append(f"[{i}:v]fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
+                      f"tpad=stop_mode=clone:stop_duration=20,trim=duration={share:.3f},setpts=PTS-STARTPTS[s{i}]")
+        fc.append("".join(f"[s{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[c]")
+        fc.append(f"[c][{len(segs)}:v]overlay=0:0,format=yuv420p[v]")
+        run(ins + ["-loop", "1", "-i", ov, "-filter_complex", ";".join(fc), "-map", "[v]", "-frames:v", str(frames),
+                   "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
     else:
         src, ss, ln, k, title, sub, blurs = what
         bgp = os.path.join(SC, f"{n:02d}.png"); clip_bg(k, title, sub).save(bgp)
@@ -264,27 +331,46 @@ def chunks(s, limit=84):
         if sent: out.append(sent)
     return out
 for (n, kind, what), a in zip(SCENES, starts):
-    w = wave.open(os.path.join(V, "v2_voice", f"{n}.wav")); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    w = wave.open(os.path.join(V, VOICE, f"{n}.wav")); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     st = a + LEAD + (0.4 if n in SECTION else 0)
     i0 = int(st * sr); voice[i0:i0 + len(x)] += x[: len(voice) - i0]
     parts = chunks(lines[str(n)]); L = len(x) / sr; tot = sum(len(p) for p in parts); t0 = st
     for p in parts:
         t1 = t0 + L * len(p) / tot
         srt.append(f"{len(srt) + 1}\n{ts(t0)} --> {ts(t1)}\n{p}\n"); t0 = t1
-with wave.open(os.path.join(V, "v2_voice_track.wav"), "wb") as w:
+with wave.open(TRACK, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(voice, -1, 1) * 32767).astype(np.int16).tobytes())
 open(os.path.splitext(sys.argv[1])[0] + ".srt", "w", encoding="utf-8").write("\n".join(srt))
 
 # ---------- join the scenes: calm cross-fades, a dip to black between parts ----------
-inputs, fc, prev = [], [], "[0:v]"
-for c in clips: inputs += ["-i", c]
-for i in range(1, len(clips)):
+# Each scene is cut into its middle and the 0.6 s fade into the next scene is rendered as its own short clip; then
+# everything is played end to end. (One xfade graph over all the scenes held minutes of frames in memory and stalled
+# on this PC, even in groups.)
+def transition(i):
     n = SCENES[i][0]
-    tr = "fadeblack" if n in SECTION else "smoothleft" if SCENES[i][1] == "clip" and SCENES[i - 1][1] == "clip" else "fade"
-    fc.append(f"{prev}[{i}:v]xfade=transition={tr}:duration={XF}:offset={cuts[i - 1]:.3f}[x{i}]"); prev = f"[x{i}]"
-fc.append(f"{prev}fade=t=in:st=0:d=1.0,fade=t=out:st={total - 2.5:.2f}:d=2.5,format=yuv420p[vout]")
-inputs += ["-i", os.path.join(V, "v2_voice_track.wav")]
-run(inputs + ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{len(clips)}:a", "-t", f"{total:.3f}",
-              "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-              "-movflags", "+faststart", sys.argv[1]])
+    return "fadeblack" if n in SECTION else "smoothleft" if SCENES[i][1] == "clip" and SCENES[i - 1][1] == "clip" else "fade"
+JN = os.path.join(CL, "join"); os.makedirs(JN, exist_ok=True)
+enc = ["-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+seq, last = [], len(clips) - 1
+for k, c in enumerate(clips):
+    L = (cuts[k] - starts[k]) + (0 if k == last else XF)
+    head = XF if k > 0 else 0.0
+    tail = XF if k < last else 0.0
+    body = os.path.join(JN, f"body{k:02d}.mp4")
+    run(["-i", c, "-vf", f"trim=start={head}:end={L - tail},setpts=PTS-STARTPTS"] + enc + [body]); seq.append(body)
+    if k < last:
+        tr = os.path.join(JN, f"fade{k:02d}.mp4")
+        run(["-i", c, "-i", clips[k + 1], "-filter_complex",
+             f"[0:v]trim=start={L - XF}:end={L},setpts=PTS-STARTPTS[a];[1:v]trim=start=0:end={XF},setpts=PTS-STARTPTS[b];"
+             f"[a][b]xfade=transition={transition(k + 1)}:duration={XF}:offset=0[v]", "-map", "[v]"] + enc + [tr]); seq.append(tr)
+lst = os.path.join(JN, "list.txt")
+open(lst, "w").write("".join("file '" + os.path.basename(x) + "'\n" for x in seq))
+# Picture first, then the voice copied in beside it. ffmpeg 9.1's default AAC coder hangs on this voice track (long
+# stretches of digital silence between lines): it sat at 0.6 s for hours, so the voice uses the fast AAC coder.
+picture = os.path.join(JN, "picture.mp4")
+run(["-f", "concat", "-safe", "0", "-i", lst,
+     "-vf", f"fade=t=in:st=0:d=1.0,fade=t=out:st={total - 2.5:.2f}:d=2.5,format=yuv420p",
+     "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", picture])
+run(["-i", picture, "-i", TRACK, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+     "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", "-movflags", "+faststart", sys.argv[1]])
 print("done", sys.argv[1], f"{total:.1f}s")
