@@ -9,9 +9,18 @@
     - home-network names: .home.arpa (RFC 8375) and .lan (common router default)
   A bare LAN IP such as http://192.168.1.20 is NOT allowed: use the computer's .local name, or https://.
   Settings checks the same list (util/InputChecks.plainHttpAllowed; NetworkSecurityConfigTest keeps them in sync).
+
+  Trust: only the phone's built-in (system) certificate authorities, written out so it can't drift. Certificates a
+  user or a work profile installs are not trusted, so a "install this certificate" trick on public Wi-Fi can't read
+  traffic. No certificate pinning, on purpose: see docs/SECURITY.md, "Certificate pinning: decided against".
+  No debug-overrides either, so debug builds trust exactly what release builds trust.
 -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">localhost</domain>
         <domain includeSubdomains="false">127.0.0.1</domain>

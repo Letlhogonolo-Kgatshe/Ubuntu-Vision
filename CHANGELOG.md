@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Security
+- **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
+  rotate (Google Trust Services, Cloudflare's changing CAs, Amazon), and a stale pin would stop Gemini, chat and search
+  for every user until they install an update. Instead the network config now states that only the phone's built-in
+  certificate authorities are trusted (never user-installed ones, also in debug builds), and
+  `NetworkSecurityConfigTest` checks that and that no pins slip in. How to add pins safely later is documented.
+
 ## 0.12.0 (29 Nov 2026)
 
 Renamed **Ubuntu Vision**, with a new icon. New: Grocery trolley screen, Device health tile, Meals week chart, welcome
