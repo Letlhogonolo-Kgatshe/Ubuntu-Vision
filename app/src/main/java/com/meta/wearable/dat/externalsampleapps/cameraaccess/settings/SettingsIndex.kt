@@ -43,9 +43,8 @@ object SettingsIndex {
         Entry("Offline brain", "$AI › Offline brain", "ai", "Offline brain", keywords = "gemma offline no signal no internet download model save memory answer offline fallback airplane"),
         Entry("Assistant voice", "$AI › Assistant voice", "voice", keywords = "sarah adam michael natural voice kokoro phone voice speed reading aloud voice pack download sample"),
         // ---- Accessibility & display ----
-        Entry("Text size", "$ACCESS › Text", "access", keywords = "font bigger larger smaller zoom read"),
+        Entry("Text size", "$ACCESS › Text", "access", keywords = "font bigger larger smaller zoom read low vision easy reading older adults elderly slider"),
         Entry("Line and letter spacing", "$ACCESS › Text", "access", keywords = "spacing dyslexia readable"),
-        Entry("One-tap profiles", "$ACCESS › Profiles", "access", keywords = "low vision blind seizure safe focus easy reading older adults elderly"),
         Entry("Contrast, mono and motion", "$ACCESS › Colour and motion", "access", keywords = "dark contrast light contrast high contrast greyscale grayscale mono stop motion animation show focus mute tones"),
         Entry("Live captions, tones and vibration", "$ACCESS › Captions & cues", "access", "Captions & cues", keywords = "subtitles captions sounds beep earcons haptics vibrate"),
         Entry("Theme and colours", "$ACCESS › Appearance", "access", "Appearance", keywords = "dark mode light mode theme colour color accent appearance"),

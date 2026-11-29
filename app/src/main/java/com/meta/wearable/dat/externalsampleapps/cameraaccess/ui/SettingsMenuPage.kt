@@ -231,7 +231,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
         SettingsLabel("Advanced")
         if (BuildConfig.DEBUG) {
             SingleControl {
-                SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it }
+                SwitchRow("Show debug tools", "The mock-glasses button for testing without hardware.", developerMode) { developerMode = it; SettingsManager.developerMode = it } // applies at once
             }
         }
 

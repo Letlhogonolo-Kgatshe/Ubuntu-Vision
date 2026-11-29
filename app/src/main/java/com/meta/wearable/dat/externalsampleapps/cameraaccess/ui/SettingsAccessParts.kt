@@ -1,5 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ExpandMore
@@ -141,39 +143,24 @@ internal fun GroupLabel(text: String) {
 internal class A11yTile(val icon: ImageVector, val label: String, val on: Boolean, val onToggle: (Boolean) -> Unit)
 
 /**
- * One-tap profiles, text size / spacing steppers and colour & motion tiles. [tick] changes whenever several
+ * Text size / spacing sliders and colour & motion tiles (the one-tap profiles were removed on the owner's request,
+ * 29 Nov: they repeated the text settings). [tick] changes whenever several
  * settings were changed at once (a profile, Reset), so this re-reads them; [onChanged] asks the page to do that.
  */
 @Composable
 internal fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Boolean, onEarcons: (Boolean) -> Unit) {
     val prefs by AccessibilityState.prefs.collectAsStateWithLifecycle()
-    val profiles = remember(tick) { SettingsManager.a11yProfiles }
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     fun change(block: () -> Unit) { block(); AccessibilityState.refresh(); onChanged() }
 
-    // Text steppers first (owner testing): below the profiles, each tap made the text above them grow and pushed
-    // the − / + buttons down, so quick repeated taps missed. Up here only the short page title sits above them.
+    // Text controls first, at the top of the page, so a bigger text size doesn't push them down while you adjust them.
     Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
         GroupLabel("Text")
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            StepperRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep, "text size") { v -> change { SettingsManager.textSizeStep = v } }
+            SliderRow("Text size", AccessibilityPrefs.TEXT_LABELS, prefs.textSizeStep) { v -> change { SettingsManager.textSizeStep = v } }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep, "line spacing") { v -> change { SettingsManager.lineSpacingStep = v } }
+            SliderRow("Line spacing", AccessibilityPrefs.SPACING_LABELS, prefs.lineSpacingStep) { v -> change { SettingsManager.lineSpacingStep = v } }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            StepperRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep, "letter spacing") { v -> change { SettingsManager.letterSpacingStep = v } }
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(ItemGap)) {
-        GroupLabel("One-tap profiles")
-        A11yProfile.entries.chunked(if (isLargeText()) 1 else 2).forEach { pair ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ItemGap)) {
-                pair.forEach { p ->
-                    ProfileCard(p, on = p.id in profiles, modifier = Modifier.weight(1f).fillMaxHeight()) { on ->
-                        setProfile(p, on, dark); onChanged()
-                    }
-                }
-            }
+            SliderRow("Letter spacing", AccessibilityPrefs.SPACING_LABELS, prefs.letterSpacingStep) { v -> change { SettingsManager.letterSpacingStep = v } }
         }
     }
 
@@ -196,66 +183,31 @@ internal fun AccessibilityControls(tick: Int, onChanged: () -> Unit, earcons: Bo
                 row.forEach { t -> ToggleTile(t.icon, t.label, t.on, Modifier.weight(1f).fillMaxHeight(), t.onToggle) }
             }
         }
-        Hint("Captions and tones also apply on the glasses. Profiles set the switches on this page; you can still change each one.")
+        Hint("Captions and tones also apply on the glasses.")
     }
 }
 
+/**
+ * A compact slider for a stepped setting: the name and the current value on one line, the slider under it.
+ * The value applies when the finger lifts, so the text size doesn't change (and move the page) mid-drag.
+ */
 @Composable
-internal fun ProfileCard(profile: A11yProfile, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier
-            .clip(shape)
-            .background(if (on) cs.primaryContainer else cs.surfaceVariant, shape)
-            .border(2.dp, if (on) cs.primary else Color.Transparent, shape)
-            .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(profile.icon, contentDescription = null, tint = if (on) cs.primary else cs.onSurface, modifier = Modifier.padding(end = 12.dp).size(28.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                profile.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                color = if (on) cs.onPrimaryContainer else cs.onSurface,
-            )
-            Text(profile.subtitle, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Start, color = if (on) cs.onPrimaryContainer else cs.onSurfaceVariant)
+internal fun SliderRow(title: String, labels: List<String>, step: Int, onStep: (Int) -> Unit) {
+    var dragging by remember(step) { mutableStateOf(step.coerceIn(labels.indices).toFloat()) }
+    val shown = labels[dragging.roundToInt().coerceIn(labels.indices)]
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(shown, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
-    }
-}
-
-@Composable
-internal fun StepperRow(title: String, labels: List<String>, step: Int, what: String, onStep: (Int) -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val value = labels[step.coerceIn(labels.indices)]
-    val label = @Composable { m: Modifier -> Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = m) }
-    val controls = @Composable {
-        IconButton(
-            onClick = { onStep(step - 1) }, enabled = step > 0,
-            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "Less $what" },
-        ) { Icon(Icons.Default.Remove, contentDescription = null) }
-        Text(
-            value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 76.dp).padding(horizontal = 4.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$title: $value" },
+        androidx.compose.material3.Slider(
+            value = dragging,
+            onValueChange = { dragging = it },
+            onValueChangeFinished = { val v = dragging.roundToInt(); if (v != step) onStep(v) },
+            valueRange = 0f..labels.lastIndex.toFloat(),
+            steps = (labels.size - 2).coerceAtLeast(0),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title; stateDescription = shown },
         )
-        IconButton(
-            onClick = { onStep(step + 1) }, enabled = step < labels.lastIndex,
-            modifier = Modifier.background(cs.background.copy(alpha = 0.6f), CircleShape).semantics { contentDescription = "More $what" },
-        ) { Icon(Icons.Default.Add, contentDescription = null) }
-    }
-    val pad = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-    if (isLargeText()) {
-        // Big text: the label gets its own line so it doesn't break mid-word beside the buttons.
-        Column(pad, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            label(Modifier)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { controls() }
-        }
-    } else {
-        Row(pad, verticalAlignment = Alignment.CenterVertically) {
-            label(Modifier.weight(1f).padding(end = 8.dp))
-            controls()
-        }
     }
 }
 

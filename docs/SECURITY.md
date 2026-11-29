@@ -137,13 +137,17 @@ in-app update prompt, or if a provider starts publishing a stable pin set.
 - **CI security checks** (`.github/workflows/security.yml`): gitleaks on every push and PR; Android Lint with the job
   failing on Security errors (full report as an artifact); the Gradle dependency graph is submitted to GitHub
   (Dependabot alerts) and PRs are reviewed for new vulnerable dependencies. Also weekly.
-- *Open*: release builds are signed with Meta's public **sample keystore**. Anyone can sign an update that installs
-  over the app. Create a private upload key before publishing (see `docs/store/README.md`).
+- **Release signing** (29 Nov 2026): release builds are signed with a private key (RSA 4096, valid to 2054). It is
+  never in the repo: CI gets it from the `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS` and
+  `UPLOAD_KEY_PASSWORD` Actions secrets, and the owner keeps the original and its password offline. CI checks every
+  release APK's certificate SHA-1 against `releaseCertSha1` in `gradle.properties` and refuses to publish anything
+  else. APKs up to 0.13.0 used Meta's public sample key, so those installs need one uninstall and reinstall
+  (README, "Get the app"). Debug builds still use the sample key.
 
 ## Open items (in order)
-1. Real signing key for releases (8).
 
 Done 28 Nov: start-assistant token (7), app lock suggestion on Home (1), meeting recording reminder (6).
+Done 29 Nov: private release signing key (8), with a SHA-1 check in CI.
 Decided 29 Nov: certificate pinning for the AI providers (4): not pinned; system-only trust anchors instead.
 
 ## Reporting a problem

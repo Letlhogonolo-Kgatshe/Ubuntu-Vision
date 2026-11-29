@@ -136,10 +136,12 @@ object SettingsManager {
         get() = secret("tavilyAPIKey") ?: ""
         set(value) = setSecret("tavilyAPIKey", value)
 
-    /** Shows the debug (mock device) button. Off by default. */
+    /** Shows the debug (mock device) button. Off by default. Backed by Compose state, so the button appears or
+     *  disappears the moment the switch is flipped (it used to wait until Settings was left and the screen redrawn). */
+    private val developerModeState by lazy { androidx.compose.runtime.mutableStateOf(prefs.getBoolean("developerMode", false)) }
     var developerMode: Boolean
-        get() = prefs.getBoolean("developerMode", false)
-        set(value) = prefs.edit().putBoolean("developerMode", value).apply()
+        get() = developerModeState.value
+        set(value) { developerModeState.value = value; prefs.edit().putBoolean("developerMode", value).apply() }
 
     /** Long-term memory on/off, and whether facts are picked up from conversations automatically. */
     var memoryEnabled: Boolean
@@ -458,6 +460,7 @@ You can't send messages, browse the web or control other apps. If asked, say tha
     fun resetAll() {
         prefs.edit().clear().apply()
         secrets.forget()
+        developerModeState.value = false // the debug button goes away with the reset
     }
 
     const val DEFAULT_SYSTEM_PROMPT = """You are an AI assistant for someone wearing Meta Ray-Ban smart glasses. You can see through their camera and have a voice conversation. Keep responses concise and natural.

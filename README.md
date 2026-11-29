@@ -12,15 +12,13 @@ Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Ask wi
 > build are in **Settings**. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from
 > Meta's SDK and hasn't been tested on real glasses yet.
 
-## Video: behind the scenes
+## Videos
 
-How the app came together in four days, from the first error message to version 0.12, narrated by Sarah, one of
-the app's own voices (8 minutes, with subtitles).
-
-[![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
-
-**[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)**
-· [Watch the file in this repo](docs/video/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
+| See it working (2 min 41 s) | Behind the scenes (8 min) |
+|---|---|
+| [![Ubuntu Vision: see it working](docs/video/v2/thumbnail.jpg)](https://youtu.be/pHWRcvuoYXY) | [![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI) |
+| The problem it solves and the AI at work on a real phone: reading, counting money, translating, even offline. | How the app came together in four days, from the first error message to version 0.12. |
+| **[Watch on YouTube](https://youtu.be/pHWRcvuoYXY)** · [Script and how it was made](docs/video/v2/README.md) | **[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)** · [Download](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md) |
 
 ## Screenshots
 
@@ -35,7 +33,7 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 
 ## Contents
 
-- [Video: behind the scenes](#video-behind-the-scenes)
+- [Videos](#videos)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Get the app](#get-the-app)
@@ -113,6 +111,12 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 - **Releases**: every passing build of `master` publishes an APK on the repo's [Releases](../../releases)
   page (`Ubuntu Vision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
   apps" for your browser or files app when asked).
+- **Installed a version up to 0.13.0? Reinstall once.** Releases after 0.13.0 are signed with the app's own private
+  key (earlier APKs used a public sample key), so Android won't install them over an older APK ("App not
+  installed" / "package conflicts"). Before updating: **More > Safety & privacy > Back up** (save the file somewhere
+  you can reach), uninstall Ubuntu Vision, install the new APK, then **Restore** the backup. After that, updates
+  install normally again. The release certificate's SHA-1 is
+  `89:91:BF:94:C2:AB:D7:9B:12:E7:36:EE:D5:DF:50:6A:7A:3A:77:D1`.
 - Or [build it yourself](#build-from-source).
 
 ## Setup

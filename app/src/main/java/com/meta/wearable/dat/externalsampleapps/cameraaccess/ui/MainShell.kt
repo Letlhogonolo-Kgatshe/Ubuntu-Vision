@@ -150,16 +150,19 @@ fun MainShell(
     // Back on another tab returns Home first; on Home it leaves the app as usual.
     BackHandler(enabled = tab != MainTab.HOME) { onTab(MainTab.HOME) }
 
+    // Tapping More again while on it goes back to the More menu (like the other tabs, which have no pages inside).
+    var moreReselect by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val selectTab: (MainTab) -> Unit = { t -> if (t == tab && t == MainTab.SETTINGS) moreReselect++; onTab(t) }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Box(Modifier.fillMaxSize().then(if (tab == MainTab.HOME || tab == MainTab.PLAN) Modifier else Modifier.navigationBarsPadding().padding(bottom = 80.dp))) {
             when (tab) {
                 MainTab.HOME -> HomeGlasses(viewModel, onOpen = ::open, onTab = onTab, onTalk = ::talk, onOpenCamera = ::openCamera)
                 MainTab.PLAN -> PlanScreen(onOpen = { o -> if (o == "meals" || o == "timer" || o.startsWith("meal:")) open(o) })
                 MainTab.LANGUAGES -> LanguagesScreen(onBack = { onTab(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) }, onTalk = ::talk)
+                MainTab.SETTINGS -> SettingsScreen(onBack = { onTab(MainTab.HOME) }, onTalk = ::talk, reselect = moreReselect)
             }
         }
-        FloatingBar(tab, onTab, onTalk = ::talk, Modifier.align(Alignment.BottomCenter))
+        FloatingBar(tab, selectTab, onTalk = ::talk, Modifier.align(Alignment.BottomCenter))
     }
 }
 

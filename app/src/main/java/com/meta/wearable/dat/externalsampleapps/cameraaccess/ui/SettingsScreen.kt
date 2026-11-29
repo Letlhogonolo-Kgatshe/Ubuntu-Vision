@@ -97,6 +97,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -135,6 +136,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onTalk: () -> Unit = {},
     startPage: String? = null,
+    /** Goes up each time the More tab is tapped while already on it: back to the menu, at the top. */
+    reselect: Int = 0,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val ui = remember { SettingsUi(context).also { it.page = startPage } }
@@ -185,8 +188,12 @@ fun SettingsScreen(
                 )?.use { c -> if (c.moveToFirst()) { sosName = c.getString(0) ?: ""; sosNumber = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.SaPhoneNumbers.sanitizeInput(c.getString(1) ?: "") } }
             }
         }
-        // Back (gesture or button) saves and leaves Settings; sub-screens below handle their own back first.
-        BackHandler { save(); if (page == "voice") page = "ai" else if (page != null) page = null else onBack() }
+        androidx.compose.runtime.LaunchedEffect(reselect) {
+            if (reselect > 0) { save(); showMenu(); scrollFor(null).animateScrollTo(0) }
+        }
+        // Back (gesture or button) saves and goes one page back, then leaves Settings from the menu;
+        // sub-screens below handle their own back first.
+        BackHandler { save(); if (!goBack()) onBack() }
         if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
         if (showActivityLog) { ActivityLogScreen(onBack = { showActivityLog = false }); return }
         if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
@@ -199,12 +206,25 @@ fun SettingsScreen(
         if (showCommands) { WhatCanISayScreen(onBack = { showCommands = false }, onTalk = { showCommands = false; onTalk() }); return }
 
 
-        Column(modifier = modifier.fillMaxSize()) {
+        // Pages slide in from the right going forward and back out to the right going back.
+        androidx.compose.animation.AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                val dir = if (navigatingBack) -1 else 1
+                (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { w -> dir * w / 4 } +
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260))) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(220)) { w -> -dir * w / 4 } +
+                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)))
+            },
+            modifier = modifier.fillMaxSize(),
+            label = "settings page",
+        ) { shown ->
+        Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             // The menu is a tab (big title, no back arrow); its pages get a back button.
-            val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == page }?.second
+            val pageTitle = SETTINGS_PAGES.firstOrNull { it.first == shown }?.second
             if (pageTitle == null) TabHeader("Settings")
-            else SubHeader(pageTitle, onBack = { save(); page = if (page == "voice") "ai" else null }) {
-                if (page == "access") {
+            else SubHeader(pageTitle, onBack = { save(); goBack() }) {
+                if (shown == "access") {
                     // Big text: just the icon, so the page title keeps its room.
                     if (isLargeText()) IconButton(onClick = { showA11yReset = true }) { Icon(Icons.Default.Refresh, contentDescription = "Reset accessibility") }
                     else PillButton(onClick = { showA11yReset = true }) {
@@ -217,27 +237,23 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
+                    // each page keeps where you were while it's in the history, so Back returns to the same spot
+                    .verticalScroll(scrollFor(shown))
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(SectionGap),
             ) {
-                if (page == null) SettingsMenuPage(onBack, onTalk)
-
-                if (page == "ai") SettingsAiPage(onBack, onTalk)
-
-                if (page == "voice") VoiceSettingsPage(onManageDownloads = { save(); page = "data" })
-                if (page == "data") OfflineDataPage()
-
-                if (page == "access") SettingsAccessPage(onBack, onTalk)
-
-                if (page == "privacy") SettingsPrivacyPage(onBack, onTalk)
-
-                if (page == "tools") SettingsToolsPage(onBack, onTalk)
-
-
-
+                when (shown) {
+                    null -> SettingsMenuPage(onBack, onTalk)
+                    "ai" -> SettingsAiPage(onBack, onTalk)
+                    "voice" -> VoiceSettingsPage(onManageDownloads = { save(); page = "data" })
+                    "data" -> OfflineDataPage()
+                    "access" -> SettingsAccessPage(onBack, onTalk)
+                    "privacy" -> SettingsPrivacyPage(onBack, onTalk)
+                    "tools" -> SettingsToolsPage(onBack, onTalk)
+                }
                 Spacer(Modifier.height(16.dp))
             }
+        }
         }
 
         if (showA11yReset) {

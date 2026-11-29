@@ -100,6 +100,8 @@ android {
 
 dependencies {
   implementation(libs.androidx.activity.compose)
+  // Applies the startup profile (src/main/baseline-prof.txt) on install, so the app opens faster.
+  implementation(libs.androidx.profileinstaller)
   implementation(libs.androidx.biometric)
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.exifinterface)
@@ -142,6 +144,16 @@ dependencies {
   androidTestImplementation(libs.atf)
   // Offline brain: Gemma 4 on the phone (offline/OfflineBrain.kt). 0.20 needs AGP 8.9+ (upgraded 29 Nov).
   implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.0")
+
+  // Security floors for libraries that ship inside the app only as dependencies of other libraries (GitHub
+  // Dependabot alerts, 29 Nov 2026). Raise or remove a line once the library that brings it in catches up.
+  constraints {
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.7") { because("Dependabot: fixes in 2.21.4 to 2.21.7; via the Anthropic SDK") }
+    implementation("com.fasterxml.jackson.core:jackson-core:2.21.7") { because("Dependabot: fixes up to 2.21.7; via the Anthropic SDK") }
+    implementation("com.google.guava:guava:33.7.2-android") { because("Dependabot: fix in 33.7.2") }
+    implementation("com.google.protobuf:protobuf-javalite:4.27.5") { because("Dependabot: fix in 4.27.5") }
+    implementation("io.opentelemetry:opentelemetry-api:1.67.0") { because("Dependabot: fix in 1.67.0") }
+  }
 }
 
 // LiteRT-LM is built with a newer Kotlin than this project (2.1): read its metadata anyway. Upgrading Kotlin removes this.

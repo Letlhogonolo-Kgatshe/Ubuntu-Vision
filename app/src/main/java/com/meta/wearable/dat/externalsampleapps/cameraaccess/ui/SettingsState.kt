@@ -158,8 +158,41 @@ internal class SettingsUi(val context: android.content.Context) {
     var showDocuments by mutableStateOf(false)
     var showDailySummary by mutableStateOf(false)
     var showCommands by mutableStateOf(false)
-    // Settings is split into category pages; null = the main menu.
-    var page by mutableStateOf<String?>(null)
+    // Settings is split into category pages; null = the main menu. The pages opened form a history, so Back
+    // steps back one page at a time (AI & voice > Assistant voice > Offline & data, then back the same way),
+    // and each page keeps its scroll position while it's in the history.
+    val pageStack = androidx.compose.runtime.mutableStateListOf<String>()
+    /** The page on screen. Setting it opens that page on top of the current one; null goes back to the menu. */
+    var page: String?
+        get() = pageStack.lastOrNull()
+        set(value) {
+            navigatingBack = false
+            if (value == null) { pageStack.toList().forEach { scrollStates.remove(it) }; pageStack.clear(); return }
+            if (value == pageStack.lastOrNull()) return
+            // Opening a page that's already further back: return to it, rather than having it twice.
+            val at = pageStack.indexOf(value)
+            if (at >= 0) { while (pageStack.size > at + 1) scrollStates.remove(pageStack.removeAt(pageStack.lastIndex)); navigatingBack = true }
+            else pageStack.add(value)
+        }
+    /** True while the last move was a step back, so the page slides the other way. */
+    var navigatingBack by mutableStateOf(false)
+    private val scrollStates = mutableMapOf<String, androidx.compose.foundation.ScrollState>()
+    /** Each page's own scroll position ("menu" for the main menu), kept while the page is in the history. */
+    fun scrollFor(p: String?): androidx.compose.foundation.ScrollState = scrollStates.getOrPut(p ?: "menu") { androidx.compose.foundation.ScrollState(0) }
+    /** One page back. False when already on the menu. */
+    fun goBack(): Boolean {
+        if (pageStack.isEmpty()) return false
+        navigatingBack = true
+        scrollStates.remove(pageStack.removeAt(pageStack.lastIndex)) // opened fresh next time, at the top
+        return true
+    }
+    /** Close every page and screen opened from Settings and show the menu at the top (More tapped again). */
+    fun showMenu() {
+        showHistory = false; showActivityLog = false; showLanguages = false; showMeetings = false; showTrolley = false
+        showMemory = false; showPhotos = false; showDocuments = false; showDailySummary = false; showCommands = false
+        settingsQuery = ""
+        page = null; navigatingBack = true
+    }
     var settingsQuery by mutableStateOf("")
     var openAIAPIKey by mutableStateOf(SettingsManager.openAIAPIKey)
     var openAIBaseURL by mutableStateOf(SettingsManager.openAIBaseURL)

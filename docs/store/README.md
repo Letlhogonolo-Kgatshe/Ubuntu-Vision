@@ -19,17 +19,12 @@ have the privacy policy read by someone who knows POPIA before the app is offere
 ## The owner must do or decide
 
 ### Blockers (Play will reject or can't publish without these)
-- [ ] **Release signing key.** Release builds are signed with the **sample debug keystore** checked into the repo
-      (`sample.keystore`). Anyone with the repo can sign an "update". The build is ready for a private key (28 Nov):
-      1. In the project folder run `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
-         and choose your own password (keep a copy of the file and password somewhere safe: a lost upload key
-         has to be reset through Play support)
-      2. Add four lines to `local.properties` (never committed): `upload.storeFile=upload.jks`,
-         `upload.storePassword=…`, `upload.keyAlias=upload`, `upload.keyPassword=…`
-      3. Release builds then sign with it automatically (`*.jks` is git-ignored); without it they fall back to the
-         sample key. For CI, the same four values go in as `UPLOAD_*` secrets
-      4. Enrol in **Play App Signing** on the first upload. Note: phones with today's sideloaded APK can't update to the
-      Play-signed one without uninstalling (data is lost: no backup yet)
+- [x] **Release signing key** (29 Nov 2026): a private key (RSA 4096, alias `upload`, valid to 2054) signs every
+      release build. The owner keeps the original `.jks` and its password outside the repo (back them up: a lost key
+      can only be reset through Play support once enrolled in Play App Signing). CI reads it from the `UPLOAD_*`
+      Actions secrets; locally, `local.properties` has the four `upload.*` lines. CI checks the certificate SHA-1
+      (`releaseCertSha1` in `gradle.properties`). Still to do on the first Play upload: enrol in **Play App
+      Signing**. Phones with a sideloaded APK up to 0.13.0 must uninstall once (README, "Get the app").
 - [ ] **Google Play developer account** (once-off USD 25 fee; identity verification; a personal account needs
       the closed test with 12+ testers for 14 days before production)
 - [x] **Contact details**: name and contact email filled in (tlhogikgatshe@gmail.com). Address: Cape Town, South

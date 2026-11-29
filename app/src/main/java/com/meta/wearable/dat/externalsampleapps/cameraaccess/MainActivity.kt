@@ -88,38 +88,48 @@ class MainActivity : FragmentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
+    // Startup timing: logcat tag "Startup" shows how long each store takes to load, so slow ones can be
+    // moved off the launch path once measured. Debug builds only.
+    val startupBegan = android.os.SystemClock.elapsedRealtime()
+    fun timed(name: String, step: () -> Unit) {
+      val t = android.os.SystemClock.elapsedRealtime()
+      step()
+      if (BuildConfig.DEBUG) android.util.Log.d("Startup", "$name ${android.os.SystemClock.elapsedRealtime() - t} ms")
+    }
+
     // Initialize settings with app context
-    SettingsManager.init(this)
-    ConversationStore.init(this)
+    timed("Settings") { SettingsManager.init(this) }
+    timed("Conversations") { ConversationStore.init(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.init(this)
-    NativeTools.init(this)
-    MeetingStore.init(this)
-    FaceRecognition.init(this)
+    timed("Tools and activity log") { NativeTools.init(this) }
+    timed("Meetings") { MeetingStore.init(this) }
+    timed("Faces") { FaceRecognition.init(this) }
     TranslationPacks.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.init(this)
-    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this)
-    com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.init(this)
+    timed("Location nudges") { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this) }
+    timed("Alerts") { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.AlertStore.init(this) }
     if (intent?.getBooleanExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED, false) == true) {
       // Just restored from a backup: alarms live outside the app's files, so arm the saved ones again.
       runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.Alerts.rearm(this) }
       android.widget.Toast.makeText(this, "Your backup was restored", android.widget.Toast.LENGTH_LONG).show()
       intent.removeExtra(com.meta.wearable.dat.externalsampleapps.cameraaccess.security.BackupRestore.EXTRA_RESTORED)
     }
-    com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this)
-    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this)
+    timed("Meals") { com.meta.wearable.dat.externalsampleapps.cameraaccess.food.MealStore.init(this) }
+    timed("Photos") { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery.init(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.init(this)
     // Re-arm the morning weather check (alarms are lost on reboot); does nothing until a briefing saved an area.
     runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.schedule(this) }
-    com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this)
+    timed("Documents") { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents.init(this) }
     // Online fallback for the offline translator: whichever AI key is set (Gemini, OpenAI, Claude).
     za.openvision.satranslate.Translator.online = object : za.openvision.satranslate.OnlineTranslator {
       override val isAvailable get() = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText.isAvailable
       override suspend fun complete(system: String, text: String) =
         com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OnlineText.complete(system, text)
     }
-    Memory.init(this)
+    timed("Memory") { Memory.init(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs.init(this)
+    if (BuildConfig.DEBUG) android.util.Log.d("Startup", "All stores ${android.os.SystemClock.elapsedRealtime() - startupBegan} ms")
 
     // Keep screen on while streaming
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
