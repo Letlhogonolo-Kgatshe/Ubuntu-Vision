@@ -354,7 +354,7 @@ fun StreamScreen(
                         TryChip("\u201cWhat's in front of me?\u201d") { geminiViewModel.startSession() }
                     }
                 }
-                // OpenVision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
+                // Ubuntu Vision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
                 VoiceOrb(
                     state = geminiUiState.agentState(),
                     onClick = {

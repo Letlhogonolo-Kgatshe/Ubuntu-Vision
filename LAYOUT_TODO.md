@@ -1,7 +1,7 @@
 # Layout & spacing to-do (updated 28 Nov 2026, evening)
 
 Checked on a Galaxy S21 (1080 × 2400, Android 15). Designs to match: `docs/mockups/` (rendered from the
-"OpenVision app mockup" canvas).
+"Ubuntu Vision app mockup" canvas).
 
 ## Done (summary)
 - Back gesture goes back instead of closing the app; one spacing scale (8 / 12 / 16 / 24 dp); light / dark /

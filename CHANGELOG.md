@@ -7,7 +7,7 @@
   budget (left or over), every item with its price (repeats grouped, take one off), add an item by hand, Scan an item
   and Check my change (open the camera with what to say), and Start a new shop. Same list as the voice trolley.
 - **Device health tile on Home** (approved mockup, 28 Nov), in place of the photo tiles: cool / warm / hot with the
-  battery temperature, what OpenVision does about it, battery % and glasses. Tap for the full sentence. Photos stay in
+  battery temperature, what Ubuntu Vision does about it, battery % and glasses. Tap for the full sentence. Photos stay in
   More → Photos.
 - **Meals week chart** (approved mockup, 28 Nov): a bar per day for the last seven days against your goal line, over
   the goal in amber, with the week's average; tap a bar for that day's total.
@@ -40,14 +40,19 @@
   explain a document became `read`, translate + live interpreter became `translate`, and the two meeting tools became
   `meetings`, timer + focus session + reminder + place reminder became `timer_or_reminder`, and notes + memory became
   `notes`, each with a `kind`. The original tools still do the work, unchanged, and the safety guards (relative-time
-  check, run-once for repeats, spoken yes) and the "What OpenVision did" log still use the original tool's name;
+  check, run-once for repeats, spoken yes) and the "What Ubuntu Vision did" log still use the original tool's name;
   31 tool descriptions went down to 23.
 - **New app icon: Ubuntu Vision** (owner's design, 29 Nov): an eye whose iris holds three people, orange to teal,
   as a vector adaptive icon (sharp at every size, themed icon on Android 13+). A 512 px copy for the store listing is
   in `docs/store/icon-512.png`.
 - **Renamed to Ubuntu Vision** (owner, 29 Nov): the app name, the assistant's name ("Dumela. I'm Ubuntu Vision."),
   every screen and message, the SOS text, the backup file name and the store listing and privacy policy. "Ok Vision"
-  stays the wake word; the package id and internal names are unchanged.
+  stays the wake word. Then the code (29 Nov): comments, the theme (`UbuntuVisionTheme`), log and wake-lock tags, the
+  web user agent and the docs say Ubuntu Vision; comments for code ported from the iOS OpenVision app credit it as
+  such; the app's voices now say "Ubuntu" properly. Kept on purpose, so nothing on existing phones breaks: the package
+  id `com.openvision.android`, the settings file names (they hold your encrypted keys), the backup format (old backups
+  still restore), the notification channel ids (your sound choices), the start-assistant shortcut id, and the
+  separate sa-translate library's `za.openvision` package (it lives in its own repo).
 - **Justified text that still looks normal** (owner, 29 Nov): paragraph text (descriptions, hints, answers) is
   justified with Android's paragraph line breaking and hyphenation, so word gaps stay close to normal. Titles, row
   names, labels and text beside a switch, arrow or button stay left-aligned, where justifying made wide gaps. Off with
@@ -71,7 +76,7 @@
   replaced it; it could also show right after the tour on a new install), and the fake-glasses test kit
   (`mwdat-mockdevice`) is in debug builds only, so release builds are smaller.
 - **Location "Allow" works after a denial** (owner, 28 Nov): when Android won't show its location dialog again ("don't
-  ask again", or turned off in Android Settings), Allow on Phone tools & alerts opens OpenVision's page in Android
+  ask again", or turned off in Android Settings), Allow on Phone tools & alerts opens Ubuntu Vision's page in Android
   Settings instead of doing nothing. The Daily summary page has its own "Location for the weather" row (Allow, or
   Change once allowed).
 - **One phone voice for the whole app** (`voice/PhoneVoice`): one-off messages, the chat voice conversation and

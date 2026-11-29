@@ -32,7 +32,7 @@ class KokoroTextTest {
 
     @Test fun splitsJoinedWords() {
         assertEquals(listOf("ˈoʊpən vˈɪʒən."), kt.phonemize("Open Vision."))
-        assertTrue(kt.phonemize("OpenVision")[0].contains("vˈɪʒən"))
+        assertTrue(kt.phonemize("UbuntuVision")[0].contains("vˈɪʒən"))
     }
 
     @Test fun soundsOutUnknownWords() {

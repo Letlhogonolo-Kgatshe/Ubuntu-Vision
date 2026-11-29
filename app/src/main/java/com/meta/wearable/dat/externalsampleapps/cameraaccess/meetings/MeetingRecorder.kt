@@ -31,7 +31,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Meeting notes, like OpenVision's MeetingNotesController: transcribe continuously with the
+ * Meeting notes, like the iOS OpenVision app's MeetingNotesController: transcribe continuously with the
  * phone's speech recognition (on-device when available), stop on "stop taking notes" or the Stop
  * button, then write a summary with the user's AI and speak a short recap.
  */

@@ -30,11 +30,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * On-device face recognition, ported from OpenVision's FaceRecognitionService.
+ * On-device face recognition, ported from the iOS OpenVision app's FaceRecognitionService.
  *
  * ML Kit finds faces in the current camera frame; each face is cropped (with some padding) and
  * turned into an embedding by MediaPipe's image embedder (MobileNetV3, bundled in assets), much like
- * OpenVision's Vision feature print. Names are matched by cosine similarity. Everything stays on
+ * the iOS OpenVision app's Vision feature print. Names are matched by cosine similarity. Everything stays on
  * the phone (filesDir/known_faces.json).
  *
  * Note: this is a general image embedding, not a face-identity model, so lighting and angle matter.

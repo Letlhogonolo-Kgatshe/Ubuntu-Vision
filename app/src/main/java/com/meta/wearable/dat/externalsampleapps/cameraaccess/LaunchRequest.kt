@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * "Start the assistant now" from outside the app (Quick Settings tile, launcher shortcut).
  * MainActivity sets it; the stream screen starts a session and clears it.
  *
- * Only OpenVision's own tile and shortcut may start the assistant (docs/SECURITY.md, threat 7): MainActivity has to be
+ * Only Ubuntu Vision's own tile and shortcut may start the assistant (docs/SECURITY.md, threat 7): MainActivity has to be
  * exported (it's the launcher screen), so any app could send this action and switch on the mic and camera. Both now
  * carry a random token made once per install and known only to this app; a request without it just opens the app.
  */

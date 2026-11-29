@@ -205,7 +205,7 @@ private fun StepPermissions() {
     Body("You can change these later in Settings, Phone tools and alerts.")
 }
 
-/** One permission: Allow asks Android; when Android won't ask again, it opens OpenVision's page in Android Settings. */
+/** One permission: Allow asks Android; when Android won't ask again, it opens Ubuntu Vision's page in Android Settings. */
 @Composable
 private fun PermissionAsk(title: String, why: String, permissions: Array<String>) {
     val context = LocalContext.current

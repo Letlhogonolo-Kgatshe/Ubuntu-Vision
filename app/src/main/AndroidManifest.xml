@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- OpenVision phone tools: timers/reminders (notifications + alarms), calendar, location-tagged notes -->
+    <!-- Ubuntu Vision phone tools: timers/reminders (notifications + alarms), calendar, location-tagged notes -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

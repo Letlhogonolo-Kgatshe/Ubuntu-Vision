@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DeviceHealthTest {
-    @Test fun eachLevelSaysWhatOpenVisionDoes() {
+    @Test fun eachLevelSaysWhatUbuntuVisionDoes() {
         val r = DeviceHealth.Reading(31.4f, 82, false)
         val cool = DeviceHealth.describe(HeatGuard.Level.NORMAL, r, glassesConnected = false)
         assertEquals("Cool · 31°C", cool.headline)

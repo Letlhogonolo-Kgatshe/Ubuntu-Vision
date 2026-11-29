@@ -6,7 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
-/** Quick Settings tile: one tap from anywhere opens OpenVision and starts the assistant. */
+/** Quick Settings tile: one tap from anywhere opens Ubuntu Vision and starts the assistant. */
 class AssistantTileService : TileService() {
     override fun onStartListening() {
         qsTile?.apply { state = Tile.STATE_INACTIVE; updateTile() }

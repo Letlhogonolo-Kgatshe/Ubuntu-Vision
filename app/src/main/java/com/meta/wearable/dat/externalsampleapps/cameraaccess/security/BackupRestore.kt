@@ -37,7 +37,7 @@ object BackupRestore {
     private const val TAG = "BackupRestore"
     internal const val EXTRA_PID = "pid"
     /** On MainActivity's intent after a restore: re-arm timers and reminders, say it worked. */
-    const val EXTRA_RESTORED = "openvision.restored"
+    const val EXTRA_RESTORED = "ubuntuvision.restored"
     private const val STAGING = "restore_staging"
     private const val SEALED_KEYS = "keys.sealed"
 

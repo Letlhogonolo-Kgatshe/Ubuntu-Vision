@@ -194,7 +194,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
                 onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
             ) {
                 if (smsBlocked) {
-                    // Android won't show the dialog again: send them to OpenVision's page in Android Settings.
+                    // Android won't show the dialog again: send them to Ubuntu Vision's page in Android Settings.
                     context.startActivity(
                         android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),

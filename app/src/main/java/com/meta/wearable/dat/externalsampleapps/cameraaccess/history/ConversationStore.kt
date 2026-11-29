@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// Port of OpenVision's ConversationManager: conversations persisted as JSON in app storage.
+// Port of the iOS OpenVision app's ConversationManager: conversations persisted as JSON in app storage.
 // A new conversation starts after 5 minutes without activity; at most 100 are kept.
 
 enum class MessageRole { USER, ASSISTANT, TOOL }

@@ -522,7 +522,7 @@ internal fun PermissionRow(
 
 /**
  * Confirms taking a permission back and says honestly when it happens: runtime permissions on Android 13+ go
- * when OpenVision closes (offering to close it now); special access and Android 12 open Android's own settings.
+ * when Ubuntu Vision closes (offering to close it now); special access and Android 12 open Android's own settings.
  */
 @Composable
 internal fun TurnOffDialog(row: PermissionOff.Row, onDismiss: () -> Unit, onDone: (String?) -> Unit) {

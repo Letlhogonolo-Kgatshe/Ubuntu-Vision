@@ -208,7 +208,7 @@ internal class SettingsUi(val context: android.content.Context) {
     var resumeTick by mutableStateOf(0)
     var locationTick by mutableStateOf(0)
     // Like SMS below: once Android stops showing the location dialog ("don't ask again", or turned off in Android
-    // Settings), a denial comes back at once. Then Allow opens OpenVision's page in Android Settings instead
+    // Settings), a denial comes back at once. Then Allow opens Ubuntu Vision's page in Android Settings instead
     // (owner, 28 Nov: "unable to change when I press allow").
     var locationBlocked by mutableStateOf(false)
     var locationAskedAt by mutableLongStateOf(0L)

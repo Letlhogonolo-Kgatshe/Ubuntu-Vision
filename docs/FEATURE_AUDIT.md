@@ -1,13 +1,13 @@
 # Feature audit (28 Nov 2026)
 
-Every feature in OpenVision, ranked by how much it matters to the app, with what to keep, combine, shorten or remove.
+Every feature in Ubuntu Vision, ranked by how much it matters to the app, with what to keep, combine, shorten or remove.
 Option A (full colour, four tabs) is the design direction on hold; this audit is independent of the look.
 
 ## How this was judged
 
 - **The code**: 31 voice tools (`NativeTool`s), every screen in `ui/`, every Settings entry (43 search entries), and
   lines of code per area as a rough cost to keep each part working.
-- **Real use on the S21**: the "What OpenVision did" log (8 actions, today only) and the topics of 141 questions in
+- **Real use on the S21**: the "What Ubuntu Vision did" log (8 actions, today only) and the topics of 141 questions in
   14 conversations (26–28 Nov). Mostly testing, so a weak signal; it agrees with the research below.
 - **Research on blind and low-vision (BLV) users**: an [AFB 2025 survey of AI assistive tech users](https://afb.org/aw/fall2024/ai-usage-research)
   found reading text is the top use (93%), then describing photos (78%), describing scenes (78%) and object details
@@ -46,7 +46,7 @@ in the app does, 1–5). Cost is code size and upkeep.
 | Your documents (`search_documents`) | 3 | 3 | **Keep**; fold into "Read" later (read what I imported) |
 | Offline brain (Gemma) | 3 | 4 | **Keep as fallback only**: 2.6 GB, slow; useful in load-shedding. Don't grow it until the phone tools work offline |
 | Accessibility page, assistive mode, large text | 5 | 3 | **Keep**; this is where Option B's "big and bold" theme would live |
-| App lock, backup / restore, delete my data, What OpenVision did | 4 | 3 | **Keep** (POPIA, trust). Security code is large (1,459) but justified |
+| App lock, backup / restore, delete my data, What Ubuntu Vision did | 4 | 3 | **Keep** (POPIA, trust). Security code is large (1,459) but justified |
 
 ## Tier 3: useful but niche (keep small, or hide until asked)
 
@@ -83,7 +83,7 @@ in the app does, 1–5). Cost is code size and upkeep.
 2. **Split `SettingsScreen.kt` (1,948 lines)** into one file per page (AI & voice, Accessibility, Phone & alerts,
    Privacy). Same screens, easier to change safely; matches Option A's four Settings groups.
 3. **One "saved things" store** for notes, memories and documents search (today: three).
-4. **One log**: "What OpenVision did" and Conversation history are both histories. Keep both data sets, but show
+4. **One log**: "What Ubuntu Vision did" and Conversation history are both histories. Keep both data sets, but show
    them as two tabs of one "History" screen.
 5. **Home**: the summary card replaces the "Pick up where you left off" answer preview when there's a summary today;
    one less big card on a small phone.

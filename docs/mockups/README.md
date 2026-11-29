@@ -1,4 +1,4 @@
-# OpenVision design mockups
+# Ubuntu Vision design mockups
 
 Every design version, as images. Folders 1 to 4 are rendered from the design canvas (390 × 844 phone frames);
 folder 5 is the real app on the Galaxy S21 at each step (status bar cropped). Each folder has an
@@ -48,5 +48,5 @@ Settings; one long Settings menu; 20 single accent colours with fixed green-grey
 *Take turns / Listen* switch, then typed timer minutes, an aligned tab bar, rounded language pills, Plan as a full
 month with the day in a pull-up sheet, and deleting timers, meals and app-added events with a confirmation.
 
-The live, clickable canvas is the "OpenVision app mockup" design artifact in the owner's Claude account.
+The live, clickable canvas is the "Ubuntu Vision app mockup" design artifact in the owner's Claude account.
 Regenerate the images with `tools/render_mockups.md`.

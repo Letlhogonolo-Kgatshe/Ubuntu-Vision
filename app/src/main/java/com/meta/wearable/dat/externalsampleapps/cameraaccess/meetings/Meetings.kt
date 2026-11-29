@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
-// Port of OpenVision's Meeting, MeetingStore and MeetingNotesLogic.
+// Port of the iOS OpenVision app's Meeting, MeetingStore and MeetingNotesLogic.
 
 data class Segment(val atSeconds: Int, val text: String)
 

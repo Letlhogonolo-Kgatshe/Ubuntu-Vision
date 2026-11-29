@@ -8,7 +8,7 @@ import java.util.Locale
 
 /**
  * The "Device health" tile on Home (owner's approved mockup, 28 Nov; it replaced the Photo tile): how warm the phone
- * is (from [HeatGuard]'s thermal level and the battery temperature), what OpenVision does about it, the battery, and
+ * is (from [HeatGuard]'s thermal level and the battery temperature), what Ubuntu Vision does about it, the battery, and
  * whether the glasses are connected. [describe] is pure and unit-tested; [read] gets the battery figures.
  */
 object DeviceHealth {

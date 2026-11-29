@@ -1,7 +1,7 @@
 # UX / UI review (26 Nov 2026)
 
-OpenVision 0.7.0 (debug build), Galaxy S21, Android 15, 1080×2400 at 480 dpi. Design mockup of the fixes:
-the "OpenVision UI improvements" canvas (redesigned screens above, today's screenshots below).
+Ubuntu Vision 0.7.0 (debug build), Galaxy S21, Android 15, 1080×2400 at 480 dpi. Design mockup of the fixes:
+the "Ubuntu Vision UI improvements" canvas (redesigned screens above, today's screenshots below).
 
 ## Scores
 

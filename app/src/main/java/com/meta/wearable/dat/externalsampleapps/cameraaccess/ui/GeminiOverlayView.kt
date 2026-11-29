@@ -149,7 +149,7 @@ fun StatusPill(
 }
 
 /**
- * Live captions as a card: what you said and what OpenVision is saying. Each part follows the newest words as
+ * Live captions as a card: what you said and what Ubuntu Vision is saying. Each part follows the newest words as
  * they stream in (no more "…" cutting a long reply off), and tapping the card shows the whole reply.
  */
 @Composable

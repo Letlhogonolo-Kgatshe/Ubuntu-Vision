@@ -22,7 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Voice loop for the turn-based cloud backends (OpenAI, Claude), like OpenVision's
+ * Voice loop for the turn-based cloud backends (OpenAI, Claude), like the iOS OpenVision app's
  * VoiceAgent: listen with Android speech recognition → send the text (plus the current camera
  * frame when the user asks about what they see) → speak the reply with text-to-speech → listen again.
  *
@@ -304,7 +304,7 @@ class ChatVoiceSession(
         private const val TAG = "ChatVoiceSession"
         private const val FOLLOW_UP_MS = 20_000L
 
-        // Like OpenVision's photo commands: only send the camera frame when the user is asking
+        // Like the iOS OpenVision app's photo commands: only send the camera frame when the user is asking
         // about what they see, so ordinary questions stay fast and cheap.
         private val VISION_WORDS = Regex(
             "\\b(see|seeing|look|looking|this|that|these|those|here|read|describe|picture|photo|identify|what is it|what's this|in front of me|holding)\\b",

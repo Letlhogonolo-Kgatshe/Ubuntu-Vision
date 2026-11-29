@@ -41,7 +41,7 @@ import java.util.Locale
 const val MAX_USER_INSTRUCTIONS = 3000
 
 /**
- * "Your instructions" (owner's approved mockup, 28 Nov): how OpenVision should talk to you, read by every AI (Gemini,
+ * "Your instructions" (owner's approved mockup, 28 Nov): how Ubuntu Vision should talk to you, read by every AI (Gemini,
  * Claude, OpenAI and the offline brain). Plain wording, a real example, a counter, and pills that add a line to edit.
  * The built-in tool rules aren't in here, so nothing the user writes can break them.
  */

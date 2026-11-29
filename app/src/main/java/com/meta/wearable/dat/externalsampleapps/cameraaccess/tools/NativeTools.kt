@@ -43,7 +43,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-// Port of OpenVision's NativeTools: on-phone productivity tools the AI can call.
+// Port of the iOS OpenVision app's NativeTools: on-phone productivity tools the AI can call.
 // set_timer, start_pomodoro, create_reminder, calendar, note, copy_to_clipboard.
 
 interface NativeTool {
@@ -289,7 +289,7 @@ object NativeTools {
     internal fun timeArgsProblem(args: JSONObject): String? =
         com.meta.wearable.dat.externalsampleapps.cameraaccess.util.InputChecks.timeArgsProblem(int(args, "hour"), int(args, "minute"), int(args, "day_offset"), int(args, "minutes_from_now"))
 
-    /** hour/minute/day_offset → minutes_from_now → ISO 8601, like OpenVision's resolveDate. */
+    /** hour/minute/day_offset → minutes_from_now → ISO 8601, like the iOS OpenVision app's resolveDate. */
     internal fun resolveDate(args: JSONObject): Long? {
         val now = System.currentTimeMillis()
         int(args, "hour")?.takeIf { it in 0..23 }?.let { hour ->

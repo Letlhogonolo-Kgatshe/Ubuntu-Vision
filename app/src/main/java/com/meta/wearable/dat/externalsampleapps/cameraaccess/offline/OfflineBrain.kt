@@ -162,9 +162,9 @@ object OfflineBrain {
         }
         downloadJob = scope.launch {
             val wifiLock = (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
-                ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "openvision:gemma")
+                ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ubuntuvision:gemma")
             val wakeLock = (appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "openvision:gemma-download")
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ubuntuvision:gemma-download")
             try {
                 wifiLock?.acquire(); wakeLock?.acquire(TimeUnit.HOURS.toMillis(2))
                 fetch()

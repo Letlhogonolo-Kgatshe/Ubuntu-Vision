@@ -9,7 +9,7 @@ The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT
 |---|---|
 | App repo | `C:\Users\tlhog\AndroidStudioProjects\OpenVisionAndroid`, GitHub `Letlhogonolo-Kgatshe/OpenVisionAndroid` (private) |
 | Language engine | `sa-translate` repo (private), included here as a git subtree in `sa-translate/` (Gradle module `:satranslate`, package `za.openvision.satranslate`) |
-| Mockups (live, clickable) | "OpenVision app mockup" design canvas in the owner's Claude account: https://claude.ai/artifact/LnvJR6BVr4KL6sYu3mPtax (pages: v2 ideas, full app dark, full app light, explorations) |
+| Mockups (live, clickable) | "Ubuntu Vision app mockup" design canvas in the owner's Claude account: https://claude.ai/artifact/LnvJR6BVr4KL6sYu3mPtax (pages: v2 ideas, full app dark, full app light, explorations) |
 | Mockup images | `docs/mockups/` (1 directions, 2 full app dark, 3 light, 4 v2 ideas, 5 the app on the S21), regenerate with `tools/render_boards.py` |
 | Model conversion | `C:\Users\tlhog\AndroidStudioProjects\model-convert` (Python venv `.venv`, staged packs in `out/push/`) |
 | Releases | GitHub releases, published by CI from `master` only. Latest: **0.7.0 (build 76)** |

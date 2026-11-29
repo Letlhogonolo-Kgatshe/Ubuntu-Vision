@@ -66,7 +66,7 @@ object SettingsManager {
     val defaultPromptForBackend: String
         get() = if (useOpenClaw) DEFAULT_SYSTEM_PROMPT else GEMINI_ONLY_SYSTEM_PROMPT
 
-    // --- OpenVision additions ---
+    // --- Ubuntu Vision additions ---
 
     /** "gemini_live" = voice + vision only; "openclaw" = Gemini Live + OpenClaw tools. */
     var aiBackend: String
@@ -214,7 +214,7 @@ object SettingsManager {
         set(value) = prefs.edit().putString("themeMode", value).apply()
 
 
-    /** Accent colour id (see ACCENTS in OpenVisionTheme.kt); "teal" = OpenVision's own. */
+    /** Accent colour id (see ACCENTS in UbuntuVisionTheme.kt); "teal" = Ubuntu Vision's own. */
     var accentColor: String
         get() = prefs.getString("accentColor", null) ?: "teal"
         set(value) = prefs.edit().putString("accentColor", value).apply()

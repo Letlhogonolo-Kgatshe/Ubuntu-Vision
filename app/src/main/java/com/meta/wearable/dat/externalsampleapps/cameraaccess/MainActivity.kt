@@ -146,7 +146,7 @@ class MainActivity : FragmentActivity() {
     handleLaunchIntent(intent)
 
     setContent {
-      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.OpenVisionTheme {
+      com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.UbuntuVisionTheme {
         val lock by AppLock.state.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize()) {
           CameraAccessScaffold(
@@ -184,7 +184,7 @@ class MainActivity : FragmentActivity() {
   /** Quick Settings tile / launcher shortcut: open the camera view (phone camera unless already streaming) and start the assistant. */
   private fun handleLaunchIntent(intent: android.content.Intent?) {
     if (intent?.action != LaunchRequest.ACTION_START_ASSISTANT) return
-    // Only OpenVision's own tile and shortcut carry the token; from anywhere else this just opens the app.
+    // Only Ubuntu Vision's own tile and shortcut carry the token; from anywhere else this just opens the app.
     if (!LaunchRequest.isTrusted(this, intent)) return
     // While locked, wait: the assistant starts once the owner has unlocked.
     AppLock.afterUnlock {

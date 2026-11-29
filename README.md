@@ -1,4 +1,4 @@
-# OpenVision for Android
+# Ubuntu Vision for Android
 
 **A voice-and-vision AI assistant for Meta smart glasses (or just your phone), built for South Africa: it
 sees what you see, talks with you in any of the official languages, and gets things done hands-free.**
@@ -43,7 +43,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 | | |
 |---|---|
 | **Choose your AI** | **Gemini Live** (real-time voice + vision), **OpenAI** (or any OpenAI-compatible server), **Claude** (Anthropic), or **OpenClaw** (Gemini Live plus actions in your other apps). |
-| **Hands-free** | Tap the orb, say **"Ok Vision"**, use the **Ask OpenVision** Quick Settings tile, or long-press the app icon. Follow-ups within 20 seconds don't need the wake word. |
+| **Hands-free** | Tap the orb, say **"Ok Vision"**, use the **Ask Ubuntu Vision** Quick Settings tile, or long-press the app icon. Follow-ups within 20 seconds don't need the wake word. |
 | **Fast replies** | Claude and OpenAI speak sentence by sentence while the answer is still arriving. |
 | **Web search** | Up-to-date answers (DuckDuckGo, or Tavily with a key; Claude uses its own search). |
 | **Fact-check** | "Is that true?" searches the web and gives a verdict with the source. |
@@ -68,7 +68,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 |---|---|
 | **Assistive mode** | For blind and low-vision users: hazards first, clock-position directions, exact text reading, optional automatic "glance checks". |
 | **Captions & cues** | Live captions, tones and vibration when the assistant starts, stops or hears the wake word. |
-| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (OpenVision teal by default). |
+| **Appearance** | Light, dark or follow the phone, and your choice of 20 accent colours (Ubuntu Vision teal by default). |
 
 ### Everyday tools
 | | |
@@ -91,7 +91,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 ## Get the app
 
 - **Releases**: every passing build of `master` publishes an APK on the repo's [Releases](../../releases)
-  page (`OpenVision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
+  page (`Ubuntu Vision-<version>-build<N>.apk`). Download it on the phone and install it (allow "Install unknown
   apps" for your browser or files app when asked).
 - Or [build it yourself](#build-from-source).
 
@@ -109,7 +109,7 @@ On the Galaxy S21 (light theme). More in [`docs/mockups/10-app-0.11/`](docs/mock
 
 ## Using it
 
-- **Start**: tap the orb on the camera screen, or the **Ask OpenVision** tile. With OpenAI or Claude, begin with
+- **Start**: tap the orb on the camera screen, or the **Ask Ubuntu Vision** tile. With OpenAI or Claude, begin with
   "Ok Vision".
 - **Ask about what you see**: "What am I looking at?", "Read this page", "Who is this?".
 - **Translate**: "How do you say 'where is the station' in isiZulu?", "Interpret for me in Sesotho",
@@ -175,7 +175,7 @@ app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/
   translate/    The translate and interpreter voice tools
   interpreter/  Live interpreter and live translation
   memory/ meetings/ faces/ history/
-  ui/           Compose screens and the OpenVision theme
+  ui/           Compose screens and the Ubuntu Vision theme
   stream/ wearables/ phone/   Glasses and phone camera, view sharing (MJPEG)
 sa-translate/   South African translation engine (git subtree of the sa-translate repo):
                 NLLB-200 + OPUS-MT on ONNX Runtime, tokenizers, model packs, conversion tools

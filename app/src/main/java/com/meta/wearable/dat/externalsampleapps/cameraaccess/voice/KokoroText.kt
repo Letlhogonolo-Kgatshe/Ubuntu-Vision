@@ -7,7 +7,7 @@ import java.io.File
  *
  * sherpa-onnx 2.x only reads words found in its English dictionary and silently skips the rest (numbers,
  * names, "rooibos"). So the app does the reading itself: numbers and money become words, joined words are split
- * ("Ubuntu Vision"), a few South African words have hand-written sounds, short capitals are spelled out (GPU), and
+ * ("UbuntuVision"), a few South African words have hand-written sounds, short capitals are spelled out (GPU), and
  * anything still unknown is sounded out letter by letter with simple rules (good for most SA names).
  * Pure Kotlin, so it's unit-tested.
  */
@@ -96,7 +96,7 @@ class KokoroText(private val lexicon: Map<String, String>) {
         return sb.toString().replace(Regex(" +"), " ")
     }
 
-    /** "Ubuntu Vision" → Open Vision; "iPhone" stays one word. */
+    /** "UbuntuVision" → Ubuntu Vision; "iPhone" stays one word. */
     private fun splitJoined(w: String): List<String> =
         if (w.length > 3 && w.drop(1).any { it.isUpperCase() } && w.any { it.isLowerCase() } && w[0].isUpperCase())
             w.split(Regex("(?<=[a-z])(?=[A-Z])")) else listOf(w)
@@ -220,7 +220,7 @@ class KokoroText(private val lexicon: Map<String, String>) {
             "joburg" to "ʤˈoʊbɜɹɡ", "jozi" to "ʤˈoʊzi", "sawubona" to "sˌɑwubˈɔnɑ", "dumela" to "dumˈɛlɑ", "molo" to "mˈɔlɔ",
             "ngiyabonga" to "ŋɡijɑbˈɔŋɡɑ", "ke" to "kɛ", "kea" to "kɛˈɑ", "leboha" to "lɛbˈɔhɑ", "baie" to "bˈɑjə", "dankie" to "dˈɑŋki",
             "howzit" to "hˈaʊzɪt", "robot" to "ɹˈoʊbɑt", "bakkie" to "bˈɑki", "biltong" to "bˈɪltɔŋ", "boerewors" to "bˈʊɹəvɔɹs",
-            "openvision" to "ˈoʊpən vˈɪʒən", "whatsapp" to "wˈɑtsˌæp", "gemini" to "ʤˈɛmᵻnˌaɪ", "eskom" to "ˈɛskɑm",
+            "openvision" to "ˈoʊpən vˈɪʒən", "ubuntu" to "ʊbˈʊntu", "gemma" to "ʤˈɛmə", "whatsapp" to "wˈɑtsˌæp", "gemini" to "ʤˈɛmᵻnˌaɪ", "eskom" to "ˈɛskɑm",
             "sars" to "sˈɑɹz", "sassa" to "sˈæsə", "gauteng" to "xaʊtˈɛŋ", "tshwane" to "ʧwˈɑnɛ",
         )
 

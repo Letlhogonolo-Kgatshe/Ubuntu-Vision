@@ -267,7 +267,7 @@ fun MacroNumbers(carbs: Int, fat: Int, protein: Int) {
     }
 }
 
-/** A scanned meal: photo, OpenVision's comment, calories and macros (editable), ingredients. */
+/** A scanned meal: photo, Ubuntu Vision's comment, calories and macros (editable), ingredients. */
 @Composable
 fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
@@ -284,7 +284,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 72.dp),
             )
-            // Photo with OpenVision's comment
+            // Photo with Ubuntu Vision's comment
             Box(Modifier.fillMaxWidth().height(270.dp).padding(top = 12.dp), contentAlignment = Alignment.TopCenter) {
                 MealThumb(meal, 230)
                 if (meal.comment.isNotBlank()) {

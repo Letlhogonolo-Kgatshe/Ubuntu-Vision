@@ -55,7 +55,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-/** Port of OpenVision's MeetingsView: list of recorded meetings, and each one's notes + transcript. */
+/** Port of the iOS OpenVision app's MeetingsView: list of recorded meetings, and each one's notes + transcript. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeetingsScreen(onBack: () -> Unit) {

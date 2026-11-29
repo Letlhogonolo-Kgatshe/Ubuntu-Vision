@@ -379,7 +379,7 @@ private fun whenLabel(at: Long): String {
 }
 
 /**
- * Home's Device health tile: how warm the phone is and what OpenVision does about it, the battery and the glasses.
+ * Home's Device health tile: how warm the phone is and what Ubuntu Vision does about it, the battery and the glasses.
  * Read every minute; tap for the full sentence.
  */
 @Composable

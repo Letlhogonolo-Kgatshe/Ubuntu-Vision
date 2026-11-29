@@ -27,7 +27,7 @@ import org.json.JSONObject
  * Where the data lives (shown in Settings):
  *  - Each nudge (message, place name, latitude/longitude, radius) is saved only in this app's private
  *    storage on the phone (files/nudges.json). It's never uploaded, and uninstalling the app deletes it.
- *  - Android's own location service watches for arrival (a "proximity alert"); OpenVision doesn't keep a
+ *  - Android's own location service watches for arrival (a "proximity alert"); Ubuntu Vision doesn't keep a
  *    location history or track where you go.
  *  - Turning a place name into coordinates uses Android's Geocoder, which sends the place name (not your
  *    location) to the phone's geocoding provider (usually Google). "Here" uses the phone's last known fix.

@@ -37,7 +37,7 @@ data class ChatEndpoint(
 
 class ChatException(message: String) : Exception(message)
 
-// Port of OpenVision's CloudChat: prompt, web_search tool and the tool-calling loop shared by the
+// Port of the iOS OpenVision app's CloudChat: prompt, web_search tool and the tool-calling loop shared by the
 // cloud chat backends. Each backend only supplies where to send and how to authenticate.
 object CloudChat {
     private const val TAG = "CloudChat"

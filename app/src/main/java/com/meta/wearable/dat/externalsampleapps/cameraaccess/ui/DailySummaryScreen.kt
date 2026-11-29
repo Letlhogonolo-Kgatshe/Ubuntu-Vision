@@ -205,7 +205,7 @@ private fun iconFor(item: DailySummary.Item): ImageVector = when (item.part) {
 
 /**
  * Location for the weather part (owner, 28 Nov: change location permission from the Daily summary page). Allow asks
- * Android; when Android won't ask again ("don't ask again" or turned off in Android Settings), it opens OpenVision's
+ * Android; when Android won't ask again ("don't ask again" or turned off in Android Settings), it opens Ubuntu Vision's
  * page in Android Settings. Once allowed, Change opens that page too, to switch it off or to approximate.
  */
 @Composable

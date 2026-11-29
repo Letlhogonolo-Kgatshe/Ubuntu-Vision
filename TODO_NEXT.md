@@ -24,7 +24,7 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Spoken yes**: "share my trip" asks first and only sends after "yes"; "no" or silence cancels
 - [ ] **Scam check** by voice: "is this a scam?" on a real suspicious SMS or letter
 - [ ] **Backup and restore** round trip with your own data (keep the passphrase safe; it can't be recovered)
-- [ ] **Start-assistant token**: the Quick Settings tile and the long-press "Ask OpenVision" shortcut still start the
+- [ ] **Start-assistant token**: the Quick Settings tile and the long-press "Ask Ubuntu Vision" shortcut still start the
       assistant (re-pin the shortcut if you'd pinned the old one); nothing else can
 - [ ] **Offline brain**: download on Wi-Fi (AI & voice), first GPU load, a few questions in airplane mode (needs the
       Google app's offline English speech pack), *Save memory*, Remove, and the fallback with Claude/OpenAI offline
@@ -61,12 +61,12 @@ Released: **0.11.0** (28 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Battery %** for the glasses and case once the DAT SDK reports it (0.4 doesn't)
 - [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps
 
-## 4. Mockups and design (canvas "OpenVision app mockup"; images in `docs/mockups/`)
+## 4. Mockups and design (canvas "Ubuntu Vision app mockup"; images in `docs/mockups/`)
 - [ ] **Mockups first for new UI** (the owner's rule): design on the canvas, get approval, then build
 - [ ] Bring the canvas in step with the app: Plan month view, typed timer minutes (no presets), Home option B,
       the Interpreter screen; re-render with `tools/render_boards.py`
 - [ ] Mock up: Settings pages in the v2 style (cards instead of collapsible headers; see LAYOUT_TODO; mockup on the app tour canvas, not approved yet),
-      Scam check result card, "What OpenVision did" log (built without a mockup), app-lock screen
+      Scam check result card, "What Ubuntu Vision did" log (built without a mockup), app-lock screen
 - [ ] `tools/render_boards.py`: write images with the descriptive names from `docs/mockups/README.md`
 - [ ] Screenshot each release on the S21 into `docs/mockups/` (status bar cropped, no personal data)
 
