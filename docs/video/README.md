@@ -1,5 +1,10 @@
 # Ubuntu Vision videos
 
+| Video | In one line |
+|---|---|
+| [See it working](https://youtu.be/pHWRcvuoYXY) (2 min 41 s, [details](v2/README.md)) | The problem it solves and the AI at work on a real phone: reading, counting money, translating, even offline. |
+| [Behind the scenes](https://youtu.be/2vl9s5Ke0tI) (8 min) | How the app came together in four days, from the first error message to version 0.12. |
+
 ## Behind the scenes (29 Nov 2026)
 
 How the app came together in four days, from the first error message on 25 November to version 0.12: the owner's

@@ -12,15 +12,13 @@ Meta's Wearables Device Access Toolkit, or with the phone's own camera (**Ask wi
 > build are in **Settings**. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from
 > Meta's SDK and hasn't been tested on real glasses yet.
 
-## Video: behind the scenes
+## Videos
 
-How the app came together in four days, from the first error message to version 0.12, narrated by Sarah, one of
-the app's own voices (8 minutes, with subtitles).
-
-[![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI)
-
-**[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)**
-· [Download the video](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md)
+| See it working (2 min 41 s) | Behind the scenes (8 min) |
+|---|---|
+| [![Ubuntu Vision: see it working](docs/video/v2/thumbnail.jpg)](https://youtu.be/pHWRcvuoYXY) | [![Ubuntu Vision: behind the scenes](docs/video/poster.jpg)](https://youtu.be/2vl9s5Ke0tI) |
+| The problem it solves and the AI at work on a real phone: reading, counting money, translating, even offline. | How the app came together in four days, from the first error message to version 0.12. |
+| **[Watch on YouTube](https://youtu.be/pHWRcvuoYXY)** · [Script and how it was made](docs/video/v2/README.md) | **[Watch on YouTube](https://youtu.be/2vl9s5Ke0tI)** · [Download](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4) · [Chapters, script and how it was made](docs/video/README.md) |
 
 ## Screenshots
 
@@ -35,7 +33,7 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 
 ## Contents
 
-- [Video: behind the scenes](#video-behind-the-scenes)
+- [Videos](#videos)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Get the app](#get-the-app)

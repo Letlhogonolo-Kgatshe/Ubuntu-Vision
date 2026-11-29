@@ -1,5 +1,7 @@
 # Ubuntu Vision, video 2: see it working
 
+**Watch on YouTube:** https://youtu.be/pHWRcvuoYXY (the 1.25x cut)
+
 A short video for people who have never seen the app: the problem it solves, the app doing everyday things on a real
 phone, a minute on how it came to be, and what's next. It replaces the jargon-heavy first half of the
 [behind-the-scenes video](../README.md) with plain words, and uses a more natural voice.
