@@ -3,7 +3,6 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.offline
 import android.graphics.Bitmap
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Assistive
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.ChatBackend
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.SentenceSplitter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
 import java.io.ByteArrayOutputStream
@@ -20,7 +19,8 @@ class OfflineChatBackend(private var firstNotice: String? = null) : ChatBackend 
     override suspend fun reply(text: String, image: Bitmap?, onToolRunning: (String?) -> Unit, onSentence: ((String) -> Unit)?): String {
         val notice = firstNotice?.also { firstNotice = null; onSentence?.invoke(it) }
         if (OfflineBrain.brain.value !is OfflineBrain.Brain.Loaded) onToolRunning("Waking up the offline brain")
-        val splitter = onSentence?.let { emit -> SentenceSplitter { s -> OfflineText.clean(s).takeIf { it.isNotEmpty() }?.let(emit) } }
+        // The voice starts on the first short phrase, not the whole first sentence (Kokoro needs ~2.8 s per sentence).
+        val splitter = onSentence?.let { emit -> PhraseSplitter { s -> OfflineText.clean(s).takeIf { it.isNotEmpty() }?.let(emit) } }
         var started = false
         // For the guards' relative-time check ("in 20 minutes"), as the cloud backends do.
         NativeTools.setLastCommand(text)
