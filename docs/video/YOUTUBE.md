@@ -8,16 +8,16 @@ Upload the full-quality copy from the session (117 MB) if you still have it; the
 | YouTube field | File |
 |---|---|
 | Video | `ubuntu-vision-behind-the-scenes.mp4` (8:05, 1920 × 1080) |
-| Thumbnail | [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720, 139 KB; YouTube allows up to 2 MB) |
+| Thumbnail | [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720, 142 KB; YouTube allows up to 2 MB) |
 | Subtitles | [`ubuntu-vision-behind-the-scenes.srt`](ubuntu-vision-behind-the-scenes.srt): Subtitles → Add language → English → Upload file → With timing |
 
 ## Title (100 characters max)
 
 Pick one:
 
-1. **I built an AI assistant for smart glasses in 4 days | Ubuntu Vision, behind the scenes** (85)
-2. Ubuntu Vision: behind the scenes of an AI assistant for smart glasses, made in South Africa (90)
-3. From an error message to an app in 4 days: Ubuntu Vision behind the scenes (75)
+1. **Ubuntu Vision: behind the scenes of an AI assistant for smart glasses, made in South Africa** (90)
+2. Behind the scenes: building Ubuntu Vision, an AI assistant for smart glasses (77)
+3. How Ubuntu Vision was made: an AI assistant for Meta glasses, from first idea to release (88)
 
 ## Description
 
