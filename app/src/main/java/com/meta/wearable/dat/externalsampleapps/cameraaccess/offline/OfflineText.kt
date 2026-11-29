@@ -22,16 +22,32 @@ object OfflineText {
 
     /**
      * The full offline system prompt: base + what it can do + date + the owner's own instructions and accessibility
-     * lines. [tools]: the phone tools are on (the model supports tool calling).
+     * lines. [tools]: the phone tools are on (the model supports tool calling). [camera]: the model takes images, so
+     * a camera frame comes with "what am I looking at" questions.
      */
-    fun systemPrompt(custom: String, accessibility: String, now: Date = Date(), tools: Boolean = false): String = buildString {
+    fun systemPrompt(custom: String, accessibility: String, now: Date = Date(), tools: Boolean = false, camera: Boolean = false): String = buildString {
         append(BASE_PROMPT)
         append('\n').append(if (tools) OfflineTools.PROMPT_LINE else "You have no phone tools right now.")
-        append(" You can't see the camera right now.")
+        append(' ').append(if (camera) CAMERA_LINE else "You can't see the camera right now.")
         append("\nToday is ").append(SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(now)).append('.')
         accessibility.trim().takeIf { it.isNotEmpty() }?.let { append('\n').append(it) }
         // The owner's custom instructions, capped so a long one can't slow every reply.
         custom.trim().takeIf { it.isNotEmpty() }?.let { append("\nThe user's instructions: ").append(it.take(400)) }
+    }
+
+    const val CAMERA_LINE = "When a photo comes with a question, it is what the user's camera sees now: " +
+        "answer from what is in it, and say so if you can't make it out."
+
+    /** Longest side of the one camera frame sent per question (TODO_NEXT §5): enough to read a scene, light on memory. */
+    const val FRAME_PX = 512
+
+    /** [w]×[h] scaled down (never up) so the longest side is at most [max], keeping the shape. */
+    fun fitWithin(w: Int, h: Int, max: Int = FRAME_PX): Pair<Int, Int> {
+        if (w <= 0 || h <= 0) return w.coerceAtLeast(0) to h.coerceAtLeast(0)
+        val longest = maxOf(w, h)
+        if (longest <= max) return w to h
+        val scale = max.toDouble() / longest
+        return (Math.round(w * scale).toInt()).coerceAtLeast(1) to (Math.round(h * scale).toInt()).coerceAtLeast(1)
     }
 
     private val MARKDOWN = Regex("""[*_`#>]+""")

@@ -112,6 +112,10 @@ object OfflineBrain {
     private var engine: Engine? = null
     private var conversation: Conversation? = null
     private var conversationPrompt: String? = null
+    /** The engine was loaded with the camera (vision) part: only after the first "what am I looking at". */
+    private var engineVision = false
+    /** Loading the vision part failed on this phone: the prompt then says it can't see, instead of guessing. */
+    private var visionFailed = false
     private var caps: Caps? = null
 
     /** True while a talk session uses the brain: the app going to the background doesn't unload it then. */
@@ -294,7 +298,7 @@ object OfflineBrain {
             unloadNow()
             modelFile().delete(); partFile().delete(); gpuCacheDir().deleteRecursively()
             prefs.edit().remove("gpuFailed").remove("gpuReady").remove(WANT_DOWNLOAD).apply()
-            withContext(engineThread) { caps = null }
+            withContext(engineThread) { caps = null; visionFailed = false }
             _pack.value = Pack.Missing
         }
     }
@@ -322,35 +326,55 @@ object OfflineBrain {
         return OfflineText.useGpu(mem.availMem, prefs.getBoolean("gpuFailed", false), SettingsManager.offlineSaveMemory)
     }
 
-    /** Loads the engine if needed (GPU first, CPU if the GPU fails). Frees the translator first. */
-    suspend fun load() {
+    /**
+     * Loads the engine if needed (GPU first, CPU if the GPU fails). Frees the translator first. With [vision] (a
+     * camera question) and a model that takes images, the engine is reloaded once with its vision part, which then
+     * stays until the brain is unloaded; text-only use never pays for it.
+     */
+    suspend fun load(vision: Boolean = false) {
         if (!isInstalled()) throw IllegalStateException("The offline brain isn't downloaded yet. Get it in Settings, AI & voice.")
         // Outside the engine thread, so the translator's own beforeLoad (which waits for this thread) can't deadlock.
         za.openvision.satranslate.Translator.unloadAll()
         withContext(engineThread) {
-            if (engine != null) return@withContext
+            val wantVision = vision && caps().vision && !visionFailed
+            if (engine != null && (!wantVision || engineVision)) return@withContext
+            if (engine != null) {
+                // Reload with the camera part (about 1 to 4 s on the S21; the GPU cache is kept).
+                runCatching { conversation?.close() }; conversation = null; conversationPrompt = null
+                runCatching { engine?.close() }; engine = null
+            }
             val gpu = useGpuNow()
             _brain.value = Brain.Loading(firstGpu = gpu && !prefs.getBoolean("gpuReady", false))
             val t0 = System.currentTimeMillis()
-            val e = (if (gpu) tryEngine(Backend.GPU(), "GPU") else null) ?: tryEngine(Backend.CPU(), "CPU")
+            var e = if (!wantVision) null
+                else (if (gpu) tryEngine(Backend.GPU(), "GPU", vision = true) else null) ?: tryEngine(Backend.CPU(), "CPU", vision = true)
+            engineVision = e != null
+            if (wantVision && e == null) visionFailed = true
+            if (e == null) e = (if (gpu) tryEngine(Backend.GPU(), "GPU") else null) ?: tryEngine(Backend.CPU(), "CPU")
             if (e == null) {
                 _brain.value = Brain.Failed("The offline brain couldn't start on this phone.")
                 throw IllegalStateException("The offline brain couldn't start on this phone.")
             }
             engine = e.first
             if (e.second == "GPU") prefs.edit().putBoolean("gpuReady", true).apply()
-            Log.i(TAG, "Gemma loaded on ${e.second} in ${System.currentTimeMillis() - t0} ms")
+            Log.i(TAG, "Gemma loaded on ${e.second}${if (engineVision) " with vision" else ""} in ${System.currentTimeMillis() - t0} ms")
             _brain.value = Brain.Loaded(e.second)
         }
     }
 
-    private fun tryEngine(backend: Backend, name: String): Pair<Engine, String>? = try {
-        val e = Engine(EngineConfig(modelPath = modelFile().path, backend = backend, cacheDir = gpuCacheDir().path, maxNumTokens = MAX_TOKENS))
+    /** [vision]: also load the image part, on the CPU (lighter on memory; one 512 px frame per question). */
+    private fun tryEngine(backend: Backend, name: String, vision: Boolean = false): Pair<Engine, String>? = try {
+        val e = Engine(EngineConfig(
+            modelPath = modelFile().path, backend = backend,
+            visionBackend = if (vision) Backend.CPU() else null, maxNumImages = if (vision) 1 else null,
+            cacheDir = gpuCacheDir().path, maxNumTokens = MAX_TOKENS,
+        ))
         e.initialize()
         e to name
     } catch (t: Throwable) {
-        Log.w(TAG, "Gemma on $name failed: ${Redact.clean(t.message)}")
-        if (name == "GPU") prefs.edit().putBoolean("gpuFailed", true).apply()
+        Log.w(TAG, "Gemma on $name${if (vision) " with vision" else ""} failed: ${Redact.clean(t.message)}")
+        // A vision failure says nothing about the GPU itself.
+        if (name == "GPU" && !vision) prefs.edit().putBoolean("gpuFailed", true).apply()
         null
     }
 
@@ -365,7 +389,7 @@ object OfflineBrain {
             conversation = null; conversationPrompt = null
             runCatching { engine?.close() }
             if (engine != null) Log.i(TAG, "Gemma unloaded")
-            engine = null
+            engine = null; engineVision = false
             if (_brain.value !is Brain.Failed) _brain.value = Brain.Unloaded
         }
     }
@@ -382,23 +406,27 @@ object OfflineBrain {
      * One spoken question → the reply, streamed to [onPiece] as it comes. The conversation is kept between turns
      * (earlier turns aren't read again) and started afresh when it nears the context limit or the prompt changes.
      *
-     * - [systemPrompt] gets what the model can do, so the prompt only mentions tools when they work.
+     * - [systemPrompt] gets what the model can do, so the prompt only mentions tools and the camera when they work.
      * - [tools]: the phone tools, used only when the model supports tool calling (LiteRT-LM runs them itself).
+     * - [image]: one JPEG camera frame (512 px). Asked in a conversation of its own, then dropped, so the picture's
+     *   tokens don't fill the small context for the turns after it. Ignored when the model takes no images.
      */
     suspend fun ask(
         question: String,
         systemPrompt: (Caps) -> String,
+        image: ByteArray? = null,
         tools: List<OpenApiTool> = emptyList(),
         onPiece: (String) -> Unit,
     ): String {
-        load()
+        load(vision = image != null)
         return withContext(engineThread) {
             val eng = engine ?: throw IllegalStateException("The offline brain isn't loaded.")
             val c = caps()
-            val prompt = systemPrompt(c)
+            val picture = image?.takeIf { engineVision }
+            val prompt = systemPrompt(c.copy(vision = c.vision && !visionFailed))
             val useTools = c.tools && tools.isNotEmpty()
             val old = conversation
-            if (old != null && (conversationPrompt != prompt || !old.isAlive ||
+            if (old != null && (picture != null || conversationPrompt != prompt || !old.isAlive ||
                     runCatching { old.getTokenCount() }.getOrDefault(0) > RESET_AT)) {
                 runCatching { old.close() }
                 conversation = null
@@ -412,9 +440,9 @@ object OfflineBrain {
                     maxOutputToken = MAX_REPLY_TOKENS,
                 )
             ).also { conversation = it; conversationPrompt = prompt }
-            val input = Contents.of(question)
+            val input = if (picture != null) Contents.of(Content.ImageBytes(picture), Content.Text(question)) else Contents.of(question)
             val text = StringBuilder()
-            run {
+            try {
                 // Callback API: the Flow variant needs a newer kotlinx-coroutines than the app ships.
                 suspendCancellableCoroutine<String> { cont ->
                     cont.invokeOnCancellation { runCatching { active.cancelProcess() } }
@@ -432,6 +460,8 @@ object OfflineBrain {
                         }
                     })
                 }
+            } finally {
+                if (picture != null) { runCatching { active.close() }; conversation = null; conversationPrompt = null }
             }
         }
     }
