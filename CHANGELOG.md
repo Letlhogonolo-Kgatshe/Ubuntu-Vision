@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.14.1 (30 Nov 2026)
+
+Faster builds; the app itself is unchanged. The first update signed with the private key, so it installs straight
+over 0.14.0 with no reinstall.
+
+### Changed
+- **Faster builds**: the Gradle build cache and configuration cache are on (a rebuild with no changes went from
+  about 4.5 minutes to 40 seconds), and CI builds the debug APK with the unit tests and the release APK side by side,
+  then publishes once both pass.
+
 ## 0.14.0 (29 Nov 2026)
 
 Signed with Ubuntu Vision's own private key, and every known library vulnerability fixed. Settings are easier to
