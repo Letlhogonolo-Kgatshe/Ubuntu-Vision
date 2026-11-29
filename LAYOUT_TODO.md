@@ -1,4 +1,4 @@
-# Layout & spacing to-do (updated 28 Nov 2026, evening)
+# Layout & spacing to-do (updated 29 Nov 2026)
 
 Checked on a Galaxy S21 (1080 × 2400, Android 15). Designs to match: `docs/mockups/` (rendered from the
 "Ubuntu Vision app mockup" canvas).
@@ -22,12 +22,20 @@ Checked on a Galaxy S21 (1080 × 2400, Android 15). Designs to match: `docs/mock
   control. Not yet checked on the phone
 - New screens in the same style: Grocery trolley, Meals week chart, Device health tile on Home, welcome tour, and the
   restyled mock glasses kit (debug builds)
+- Consistency fixes (29 Nov, approved canvas page "Consistency fixes"): one type scale (Title 22, Body 15, Small 12)
+  in `ui/TypeScale.kt`; 48 dp talk button centred in the tab bar; every secondary button a 40 dp soft filled pill
+  (`PillButton`, `ui/Buttons.kt`), one 48 dp main action per screen; Interpreter Start and Me / Them 40 dp; Trolley
+  buttons 40 dp on one line; plain grey 40 dp search field (`SearchField`) in Settings and What can I say?; section
+  labels Small bold capitals; Offline pack icons in coloured circles. Not yet checked on the phone
 
 ## Still to check or fix
 - [ ] **Offline & data cards**: long pack names ("NLLB-200 SA edition") next to the buttons, and the cards at large text
 - [ ] **Plan sheet on small phones**: the 330 dp peek height may cover the last calendar week; check at 720 px
       and with large fonts
 - [ ] **Large text (200 %) and TalkBack** on Home, Plan, Meals, Timer and the tab bar
+- [ ] **Consistency fixes on the phone**: the five-slot tab bar at large text (labels stay 12 sp, the talk button
+      "Talk to Ubuntu Vision" in the middle), 40 dp pills wrapping at 200 %, the grey search field and tonal pills in
+      the dark theme and high contrast, Interpreter Start / Speak and Me / Them rows, Trolley buttons on one line
 - [ ] **Light theme** on the new screens (Home arc glow, Timer display, Plan sheet, Meals, Offline & data)
 - [ ] **Home**: the stat chips and arc on a short screen; the tip card on top of My Day when space is tight
 - [ ] **Meeting detail** with a long title and many transcript lines

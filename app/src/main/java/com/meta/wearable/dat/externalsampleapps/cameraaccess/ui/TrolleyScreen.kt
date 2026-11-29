@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -103,9 +102,9 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = { camera("Point at the price label and say: add this to my trolley") },
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(26.dp)) { Text("Scan an item", fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-                OutlinedButton(onClick = { camera("Hold your change in view and say: count my money") },
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = RoundedCornerShape(26.dp)) { Text("Check my change", fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+                    modifier = Modifier.weight(1f).heightIn(min = PillHeight), shape = RoundedCornerShape(50)) { Text("Scan an item", maxLines = 1) }
+                PillButton(onClick = { camera("Hold your change in view and say: count my money") },
+                    modifier = Modifier.weight(1f)) { Text("Check my change", maxLines = 1) }
             }
 
             // The items
@@ -139,7 +138,7 @@ fun TrolleyScreen(onBack: () -> Unit, onOpenCamera: () -> Unit) {
                 val cents = parseRand(price)
                 Button(
                     onClick = { save(items + Grocery.Item(name.trim().ifBlank { "item" }, cents!!)); name = ""; price = "" },
-                    enabled = cents != null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    enabled = cents != null, modifier = Modifier.fillMaxWidth().heightIn(min = MainActionHeight),
                 ) { Text("Add to trolley") }
             }
 

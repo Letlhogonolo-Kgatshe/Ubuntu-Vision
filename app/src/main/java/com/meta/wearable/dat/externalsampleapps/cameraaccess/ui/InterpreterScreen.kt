@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +44,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -183,21 +184,25 @@ fun InterpreterScreen() {
                 } else {
                     SideButton("Me", s.turn == Interpreter.Side.YOU && s.running, YouColor, Modifier.weight(1f)) { Interpreter.speakerIs(Interpreter.Side.YOU) }
                 }
+                // Start is a pill the height of the language pills (owner-approved consistency fixes, 29 Nov; was 104 x 64 dp).
                 Button(
                     onClick = { if (s.running) Interpreter.stop() else Interpreter.start(context) },
-                    modifier = Modifier.width(104.dp).height(64.dp),
-                    shape = RoundedCornerShape(32.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    modifier = Modifier.heightIn(min = PillHeight),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (s.running) Color(0xFFB91C1C) else MaterialTheme.colorScheme.primary,
                         contentColor = if (s.running) Color.White else MaterialTheme.colorScheme.onPrimary,
                     ),
-                ) { Text(if (s.running) "Stop" else "Start", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+                ) {
+                    Icon(if (s.running) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                    Text(if (s.running) "Stop" else "Start", fontWeight = FontWeight.Bold)
+                }
                 if (listenMode) {
                     // Listen mode: the "Speak" switch sits beside Start, where "Them" is in Take turns.
                     // Label and switch are one control for TalkBack.
                     Row(
-                        Modifier.weight(1f).height(64.dp)
+                        Modifier.weight(1f).heightIn(min = 48.dp)
                             .toggleable(value = s.speakInListen, role = Role.Switch, onValueChange = { Interpreter.setSpeakInListen(it) }),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
@@ -278,16 +283,18 @@ private fun ModeSegment(label: String, selected: Boolean, modifier: Modifier, on
 
 @Composable
 private fun SideButton(label: String, active: Boolean, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    // A 40 dp pill like the rest of the row: filled in the side's colour while it's that side's turn, else a soft
+    // tint of it (owner-approved consistency fixes, 29 Nov; was a 64 dp outlined box).
     if (active) {
-        Button(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, colors = ButtonDefaults.buttonColors(containerColor = color)) {
-            Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(20.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium)
+        Button(onClick = onClick, modifier = modifier.heightIn(min = PillHeight), shape = androidx.compose.foundation.shape.CircleShape, colors = ButtonDefaults.buttonColors(containerColor = color)) {
+            Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+            Text(label)
         }
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier.height(64.dp), shape = shape, border = androidx.compose.foundation.BorderStroke(2.dp, color)) {
-            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
-        }
+        PillButton(
+            onClick = onClick, modifier = modifier,
+            colors = ButtonDefaults.filledTonalButtonColors(containerColor = color.copy(alpha = 0.16f), contentColor = MaterialTheme.colorScheme.onBackground),
+        ) { Text(label) }
     }
 }
 
@@ -323,6 +330,6 @@ private fun EmptyState(steps: List<String>, showToThem: (() -> Unit)?) {
                 Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
             }
         }
-        showToThem?.let { OutlinedButton(onClick = it) { Text("Show to them (big text)") } }
+        showToThem?.let { PillButton(onClick = it) { Text("Show to them (big text)") } }
     }
 }

@@ -31,7 +31,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -137,10 +136,10 @@ fun MemoriesScreen(onBack: () -> Unit) {
                     "Tip: say \"forget that…\" to remove one by voice.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(
+                PillButton(
                     onClick = { confirmWipe = true },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    colors = dangerPillColors(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 ) { Text("Forget everything") }
             }
@@ -170,7 +169,7 @@ fun MemoriesScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(value = text, onValueChange = { text = it.take(500) }, label = { Text("e.g. My sister's name is Thandi") }, modifier = Modifier.fillMaxWidth())
                     Column {
-                        OutlinedButton(onClick = { menu = true }) { Text(cat.label) }
+                        PillButton(onClick = { menu = true }) { Text(cat.label) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             Memory.Category.entries.forEach { c -> DropdownMenuItem(text = { Text(c.label) }, onClick = { cat = c; menu = false }) }
                         }

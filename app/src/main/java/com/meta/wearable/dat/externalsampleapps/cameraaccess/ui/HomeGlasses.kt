@@ -42,7 +42,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -183,7 +182,7 @@ internal fun HomeGlasses(
                         Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.padding(end = 10.dp).size(20.dp))
                         Text(
                             if (connected) "Ask what you're looking at" else "Ask with the phone camera",
-                            color = colors.onPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                            color = colors.onPrimary, fontWeight = FontWeight.Bold, fontSize = TypeScale.BODY,
                         )
                     }
                 }
@@ -215,10 +214,10 @@ internal fun HomeGlasses(
                                 activity = host, title = "Turn on app lock", subtitle = "Check it's you first",
                                 onSuccess = { SettingsManager.appLock = true; SettingsManager.appLockSuggestionDone = true; suggestLock = false },
                             )
-                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Turn on", fontWeight = FontWeight.Bold) }
-                        OutlinedButton(
+                        }, modifier = Modifier.heightIn(min = PillHeight)) { Text("Turn on", fontWeight = FontWeight.Bold) }
+                        PillButton(
                             onClick = { SettingsManager.appLockSuggestionDone = true; suggestLock = false },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            modifier = Modifier.heightIn(min = PillHeight),
                         ) { Text("Not now") }
                     }
                 }
@@ -244,8 +243,8 @@ internal fun HomeGlasses(
                     Text("“${q.text.trim()}”", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(a.text.trim(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                        Button(onClick = onTalk, modifier = Modifier.heightIn(min = 48.dp)) { Text("Continue", fontWeight = FontWeight.Bold) }
-                        OutlinedButton(onClick = { Speaker.say(a.text) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Hear it again") }
+                        Button(onClick = onTalk, modifier = Modifier.heightIn(min = PillHeight)) { Text("Continue", fontWeight = FontWeight.Bold) }
+                        PillButton(onClick = { Speaker.say(a.text) }) { Text("Hear it again") }
                     }
                 }
             } else {

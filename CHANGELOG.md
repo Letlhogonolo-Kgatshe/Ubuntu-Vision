@@ -3,6 +3,19 @@
 ## Unreleased
 
 ### Changed
+- **More consistent look** (29 Nov, from tester feedback; mockups approved on the app tour canvas, page
+  "Consistency fixes"):
+  - One type scale with three sizes: Title 22, Body 15, Small 12 (`ui/TypeScale.kt`), with weight for emphasis.
+    Text is a little smaller overall and still follows the phone's font size and the Text size setting.
+  - The talk button is 48 dp (was 64 dp) and sits in the centre of the tab bar: Home, Plan, talk, Languages, More.
+  - Every secondary button and pill is a 40 dp, fully round, soft filled pill with no outline (`PillButton`): language
+    pills, Hear it again, Check my change, Remove, Voice, Test, Show and more. One full-width main action per screen
+    stays 48 dp.
+  - Interpreter: Start is a 40 dp pill with a play icon (was 104 × 64 dp); Me and Them are 40 dp pills too.
+  - Trolley: Scan an item and Check my change are 40 dp, one line each.
+  - Settings and What can I say?: a plain grey 40 dp search field (`SearchField`) instead of a tall blue pill.
+  - Section labels are Small bold capitals everywhere; Offline & data pack icons use the coloured circles from More;
+    settings cards have 16 dp padding like the other cards.
 - **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
   2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.

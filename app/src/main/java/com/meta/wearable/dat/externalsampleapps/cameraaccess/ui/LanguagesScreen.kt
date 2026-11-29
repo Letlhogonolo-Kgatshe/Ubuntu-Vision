@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -189,11 +188,11 @@ fun LanguagesScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = {
+                        PillButton(onClick = {
                             runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }) { Text("Free voices") }
-                        OutlinedButton(onClick = {
+                        PillButton(onClick = {
                             runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }) { Text("Qfrency") }

@@ -185,7 +185,7 @@ fun UbuntuVisionTheme(content: @Composable () -> Unit) {
         density = baseDensity.density * (if (a11y.largerButtons) AccessibilityPrefs.LARGER_BUTTONS_SCALE else 1f),
         fontScale = baseDensity.fontScale * a11y.textScale,
     )
-    MaterialTheme(colorScheme = colors, typography = accessibleTypography(androidx.compose.material3.Typography(), a11y)) {
+    MaterialTheme(colorScheme = colors, typography = accessibleTypography(TypeScale.typography(), a11y)) {
         val ripple = androidx.compose.foundation.LocalIndication.current
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides density,
