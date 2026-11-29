@@ -47,7 +47,9 @@ pcm = (mix * 32767).astype(np.int16)
 tmp = os.path.join(V, "remix.wav")
 with wave.open(tmp, "wb") as o:
     o.setnchannels(2); o.setsampwidth(2); o.setframerate(sr); o.writeframes(pcm.tobytes())
-r = subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", tmp, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+# loudness to YouTube's level (-16 LUFS integrated, peaks under -1.5 dB) so the mix plays at a steady, expected volume
+r = subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", tmp, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k",
                     "-movflags", "+faststart", vout], capture_output=True, text=True)
 if r.returncode: raise SystemExit(r.stderr[-1500:])
 # report: music level under speech and in the pauses, relative to Sarah

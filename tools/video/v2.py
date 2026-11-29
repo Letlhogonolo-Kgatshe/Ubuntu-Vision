@@ -28,7 +28,8 @@ INK, MUTED, BLUE, BG = (17, 24, 39), (71, 85, 105), (43, 108, 176), (246, 248, 2
 ORANGE, TEAL = (234, 120, 70), (15, 118, 110)
 
 def run(args):
-    r = subprocess.run([FF, "-v", "error", "-y"] + args, capture_output=True, text=True)
+    # -nostdin: ffmpeg otherwise listens for key presses, which can block it when it runs in the background
+    r = subprocess.run([FF, "-nostdin", "-v", "error", "-y"] + args, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode: raise SystemExit(r.stderr[-2500:])
 
 # ---------- drawing ----------
@@ -212,6 +213,7 @@ for (n, kind, what), a, b in zip(SCENES, starts, cuts):
     dur = (b - a) + (0 if last else XF); frames = int(round(dur * FPS))
     out = os.path.join(CL, f"{n:02d}.mp4"); clips.append(out)
     if ONLY and n not in ONLY: continue
+    if os.environ.get("V2_REUSE") and os.path.exists(out): continue   # V2_REUSE=1: keep scenes already rendered
     if kind == "img":
         png = os.path.join(SC, f"{n:02d}.png"); what().save(png)
         z = f"(0.035*on/{frames})"
@@ -276,15 +278,34 @@ with wave.open(os.path.join(V, "v2_voice_track.wav"), "wb") as w:
 open(os.path.splitext(sys.argv[1])[0] + ".srt", "w", encoding="utf-8").write("\n".join(srt))
 
 # ---------- join the scenes: calm cross-fades, a dip to black between parts ----------
-inputs, fc, prev = [], [], "[0:v]"
-for c in clips: inputs += ["-i", c]
-for i in range(1, len(clips)):
+# Each scene is cut into its middle and the 0.6 s fade into the next scene is rendered as its own short clip; then
+# everything is played end to end. (One xfade graph over all the scenes held minutes of frames in memory and stalled
+# on this PC, even in groups.)
+def transition(i):
     n = SCENES[i][0]
-    tr = "fadeblack" if n in SECTION else "smoothleft" if SCENES[i][1] == "clip" and SCENES[i - 1][1] == "clip" else "fade"
-    fc.append(f"{prev}[{i}:v]xfade=transition={tr}:duration={XF}:offset={cuts[i - 1]:.3f}[x{i}]"); prev = f"[x{i}]"
-fc.append(f"{prev}fade=t=in:st=0:d=1.0,fade=t=out:st={total - 2.5:.2f}:d=2.5,format=yuv420p[vout]")
-inputs += ["-i", os.path.join(V, "v2_voice_track.wav")]
-run(inputs + ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{len(clips)}:a", "-t", f"{total:.3f}",
-              "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-              "-movflags", "+faststart", sys.argv[1]])
+    return "fadeblack" if n in SECTION else "smoothleft" if SCENES[i][1] == "clip" and SCENES[i - 1][1] == "clip" else "fade"
+JN = os.path.join(CL, "join"); os.makedirs(JN, exist_ok=True)
+enc = ["-c:v", "libx264", "-preset", "fast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+seq, last = [], len(clips) - 1
+for k, c in enumerate(clips):
+    L = (cuts[k] - starts[k]) + (0 if k == last else XF)
+    head = XF if k > 0 else 0.0
+    tail = XF if k < last else 0.0
+    body = os.path.join(JN, f"body{k:02d}.mp4")
+    run(["-i", c, "-vf", f"trim=start={head}:end={L - tail},setpts=PTS-STARTPTS"] + enc + [body]); seq.append(body)
+    if k < last:
+        tr = os.path.join(JN, f"fade{k:02d}.mp4")
+        run(["-i", c, "-i", clips[k + 1], "-filter_complex",
+             f"[0:v]trim=start={L - XF}:end={L},setpts=PTS-STARTPTS[a];[1:v]trim=start=0:end={XF},setpts=PTS-STARTPTS[b];"
+             f"[a][b]xfade=transition={transition(k + 1)}:duration={XF}:offset=0[v]", "-map", "[v]"] + enc + [tr]); seq.append(tr)
+lst = os.path.join(JN, "list.txt")
+open(lst, "w").write("".join("file '" + os.path.basename(x) + "'\n" for x in seq))
+# Picture first, then the voice copied in beside it. ffmpeg 9.1's default AAC coder hangs on this voice track (long
+# stretches of digital silence between lines): it sat at 0.6 s for hours, so the voice uses the fast AAC coder.
+picture = os.path.join(JN, "picture.mp4")
+run(["-f", "concat", "-safe", "0", "-i", lst,
+     "-vf", f"fade=t=in:st=0:d=1.0,fade=t=out:st={total - 2.5:.2f}:d=2.5,format=yuv420p",
+     "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", picture])
+run(["-i", picture, "-i", os.path.join(V, "v2_voice_track.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+     "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k", "-shortest", "-movflags", "+faststart", sys.argv[1]])
 print("done", sys.argv[1], f"{total:.1f}s")
