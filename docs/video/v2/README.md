@@ -1,0 +1,38 @@
+# Ubuntu Vision, video 2: see it working
+
+A short video for people who have never seen the app: the problem it solves, the app doing everyday things on a real
+phone, a minute on how it came to be, and what's next. It replaces the jargon-heavy first half of the
+[behind-the-scenes video](../README.md) with plain words, and uses a more natural voice.
+
+![Thumbnail](thumbnail.jpg)
+
+- **Script:** [`script.md`](script.md) (every spoken line, with what's on screen)
+- **Thumbnail:** [`thumbnail.jpg`](thumbnail.jpg) (1280 × 720)
+- **Video and subtitles:** written to `C:\Users\tlhog\Videos\Ubuntu-Vision-v2\` (`ubuntu-vision-v2.mp4`,
+  `ubuntu-vision-v2.srt`); not kept in the repo because of their size
+
+## What people said about video 1, and what changed
+
+| Feedback | Video 2 |
+|---|---|
+| Three people had to watch it twice | One idea per scene, short sentences, the words on screen match what's said, a calm pace |
+| The first half was full of jargon | No technical words at all |
+| No problem statement | It opens with who it's for and what's hard for them today |
+| Mostly about how it was made | Most of the time is the app working; the making-of is about a minute |
+| The voice could sound more natural | Microsoft's neural South African English voice (Leah) instead of the on-phone voice |
+
+## How to make it again
+
+Everything is scripted in [`tools/video/`](../../../tools/video/):
+
+| Step | What | Command |
+|---|---|---|
+| 1 | Record the phone (Galaxy S21, USB) with `adb shell screenrecord`, one task per clip, into `tools/video/v2work/rec/` (`timer`, `plan`, `trolley`, `translate`, `interp`, `wcis`, `settings`, `camera`) | see below |
+| 2 | Read the script aloud (needs `pip install edge-tts` and internet) | `python tools/video/v2_voice.py` (or `... en-ZA-LukeNeural -8%`) |
+| 3 | Draw the scenes, lay the recordings into a phone, time them to the voice, write the subtitles | `python tools/video/v2.py C:/Users/tlhog/Videos/Ubuntu-Vision-v2/voice-only.mp4` |
+| 4 | Add the music: always audible under the voice, swelling in the pauses | `python tools/video/remix.py voice-only.mp4 ubuntu-vision-v2.mp4 -13 -5 v2_voice_track.wav` |
+| 5 | Thumbnail | `python tools/video/v2_thumbnail.py` |
+
+Recording notes: sample data only (a bread item added to the trolley and removed again, a calendar event typed but
+discarded, a timer cancelled afterwards). The calendar screen shows the phone's account, so `v2.py` blurs that line.
+The recordings keep the full screen, status bar included. They come out a little dim, so `v2.py` brightens them.
