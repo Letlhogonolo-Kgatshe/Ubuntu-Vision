@@ -35,4 +35,4 @@ Everything is scripted in [`tools/video/`](../../../tools/video/):
 
 Recording notes: sample data only (a bread item added to the trolley and removed again, a calendar event typed but
 discarded, a timer cancelled afterwards). The calendar screen shows the phone's account, so `v2.py` blurs that line.
-The recordings keep the full screen, status bar included. They come out a little dim, so `v2.py` brightens them.
+Every phone in the video and the thumbnail sits in the same frame, drawn by [`tools/video/s21.py`](../../../tools/video/s21.py) in the style of the Galaxy S21 the app was tested on (flat 20:9 screen, thin bezels, centred punch-hole, Phantom Gray edge, side keys). The phone's own status bar is cropped off and the frame draws a clean one (9:41, signal, battery) in the colour of the screen below it. The recordings come out a little dim, so `v2.py` brightens them. To check a few scenes quickly: `V2_ONLY=7,15 python tools/video/v2.py x.mp4` (renders those scenes into `tools/video/v2_clips/` and stops).

@@ -7,6 +7,7 @@ needs: v2_voice.py run first (v2_voice/*.wav + durations.json); phone recordings
 import json, os, re, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import s21   # the Galaxy S21 style phone frame, used for every phone in the video
 
 V = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(os.path.dirname(V))
@@ -59,16 +60,8 @@ def icon(size):
     m = Image.new("L", (size, size), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, size - 1, size - 1), size // 4, fill=255)
     ic.putalpha(m); return ic
 
-def phone(src, height, crop=None):
-    s = Image.open(src).convert("RGB")
-    if crop: s = s.crop(crop)
-    h = height - 36; w = int(s.width * h / s.height); s = s.resize((w, h), Image.LANCZOS)
-    fr = Image.new("RGBA", (w + 96, height + 60), (0, 0, 0, 0))
-    sh = Image.new("RGBA", fr.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((30, 44, 30 + w + 36, 44 + height), 58, fill=(0, 0, 0, 80))
-    fr = Image.alpha_composite(fr, sh.filter(ImageFilter.GaussianBlur(18)))
-    ImageDraw.Draw(fr).rounded_rectangle((30, 30, 30 + w + 36, 30 + height), 58, fill=(20, 22, 28))
-    m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w, h), 42, fill=255)
-    fr.paste(s, (48, 48), m); return fr
+def phone(src, screen_h):
+    return s21.still(src, screen_h)
 
 def kicker(d, xy, s, dark=False):
     d.text(xy, s.upper(), font=font(BOLD, 30), fill=(253, 186, 116) if dark else BLUE)
@@ -88,37 +81,54 @@ def card(kicker_s, title, sub=None, pills=None, dark=False):
             x += w + 28
     return im
 
-def clip_bg(kicker_s, title, sub, ph_h=980):
-    """Words on the left; an empty phone frame on the right that the recording is laid into."""
+SCREEN_H = 900                     # screen height of the phone in the recording scenes
+PHONE_XY = (1150, 0)              # where its frame goes (y is set to centre it)
+
+def clip_bg(kicker_s, title, sub):
+    """Words on the left; the phone (frame and recording) is laid on the right by ffmpeg."""
     im = background(); d = ImageDraw.Draw(im)
     kicker(d, (160, 340), kicker_s)
     y = text(d, (160, 395), title, font(BOLD, 80), INK, 820, 10)
     text(d, (160, y + 28), sub, font(REG, 40), MUTED, 800, 10)
-    scr_h = ph_h - 36; scr_w = int(1080 * scr_h / 2400)
-    fx, fy = 1180, (H - ph_h) // 2
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((fx + 6, fy + 16, fx + scr_w + 42, fy + ph_h + 16), 58, fill=(0, 0, 0, 70))
-    im = Image.alpha_composite(im.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(18))); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((fx, fy, fx + scr_w + 36, fy + ph_h), 58, fill=(20, 22, 28))
-    return im.convert("RGB"), (fx + 18, fy + 18, scr_w, scr_h)
+    return im
 
-def board(kicker_s, title, items, ph_h=690):
+def bar_segments(rec, ss, ln):
+    """The colour just below the phone's status bar over time, so the drawn status bar can match it:
+    [(from s, to s, rgb)] in scene time."""
+    raw = subprocess.run([FF, "-v", "error", "-ss", str(ss), "-t", str(ln), "-i", rec, "-vf",
+                          f"fps=5,crop=1080:6:0:116,scale=40:1,{BRIGHT}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    px = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 40, 3)
+    cols = [tuple(int(v) for v in np.median(f[4:36], axis=0)) for f in px]
+    segs = []
+    for k, c in enumerate(cols):
+        if segs and sum(abs(a - b) for a, b in zip(segs[-1][2], c)) < 30: segs[-1][1] = (k + 1) / 5
+        else: segs.append([k / 5, (k + 1) / 5, c])
+    out = []
+    for a, b, c in segs:                       # drop flickers during animations
+        if out and b - a < 0.4: out[-1][1] = b
+        else: out.append([a, b, c])
+    out[0][0] = 0; out[-1][1] = 999
+    return out
+
+def board(kicker_s, title, items, ph_h=600):
     im = background().convert("RGBA"); d = ImageDraw.Draw(im)
     kicker(d, (160, 80), kicker_s); text(d, (160, 125), title, font(BOLD, 60), INK, 1600)
     phones = [(phone(p, ph_h), lab) for p, lab in items]
-    total = sum(p.width for p, _ in phones) + 40 * (len(phones) - 1)
+    total = sum(p.width for p, _ in phones) - 10 * (len(phones) - 1)
     x = (W - total) // 2
     for p, lab in phones:
-        im.alpha_composite(p, (x, 235))
-        if lab: d.text((x + p.width // 2 - 18, 235 + ph_h + 62), lab, font=font(SEMI, 34), fill=MUTED, anchor="ma")
-        x += p.width + 40
+        im.alpha_composite(p, (x, 230))
+        if lab: d.text((x + p.width // 2, 230 + p.height - 10), lab, font=font(SEMI, 34), fill=MUTED, anchor="ma")
+        x += p.width - 10
     return im.convert("RGB")
 
-def before_after(kicker_s, title, left, right, ph_h=720):
+def before_after(kicker_s, title, left, right, ph_h=650):
     im = background().convert("RGBA"); d = ImageDraw.Draw(im)
     kicker(d, (160, 80), kicker_s); text(d, (160, 125), title, font(BOLD, 60), INK, 1600)
     for src, lab, cx, col in ((left, "Before", 640, (148, 163, 184)), (right, "After", 1280, (21, 128, 61))):
         p = phone(src, ph_h); x = cx - p.width // 2
-        im.alpha_composite(p, (x, 300))
+        im.alpha_composite(p, (x, 285))
         f = font(BOLD, 34); w = d.textlength(lab, font=f) + 60
         d.rounded_rectangle((cx - w / 2, 225, cx + w / 2, 285), 30, fill=col); d.text((cx, 255), lab, font=f, fill=(255, 255, 255), anchor="mm")
     d.polygon([(925, 660), (995, 700), (925, 740)], fill=(148, 163, 184))
@@ -195,11 +205,13 @@ total = t
 print(f"{len(SCENES)} scenes, {total:.1f}s ({total / 60:.1f} min)")
 
 # ---------- render each scene to a clip ----------
+ONLY = {int(x) for x in os.environ.get("V2_ONLY", "").split(",") if x}   # e.g. V2_ONLY=7,15 to check a few scenes
 clips = []
 for (n, kind, what), a, b in zip(SCENES, starts, cuts):
     last = n == SCENES[-1][0]
     dur = (b - a) + (0 if last else XF); frames = int(round(dur * FPS))
     out = os.path.join(CL, f"{n:02d}.mp4"); clips.append(out)
+    if ONLY and n not in ONLY: continue
     if kind == "img":
         png = os.path.join(SC, f"{n:02d}.png"); what().save(png)
         z = f"(0.035*on/{frames})"
@@ -209,20 +221,32 @@ for (n, kind, what), a, b in zip(SCENES, starts, cuts):
              "-map", "[v]", "-frames:v", str(frames), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
     else:
         src, ss, ln, k, title, sub, blurs = what
-        bg, (sx, sy, sw, sh) = clip_bg(k, title, sub); bgp = os.path.join(SC, f"{n:02d}.png"); bg.save(bgp)
-        mask = Image.new("L", (sw, sh), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw, sh), 42, fill=255)
-        mp = os.path.join(SC, "mask.png"); mask.save(mp)
+        bgp = os.path.join(SC, f"{n:02d}.png"); clip_bg(k, title, sub).save(bgp)
+        rec = os.path.join(REC, src)
+        frames_in, overlays = [], []
+        fx = PHONE_XY[0]
+        for i, (t0, t1, col) in enumerate(bar_segments(rec, ss, ln)):
+            fr, (cx, cy, cw, chh) = s21.frame(SCREEN_H, col)
+            fy = (H - fr.height) // 2 + 8
+            fp = os.path.join(SC, f"{n:02d}-frame{i}.png"); fr.save(fp); frames_in += ["-loop", "1", "-i", fp]
+            overlays.append((t0, t1))
         pre = "[1:v]"
         chain = []
         for i, (x, y, w, h, t0, t1) in enumerate(blurs):   # hide personal details (times are in the recording)
             chain.append(f"{pre}split[a{i}][b{i}];[b{i}]crop={w}:{h}:{x}:{y},boxblur=28:3[c{i}];"
                          f"[a{i}][c{i}]overlay={x}:{y}:enable='between(t,{t0},{t1})'[p{i}]"); pre = f"[p{i}]"
-        chain.append(f"{pre}trim=start={ss}:duration={ln},setpts=PTS-STARTPTS,fps={FPS},scale={sw}:{sh},{BRIGHT},format=rgba,"
+        # the phone's own status bar is cropped off; the frame draws a clean one
+        chain.append(f"{pre}trim=start={ss}:duration={ln},setpts=PTS-STARTPTS,fps={FPS},crop=1080:2290:0:110,scale={cw}:{chh},{BRIGHT},"
                      f"tpad=stop_mode=clone:stop_duration=30[s]")
-        run(["-loop", "1", "-i", bgp, "-i", os.path.join(REC, src), "-loop", "1", "-i", mp, "-filter_complex",
-             ";".join(chain) + f";[2:v]format=gray[m];[s][m]alphamerge[sm];[0:v][sm]overlay={sx}:{sy},format=yuv420p[v]",
+        chain.append(f"[0:v][s]overlay={fx + cx}:{fy + cy}[v0]")
+        for i, (t0, t1) in enumerate(overlays):
+            chain.append(f"[v{i}][{i + 2}:v]overlay={fx}:{fy}:enable='between(t,{t0:.2f},{t1:.2f})'[v{i + 1}]")
+        chain.append(f"[v{len(overlays)}]format=yuv420p[v]")
+        run(["-loop", "1", "-i", bgp, "-i", rec] + frames_in + ["-filter_complex", ";".join(chain),
              "-map", "[v]", "-frames:v", str(frames), "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", out])
     print("scene", n, f"{dur:.1f}s")
+
+if ONLY: raise SystemExit("rendered scenes " + ",".join(map(str, sorted(ONLY))) + " only")
 
 # ---------- the voice track and subtitles ----------
 sr = 48000
