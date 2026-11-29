@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -199,7 +198,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
     val naturalSample = !fourthPicked && pack == NaturalVoice.Pack.Ready
     val playing = (naturalSample && previewing == voiceId) || (gemini && geminiSampleBusy)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-        OutlinedButton(
+        PillButton(
             onClick = {
                 when {
                     gemini -> if (!geminiSampleBusy) {
@@ -213,7 +212,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
                     else -> VoicePreview.phone()
                 }
             },
-            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+            modifier = Modifier.weight(1f),
         ) {
             when {
                 gemini && geminiSampleBusy -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -222,7 +221,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
             }
             Text(if (playing && !gemini) "  Stop" else "  Hear it")
         }
-        OutlinedButton(onClick = onAllSettings, modifier = Modifier.weight(1.4f).heightIn(min = 52.dp)) {
+        PillButton(onClick = onAllSettings, modifier = Modifier.weight(1.4f)) {
             Text("All voice settings")
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
         }

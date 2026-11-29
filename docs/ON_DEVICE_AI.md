@@ -60,6 +60,32 @@ answers. Sample: *"Pack a waterproof and comfortable raincoat or umbrella, along
 - The GPU needs `<uses-native-library>` entries for `libOpenCL.so` and `libvndksupport.so`, both optional; they are
   in the manifest. The NPU isn't available on Exynos, so the "NPU could not be loaded" warning is expected.
 
+## In the app (29 Nov 2026, LiteRT-LM 0.20)
+What the app does with Gemma now, and what 0.19.1 offers for it. None of this has been tried on the S21 yet.
+- **Download as a foreground service:** `ModelDownloadService` (type `dataSync`) runs the download with a progress
+  notification (size, percent, Pause), so it keeps going when the app is closed. If Android restarts the service
+  part-way, it carries on, on Wi-Fi only.
+- **Phone tools:** 0.19.1 has tool calling (`OpenApiTool`, `ConversationConfig(tools = …, automaticToolCalling = true)`),
+  and `ModelInfo.from(path)` says whether the model supports it (`LlmCapability.supportsFunctionCalling()`). The
+  offline brain gets three short tools (timer_or_reminder, notes, calendar read) only when it does. Their
+  descriptions are hand-written and short (about 2,000 characters with the prompt line, roughly 500 tokens) because they count against the
+  2,048-token context. LiteRT-LM calls `OpenApiTool.execute` on its own thread, which goes through
+  `NativeTools.execute` (guards and the activity log). Offline: calendar read only, no deleting notes or memories,
+  no place reminders.
+- **"What am I looking at":** 0.19.1 takes images (`Content.ImageBytes`, `EngineConfig(visionBackend, maxNumImages)`),
+  and `ModelInfo.inputModalities().vision` says whether the model does. When it does, a camera question sends one
+  frame, longest side 512 px, as a JPEG; never a stream. The vision part loads on the CPU only at the first camera
+  question (the engine reloads once, about 1 to 4 s), then stays until the brain unloads. The question runs in a
+  conversation of its own, which is then dropped so the picture's tokens don't fill the context. If the vision part
+  won't load, the prompt says it can't see, rather than guessing. To measure on the phone: load time with vision,
+  first word after a frame, and peak memory (vision on CPU should add a few hundred MB).
+- **Speak sooner:** the first spoken piece of an offline answer ends at the first short phrase (a comma, semicolon,
+  colon or dash after 3+ words, or after 10 words), not the whole first sentence, so the natural voice starts sooner.
+  Later pieces are whole sentences.
+- **Speculative decoding** (LiteRT-LM 0.20): asked for (`SpeculativeDecodingMode.ADAPTIVE`) on the GPU when
+  `LlmCapability.hasSpeculativeDecodingSupport()` says the model has it. If the engine won't start with it, the app
+  remembers that and starts without it. To measure on the phone: replies per second with it on and off.
+
 ## Re-run
 1. Push the model: `adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/com.openvision.android/files/`. In Git
    Bash, set `MSYS_NO_PATHCONV=1`.

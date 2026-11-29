@@ -17,16 +17,37 @@ object OfflineText {
     const val BASE_PROMPT =
         "You are Ubuntu Vision, a voice assistant running offline on the user's phone in South Africa. " +
             "Your replies are spoken aloud: answer in one or two short sentences, plain words, " +
-            "no lists, markdown, emoji or links. You have no internet, camera or phone tools right now; " +
+            "no lists, markdown, emoji or links. You have no internet: " +
             "if a question needs live information (news, weather, prices, scores), say you're offline and can't check."
 
-    /** The full offline system prompt: base + date + the owner's own instructions and accessibility lines. */
-    fun systemPrompt(custom: String, accessibility: String, now: Date = Date()): String = buildString {
+    /**
+     * The full offline system prompt: base + what it can do + date + the owner's own instructions and accessibility
+     * lines. [tools]: the phone tools are on (the model supports tool calling). [camera]: the model takes images, so
+     * a camera frame comes with "what am I looking at" questions.
+     */
+    fun systemPrompt(custom: String, accessibility: String, now: Date = Date(), tools: Boolean = false, camera: Boolean = false): String = buildString {
         append(BASE_PROMPT)
+        append('\n').append(if (tools) OfflineTools.PROMPT_LINE else "You have no phone tools right now.")
+        append(' ').append(if (camera) CAMERA_LINE else "You can't see the camera right now.")
         append("\nToday is ").append(SimpleDateFormat("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH).format(now)).append('.')
         accessibility.trim().takeIf { it.isNotEmpty() }?.let { append('\n').append(it) }
         // The owner's custom instructions, capped so a long one can't slow every reply.
         custom.trim().takeIf { it.isNotEmpty() }?.let { append("\nThe user's instructions: ").append(it.take(400)) }
+    }
+
+    const val CAMERA_LINE = "When a photo comes with a question, it is what the user's camera sees now: " +
+        "answer from what is in it, and say so if you can't make it out."
+
+    /** Longest side of the one camera frame sent per question (TODO_NEXT §5): enough to read a scene, light on memory. */
+    const val FRAME_PX = 512
+
+    /** [w]×[h] scaled down (never up) so the longest side is at most [max], keeping the shape. */
+    fun fitWithin(w: Int, h: Int, max: Int = FRAME_PX): Pair<Int, Int> {
+        if (w <= 0 || h <= 0) return w.coerceAtLeast(0) to h.coerceAtLeast(0)
+        val longest = maxOf(w, h)
+        if (longest <= max) return w to h
+        val scale = max.toDouble() / longest
+        return (Math.round(w * scale).toInt()).coerceAtLeast(1) to (Math.round(h * scale).toInt()).coerceAtLeast(1)
     }
 
     private val MARKDOWN = Regex("""[*_`#>]+""")
@@ -85,4 +106,17 @@ object OfflineText {
 
     /** The GPU run peaked at 2.5 GB against 1.8 GB on CPU; below this much free memory, use the CPU. */
     const val GPU_MIN_FREE = 2_000_000_000L
+
+    /** Whole percent of the download, 0 to 100. */
+    fun percent(done: Long, total: Long): Int = if (total <= 0) 0 else ((done * 100) / total).toInt().coerceIn(0, 100)
+
+    /** The progress notification's line while the model downloads: "1.2 GB of 2.6 GB · 46%". */
+    fun downloadLine(done: Long, total: Long): String = "${size(done)} of ${size(total)} · ${percent(done, total)}%"
+
+    /**
+     * Speculative decoding (LiteRT-LM 0.20) only where it pays and is known to work: the model supports it, the
+     * engine runs on the GPU (the ~1.7× speed-up was measured there), and it hasn't failed to start before.
+     */
+    fun useSpeculative(modelSupports: Boolean, gpu: Boolean, failedBefore: Boolean): Boolean =
+        modelSupports && gpu && !failedBefore
 }

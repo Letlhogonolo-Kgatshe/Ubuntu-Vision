@@ -1,6 +1,6 @@
 # Project state (29 Nov 2026)
 
-Version **0.12.0**, the first as **Ubuntu Vision** (renamed 29 Nov). Behind-the-scenes video and how it was made:
+Version **0.13.0** (29 Nov 2026); the app is **Ubuntu Vision** since 0.12. Behind-the-scenes video and how it was made:
 [`docs/video/`](docs/video/README.md).
 
 The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT.md) · layout:
@@ -10,7 +10,7 @@ The one place to pick the project up from. Open work: [`TODO_NEXT.md`](TODO_NEXT
 ## Where things are
 | What | Where |
 |---|---|
-| App repo | `C:\Users\tlhog\AndroidStudioProjects\OpenVisionAndroid`, GitHub `Letlhogonolo-Kgatshe/OpenVisionAndroid` (private) |
+| App repo | `C:\Users\tlhog\AndroidStudioProjects\OpenVisionAndroid`, GitHub `Letlhogonolo-Kgatshe/Ubuntu-Vision` (private) |
 | Language engine | `sa-translate` repo (private), included here as a git subtree in `sa-translate/` (Gradle module `:satranslate`, package `za.openvision.satranslate`) |
 | Videos | [`docs/video/`](docs/video/README.md); the scripts that make them are in `tools/video/` |
 | Mockups (live, clickable) | "Ubuntu Vision app mockup" design canvas in the owner's Claude account: https://claude.ai/artifact/LnvJR6BVr4KL6sYu3mPtax (pages: v2 ideas, full app dark, full app light, explorations) |

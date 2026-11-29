@@ -90,7 +90,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -368,7 +367,7 @@ internal fun RestoreDialog(onDismiss: () -> Unit) {
                     }
                     else -> {
                         Text("Brings back a backup made with Back up my data. You'll be asked before anything on this phone is replaced.")
-                        OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                        PillButton(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(20.dp))
                             Text(if (uri == null) "Choose backup file" else "Choose another file", modifier = Modifier.padding(start = 8.dp))
                         }

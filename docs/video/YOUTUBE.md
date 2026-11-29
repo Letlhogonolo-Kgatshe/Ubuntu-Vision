@@ -1,7 +1,7 @@
 # YouTube upload: Behind the scenes
 
-Everything to fill in when uploading [`ubuntu-vision-behind-the-scenes.mp4`](ubuntu-vision-behind-the-scenes.mp4).
-Upload the full-quality copy from the session (117 MB) if you still have it; the repo copy is compressed.
+Everything to fill in when uploading [`ubuntu-vision-behind-the-scenes.mp4`](https://github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision/releases/download/videos/ubuntu-vision-behind-the-scenes.mp4).
+Upload the full-quality copy from the session (117 MB) if you still have it; the download on the Videos release is compressed.
 
 ## Files
 

@@ -12,11 +12,53 @@
   settings. Reset on the page still clears anything a profile had switched on.
 - **Show debug tools** applies the moment it's switched (the button used to appear only after leaving Settings).
 - Interpreter: "You → Them · Them → You".
+
+## 0.13.0 (29 Nov 2026)
+
+A cleaner, more consistent look and a stronger offline brain. Text sizes, buttons and pills are the same on every
+screen (from testers' feedback), with a smaller centred talk button and a plain grey settings search. The offline
+brain now keeps downloading in the background, can set timers, take notes and read the calendar with no signal,
+answers about what the camera sees, starts speaking sooner and replies faster. Under the hood: newer build tools and
+libraries, no telemetry from the offline translator, and only the phone's own certificate authorities are trusted.
+
+### Added
+- **Offline brain download keeps going in the background**: a foreground service with a progress notification
+  (size, percent, Pause). Pause, Resume and Remove on Offline & data work as before.
+- **Offline brain can use phone tools**: timers and reminders, notes and memories, and reading the calendar, through
+  LiteRT-LM tool calling, via the same safety guards and "What Ubuntu Vision did" log. Offline the calendar is read
+  only and nothing is deleted.
+- **Offline "what am I looking at"**: one camera frame (512 px) per question, when the model takes images.
+- **UI implementation check** (`docs/UI_CHECK.md`): an on-phone test, `UiCheckTest`, opens every main screen and
+  Settings page in one run and checks the key controls the README and CHANGELOG describe are there, listing every
+  miss at the end. It only taps navigation, so it sends nothing, starts no camera, downloads nothing and changes no
+  settings. Run it with `am instrument`; a manual checklist covers voice, camera and glasses.
+
+### Changed
+- **More consistent look** (29 Nov, from tester feedback; mockups approved on the app tour canvas, page
+  "Consistency fixes"):
+  - One type scale with three sizes: Title 22, Body 15, Small 12 (`ui/TypeScale.kt`), with weight for emphasis.
+    Text is a little smaller overall and still follows the phone's font size and the Text size setting.
+  - The talk button is 48 dp (was 64 dp) and sits in the centre of the tab bar: Home, Plan, talk, Languages, More.
+  - Every secondary button and pill is a 40 dp, fully round, soft filled pill with no outline (`PillButton`): language
+    pills, Hear it again, Check my change, Remove, Voice, Test, Show and more. One full-width main action per screen
+    stays 48 dp.
+  - Interpreter: Start is a 40 dp pill with a play icon (was 104 × 64 dp); Me and Them are 40 dp pills too.
+  - Trolley: Scan an item and Check my change are 40 dp, one line each.
+  - Settings and What can I say?: a plain grey 40 dp search field (`SearchField`) instead of a tall blue pill.
+  - Section labels are Small bold capitals everywhere; Offline & data pack icons use the coloured circles from More;
+    settings cards have 16 dp padding like the other cards.
 - **Build tools upgraded** (29 Nov): Android Gradle plugin 8.6 → 8.13.2, compile against Android 16 (API 36), Kotlin
   2.4 and 13 library updates from Dependabot, then CameraX 1.4 → 1.7 and LiteRT-LM 0.19 → 0.20 (the offline brain;
   opens the way to speculative decoding). Checked on the S21: no crashes, offline translation, the phone camera.
 - **No telemetry from the offline translator**: ONNX Runtime 1.32 adds a telemetry client that starts with the app;
   it's removed from the app's manifest so the translator still sends nothing anywhere.
+- **Offline answers start speaking sooner**: the voice starts on the first short phrase, not the whole first sentence.
+- **Offline brain uses speculative decoding** on the GPU when the model supports it (LiteRT-LM 0.20; up to ~1.7×
+  faster replies), and starts without it if it won't load.
+- **README matches 0.12**: the Offline brain backend, Gemini's Google Search, 9 colour pairs (not 20), offline
+  translation set up from Offline & data, Settings at a glance with the Offline & data page and the More tab, and
+  rows for Plan, Timer, Meals, Grocery trolley, Daily summary, What can I say?, app lock and backup.
+- `AccessibilityAuditTest` follows the 0.12 tabs (it still looked for the old Welcome screen and a Settings gear).
 
 ### Security
 - **Certificate pinning decided against** (`docs/SECURITY.md`, section 4): the AI providers' certificate authorities
@@ -46,7 +88,7 @@ A behind-the-scenes video narrated by Sarah, with its script and tools, is in `d
   welcome, choose your AI (Gemini key with a link to get a free one, offline brain, or Claude / OpenAI), permissions
   and why (each with Allow, or Android Settings when Android won't ask again), pick a voice (tap to hear it), try a
   first question (or straight to the phone camera), and glasses. Replaces the one-screen Welcome; replay it from
-  More, Settings, "Replay the welcome tour". Existing installs don't see it unless they replay it.
+  More, Your things and help, "Replay the welcome tour". Existing installs don't see it unless they replay it.
 - **Web search in Gemini Live** (approved mockup, 28 Nov): Gemini can search with Google using only the Gemini key
   (the Live API's built-in Google Search, next to the phone tools). A "Web search" switch under AI & voice → Gemini, on
   by default. When Gemini searched, a small "Sources: …" line shows under the answer with Google's search suggestion

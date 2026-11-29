@@ -166,53 +166,55 @@ fun MainShell(
     }
 }
 
-/** The floating pill of tabs plus the round talk button. */
+/**
+ * The floating pill of tabs with the talk button in its centre (owner-approved consistency fixes, 29 Nov):
+ * Home, Plan, talk, Languages, More. The talk button is 48 dp (was 64 dp beside the pill).
+ */
 @Composable
 private fun FloatingBar(tab: MainTab, onTab: (MainTab) -> Unit, onTalk: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)
+            .height(64.dp)
+            .shadow(8.dp, RoundedCornerShape(32.dp))
+            .background(colors.surface, RoundedCornerShape(32.dp))
+            .border(1.dp, colors.outline.copy(alpha = 0.25f), RoundedCornerShape(32.dp))
+            .padding(4.dp)
+            .selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.weight(1f).height(64.dp)
-                .shadow(8.dp, RoundedCornerShape(32.dp))
-                .background(colors.surface, RoundedCornerShape(32.dp))
-                .border(1.dp, colors.outline.copy(alpha = 0.25f), RoundedCornerShape(32.dp))
-                .padding(4.dp)
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Each tab takes an equal share of the pill, so the highlight always sits exactly on its tab
-            // (the fixed 68 dp boxes overflowed for "Languages" and drifted off-centre).
-            // Tab labels grow with the text size only up to 120%: above that "Languages" was cut off (125%+) and the
-            // pill can't get taller. The labels are short and the icons carry the meaning; screen readers read the label.
-            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val labelSize = (10f * minOf(fontScale, 1.2f) / fontScale).sp
-            MainTab.entries.forEach { t ->
-                val selected = t == tab
-                Column(
-                    Modifier.weight(1f).fillMaxHeight()
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(if (selected) colors.primaryContainer else Color.Transparent)
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onTab(t) }),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                    Text(
-                        t.label, fontSize = labelSize, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    )
+        // Each slot takes an equal share of the pill, so the highlight sits exactly on its tab and the talk
+        // button is in the middle. Labels are Small (12 sp) and don't grow with the text size: five slots leave no
+        // room, and the icons carry the meaning; screen readers read the label.
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val labelSize = (TypeScale.SMALL.value / fontScale).sp
+        val tabs = MainTab.entries
+        tabs.forEachIndexed { i, t ->
+            if (i == tabs.size / 2) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Surface(
+                        onClick = onTalk, shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary,
+                        modifier = Modifier.size(48.dp).semantics { contentDescription = "Talk to Ubuntu Vision" },
+                    ) {
+                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(24.dp)) }
+                    }
                 }
             }
-        }
-        Surface(
-            onClick = onTalk, shape = CircleShape, color = colors.surface, shadowElevation = 8.dp,
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, colors.primary),
-            modifier = Modifier.size(64.dp).semantics { contentDescription = "Talk to Ubuntu Vision" },
-        ) {
-            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp)) }
+            val selected = t == tab
+            Column(
+                Modifier.weight(1f).fillMaxHeight()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(if (selected) colors.primaryContainer else Color.Transparent)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onTab(t) }),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(t.icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Text(
+                    t.label, fontSize = labelSize, letterSpacing = (-0.2).sp, maxLines = 1, softWrap = false,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                )
+            }
         }
     }
 }

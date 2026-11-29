@@ -41,7 +41,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -150,9 +149,9 @@ fun MealsScreen(onBack: () -> Unit, onOpenMeal: (String) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = { scan(false) }, enabled = busy == null,
-                    modifier = Modifier.weight(1f).height(56.dp), shape = RoundedCornerShape(28.dp),
+                    modifier = Modifier.weight(1f).height(MainActionHeight), shape = RoundedCornerShape(50),
                 ) { Text("Scan a meal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-                OutlinedButton(onClick = { scan(true) }, enabled = busy == null, modifier = Modifier.height(56.dp), shape = RoundedCornerShape(28.dp)) { Text("Barcode") }
+                PillButton(onClick = { scan(true) }, enabled = busy == null, modifier = Modifier.height(MainActionHeight)) { Text("Barcode") }
             }
             busy?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { contentDescription = it }) }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
@@ -305,7 +304,7 @@ fun MealDetailScreen(mealId: String, onBack: () -> Unit) {
                 ScreenCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Calories & macros", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        OutlinedButton(onClick = { editing = true }) { Text("Edit") }
+                        PillButton(onClick = { editing = true }) { Text("Edit") }
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text("${meal.kcal}", fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
