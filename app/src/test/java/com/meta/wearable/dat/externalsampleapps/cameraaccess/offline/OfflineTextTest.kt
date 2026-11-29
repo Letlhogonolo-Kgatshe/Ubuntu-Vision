@@ -72,4 +72,14 @@ class OfflineTextTest {
         assertEquals(0, OfflineText.percent(5, 0))
         assertEquals("1.3 GB of 2.6 GB · 50%", OfflineText.downloadLine(OfflineBrain.MODEL_BYTES / 2, OfflineBrain.MODEL_BYTES))
     }
+
+    @Test fun promptMentionsToolsOnlyWhenOn() {
+        val now = Calendar.getInstance().apply { set(2026, Calendar.NOVEMBER, 28, 9, 5) }.time
+        val off = OfflineText.systemPrompt("", "", now)
+        val on = OfflineText.systemPrompt("Call me Thabo.", "Use plain words.", now, tools = true)
+        assertTrue(off.contains("no phone tools"))
+        assertTrue(on.contains("timers and reminders"))
+        assertFalse(on.contains("no phone tools"))
+        assertTrue("prompt is ${on.length} chars", on.length < 1000)
+    }
 }
