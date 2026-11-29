@@ -52,6 +52,10 @@ Released: **0.12.0** (29 Nov 2026), the first as Ubuntu Vision. New work goes to
 
 ## 3. Build next (roughly quickest first)
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
+- [ ] **Upgrade the Android Gradle plugin to 8.9+ and compileSdk to 36**, then CameraX 1.7 and LiteRT-LM 0.20
+      (Dependabot holds both back until then; AGP 9 and other major versions are upgraded by hand)
+- [ ] **Phone check after the dependency updates** (29 Nov: Kotlin 2.4, ONNX Runtime 1.32, coroutines 1.11 and
+      more; build and tests pass, phone not connected): open the app, translate a sentence offline, start Gemini Live
 - [ ] **Offline brain download as a foreground service** with a notification (today it pauses if Android stops the app)
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
