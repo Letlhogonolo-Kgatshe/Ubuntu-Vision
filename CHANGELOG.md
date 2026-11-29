@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 0.14.0 (29 Nov 2026)
+
+Signed with Ubuntu Vision's own private key, and every known library vulnerability fixed. Settings are easier to
+find your way around: Back goes one page back and each page keeps its place. Text size and spacing are compact
+sliders. The app opens a little faster.
+
+**Updating from 0.13.0 or earlier: reinstall once.** Earlier APKs were signed with a public sample key, so Android
+won't install 0.14.0 over them. In the app: More > Safety & privacy > Back up, uninstall Ubuntu Vision, install
+0.14.0, then Restore. Later updates install normally.
+
+### Security
+- **Private release signing key**: release APKs are signed with Ubuntu Vision's own key (RSA 4096, certificate SHA-1
+  `89:91:BF:94:C2:AB:D7:9B:12:E7:36:EE:D5:DF:50:6A:7A:3A:77:D1`) instead of Meta's public sample key, so nobody else
+  can sign an "update" that installs over the app. CI checks every release APK's certificate and refuses to publish
+  any other.
+- **Library vulnerabilities fixed** (77 GitHub Dependabot alerts): inside the app, Jackson 2.21.7 (via the Claude
+  SDK), Guava 33.7.2, Protobuf Lite 4.27.5 and OpenTelemetry 1.67.0; in the build tools, Netty, BouncyCastle,
+  jsoup, jdom2, jose4j, commons-compress, Protobuf and Guava; Gradle 8.14.8 and OkHttp 4.12.1 (Dependabot).
+
+### Added
+- **Faster start**: a startup profile is applied on install, so the app opens a little faster (release builds).
+
 ### Changed
 - **Settings back navigation** (29 Nov, owner testing): Back now goes one page back instead of to the menu
   (AI & voice > Assistant voice > Offline & data returns the same way), each page comes back where you left it, and
@@ -12,6 +34,8 @@
   settings. Reset on the page still clears anything a profile had switched on.
 - **Show debug tools** applies the moment it's switched (the button used to appear only after leaving Settings).
 - Interpreter: "You → Them · Them → You".
+- **Videos**: video 2, "See it working", is on YouTube and in the README beside the behind-the-scenes video; video
+  files live on the GitHub "Videos" release, not in the repo.
 
 ## 0.13.0 (29 Nov 2026)
 
