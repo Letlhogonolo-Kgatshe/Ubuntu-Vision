@@ -41,6 +41,11 @@ class ChatVoiceSession(
     var onReply: ((String) -> Unit)? = null
     var onToolStatus: ((String?) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
+    /** Speech recognition can't do this language here (no offline pack while offline): the session should end. */
+    var onSpeechUnavailable: (() -> Unit)? = null
+    /** The first time speech is recognised in this session (e.g. to load the offline brain only once it can hear). */
+    var onHeard: (() -> Unit)? = null
+    private var heardOnce = false
 
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
@@ -74,7 +79,7 @@ class ChatVoiceSession(
         // The shared phone voice (voice/PhoneVoice): no engine of our own to start or shut down.
         PhoneVoice.init(appContext)
         main.post { listen() }
-        recognizer = SpeechRecognizer.createSpeechRecognizer(appContext).apply { setRecognitionListener(listener) }
+        recognizer = OfflineSpeech.create(appContext).apply { setRecognitionListener(listener) }
     }
 
     fun stop() = main.post {
@@ -102,7 +107,7 @@ class ChatVoiceSession(
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, OfflineSpeech.languageTag(appContext))
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
             // Offline brain, or no signal: use the phone's on-device speech recognition.
             if (backend.offline || !com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()) {
@@ -119,7 +124,7 @@ class ChatVoiceSession(
         }
     }
 
-    private val listener = object : RecognitionListener {
+    private val listener: RecognitionListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
@@ -130,6 +135,7 @@ class ChatVoiceSession(
         override fun onPartialResults(partialResults: Bundle?) {
             val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 ?.takeIf { it.isNotBlank() } ?: return
+            if (!heardOnce) { heardOnce = true; onHeard?.invoke() }
             // While waiting for the wake word, don't show unrelated chatter.
             if (inConversation || afterWakeWord(partial) != null) onUserText?.invoke(partial, false)
         }
@@ -169,6 +175,23 @@ class ChatVoiceSession(
             when (error) {
                 // Silence / nothing recognised: just listen again.
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> listen()
+                // 12 / 13: no recogniser for this language here (offline: the Google app's offline pack is missing).
+                // Retrying can't help and each try beeps (offline test, 30 Nov: 16 retries): stop and say so once.
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                    Log.w(TAG, "Recognizer error $error: no recogniser for this language here")
+                    onSpeechUnavailable?.invoke()
+                }
+                // 8: busy. Retrying the same recogniser stays busy (offline test, 1 Dec: a loop every 0.6 s); start a fresh one.
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                    consecutiveErrors++
+                    Log.w(TAG, "Recognizer busy (x$consecutiveErrors): starting a fresh one")
+                    recognizer?.cancel(); recognizer?.destroy(); recognizer = null
+                    main.postDelayed({
+                        if (!active) return@postDelayed
+                        recognizer = OfflineSpeech.create(appContext).apply { setRecognitionListener(listener) }
+                        listen()
+                    }, 500L * consecutiveErrors.coerceAtMost(4))
+                }
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
                     onError?.invoke("Microphone permission is needed for voice input.")
                 }

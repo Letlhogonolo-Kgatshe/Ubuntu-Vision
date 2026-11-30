@@ -251,6 +251,10 @@ fun StreamScreen(
                     SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
                 }
                 val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
+                // No internet: say so instead of naming an online AI that can't answer (offline test, 30 Nov).
+                val isOnline by com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.online.collectAsStateWithLifecycle()
+                val barName = if (isOnline) backendName
+                    else if (com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.isInstalled()) "Offline brain" else "Offline"
                 // One status bar (option C, owner 30 Nov): what the AI is doing, then the camera and the voice in words;
                 // the voice sheet and Stop looking as two labelled icon buttons, so nothing wraps at large text sizes and
                 // the bar keeps its place when the camera is paused (the eye turns into "You can look again").
@@ -275,7 +279,7 @@ fun StreamScreen(
                         )
                     )
                     Column(Modifier.weight(1f)) {
-                        androidx.compose.material3.Text("$backendName \u00b7 $activity", color = Color.White, style = MaterialTheme.typography.titleSmall,
+                        androidx.compose.material3.Text("$barName \u00b7 $activity", color = Color.White, style = MaterialTheme.typography.titleSmall,
                             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL) {
                             androidx.compose.material3.Text(details, color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium,
@@ -297,6 +301,31 @@ fun StreamScreen(
                         BarIconButton(androidx.compose.material.icons.Icons.Default.VisibilityOff, "Stop looking") {
                             com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.pause()
                         }
+                    }
+                }
+                // No internet and no offline speech pack: what to do, once, instead of retrying and beeping.
+                if (geminiUiState.offlineSpeechMissing) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth()
+                            .background(Color(0xD10A0F14), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .border(1.dp, Color(0xFFFCD34D).copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            androidx.compose.material3.Text("Can't hear you offline", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                            androidx.compose.material3.Text("Get English offline speech in the Google app", color = Color(0xFFD1D5DB),
+                                style = MaterialTheme.typography.labelMedium)
+                        }
+                        androidx.compose.material3.TextButton(onClick = {
+                            runCatching {
+                                ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }.onFailure {
+                                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            }
+                        }) { androidx.compose.material3.Text("Open", color = Color(0xFFFCD34D)) }
                     }
                 }
                 // Paused: one calm line under the bar (owner, 30 Nov: "cleaner stop looking message"); the bar's eye resumes too.

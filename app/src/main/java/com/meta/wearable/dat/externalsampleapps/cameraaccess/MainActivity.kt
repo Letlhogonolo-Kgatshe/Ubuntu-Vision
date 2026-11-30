@@ -177,6 +177,8 @@ class MainActivity : FragmentActivity() {
     com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onForeground()
     // Morning weather warnings: keep the rounded location fresh (Android gives none in the background).
     runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.rememberLastKnown(this) }
+    // Hearing with no signal: check the on-device recogniser's English, and on Wi-Fi have Android fetch it (1 Dec).
+    runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OfflineSpeech.prepare(this) }
   }
 
   override fun onStop() {

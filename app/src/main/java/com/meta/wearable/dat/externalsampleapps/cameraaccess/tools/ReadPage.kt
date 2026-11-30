@@ -34,6 +34,10 @@ object ReadPageTool : NativeTool {
         val text = ocr()
             ?: return "I can't see anything right now. Start the camera, or say 'you can look again' if it's paused."
         if (text.length >= 20) return text
+        // The AI reads hard print, but only online. Offline: whatever the phone found, or how to aim the camera.
+        if (!com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()) {
+            return text.ifBlank { "I can't make out any text. Hold the page closer and steady, in good light." }
+        }
         return execute(JSONObject())
     }
 

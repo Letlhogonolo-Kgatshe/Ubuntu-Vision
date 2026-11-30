@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed (offline test in airplane mode, 30 Nov)
+- **Speech offline**: when the phone can't recognise speech without internet (no offline English pack), the camera
+  screen says so once ("Can't hear you offline", with a button to the voice settings) and stops, instead of retrying
+  and beeping.
+- **Offline brain loads only once it can hear you**: loading Gemma straight away heated the phone to 40 C for nothing.
+- The camera screen's bar says **Offline brain** (or **Offline**) with no internet, not "Gemini Live".
+- **Translate offline** says "No internet, and no offline pack for English to isiZulu…" instead of a server name.
+- **Read offline** reads what the phone found, or says how to hold the page, instead of a network error.
+- **Home** shows a line when offline: reading, voices, timers, notes and the trolley still work.
+
 ### Changed
 - **Camera screen** (owner chose option C on the mockup canvas, 30 Nov): one status bar with what the AI is doing, the
   camera and the voice, and two labelled icon buttons (voice, Stop looking). Stop looking no longer wraps onto two
