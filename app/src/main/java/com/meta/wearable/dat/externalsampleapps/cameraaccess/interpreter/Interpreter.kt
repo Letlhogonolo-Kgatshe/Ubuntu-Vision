@@ -83,6 +83,11 @@ object Interpreter {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var job: Job? = null
+    /** Recognizer errors in a row (reset once it's listening again); stops the retry loop after [MAX_FAILURES]. */
+    private var failures = 0
+    private const val MAX_FAILURES = 4
+    /** Languages already warned about having no voice, so the warning shows once instead of after every sentence. */
+    private val warnedNoVoice = mutableSetOf<String>()
 
     // ---------------- public controls ----------------
 
@@ -166,8 +171,9 @@ object Interpreter {
             return@post
         }
         _state.update { it.copy(running = true, notice = null) }
+        failures = 0
         ensureTts(c)
-        recognizer = SpeechRecognizer.createSpeechRecognizer(c).apply { setRecognitionListener(listener) }
+        recognizer = newRecognizer(c)
         // Let the assistant finish releasing the mic before we start.
         main.postDelayed({ listen(_state.value.turn) }, 600)
     }
@@ -184,8 +190,11 @@ object Interpreter {
     fun speakerIs(side: Side) = main.post {
         engines.forEach { it.stop() }
         _state.update { it.copy(turn = side) }
+        failures = 0
         if (_state.value.running) listen(side)
     }
+
+    private fun newRecognizer(c: Context) = SpeechRecognizer.createSpeechRecognizer(c).apply { setRecognitionListener(listener) }
 
     /** Typed input (when a language has no speech recognition on this phone). */
     fun submitTyped(side: Side, text: String) = main.post {
@@ -223,12 +232,34 @@ object Interpreter {
             recognizer?.cancel()
             recognizer?.startListening(intent)
         } catch (e: Exception) {
-            main.postDelayed({ listen(side) }, 800)
+            retryAfterError(side, -1)
         }
     }
 
+    /**
+     * The recognizer failed with something other than "heard nothing". Each restart plays the phone's listening
+     * sound, so retry with growing gaps (0.7, 1.4, 2.8 s) on a fresh recognizer (error 5 "client" and 8 "busy" leave
+     * the old one stuck), and stop after [MAX_FAILURES] in a row instead of beeping forever.
+     */
+    private fun retryAfterError(side: Side, error: Int) {
+        failures++
+        Log.w(TAG, "Recognizer error $error ($failures in a row)")
+        if (failures >= MAX_FAILURES) {
+            recognizer?.cancel()
+            _state.update {
+                it.copy(phase = Phase.IDLE, partial = "",
+                    notice = "Listening stopped: the phone's speech recognition keeps failing. Tap who's speaking to try again.")
+            }
+            return
+        }
+        ctx?.let { c -> runCatching { recognizer?.destroy() }; recognizer = newRecognizer(c) }
+        main.postDelayed({
+            if (_state.value.running && _state.value.phase == Phase.LISTENING && _state.value.turn == side) listen(side)
+        }, 700L shl (failures - 1))
+    }
+
     private val listener = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onReadyForSpeech(params: Bundle?) { failures = 0 }
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
@@ -259,10 +290,7 @@ object Interpreter {
                         )
                     }
                 }
-                else -> {
-                    Log.w(TAG, "Recognizer error $error")
-                    main.postDelayed({ listen(side) }, 700)
-                }
+                else -> retryAfterError(side, error)
             }
         }
     }
@@ -275,7 +303,9 @@ object Interpreter {
         val entry = Entry(speaker = side, original = text, translation = null)
         val listenMode = _state.value.mode == Mode.LISTEN
         val captionsOnly = listenMode && !_state.value.speakInListen
-        _state.update { it.copy(phase = Phase.TRANSLATING, entries = it.entries + entry, notice = null) }
+        // Keep a "no voice" warning: it stays true for the whole conversation (clearing it made it flash).
+        _state.update { it.copy(phase = Phase.TRANSLATING, entries = it.entries + entry,
+            notice = it.notice?.takeIf { n -> n.startsWith("No ") && n.contains(" voice on this phone") }) }
         // Captions only: keep listening while this sentence translates, so nothing they say is missed.
         if (captionsOnly) listen(Side.THEM)
         job = scope.launch {
@@ -310,9 +340,11 @@ object Interpreter {
         val pick = engines.filter { it in readyEngines }.firstNotNullOfOrNull { e -> voiceFor(e, lang)?.let { e to it } }
         if (pick == null) {
             // No voice for this language on the phone: the big text on screen is the output.
-            val hint = if (hasQfrency(c)) "Buy/download the ${lang.name} voice in the Qfrency TTS app."
-                else "No ${lang.name} voice installed. See Languages > voices for free and paid options."
-            _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. $hint") }
+            if (warnedNoVoice.add(lang.code)) {
+                val hint = if (hasQfrency(c)) "You can get the ${lang.name} voice in the Qfrency TTS app."
+                    else "A ${lang.name} voice can be added in Android Settings, Text-to-speech."
+                _state.update { it.copy(notice = "No ${lang.name} voice on this phone, so show them the screen. $hint") }
+            }
             then(); return
         }
         val (engine, locale) = pick
