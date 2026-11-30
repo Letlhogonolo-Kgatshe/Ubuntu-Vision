@@ -129,7 +129,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             // Phone mode: the natural voice reading an answer would be heard by the mic (echo), so wait until it's done.
             if (streamingMode == StreamingMode.PHONE && replyNatural && com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             // Phone mode: mute mic while model speaks to prevent echo
-            if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
+            // (and while its audio is still playing: with playback queued, the turn can end seconds before the voice does)
+            if (streamingMode == StreamingMode.PHONE && (geminiService.isModelSpeaking.value || audioManager.isPlayingBack)) return@lambda
             // A voice sample playing on the phone isn't the user talking.
             if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) return@lambda
             geminiService.sendAudio(data)

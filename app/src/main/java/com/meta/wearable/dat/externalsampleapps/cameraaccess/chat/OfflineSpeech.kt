@@ -56,6 +56,7 @@ object OfflineSpeech {
         if (!runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx) }.getOrDefault(false)) return
         checked = true
         val app = ctx.applicationContext
+        val prefs = app.getSharedPreferences("offline_speech", Context.MODE_PRIVATE)
         val rec = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(app) }.getOrNull() ?: return
         val want = Locale.getDefault().toLanguageTag().takeIf { it.startsWith("en") } ?: "en-US"
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -70,7 +71,10 @@ object OfflineSpeech {
                     val englishTag = s.supportedOnDeviceLanguages.firstOrNull { it.equals(want, true) }
                         ?: s.supportedOnDeviceLanguages.firstOrNull { it.startsWith("en") }
                     val wifi = NetworkState.online.value && !NetworkState.onMobileData
-                    if (wifi && installedEnglish == null && englishTag != null && s.pendingOnDeviceLanguages.none { it.startsWith("en") }) {
+                    if (wifi && installedEnglish == null && englishTag != null && s.pendingOnDeviceLanguages.none { it.startsWith("en") } &&
+                        // Android shows its own download screen: ask once, never on every app start.
+                        !prefs.getBoolean("asked_en", false)) {
+                        prefs.edit().putBoolean("asked_en", true).apply()
                         Log.d(TAG, "Asking Android to download on-device speech for $englishTag")
                         runCatching { rec.triggerModelDownload(Intent(intent).putExtra(RecognizerIntent.EXTRA_LANGUAGE, englishTag)) }
                             .onFailure { Log.w(TAG, "Model download request failed: ${it.message}") }
