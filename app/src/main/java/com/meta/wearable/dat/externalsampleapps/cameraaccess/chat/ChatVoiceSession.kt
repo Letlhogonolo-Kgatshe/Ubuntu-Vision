@@ -41,6 +41,11 @@ class ChatVoiceSession(
     var onReply: ((String) -> Unit)? = null
     var onToolStatus: ((String?) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
+    /** Speech recognition can't do this language here (no offline pack while offline): the session should end. */
+    var onSpeechUnavailable: (() -> Unit)? = null
+    /** The first time speech is recognised in this session (e.g. to load the offline brain only once it can hear). */
+    var onHeard: (() -> Unit)? = null
+    private var heardOnce = false
 
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
@@ -130,6 +135,7 @@ class ChatVoiceSession(
         override fun onPartialResults(partialResults: Bundle?) {
             val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 ?.takeIf { it.isNotBlank() } ?: return
+            if (!heardOnce) { heardOnce = true; onHeard?.invoke() }
             // While waiting for the wake word, don't show unrelated chatter.
             if (inConversation || afterWakeWord(partial) != null) onUserText?.invoke(partial, false)
         }
@@ -169,6 +175,12 @@ class ChatVoiceSession(
             when (error) {
                 // Silence / nothing recognised: just listen again.
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> listen()
+                // 12 / 13: no recogniser for this language here (offline: the Google app's offline pack is missing).
+                // Retrying can't help and each try beeps (offline test, 30 Nov: 16 retries): stop and say so once.
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                    Log.w(TAG, "Recognizer error $error: no recogniser for this language here")
+                    onSpeechUnavailable?.invoke()
+                }
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
                     onError?.invoke("Microphone permission is needed for voice input.")
                 }

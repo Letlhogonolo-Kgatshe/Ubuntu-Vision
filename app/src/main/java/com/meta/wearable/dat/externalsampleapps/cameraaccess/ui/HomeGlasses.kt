@@ -143,6 +143,12 @@ internal fun HomeGlasses(
                 style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() },
             )
+            // No internet: what still works (offline test, 30 Nov).
+            val homeOnline by com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.online.collectAsStateWithLifecycle()
+            if (!homeOnline) Text(
+                "Offline \u00b7 reading, voices, timers, notes and your trolley still work",
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             // ---- Glasses hero ----
             Column(

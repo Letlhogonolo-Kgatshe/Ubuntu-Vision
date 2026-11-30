@@ -13,15 +13,27 @@ object NetworkState {
     @Volatile var onMobileData: Boolean = false
         private set
 
+    private val _online = kotlinx.coroutines.flow.MutableStateFlow(true)
+    /** Working (validated) internet right now; drives the "Offline" labels (offline test, 30 Nov). */
+    val online: kotlinx.coroutines.flow.StateFlow<Boolean> = _online
+
+    private fun validated(cm: ConnectivityManager): Boolean {
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
     fun init(context: Context) {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
         onMobileData = cm.isActiveNetworkMetered
+        _online.value = validated(cm)
         runCatching {
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
                     onMobileData = !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                    _online.value = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 }
-                override fun onLost(network: Network) { onMobileData = cm.isActiveNetworkMetered }
+                override fun onLost(network: Network) { onMobileData = cm.isActiveNetworkMetered; _online.value = validated(cm) }
             })
         }
     }

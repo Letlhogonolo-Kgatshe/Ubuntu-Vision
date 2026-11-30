@@ -48,6 +48,13 @@ Released: **0.14.1** (30 Nov 2026), signed with the private release key. New wor
       ([`docs/GLASSES_SDK_0.9.md`](docs/GLASSES_SDK_0.9.md))
 
 ## 3. Build next (roughly quickest first)
+- [ ] **Home screen widgets** (owner, 30 Nov): e.g. one tap to ask with the camera, "Read this", the trolley total,
+      the next timer or reminder. Mock up first (owner's rule), then build with Glance
+- [ ] **A default setup that suits most people out of the box** (owner, 30 Nov): sensible defaults so a new user can
+      start talking without visiting Settings (AI and voice chosen, wake word, data saver on mobile data, text size,
+      permissions asked only when first needed); check what the welcome tour still has to ask
+- [ ] **Offline speech**: Android's recogniser needs the Google app's offline English pack to hear you with no internet
+      (error 12 otherwise). Consider prompting for it in the welcome tour, or an on-phone recogniser (Whisper / Vosk)
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)

@@ -42,6 +42,8 @@ data class GeminiUiState(
     val connectionState: GeminiConnectionState = GeminiConnectionState.Disconnected,
     val isModelSpeaking: Boolean = false,
     val errorMessage: String? = null,
+    /** No internet and no offline speech pack: the camera screen shows how to get it. */
+    val offlineSpeechMissing: Boolean = false,
     val userTranscript: String = "",
     val aiTranscript: String = "",
     val toolCallStatus: ToolCallStatus = ToolCallStatus.Idle,
@@ -95,6 +97,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
 
+        _uiState.value = _uiState.value.copy(offlineSpeechMissing = false)
         // Gemini Live with no internet: the offline brain takes the conversation (automatic fallback).
         if (SettingsManager.offlineFallback && OfflineBrain.isInstalled() && !OfflineBrain.online()) {
             startChatSession(forceOffline = true)
@@ -330,8 +333,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         endpoint.reset()
 
         if (offline) {
+            // Gemma (2.6 GB) loads once the phone has heard something, not before: with no offline speech pack it
+            // could never be used, and loading it heated the phone to 40 C (offline test, 30 Nov).
             OfflineBrain.inUse = true
-            OfflineBrain.preload()
         }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
@@ -359,6 +363,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             )
         }
         session.onError = { msg -> _uiState.value = _uiState.value.copy(errorMessage = msg) }
+        if (offline) session.onHeard = { OfflineBrain.preload() }
+        session.onSpeechUnavailable = {
+            stopSession()
+            if (!OfflineBrain.online()) OfflineBrain.unload()
+            _uiState.value = _uiState.value.copy(
+                offlineSpeechMissing = !OfflineBrain.online(),
+                errorMessage = if (OfflineBrain.online()) "Speech recognition doesn't support this language on this phone." else null,
+            )
+        }
         chatSession = session
         session.start()
     }
