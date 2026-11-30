@@ -1,19 +1,16 @@
-# Next to-do (cleaned up 28 Nov 2026, evening)
+# Next to-do (cleaned up 30 Nov 2026)
 
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
 [`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
-Released: **0.13.0** (29 Nov 2026). New work goes to `develop`; the next release when the owner says so.
+Released: **0.14.1** (30 Nov 2026), signed with the private release key. New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
-- [ ] **Release signing key**: the build is ready (28 Nov); you run one `keytool` command with your own password and
-      add four lines to `local.properties` (steps in [`docs/store/README.md`](docs/store/README.md)). Until then
-      releases use the public sample key ([`docs/SECURITY.md`](docs/SECURITY.md) item 1)
-- [x] **Name**: renamed to Ubuntu Vision (29 Nov, owner); backups if Canonical objects: Community Eyes, Eyes of the Nation
-- [x] **Icon**: Ubuntu Vision icon in the app (29 Nov); `docs/store/icon-512.png` for Play
-- [ ] **Store listing details**: contact email set (tlhogikgatshe@gmail.com) and the privacy policy lives in
-      `docs/store/` on GitHub; it only opens for everyone once the repository is public and the policy is on master.
-      Still open: feature graphic (mockup first), Play declarations
+- [ ] **Protect `develop` on GitHub** (Settings, Branches): the repo deletes merged branches, and the 0.14.1 release
+      merge deleted `develop` (pushed back the same night)
+- [ ] **Play Store**: raise `targetSdk` (34 now; Play wants the current level), developer account, Play App Signing
+      (upload the private key's certificate), privacy policy date
+- [ ] **Store listing details**: the privacy policy is public in `docs/store/` on master. Still open: feature graphic (mockup first), Play declarations
       ([`docs/store/README.md`](docs/store/README.md))
 
 ## 2. Testing that needs the owner (on the S21)
@@ -54,9 +51,6 @@ Released: **0.13.0** (29 Nov 2026). New work goes to `develop`; the next release
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
 - [ ] **UI implementation check**: a repeatable run of every feature against README/CHANGELOG (`ToolSmokeTest` covers
       the voice tools; add Home, Plan, Meals, Timer, Settings screens)
-- [x] **Certificate pinning** for the AI providers: decided 29 Nov, not pinned (providers rotate their CAs and a stale
-      pin would cut off every user); trust only the phone's system CAs instead, enforced by a test. Reasons, current
-      CAs and how to add pins safely if ever needed in [`docs/SECURITY.md`](docs/SECURITY.md)
 - [ ] **Battery %** for the glasses and case once the DAT SDK reports it (0.4 doesn't)
 - [ ] Tap on the glasses' touchpad as a trigger: check whether DAT passes it to third-party apps
 
@@ -76,7 +70,6 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
       (check the activity log), "what am I looking at" offline (load time and memory with vision), how soon the voice
       starts, and whether speculative decoding is on (logcat `OfflineBrain`) and faster ([`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md), "In the app")
 - [ ] Documents added to the offline prompt only when the question needs them
-- [ ] Check the release APK size (LiteRT-LM's native library adds ~22 MB, arm64 only)
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM) to find passages by meaning; brute-force search over a
       few hundred chunks in a plain file; load it only while searching
 - [ ] **Offline Wikipedia** for "who / what / where" questions (Gemma knows little about South Africa):
@@ -87,7 +80,6 @@ camera stream); `largeHeap` doesn't help (the model lives in native memory).
   - [ ] Optional download in Settings (Wi-Fi only, shows the size); later our own South Africa set
 
 ## 6. Efficiency: faster, lighter, less battery and data
-- [ ] **Baseline profile** (profileinstaller + a generated profile): usually 20–30% faster startup
 - [ ] **Send only the tools that fit**: ~30 tool descriptions go with every message; send the likely ones
 - [ ] **Smaller photos to the AI** for simple questions; full size only for documents
 - [ ] **One heavy model at a time**: Kokoro, the NLLB translator and Gemma never loaded together
@@ -123,4 +115,5 @@ Tshivenda uses the online AI until it's part of the SA edition. NLLB-200 has no 
        CC-BY-NC 4.0 + data licences) and the Languages screen
 
 ## 9. On hold (don't start without the owner)
+- Rewriting Git history to drop the old 43 MB video (not approved)
 - "Call my helper" until the glasses arrive

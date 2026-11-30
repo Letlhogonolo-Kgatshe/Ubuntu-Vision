@@ -15,11 +15,8 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.FallbackBac
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineChatBackend
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineText
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.StartMeetingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawBridge
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.openclaw.OpenClawEventClient
@@ -81,42 +78,14 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         // Talk screen opened with the offline brain chosen: load Gemma now, so the first answer doesn't wait for it.
         OfflineBrain.init(application)
         if (SettingsManager.aiBackend == SettingsManager.BACKEND_OFFLINE) OfflineBrain.preload()
-        MeetingRecorder.speak = { Speaker.say(it) }
-        FaceRecognition.frameProvider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
         CameraFrame.provider = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
-        // The interpreter needs the mic: end the assistant conversation and any meeting notes first.
+        // The interpreter needs the mic: end the assistant conversation first.
         Interpreter.releaseMic = {
             if (_uiState.value.isGeminiActive) stopSession()
-            if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()
-        }
-        // The AI asked to start meeting notes (start_meeting_notes tool): let it say so, then switch.
-        StartMeetingTool.onStartRequested = {
-            viewModelScope.launch {
-                delay(3500)
-                startMeeting()
-            }
         }
     }
-
-    /** Ends the AI conversation and starts transcribing a meeting. */
-    fun startMeeting() {
-        if (MeetingRecorder.state.value.isRecording) return
-        if (_uiState.value.isGeminiActive) stopSession()
-        // Reminder to tell people (docs/SECURITY.md, threat 6): recording others without saying so isn't fair to them.
-        Speaker.say("Taking notes. Please let everyone here know you're recording. Say stop taking notes when you're done.")
-        viewModelScope.launch {
-            delay(4000) // let the prompt finish so it isn't transcribed
-            MeetingRecorder.start(getApplication())
-        }
-    }
-
-    fun stopMeeting() = MeetingRecorder.stop()
 
     fun startSession() {
-        if (MeetingRecorder.state.value.isRecording) {
-            _uiState.value = _uiState.value.copy(errorMessage = "Stop the meeting notes first.")
-            return
-        }
         if (_uiState.value.isGeminiActive) return
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.AudioRouting.forSession(getApplication(), glasses = streamingMode == StreamingMode.GLASSES)
         sessionStartedAt = System.currentTimeMillis()
@@ -390,7 +359,6 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             )
         }
         session.onError = { msg -> _uiState.value = _uiState.value.copy(errorMessage = msg) }
-        session.onStartMeeting = { startMeeting() }
         chatSession = session
         session.start()
     }
@@ -441,7 +409,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
     fun sendVideoFrameIfThrottled(bitmap: Bitmap) {
         // Privacy pause: nothing leaves the camera, not even to on-phone features.
         if (com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.paused.value) { latestFrame = null; return }
-        // Keep the newest frame for on-demand use (chat backends' photos, face recognition).
+        // Keep the newest frame for on-demand use (chat backends' photos).
         latestFrame = bitmap
         com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.ObjectMemory.offer(bitmap)
         if (!SettingsManager.videoStreamingEnabled) return
@@ -470,12 +438,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         stopSession()
         // Talk screen closed: give Gemma's 2 GB back.
         OfflineBrain.unload()
-        StartMeetingTool.onStartRequested = null
-        FaceRecognition.frameProvider = null
         CameraFrame.provider = null
         Interpreter.releaseMic = null
         latestFrame = null
-        // Leaving the camera screen ends meeting notes too (the summary is still written).
-        if (MeetingRecorder.state.value.isRecording) MeetingRecorder.stop()
     }
 }

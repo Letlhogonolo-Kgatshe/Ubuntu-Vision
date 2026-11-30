@@ -85,7 +85,7 @@ class AccessibilityAuditTest {
             if (openSettings() && tapText(title)) { scan(name); scrollDown(); scan("${name}_2") }
         }
         // Private screens (history, memory) are left out: with "Also lock private screens" they ask for a fingerprint.
-        for ((title, name) in listOf("Meetings" to "meetings", "Grocery trolley" to "trolley", "What can I say?" to "commands")) {
+        for ((title, name) in listOf("Grocery trolley" to "trolley", "What can I say?" to "commands")) {
             if (openSettings()) { scrollDown(); if (tapText(title)) scan(name) }
         }
         File(ctx.getExternalFilesDir(null), "atf_results.tsv").writeText(out.toString())

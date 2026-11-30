@@ -123,7 +123,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
@@ -142,12 +141,10 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
                 "activity" -> PS.open(context, "To see what Ubuntu Vision did") { showActivityLog = true }
                 "memory" -> PS.open(context, "To see what the assistant remembers") { showMemory = true }
                 "documents" -> PS.open(context, "To see your documents") { showDocuments = true }
-                "meetings" -> showMeetings = true
                 "trolley" -> showTrolley = true
                 "photos" -> showPhotos = true
                 "commands" -> showCommands = true
                 "welcomeTour" -> WelcomeTourState.replay()
-                "dailySummary" -> showDailySummary = true
                 else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
             }
         }
@@ -194,7 +191,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.Notifications, "Phone tools & alerts", "Read notifications, timers, calendar, location reminders", RowHue.AMBER) { page = "tools" }
             HorizontalDivider(Modifier.padding(start = 56.dp))
-            NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, known faces, camera, back up or delete my data", RowHue.RED) { page = "privacy" }
+            NavRow(Icons.Default.Security, "Safety & privacy", "Emergency contact, camera, back up or delete my data", RowHue.RED) { page = "privacy" }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.CloudDownload, "Offline & data", "Data saver, natural voices, offline translator and brain", RowHue.TEAL) { page = "data" }
         }
@@ -206,7 +203,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
         Column(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
         ) {
-            NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it", RowHue.BLUE) { save(); showCommands = true }
+            NavRow(Icons.Default.Mic, "What can I say?", "Examples of what to say, tap one to try it", RowHue.BLUE) { save(); showCommands = true }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.Info, "Replay the welcome tour", "Choose your AI, permissions, voice and a first question", RowHue.BLUE) { save(); WelcomeTourState.replay() }
             HorizontalDivider(Modifier.padding(start = 56.dp))
@@ -215,8 +212,6 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
             NavRow(Icons.Default.ManageHistory, "What Ubuntu Vision did", "Every action the assistant took, when and how it went", RowHue.GREY) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what Ubuntu Vision did") { showActivityLog = true } }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.Psychology, "Memory", "What the assistant remembers about you", RowHue.TEAL) { save(); com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see what the assistant remembers") { showMemory = true } }
-            HorizontalDivider(Modifier.padding(start = 56.dp))
-            NavRow(Icons.Default.EventNote, "Meetings", "Recorded meeting notes and summaries", RowHue.TEAL) { save(); showMeetings = true }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.ShoppingCart, "Grocery trolley", "Running total in rand against your budget", RowHue.GREEN) { save(); showTrolley = true }
             HorizontalDivider(Modifier.padding(start = 56.dp))

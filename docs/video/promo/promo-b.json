@@ -1,0 +1,139 @@
+{
+ "name": "Ubuntu Vision",
+ "theme": {
+  "ink": "#0F172A",
+  "muted": "#475569",
+  "accent": "#1E6FD9",
+  "bg": "#F4F7FB",
+  "dark_bg": "#0B1622"
+ },
+ "font": "segoeui",
+ "logo": "C:/Users/tlhog/AndroidStudioProjects/OpenVisionAndroid/docs/store/icon-512.png",
+ "voice_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/promo/promo-b/voice",
+ "work_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/promo/promo-b/work",
+ "scenes": [
+  {
+   "kind": "card",
+   "title": "Ubuntu Vision",
+   "subtitle": "Your eyes. Your languages. Your rand.",
+   "min": 5.008,
+   "dark": true,
+   "id": 1
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/camera.mp4",
+   "start": 18,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Sees",
+   "subtitle": "What's in front of you",
+   "id": 2
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 54.6,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "fill",
+   "id": 3
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/translate_tn.mp4",
+   "start": 12,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Translates",
+   "subtitle": "Setswana, Zulu, Xhosa and more",
+   "id": 4
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/interp.mp4",
+   "start": 14,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Interprets",
+   "subtitle": "Turn by turn",
+   "id": 5
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/trolley_list.mp4",
+   "start": 3,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Counts",
+   "subtitle": "In rand",
+   "id": 6
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/wcis.mp4",
+   "start": 1,
+   "length": 2.208,
+   "min": 2.508,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Listens",
+   "subtitle": "Plain words, no commands to learn",
+   "id": 7
+  },
+  {
+   "kind": "card",
+   "title": "I am, because we are",
+   "subtitle": "Ubuntu Vision",
+   "min": 5.016,
+   "dark": true,
+   "id": 8
+  },
+  {
+   "kind": "card",
+   "title": "Be one of the first to try it",
+   "subtitle": "Free · github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision",
+   "min": 5.016,
+   "dark": true,
+   "id": 9
+  }
+ ]
+}

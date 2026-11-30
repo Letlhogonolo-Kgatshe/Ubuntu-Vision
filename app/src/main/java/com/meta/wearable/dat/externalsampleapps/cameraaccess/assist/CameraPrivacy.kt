@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 /**
  * Privacy pause: while paused, no camera frame leaves the camera pipeline: nothing goes to the AI,
- * face recognition or look-and-do. Voice ("stop looking" / "you can look again") or the banner button.
+ * look-and-do. Voice ("stop looking" / "you can look again") or the banner button.
  */
 object CameraPrivacy {
     private val _paused = MutableStateFlow(false)
@@ -19,7 +19,7 @@ object CameraPrivacy {
     fun resume() { _paused.value = false }
 
     /**
-     * The one gate every frame path goes through (Gemini, chat photos, faces, look-and-do, read page, share view):
+     * The one gate every frame path goes through (Gemini, chat photos, look-and-do, read page, share view):
      * while paused it returns null, so even a frame captured just before the pause is never handed out.
      */
     fun <T> allow(frame: T?): T? = if (_paused.value) null else frame

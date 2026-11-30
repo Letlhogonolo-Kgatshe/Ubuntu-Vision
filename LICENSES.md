@@ -13,9 +13,7 @@ What each part of Ubuntu Vision for Android is licensed under. People and projec
 | **NLLB-200** distilled 600M (and the trimmed "SA edition") | offline translation | CC-BY-NC 4.0: personal / non-commercial use only |
 | **OPUS-MT** models (incl. `opus-mt-ve-en`) | offline Tshivenda → English | CC-BY 4.0 |
 | **ONNX Runtime** | runs the translation models | MIT |
-| **MobileNetV3** image embedder (`mobilenet_v3_small.tflite`) | known faces | Apache 2.0 (Google MediaPipe) |
-| **ML Kit** Face Detection and Barcode Scanning | faces, meal barcodes | Google ML Kit terms |
-| **MediaPipe Tasks** | image embeddings | Apache 2.0 |
+| **ML Kit** Face Detection and Barcode Scanning | blurring faces in shared photos, meal barcodes | Google ML Kit terms |
 | **Anthropic Java SDK** | Claude backend | MIT |
 | **Open Food Facts** data | barcode lookups for meals | Open Database License (ODbL); product data © Open Food Facts contributors |
 | OkHttp, Gson, Jetpack Compose, CameraX, JUnit | throughout | Apache 2.0 (JUnit: EPL 2.0) |

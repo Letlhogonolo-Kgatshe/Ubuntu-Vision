@@ -69,6 +69,24 @@ object WeatherAlerts {
     }
 
     /** Keeps the rounded location the briefing used, for the morning check, and makes sure that check is armed. */
+    /**
+     * Saves the rounded last-known location for the morning check, when the app may read it (called as the app opens;
+     * the daily summary used to do it). Nothing is requested if Android has no recent location.
+     */
+    @SuppressLint("MissingPermission")
+    fun rememberLastKnown(context: Context) {
+        val granted = listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)
+            .any { androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (!granted) return
+        val lm = context.getSystemService(android.location.LocationManager::class.java) ?: return
+        val providers = buildList {
+            if (android.os.Build.VERSION.SDK_INT >= 31) add(android.location.LocationManager.FUSED_PROVIDER)
+            addAll(listOf(android.location.LocationManager.NETWORK_PROVIDER, android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.PASSIVE_PROVIDER))
+        }
+        val loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } ?: return
+        remember(context, loc.latitude, loc.longitude)
+    }
+
     fun remember(context: Context, lat: Double, lon: Double) {
         prefs(context).edit()
             .putFloat(KEY_LAT, ((lat * 100).roundToInt() / 100.0).toFloat())

@@ -16,7 +16,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.PhoneVoice
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor
 import java.util.Locale
 
-/** One-off spoken messages outside a conversation (Read page, meeting recaps, SOS, errors). */
+/** One-off spoken messages outside a conversation (Read page, SOS, errors). */
 object Speaker {
     private var started = false
     private lateinit var appContext: Context

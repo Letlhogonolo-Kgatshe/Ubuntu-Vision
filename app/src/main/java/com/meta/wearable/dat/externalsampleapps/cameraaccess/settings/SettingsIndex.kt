@@ -14,7 +14,7 @@ object SettingsIndex {
         val where: String,
         val page: String? = null,
         val section: String? = null,
-        /** A screen of its own instead of a page: "history", "activity", "memory", "meetings", "photos", "documents", "commands", "dailySummary", "welcomeTour", "trolley". */
+        /** A screen of its own instead of a page: "history", "activity", "memory", "photos", "documents", "commands", "welcomeTour", "trolley". */
         val opens: String? = null,
         val keywords: String = "",
     )
@@ -54,12 +54,10 @@ object SettingsIndex {
         Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch weather warnings rain storm heat cold"),
         Entry("Read notifications aloud", "$TOOLS › Notifications", "tools", keywords = "notifications whatsapp messages read aloud apps"),
         Entry("Location reminders", "$TOOLS › Location reminders", "tools", "Location reminders", keywords = "place arrive when I get to geofence"),
-        Entry("Daily summary", "$TOOLS › Daily summary", opens = "dailySummary", keywords = "briefing brief me morning weather calendar markets news what's on today"),
         // ---- Safety & privacy ----
         Entry("App lock", "$PRIVACY › App lock", "privacy", "App lock", keywords = "fingerprint face pin biometric lock private screens password"),
         Entry("Emergency contact", "$PRIVACY › Emergency contact", "privacy", "Emergency contact", keywords = "sos help emergency share my trip sms text number contact"),
         Entry("SOS recordings", "$PRIVACY › SOS recordings", "privacy", "SOS recordings", keywords = "sos audio clips recordings"),
-        Entry("Known faces", "$PRIVACY › Known faces", "privacy", "Known faces", keywords = "faces people recognise who is this forget"),
         Entry("Camera", "$PRIVACY › Camera", "privacy", "Camera", keywords = "video send video blur faces remember where things are keys obs browser share view"),
         // ---- Offline & data ----
         Entry("Data saver", DATA, "data", keywords = "mobile data wifi wi-fi save data always never video quality cheaper"),
@@ -71,7 +69,6 @@ object SettingsIndex {
         Entry("Conversation history", MORE, opens = "history", keywords = "past conversations chats transcript"),
         Entry("What Ubuntu Vision did", MORE, opens = "activity", keywords = "activity log actions tools history audit"),
         Entry("Memory", MORE, opens = "memory", keywords = "remembers memories forget facts about me"),
-        Entry("Meetings", MORE, opens = "meetings", keywords = "meeting notes summaries recordings minutes"),
         Entry("Photos", MORE, opens = "photos", keywords = "pictures gallery photo button"),
         Entry("Your documents", MORE, opens = "documents", keywords = "pdf manuals recipes guides files"),
     )

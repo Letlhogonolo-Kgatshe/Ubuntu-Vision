@@ -44,10 +44,9 @@ SOUTH AFRICAN LANGUAGES
 • Listen mode: follow a lecture, speaker or radio in your language
 
 EVERYDAY HELP
-• Timers, reminders, calendar, notes and a daily briefing (weather, your plan, the markets)
+• Timers, reminders, calendar and notes
 • "Remind me to buy bread when I get to the shop" location reminders
 • Meal diary from a photo or a barcode
-• Meeting notes with a summary, decisions and action items
 • Memory: "Remember that my sister is Thandi"
 • Reads notifications aloud from the apps you choose, and answers or ends calls by voice
 
@@ -62,7 +61,6 @@ ACCESSIBILITY
 
 PRIVACY
 • Conversations, notes, memories, meals, photos and documents stay on your phone
-• Known faces are remembered on the phone only, and only with the person's agreement
 • "Stop looking" switches the camera off completely until you say "you can look again"
 • Optional app lock with your fingerprint or face; API keys are encrypted on the phone
 • When you use the assistant, what you say and what the camera sees go to the AI service you choose. See the privacy policy for details

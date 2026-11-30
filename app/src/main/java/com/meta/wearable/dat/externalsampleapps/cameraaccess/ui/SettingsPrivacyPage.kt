@@ -127,12 +127,11 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
 
-/** Settings > Safety & privacy: emergency contact, SOS, faces, memory, app lock, backup, delete. Split out of SettingsScreen.kt (28 Nov); the state is [SettingsUi]. */
+/** Settings > Safety & privacy: emergency contact, SOS, memory, app lock, backup, delete. Split out of SettingsScreen.kt (28 Nov); the state is [SettingsUi]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Unit) {
@@ -170,7 +169,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
                     }
                 }
                 // Turning it off is itself guarded, or anyone holding the open app could switch it off and look.
-                SwitchRow("Also lock private screens", "Ask again before showing API keys, known faces, memories, SOS recordings, documents and conversation history. One check covers them all for 5 minutes, or until you leave the app for over a minute.", lockPrivate) { want ->
+                SwitchRow("Also lock private screens", "Ask again before showing API keys, memories, SOS recordings, documents and conversation history. One check covers them all for 5 minutes, or until you leave the app for over a minute.", lockPrivate) { want ->
                     appLockError = null
                     if (want) { lockPrivate = true; SettingsManager.lockPrivateScreens = true; com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.settingChanged() }
                     else com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To stop locking private screens") {
@@ -238,28 +237,6 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
         SosRecordingsSection()
 
 
-        // ---- Known faces ----
-        SettingsSection("Known faces", summary = "${knownFaces.size} known") {
-            Hint("Say \"remember this person as Sara\" while they're in view, or \"who is this?\". Faces stay on this phone. Only add people who have agreed.")
-            val facesOpen = com.meta.wearable.dat.externalsampleapps.cameraaccess.security.rememberPrivateOpen()
-            if (knownFaces.isEmpty()) Text("No one yet.", style = MaterialTheme.typography.bodyMedium)
-            else if (!facesOpen) PrivateHidden("Names are hidden until you check it's you.") {
-                com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.open(context, "To see known faces") {}
-            }
-            if (facesOpen) knownFaces.forEach { face ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(face.name, style = MaterialTheme.typography.bodyLarge)
-                        Hint("${face.samples.size} sample${if (face.samples.size == 1) "" else "s"}", beside = true)
-                    }
-                    TextButton(
-                        onClick = { FaceRecognition.forgetId(face.id) },
-                        modifier = Modifier.semantics { contentDescription = "Forget ${face.name}" },
-                    ) { Text("Forget") }
-                }
-            }
-        }
-
         // ---- Camera ----
         SettingsSection("Camera", summary = if (videoStreamingEnabled) "Video to AI on" else "Video to AI off") {
             SwitchRow("Send video to the AI", "Turn off to save battery and data. Voice keeps working.", videoStreamingEnabled) {
@@ -296,7 +273,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
 
         // ---- Back up / restore (POPIA: the owner can take a copy of their data) ----
         SettingsSection("Back up my data", summary = "An encrypted file you keep") {
-            Hint("Saves your conversations, memories, known faces, notes, meetings, meals, photos, documents, timers and reminders, and settings in one file locked with a passphrase you choose. You pick where it goes. Restore it on this phone or a new one.")
+            Hint("Saves your conversations, memories, notes, meals, photos, documents, timers and reminders, and settings in one file locked with a passphrase you choose. You pick where it goes. Restore it on this phone or a new one.")
             PillButton(onClick = { showBackup = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text("Back up my data", modifier = Modifier.padding(start = 8.dp))
@@ -309,7 +286,7 @@ internal fun SettingsUi.SettingsPrivacyPage(onBack: () -> Unit, onTalk: () -> Un
 
         // ---- Delete all my data (POPIA: the owner can delete everything the app keeps) ----
         SettingsSection("Delete all my data", summary = "Everything on this phone") {
-            Hint("Deletes everything Ubuntu Vision keeps on this phone: conversations, memories, known faces, notes, photos, documents, meetings, meals, SOS recordings, timers and reminders, the “What Ubuntu Vision did” log, your API keys and settings. The app then starts again as if new.")
+            Hint("Deletes everything Ubuntu Vision keeps on this phone: conversations, memories, notes, photos, documents, meals, SOS recordings, timers and reminders, the “What Ubuntu Vision did” log, your API keys and settings. The app then starts again as if new.")
             PillButton(
                 onClick = { showDeleteAll = true },
                 modifier = Modifier.fillMaxWidth(),

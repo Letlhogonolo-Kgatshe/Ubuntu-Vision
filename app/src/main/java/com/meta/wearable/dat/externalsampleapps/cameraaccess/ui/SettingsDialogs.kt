@@ -123,7 +123,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
@@ -165,7 +164,7 @@ internal fun DeleteAllDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("This deletes everything Ubuntu Vision keeps on this phone:")
-                Text("Conversations and memories · the “What Ubuntu Vision did” log · known faces · notes, meetings and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
+                Text("Conversations and memories · the “What Ubuntu Vision did” log · notes and meals · photos and documents · SOS recordings · timers, reminders and location reminders · daily summary choices · your emergency contact · API keys and OpenClaw tokens · all settings, including app lock")
                 Text("It can't be undone. The app closes and opens again as if new.", fontWeight = FontWeight.SemiBold)
                 Hint("Not affected: events added to your phone's calendar, texts already sent, and anything kept by AI providers (delete that with them).")
                 Column(Modifier.selectableGroup()) {
@@ -264,7 +263,7 @@ internal fun BackupDialog(onDismiss: () -> Unit) {
                         Text("Backing up… this can take a minute with many photos.")
                     }
                     else -> {
-                        Text("One encrypted file with your conversations, memories, known faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders, daily summary choices, emergency contact and settings. Downloaded packs aren't included.")
+                        Text("One encrypted file with your conversations, memories, notes, meals, photos, documents, SOS recordings, timers and reminders, emergency contact and settings. Downloaded packs aren't included.")
                         SecretField(pass, { pass = it; error = null }, "Passphrase", "At least 8 characters; a few words is best")
                         if (pass.isNotEmpty()) Hint(strength.label, error = tooShort)
                         SecretField(again, { again = it; error = null }, "Type it again", "", error = if (mismatch) "The two don't match" else null)
@@ -360,7 +359,7 @@ internal fun RestoreDialog(onDismiss: () -> Unit) {
                             "an unknown date"
                         }
                         Text("Backup from $made, ${m.fileCount} files" + (if (m.includesKeys) ", with API keys." else ", without API keys."))
-                        Text("Everything Ubuntu Vision keeps on this phone now (conversations, memories, faces, notes, meetings, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
+                        Text("Everything Ubuntu Vision keeps on this phone now (conversations, memories, notes, meals, photos, documents, timers and reminders, settings) is replaced by what's in the backup. Anything added since the backup was made is lost.")
                         Hint(if (m.includesKeys) "The backup's API keys replace the ones on this phone." else "Your API keys on this phone stay as they are.")
                         Hint("Downloaded packs stay. The app closes and opens again.")
                         Text("This can't be undone. Back up first if you want to keep today's data.", fontWeight = FontWeight.SemiBold)

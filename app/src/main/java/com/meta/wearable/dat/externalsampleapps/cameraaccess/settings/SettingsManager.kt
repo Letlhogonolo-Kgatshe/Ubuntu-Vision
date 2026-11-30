@@ -176,7 +176,7 @@ object SettingsManager {
         set(value) = prefs.edit().putBoolean("appLock", value).apply()
 
     /**
-     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, known faces, memories,
+     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, memories,
      * SOS recordings, documents and conversation history. Until the owner sets it, it follows [appLock].
      */
     var lockPrivateScreens: Boolean
@@ -275,10 +275,6 @@ object SettingsManager {
         get() = prefs.getInt("calorieGoal", 2000)
         set(value) = prefs.edit().putInt("calorieGoal", value.coerceIn(800, 6000)).apply()
 
-    /** What the daily summary includes and in which order (format: everyday/DailySummary.kt). */
-    var dailySummaryItems: String
-        get() = prefs.getString("dailySummaryItems", null) ?: ""
-        set(value) = prefs.edit().putString("dailySummaryItems", value).apply()
 
     /** Pixelate faces in photos before sharing them (bystanders' privacy). On by default. */
     var blurFacesWhenSharing: Boolean

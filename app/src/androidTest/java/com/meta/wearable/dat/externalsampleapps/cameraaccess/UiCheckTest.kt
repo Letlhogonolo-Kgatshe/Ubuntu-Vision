@@ -160,7 +160,7 @@ class UiCheckTest {
         tab("More"); screen = "More"
         expect("Settings", "Search settings", "AI & voice", "Accessibility & display", "Phone tools & alerts",
             "Safety & privacy", "Offline & data", "Your things and help", "What can I say?", "Replay the welcome tour",
-            "Conversation history", "What Ubuntu Vision did", "Memory", "Meetings", "Grocery trolley", "Photos",
+            "Conversation history", "What Ubuntu Vision did", "Memory", "Grocery trolley", "Photos",
             "Your documents", "Advanced", "Reset all settings", "Ubuntu Vision ")
     }
 
@@ -175,7 +175,7 @@ class UiCheckTest {
             "Alerts", "Permissions", "Timers and Pomodoro", "Reminders at a time", "Location reminders", "Weather warnings",
             "Read notifications aloud", "Daily summary")
         visit("Safety & privacy", "Also lock private screens",
-            "Emergency contact", "App lock", "Lock Ubuntu Vision", "Also lock private screens", "Known faces", "Camera",
+            "Emergency contact", "App lock", "Lock Ubuntu Vision", "Also lock private screens", "Camera",
             "Send video to the AI", "Share view to a browser", "Data saver is in Offline & data", "Back up my data",
             "Restore from a backup", "Delete all my data")
         visit("Offline & data", "Offline packs",
@@ -193,7 +193,6 @@ class UiCheckTest {
         visit("What can I say?", "Search commands", "What can I say?")
         visit("Grocery trolley", "Add an item",
             "Trolley", "So far", "Scan an item", "Check my change", "Add to trolley")
-        visit("Meetings", "Meetings")
         visit("Photos", "Photos")
         visit("Conversation history", "History", "History", private = true)
         visit("What Ubuntu Vision did", "What Ubuntu Vision did", private = true)

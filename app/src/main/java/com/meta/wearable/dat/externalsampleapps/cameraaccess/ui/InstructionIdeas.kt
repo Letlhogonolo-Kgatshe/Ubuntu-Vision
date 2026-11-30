@@ -39,7 +39,7 @@ object InstructionIdeas {
         )),
         Group("People", listOf(
             Idea("Describe kindly", "Describe people by what they're wearing, what they're doing and where they are, not by their looks or race."),
-            Idea("Say who's there", "Tell me when someone is facing me, waving or walking towards me, and name people you know from my faces."),
+            Idea("Say who's there", "Tell me when someone is facing me, waving or walking towards me."),
         )),
         Group("Money and shopping", listOf(
             Idea("Notes and total", "When counting money, say each note and coin and then the total in rand."),
@@ -60,7 +60,6 @@ object InstructionIdeas {
         Group("Messages and plans", listOf(
             Idea("Sender first", "When reading messages, say who it's from first, then the message; ask before replying."),
             Idea("Confirm times", "When you set a timer, reminder or calendar event, repeat the day and time back to me."),
-            Idea("Morning summary", "In my daily summary, keep each part to one sentence with the actual figures."),
         )),
         Group("How to answer", listOf(
             Idea("Say when unsure", "Be honest when you're not sure: say 'I can't see that clearly' instead of guessing."),

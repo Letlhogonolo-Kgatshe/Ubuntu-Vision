@@ -12,7 +12,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Documents
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Privacy
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.SearchDocumentsTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.CallControlTool
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailyBriefingTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoost
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.HearingBoostTool
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.food.LogMealTool
@@ -155,25 +154,6 @@ class ToolSmokeTest {
             log("explain_document", r)
             assertTrue(r, r.contains("1 245") || r.contains("1245") || r.contains("online AI key"))
         } finally { CameraFrame.provider = old }
-    }
-
-    @Test fun dailyBriefing(): Unit = runBlocking {
-        val r = DailyBriefingTool.execute(JSONObject())
-        log("daily_briefing", r)
-        assertTrue(r, r.contains("Calendar"))
-    }
-
-    /** "How are the markets": real quotes with figures, and the "Your day" card gets its rows (owner, 28 Nov). */
-    @Test fun dailyBriefingMarketsHaveFigures(): Unit = runBlocking {
-        val r = DailyBriefingTool.execute(JSONObject().put("markets", true))
-        log("daily_briefing markets", r)
-        assertTrue(r, r.contains("Markets (change since the last close): JSE All Share"))
-        assertTrue(r, Regex("JSE All Share [0-9]{2,3},[0-9]{3}").containsMatchIn(r))
-        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.post("daily_briefing", r)
-        val rows = com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.card.value?.rows.orEmpty()
-        log("daily_briefing rows", rows.joinToString(" | ") { "${it.label}=${it.value} ${it.change}" })
-        assertTrue(rows.toString(), rows.any { it.label == "JSE All Share" && it.section != null })
-        com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.ToolCards.dismiss()
     }
 
     @Test fun callControlWithoutCall(): Unit = runBlocking {

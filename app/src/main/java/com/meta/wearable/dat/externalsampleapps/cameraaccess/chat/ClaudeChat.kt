@@ -206,7 +206,7 @@ private fun toPlain(v: Any?): Any? = when (v) {
     else -> v
 }
 
-/** One-off text with Claude (meeting summaries, online translation, look-and-do) via the official SDK. */
+/** One-off text with Claude (online translation, look-and-do) via the official SDK. */
 object ClaudeText {
     private var cached: Pair<String, AnthropicClient>? = null
 

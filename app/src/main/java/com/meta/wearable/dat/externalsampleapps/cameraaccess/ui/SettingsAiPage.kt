@@ -123,7 +123,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
@@ -258,10 +257,10 @@ internal fun SettingsUi.SettingsAiPage(onBack: () -> Unit, onTalk: () -> Unit) {
             }
         }
 
-        // Web search key for every AI (owner, 28 Nov): fact checks, the daily summary's news and your own summary
+        // Web search key for every AI (owner, 28 Nov): fact checks and web questions
         // items search with it whichever AI is chosen; OpenAI's web search too.
         SingleControl {
-            Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores) for fact checks, the daily summary and web questions, with any AI.")
+            Hint("Free DuckDuckGo search is built in. A Tavily key gives better live results (news, prices, scores) for fact checks and web questions, with any AI.")
             SecretField(tavilyAPIKey, { tavilyAPIKey = it }, "Tavily API key (optional)", "tvly-...", error = tavilyKeyError)
         }
 

@@ -1,5 +1,7 @@
 # Ubuntu Vision videos
 
+> Newer videos: [video 3, *Ubuntu Vision today*](v3/README.md) · [video 4, *behind the scenes, the full story*](v4/README.md) (replaces this one) · [promo edits](promo/README.md)
+
 | Video | In one line |
 |---|---|
 | [See it working](https://youtu.be/pHWRcvuoYXY) (2 min 41 s, [details](v2/README.md)) | The problem it solves and the AI at work on a real phone: reading, counting money, translating, even offline. |
