@@ -123,7 +123,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
@@ -150,7 +149,6 @@ internal class SettingsUi(val context: android.content.Context) {
     var voiceMenuOpen by mutableStateOf(false)
     var showHistory by mutableStateOf(false)
     var showActivityLog by mutableStateOf(false)
-    var showMeetings by mutableStateOf(false)
     var showTrolley by mutableStateOf(false)
     var showLanguages by mutableStateOf(false)
     var showMemory by mutableStateOf(false)
@@ -188,7 +186,7 @@ internal class SettingsUi(val context: android.content.Context) {
     }
     /** Close every page and screen opened from Settings and show the menu at the top (More tapped again). */
     fun showMenu() {
-        showHistory = false; showActivityLog = false; showLanguages = false; showMeetings = false; showTrolley = false
+        showHistory = false; showActivityLog = false; showLanguages = false; showTrolley = false
         showMemory = false; showPhotos = false; showDocuments = false; showDailySummary = false; showCommands = false
         settingsQuery = ""
         page = null; navigatingBack = true
@@ -222,7 +220,6 @@ internal class SettingsUi(val context: android.content.Context) {
     var toolPermissionResult by mutableStateOf<String?>(null)
     lateinit var toolPermissionLauncher: androidx.activity.compose.ManagedActivityResultLauncher<Array<String>, Map<String, Boolean>>
     lateinit var scope: kotlinx.coroutines.CoroutineScope
-    var knownFaces by mutableStateOf(FaceRecognition.known.value)
     var sosName by mutableStateOf(SettingsManager.emergencyContactName)
     var sosNumber by mutableStateOf(SettingsManager.emergencyContactNumber)
     var sosPermissionResult by mutableStateOf<String?>(null)

@@ -20,7 +20,7 @@ import javax.xml.transform.stream.StreamResult
  * with temp folders; [BackupRestore] does the Android side.
  *
  * Contents: the owner's own data, the same stores "Delete all my data" removes, i.e. everything under `files/` and
- * `shared_prefs/` in the app's data folder (conversations, memories, known faces, notes, meetings, meals, photos,
+ * `shared_prefs/` in the app's data folder (conversations, memories, notes, meals, photos,
  * documents, SOS recordings, timers and reminders, location reminders, Plan, daily summary choices, emergency
  * contact, settings), taken as a deny-list so a store added later is backed up without anyone remembering to.
  * Left out:

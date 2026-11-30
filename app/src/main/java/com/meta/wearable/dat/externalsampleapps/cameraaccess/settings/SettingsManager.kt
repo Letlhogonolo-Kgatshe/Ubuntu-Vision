@@ -176,7 +176,7 @@ object SettingsManager {
         set(value) = prefs.edit().putBoolean("appLock", value).apply()
 
     /**
-     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, known faces, memories,
+     * "Also lock private screens" (security/PrivateLock): the fingerprint check before keys, memories,
      * SOS recordings, documents and conversation history. Until the owner sets it, it follows [appLock].
      */
     var lockPrivateScreens: Boolean

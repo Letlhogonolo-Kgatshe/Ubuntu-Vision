@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The app's private-screen lock (More → Safety & privacy → App lock → "Also lock private screens"). Before API keys,
- * known faces, memories, SOS recordings, documents or conversation history are shown, [open] asks for the phone's own
+ * memories, SOS recordings, documents or conversation history are shown, [open] asks for the phone's own
  * check (fingerprint, face or PIN); one pass covers all of them for 5 minutes ([PrivateLock] has the rules).
  *
  * Cancelling the prompt simply leaves things as they were. A phone with no fingerprint, face or screen lock is never

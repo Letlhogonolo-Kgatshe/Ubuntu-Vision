@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Removed
+- **Face recognition** ("remember this person", "who is this?", Settings → Known faces). Faces saved before are
+  deleted from the phone when the app starts. "Blur faces when sharing photos" stays: it only finds faces to
+  pixelate them and never recognises anyone.
+- **Meeting notes** (recording, summaries, the Meetings screen and its voice commands). Notes recorded before are
+  left on the phone and are still in backups.
+- The **Voices** section of the Languages screen (links to free and paid voice engines). The interpreter still
+  speaks translations with any voice engine the phone has.
+
+### Changed
+- **Smaller app**: about 50 MB less to download and install.
+  - The Claude library keeps only what the app uses (the SDK's own shrinking rules; a blanket rule kept all
+    20,000 classes).
+  - Natural voices share the translator's ONNX Runtime instead of carrying a second copy (~19.5 MB).
+  - MediaPipe and the face model are gone with face recognition (~18 MB).
+- **Smaller photos for simple questions**: a photo sent to see what's there is 768 px (512 px with Data saver);
+  reading questions (labels, prices, letters, money) keep the full 1024 px. Fewer image tokens and less data.
+- **Low memory**: when Android is short of memory with the app in the background, idle on-phone models (translator,
+  natural voice, offline brain) are let go and load again on next use.
+
 ## 0.14.1 (30 Nov 2026)
 
 Faster builds; the app itself is unchanged. The first update signed with the private key, so it installs straight

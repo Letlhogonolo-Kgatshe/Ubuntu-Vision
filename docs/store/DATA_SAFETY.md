@@ -10,7 +10,7 @@
 
 Ubuntu Vision has no server. But the app itself sends your speech, text and camera images to Gemini, OpenAI or
 Anthropic, your location (rounded) to Open-Meteo, search words to DuckDuckGo/Tavily, and barcodes to Open Food
-Facts. Google counts all of that as data the app collects. Data that never leaves the phone (known faces, SOS
+Facts. Google counts all of that as data the app collects. Data that never leaves the phone (SOS
 recordings, notes, meals, documents, calendar, notifications) is **not** declared.
 
 ## Section 1: Data collection and security
@@ -19,7 +19,7 @@ recordings, notes, meals, documents, calendar, notifications) is **not** declare
 |---|---|---|
 | Does your app collect or share any of the required user data types? | **Yes** | Audio, images, messages/text and location leave the phone (see section 2) |
 | Is all of the user data collected by your app encrypted in transit? | **Yes, with one note** | Every internet connection is HTTPS (network security config blocks cleartext). The exceptions are on the user's own network: a local OpenClaw server (`.local`, `.lan`, `.home.arpa`, localhost) and the opt-in "Share view" MJPEG stream on the Wi-Fi. Neither goes over the internet. SMS for SOS is not internet traffic. **Owner to confirm** you are comfortable answering Yes; if unsure, answer Yes and explain in the privacy policy (done, section 5) |
-| Do you provide a way for users to request that their data is deleted? | **Yes** | Delete inside the app one by one (history, the "What Ubuntu Vision did" log, memories, notes, meetings, meals, photos, documents, faces), or everything at once with **Delete all my data** (Settings → Safety & privacy: deletes all app data on the phone and the Keystore key, after the phone's fingerprint / face / PIN check; downloaded packs optional), or by uninstalling. There is no account, so no web deletion form is needed. Data held by AI providers must be deleted with the provider; say so in the policy (done) |
+| Do you provide a way for users to request that their data is deleted? | **Yes** | Delete inside the app one by one (history, the "What Ubuntu Vision did" log, memories, notes, meals, photos, documents), or everything at once with **Delete all my data** (Settings → Safety & privacy: deletes all app data on the phone and the Keystore key, after the phone's fingerprint / face / PIN check; downloaded packs optional), or by uninstalling. There is no account, so no web deletion form is needed. Data held by AI providers must be deleted with the provider; say so in the policy (done) |
 | Data portability (not a Play question; for the policy) | Backup file the user keeps | **Back up my data** (Settings → Safety & privacy) writes one file encrypted on the phone (PBKDF2 + AES-256-GCM, passphrase chosen by the user, API keys only if opted in), saved where the user picks with Android's file picker; **Restore from a backup** reads it back. Both ask for the phone's fingerprint / face / PIN. The app makes no network call for this, so it is not "collected" or "shared": the developer never receives the file. If the user saves it to a cloud drive, that is the user's own transfer |
 | Account creation | **No accounts** (users don't sign in to the app) | The app has no login; API keys are not an account with the developer |
 | Independent security review | **No** | Not done (MASA). Don't tick it |
@@ -63,7 +63,7 @@ library is found that does it.
 |---|---|---|---|---|---|---|
 | Emails | No | | | | | |
 | SMS or MMS | **No** | | | | | The app sends SMS (SOS, share trip) but does not read or upload messages. Notification text is read aloud on the phone only |
-| Other in-app messages | **Yes** | **Yes** | No | Required for the assistant | App functionality, Personalization | Everything typed or spoken to the assistant, memories added as context, document passages, and meeting transcripts for summaries go to the chosen AI provider. Providers keep data under their own policies, so not ephemeral. "Personalization" because memories and custom instructions tailor answers |
+| Other in-app messages | **Yes** | **Yes** | No | Required for the assistant | App functionality, Personalization | Everything typed or spoken to the assistant, memories added as context and document passages go to the chosen AI provider. Providers keep data under their own policies, so not ephemeral. "Personalization" because memories and custom instructions tailor answers |
 
 ### Photos and videos
 | Type | Collected | Shared | Ephemeral | Required? | Purpose | Reasoning |
@@ -83,8 +83,7 @@ library is found that does it.
 | Files and docs | **Yes, shared, optional, App functionality** | Imported documents stay on the phone, but passages matching a question go to the AI provider, and "explain this letter" sends the page image/text |
 
 ### Biometric (if offered by the form)
-Face data (known faces) **stays on the phone** and is matched on the phone (MediaPipe / ML Kit). Not collected.
-Don't declare it, but keep the privacy policy's section on faces.
+No face data: face recognition was removed (30 Nov 2026). ML Kit face detection only finds faces to pixelate them in shared photos, on the phone.
 
 ## Section 3: Libraries to check before submitting (**Owner to confirm**)
 
@@ -98,7 +97,7 @@ Play requires declaring data collected by libraries too. Check these in their ow
 - **Meta Wearables Device Access Toolkit** (`mwdat`): check Meta's developer docs for what the SDK sends to Meta.
   Note: the manifest still has `APPLICATION_ID = 0` (developer mode); a Play release needs an app registered in
   Meta's Wearables Developer Center and Meta's terms may restrict public distribution.
-- **Anthropic Java SDK, OkHttp, sherpa-onnx, ONNX Runtime, MediaPipe, LiteRT**: no telemetry expected; confirm.
+- **Anthropic Java SDK, OkHttp, sherpa-onnx, ONNX Runtime, LiteRT**: no telemetry expected; confirm.
 - Run a release build through Play Console's pre-launch report, which also lists detected SDKs.
 
 ## Section 4: Text for the "Data safety" summary

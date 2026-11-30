@@ -199,6 +199,18 @@ object NaturalVoice {
 
     private fun release() { tts?.release(); tts = null; text = null }
 
+    /** Frees the voice model now if nothing is queued or playing (low memory); it loads again on the next sentence. */
+    fun releaseIfIdle() = synchronized(engineLock) {
+        // [working] is set before the worker asks for the engine, so a sentence never loses its model mid-way:
+        // if it starts right after this check, engine() waits for the lock and loads the model again.
+        if (working || queue.isNotEmpty()) return@synchronized
+        main.removeCallbacks(unload)
+        release()
+    }
+
+    /** True from the moment the worker takes an item until it's done with it. */
+    @Volatile private var working = false
+
     /** For the speed test: makes speech without playing it. Returns (seconds of audio, milliseconds taken). */
     fun measure(text: String, voiceId: String): Pair<Float, Long>? {
         val (engine, kt) = engine() ?: return null
@@ -266,7 +278,8 @@ object NaturalVoice {
     private fun loop() {
         while (true) {
             val (gen, item) = queue.poll(30, TimeUnit.SECONDS) ?: run { scheduleUnload(); return }
-            if (gen != generation.get()) continue
+            working = true
+            if (gen != generation.get()) { working = false; continue }
             when (item) {
                 is Item.Then -> main.post { if (gen == generation.get()) item.run() }
                 is Item.Say -> {
@@ -276,6 +289,7 @@ object NaturalVoice {
                     item.onDone?.let { done -> main.post { if (gen == generation.get()) done() } }
                 }
             }
+            working = false
             if (queue.isEmpty()) scheduleUnload()
         }
     }

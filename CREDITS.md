@@ -35,8 +35,7 @@ OpenClaw bridge, settings screen. Later VisionClaw work informed `FEATURE_ROADMA
   `sa-translate`) · CC-BY 4.0
 - **ONNX Runtime** (Microsoft) for running the translation models
 - **Anthropic Java SDK** for Claude
-- **MobileNetV3 image embedder** (`app/src/main/assets/mobilenet_v3_small.tflite`) from Google MediaPipe
-- **ML Kit Face Detection** and **MediaPipe Tasks** (Google)
+- **ML Kit Face Detection** (Google), for blurring faces in shared photos
 - OkHttp, Gson, Jetpack Compose, CameraX, JUnit
 
 ## Ideas (no code used)

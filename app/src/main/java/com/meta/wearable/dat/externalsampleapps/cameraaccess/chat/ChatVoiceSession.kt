@@ -12,7 +12,6 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingLogic
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.PhoneVoice
@@ -42,7 +41,6 @@ class ChatVoiceSession(
     var onReply: ((String) -> Unit)? = null
     var onToolStatus: ((String?) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
-    var onStartMeeting: (() -> Unit)? = null
 
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
@@ -162,12 +160,6 @@ class ChatVoiceSession(
                 listen()
                 return
             }
-            if (MeetingLogic.isStartCommand(text)) {
-                // "Ok Vision, start taking notes": hand the mic to the meeting recorder.
-                onUserText?.invoke(text, true)
-                onStartMeeting?.invoke()
-                return
-            }
             onUserText?.invoke(text, true)
             handleTurn(text)
         }
@@ -200,7 +192,8 @@ class ChatVoiceSession(
         onPhase?.invoke(Phase.THINKING)
         // The voice and speed may have changed mid-conversation (quick voice button): the next reply uses them.
         natural = NaturalVoice.isActive
-        val image = if (wantsVision(text)) latestFrame() else null
+        // Full size to read print; smaller for just looking (PhotoSize).
+        val image = if (wantsVision(text)) latestFrame()?.let { PhotoSize.fit(it, PhotoSize.maxPx(text, SettingsManager.dataSaverNow)) } else null
         var streamed = false
         turnJob = scope.launch {
             try {

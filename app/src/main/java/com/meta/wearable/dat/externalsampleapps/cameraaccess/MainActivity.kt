@@ -34,8 +34,6 @@ import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NativeTools
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import za.openvision.satranslate.TranslationPacks
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
@@ -43,6 +41,7 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.CameraAccessScaf
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -102,8 +101,8 @@ class MainActivity : FragmentActivity() {
     timed("Conversations") { ConversationStore.init(this) }
     com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.init(this)
     timed("Tools and activity log") { NativeTools.init(this) }
-    timed("Meetings") { MeetingStore.init(this) }
-    timed("Faces") { FaceRecognition.init(this) }
+    // Face recognition was removed (30 Nov 2026): delete faces saved before, as they're biometric data.
+    java.io.File(filesDir, "known_faces.json").delete()
     TranslationPacks.init(this)
     com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.init(this)
     timed("Location nudges") { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.init(this) }
@@ -183,6 +182,22 @@ class MainActivity : FragmentActivity() {
     AppLock.onBackground()
     com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onBackground()
     // Gemma holds about 2 GB: let it go in the background unless a talk session is still running.
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.onAppBackground()
+  }
+
+  /**
+   * In the background and Android is short of memory: free the big on-phone models that aren't busy (the translator
+   * unless the Interpreter is open, the natural voice unless it's talking, Gemma unless a talk session uses it).
+   * Each loads again on its next use. Keeps Android from closing the whole app (and a running session) instead.
+   */
+  override fun onTrimMemory(level: Int) {
+    super.onTrimMemory(level)
+    if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) return
+    val interpreter = com.meta.wearable.dat.externalsampleapps.cameraaccess.interpreter.Interpreter.state.value
+    if (!interpreter.open && !interpreter.running) {
+      kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { za.openvision.satranslate.Translator.unloadAll() }
+    }
+    com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice.releaseIfIdle()
     com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.onAppBackground()
   }
 

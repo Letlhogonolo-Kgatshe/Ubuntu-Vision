@@ -39,7 +39,7 @@ object InstructionIdeas {
         )),
         Group("People", listOf(
             Idea("Describe kindly", "Describe people by what they're wearing, what they're doing and where they are, not by their looks or race."),
-            Idea("Say who's there", "Tell me when someone is facing me, waving or walking towards me, and name people you know from my faces."),
+            Idea("Say who's there", "Tell me when someone is facing me, waving or walking towards me."),
         )),
         Group("Money and shopping", listOf(
             Idea("Notes and total", "When counting money, say each note and coin and then the total in rand."),

@@ -81,7 +81,6 @@ object VoiceCommands {
             VoiceCommand("Count my money", "South African notes and coins", "count_money"),
             VoiceCommand("Save this card", "Business card to contact, poster to event", "look_and_do"),
             VoiceCommand("Is this true?", "Checks a claim on the web", "check_this"),
-            VoiceCommand("Who is this?", "Faces you saved, with their OK", "faces"),
             VoiceCommand("Where did I leave my keys?", "When \"Remember where things are\" is on", "find_object"),
         ),
         CommandGroup.TIME to listOf(
@@ -98,8 +97,6 @@ object VoiceCommands {
             VoiceCommand("Read my notes", "Lists or searches your notes", "notes"),
             VoiceCommand("Remember I parked on level 3", "Kept in your memory on the phone", "notes"),
             VoiceCommand("Where did I park?", "Answers from what you asked it to remember", "notes"),
-            VoiceCommand("Take notes for this meeting", "Records and summarises it", "meetings"),
-            VoiceCommand("What were the action items?", "From your recorded meetings", "meetings"),
             VoiceCommand("What does my manual say about the warranty?", "Searches your documents", "search_documents"),
             VoiceCommand("Copy that", "Puts the text on the clipboard", "copy_to_clipboard"),
         ),

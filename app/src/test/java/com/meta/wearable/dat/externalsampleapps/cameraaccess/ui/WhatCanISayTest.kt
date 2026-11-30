@@ -12,7 +12,7 @@ class WhatCanISayTest {
     private val notListed = setOf("web_search")
 
     /** Tools that now only run as a kind of a combined tool (feature audit, 28 Nov), so the AI never sees their names. */
-    private val partsOfCombined = setOf("scam_check", "fact_check", "read_page", "explain_document", "start_interpreter", "start_meeting_notes",
+    private val partsOfCombined = setOf("scam_check", "fact_check", "read_page", "explain_document", "start_interpreter",
         "set_timer", "start_pomodoro", "create_reminder", "location_reminder", "note", "memory")
 
     /** The tool names the AI is offered: every NativeTool and CombinedTool, minus the parts of combined tools. */

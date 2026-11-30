@@ -19,7 +19,6 @@ mlkitBarcode = "17.3.0"
 mlkitText = "16.0.1"
 lifecycleProcess = "2.8.7"
 mlkitFace = "16.1.6"
-mediapipeTasks = "0.10.14"
 onnxruntime = "1.32.0"
 commonsCompress = "1.28.0"
 anthropicJava = "3.14.0"
@@ -53,7 +52,6 @@ mlkit-barcode = { group = "com.google.android.gms", name = "play-services-mlkit-
 mlkit-text = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition", version = "19.0.2" }
 lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycleProcess" }
 mlkit-face-detection = { group = "com.google.android.gms", name = "play-services-mlkit-face-detection", version = "17.1.0" }
-mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 anthropic-java = { group = "com.anthropic", name = "anthropic-java", version.ref = "anthropicJava" }

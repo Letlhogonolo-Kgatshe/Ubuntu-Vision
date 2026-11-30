@@ -60,7 +60,6 @@ import com.meta.wearable.dat.camera.types.StreamSessionState
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.gemini.GeminiSessionViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingRecorder
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LookAndDoTool
 import androidx.compose.runtime.mutableStateOf
@@ -90,7 +89,6 @@ fun StreamScreen(
 ) {
     val streamUiState by streamViewModel.uiState.collectAsStateWithLifecycle()
     val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
-    val meetingState by MeetingRecorder.state.collectAsStateWithLifecycle()
     var lookAndDoBusy by remember { mutableStateOf(false) }
     var readBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -329,7 +327,7 @@ fun StreamScreen(
         }
 
         // Bottom controls as one block over a dark gradient, so they stay readable on any image:
-        // the voice orb (or the meeting banner while taking notes), then Stop + Capture.
+        // the voice orb, then Stop + Capture.
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -340,9 +338,7 @@ fun StreamScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (meetingState.isRecording) {
-                MeetingBanner(onStop = { geminiViewModel.stopMeeting() })
-            } else {
+            run {
                 // While idle: a few things to try, each a real shortcut.
                 if (!geminiUiState.isGeminiActive && !readBusy && !lookAndDoBusy) {
                     androidx.compose.foundation.layout.Row(
