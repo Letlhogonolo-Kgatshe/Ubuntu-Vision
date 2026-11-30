@@ -114,7 +114,8 @@ fun LanguagesScreen(onBack: () -> Unit) {
                     }
                 },
             ) { Text(if (busy) "Translating…" else "Translate") }
-            Text(Translator.routeLabel(from, to), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val netOnline by com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.online.collectAsStateWithLifecycle()
+            Text(offlineAware(Translator.routeLabel(from, to), netOnline), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             output?.let {
                 SelectionContainer {
                     Text(it, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background, RoundedCornerShape(14.dp)).padding(12.dp), style = MaterialTheme.typography.bodyLarge)
@@ -255,3 +256,7 @@ private fun InstalledChip() {
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
+
+/** The route label with "no internet now" when an online route can't work (offline test, 30 Nov). */
+internal fun offlineAware(label: String, online: Boolean): String =
+    if (!online && label == "Online") "Online, but there's no internet now" else label
