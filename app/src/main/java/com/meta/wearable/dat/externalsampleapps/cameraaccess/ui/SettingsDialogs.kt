@@ -263,7 +263,7 @@ internal fun BackupDialog(onDismiss: () -> Unit) {
                         Text("Backing up… this can take a minute with many photos.")
                     }
                     else -> {
-                        Text("One encrypted file with your conversations, memories, notes, meals, photos, documents, SOS recordings, timers and reminders, daily summary choices, emergency contact and settings. Downloaded packs aren't included.")
+                        Text("One encrypted file with your conversations, memories, notes, meals, photos, documents, SOS recordings, timers and reminders, emergency contact and settings. Downloaded packs aren't included.")
                         SecretField(pass, { pass = it; error = null }, "Passphrase", "At least 8 characters; a few words is best")
                         if (pass.isNotEmpty()) Hint(strength.label, error = tooShort)
                         SecretField(again, { again = it; error = null }, "Type it again", "", error = if (mismatch) "The two don't match" else null)

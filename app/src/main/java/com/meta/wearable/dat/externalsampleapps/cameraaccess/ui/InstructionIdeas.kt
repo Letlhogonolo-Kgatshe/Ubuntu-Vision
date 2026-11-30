@@ -60,7 +60,6 @@ object InstructionIdeas {
         Group("Messages and plans", listOf(
             Idea("Sender first", "When reading messages, say who it's from first, then the message; ask before replying."),
             Idea("Confirm times", "When you set a timer, reminder or calendar event, repeat the day and time back to me."),
-            Idea("Morning summary", "In my daily summary, keep each part to one sentence with the actual figures."),
         )),
         Group("How to answer", listOf(
             Idea("Say when unsure", "Be honest when you're not sure: say 'I can't see that clearly' instead of guessing."),

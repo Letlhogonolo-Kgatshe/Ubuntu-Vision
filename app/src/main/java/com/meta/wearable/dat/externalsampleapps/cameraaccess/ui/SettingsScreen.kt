@@ -199,7 +199,6 @@ fun SettingsScreen(
         if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
         if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
         if (showDocuments) { DocumentsScreen(onBack = { showDocuments = false }); return }
-        if (showDailySummary) { DailySummaryScreen(onBack = { showDailySummary = false }); return }
         if (showCommands) { WhatCanISayScreen(onBack = { showCommands = false }, onTalk = { showCommands = false; onTalk() }); return }
 
 

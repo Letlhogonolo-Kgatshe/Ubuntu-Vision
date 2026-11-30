@@ -87,7 +87,6 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 | **Timer** | Type the minutes or ask by voice; running and recent timers, said out loud if you want. |
 | **Meals** | Scan a plate or a barcode for calories and macros, a daily goal and a week chart. |
 | **Grocery trolley** | A running total in rand against your budget: scan price labels, add by hand or by voice, check your change. |
-| **Daily summary** | "Brief me": weather (with warnings), your day, markets with real figures, news and your own items. |
 | **Location reminders** | "Remind me to buy bread when I get to Checkers" / "…when I'm back here". |
 | **Memory** | "Remember that my sister is Thandi"; it also learns lasting facts from conversations. |
 | **Notifications** | Reads notifications aloud from the apps you choose. |
@@ -149,7 +148,7 @@ Settings are on the **More** tab (Languages has its own tab).
 |---|---|
 | **AI & voice** | AI backend, keys and models, Gemini voice and web search, wake word, your instructions |
 | **Accessibility & display** | Captions & cues, appearance (theme and colour), assistive mode |
-| **Phone tools & alerts** | Permissions, alerts (timers, reminders, location reminders, weather warnings), read notifications aloud, daily summary |
+| **Phone tools & alerts** | Permissions, alerts (timers, reminders, location reminders, weather warnings), read notifications aloud |
 | **Safety & privacy** | App lock, emergency contact, camera (video to AI, share view), back up, restore or delete my data |
 | **Offline & data** | Data saver (on mobile data, always, never) and every download: natural voices, offline translator, offline brain |
 | Your things and help | What can I say?, replay the welcome tour, conversation history, What Ubuntu Vision did, memory, grocery trolley, photos, your documents |

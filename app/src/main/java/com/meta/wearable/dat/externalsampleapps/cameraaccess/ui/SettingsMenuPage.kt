@@ -145,7 +145,6 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
                 "photos" -> showPhotos = true
                 "commands" -> showCommands = true
                 "welcomeTour" -> WelcomeTourState.replay()
-                "dailySummary" -> showDailySummary = true
                 else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
             }
         }
@@ -204,7 +203,7 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
         Column(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)),
         ) {
-            NavRow(Icons.Default.Mic, "What can I say?", "Every voice command, tap one to try it", RowHue.BLUE) { save(); showCommands = true }
+            NavRow(Icons.Default.Mic, "What can I say?", "Examples of what to say, tap one to try it", RowHue.BLUE) { save(); showCommands = true }
             HorizontalDivider(Modifier.padding(start = 56.dp))
             NavRow(Icons.Default.Info, "Replay the welcome tour", "Choose your AI, permissions, voice and a first question", RowHue.BLUE) { save(); WelcomeTourState.replay() }
             HorizontalDivider(Modifier.padding(start = 56.dp))
