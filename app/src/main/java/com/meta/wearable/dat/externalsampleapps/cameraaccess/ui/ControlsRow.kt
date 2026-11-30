@@ -3,6 +3,7 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,30 +43,28 @@ fun ControlsRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        // Pills that fit their words, centred (owner, 30 Nov), instead of four equal tiles.
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         ActionTile(
             label = if (lookAndDoBusy) "Scanning…" else "Scan",
             icon = Icons.Filled.DocumentScanner,
             busy = lookAndDoBusy,
             onClick = { if (!lookAndDoBusy) onLookAndDo() },
-            modifier = Modifier.weight(1f),
         )
         ActionTile(
             label = if (readBusy) "Reading…" else "Read",
             icon = Icons.AutoMirrored.Outlined.Article,
             busy = readBusy,
             onClick = { if (!readBusy) onReadPage() },
-            modifier = Modifier.weight(1f),
         )
-        ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto, modifier = Modifier.weight(1f))
+        ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto)
         ActionTile(
             label = "End",
             icon = Icons.Filled.Stop,
             onClick = onStopStream,
             tint = Color(0xFFFCA5A5),
             border = Color(0x99F87171),
-            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -82,19 +81,19 @@ private fun ActionTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(68.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.height(48.dp),
+        shape = androidx.compose.foundation.shape.CircleShape,
         color = Color(0xC70A0F14),
         contentColor = tint,
         border = BorderStroke(1.dp, border),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (busy) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = tint)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = tint)
             } else {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }

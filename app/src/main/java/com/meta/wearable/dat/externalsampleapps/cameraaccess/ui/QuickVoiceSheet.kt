@@ -186,10 +186,6 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
             "Gemini's answers are read in this voice from the next one. Pick Gemini for its own voice ($geminiVoice, changed in All voice settings).",
             style = MaterialTheme.typography.bodySmall, color = muted,
         )
-        gemini -> Text(
-            "Gemini answers in its own voice, $geminiVoice (change it in All voice settings).",
-            style = MaterialTheme.typography.bodySmall, color = muted,
-        )
     }
 
     // ---- speed (the natural and phone voices; Gemini Live sets its own pace) ----
@@ -198,7 +194,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
     // ---- hear it / all settings ----
     val naturalSample = !fourthPicked && pack == NaturalVoice.Pack.Ready
     val playing = (naturalSample && previewing == voiceId) || (gemini && geminiSampleBusy)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         PillButton(
             onClick = {
                 when {
@@ -278,12 +274,26 @@ fun SpeedSlider(title: String, speed: Float, onChange: (Float) -> Unit) {
             steps = stops.size - 2,
             modifier = Modifier.fillMaxWidth().semantics { stateDescription = "Speed " + QuickVoice.speedLabel(speed) },
         )
-        Row(Modifier.fillMaxWidth()) {
-            stops.forEachIndexed { i, s ->
-                Text(QuickVoice.speedLabel(s), style = MaterialTheme.typography.labelSmall,
-                    color = if (i == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; stops.lastIndex -> androidx.compose.ui.text.style.TextAlign.End; else -> androidx.compose.ui.text.style.TextAlign.Center },
-                    modifier = Modifier.weight(1f))
+        // Each label centred under its own stop (owner: 1.75x sat off centre with equal-width boxes). The Material
+        // slider's stops run from half a thumb in from each edge, so the labels use the same inset.
+        androidx.compose.ui.layout.Layout(
+            content = {
+                stops.forEachIndexed { i, s ->
+                    Text(QuickVoice.speedLabel(s), style = MaterialTheme.typography.labelSmall,
+                        color = if (i == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { measurables, constraints ->
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
+            val width = constraints.maxWidth
+            val inset = 10.dp.roundToPx()
+            val height = placeables.maxOf { it.height }
+            layout(width, height) {
+                placeables.forEachIndexed { i, p ->
+                    val centre = inset + (width - 2 * inset) * i / (placeables.size - 1)
+                    p.placeRelative((centre - p.width / 2).coerceIn(0, width - p.width), 0)
+                }
             }
         }
     }
