@@ -43,28 +43,31 @@ fun ControlsRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        // Pills that fit their words, centred (owner, 30 Nov), instead of four equal tiles.
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        // Four pills sharing the row (owner, 30 Nov): sized to their words, End was squeezed off at large text sizes.
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         ActionTile(
             label = if (lookAndDoBusy) "Scanning…" else "Scan",
             icon = Icons.Filled.DocumentScanner,
             busy = lookAndDoBusy,
             onClick = { if (!lookAndDoBusy) onLookAndDo() },
+            modifier = Modifier.weight(1f),
         )
         ActionTile(
             label = if (readBusy) "Reading…" else "Read",
             icon = Icons.AutoMirrored.Outlined.Article,
             busy = readBusy,
             onClick = { if (!readBusy) onReadPage() },
+            modifier = Modifier.weight(1f),
         )
-        ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto)
+        ActionTile(label = "Photo", icon = Icons.Filled.PhotoCamera, onClick = onCapturePhoto, modifier = Modifier.weight(1f))
         ActionTile(
             label = "End",
             icon = Icons.Filled.Stop,
             onClick = onStopStream,
             tint = Color(0xFFFCA5A5),
             border = Color(0x99F87171),
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -87,13 +90,13 @@ private fun ActionTile(
         contentColor = tint,
         border = BorderStroke(1.dp, border),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally)) {
             if (busy) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = tint)
             } else {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         }
     }
 }

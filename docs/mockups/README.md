@@ -23,6 +23,7 @@ PNGs the same way.
 | 10 · The app on 28 Nov | [`10-app-0.11/`](10-app-0.11/) | Screenshots of `develop` on the S21 (status bar cropped, emergency number hidden): Home (option B), Settings, What can I say?, Phone tools & alerts, Daily summary, Accessibility, Safety & privacy, Languages. |
 | 11 · The app on 29 Nov (0.12) | [`11-app-0.12/`](11-app-0.12/) | Screenshots of 0.12 on the S21 (status bar cropped): Home, Plan, Languages, More (grouped, colour icons), Your things and help, the theme switch, Offline & data, Grocery trolley, What can I say?. |
 | 12 · The app 0.13 (29 Nov) | [`12-app-0.13/`](12-app-0.13/) | Screenshots of 0.13 on the S21 (status bar cropped) after the consistency fixes: Home with the centred talk button, Plan, Languages, More with the grey search, Offline & data, Accessibility, Grocery trolley with soft pills, What can I say?. Used in the main README. |
+| 13 · Gemini Live screen (30 Nov) | [`13-gemini-live-screen/`](13-gemini-live-screen/) | The camera screen fixes: today (Stop looking wraps, pills run off), A clean top bar, B pause in the bottom bar, **C one status bar (CHOSEN)**, C paused with a one-line message, and the voice speed as six chips (with the warm warning in the bar), **a slider (CHOSEN)** or a segmented row. Then the built screens on the S21: the status bar with pill actions, paused, the voice sheet and Assistant voice sliders. |
 
 ## What changed in each version
 
