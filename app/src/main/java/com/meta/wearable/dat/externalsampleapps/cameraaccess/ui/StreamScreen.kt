@@ -310,7 +310,7 @@ fun StreamScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         androidx.compose.material3.Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = Color(0xFFFCD34D), modifier = Modifier.size(18.dp))
-                        androidx.compose.material3.Text("Camera paused · the AI can't see", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                        androidx.compose.material3.Text("Camera paused", color = Color.White, style = MaterialTheme.typography.labelLarge,
                             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
                             androidx.compose.material3.Text("Resume", color = Color(0xFFFCD34D))
