@@ -47,7 +47,8 @@ object NaturalVoice {
         Voice("adam", "Adam", "Deep, steady · American", 5),
         Voice("michael", "Michael", "Calm, friendly · American", 6),
     )
-    val SPEEDS = listOf(0.8f, 1.0f, 1.2f, 1.4f)
+    /** The speed slider's stops (owner, 30 Nov: 0.5x, 1x, 1.25x, 1.5x, 1.75x and 2x). */
+    val SPEEDS = listOf(0.5f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f)
     /** Download size. The full-precision model: on the S21 the smaller int8 one was 1.6× slower than speech plays. */
     const val PACK_MB = 330
 

@@ -23,6 +23,9 @@ object QuickVoice {
     fun geminiSpeaksItself(backend: String, voiceMode: String, naturalReady: Boolean): Boolean =
         isGeminiLive(backend) && (voiceMode != SettingsManager.VOICE_NATURAL || !naturalReady)
 
+    /** The slider stop nearest [speed] (a saved 0.8 from an older version or a profile shows on 1x). */
+    fun nearestStop(speed: Float, stops: List<Float>): Int = stops.indices.minByOrNull { kotlin.math.abs(stops[it] - speed) } ?: 0
+
     /** 1.0 → "1×", 1.2 → "1.2×". */
     fun speedLabel(speed: Float): String =
         (if (speed == speed.toInt().toFloat()) speed.toInt().toString() else speed.toString()) + "×"

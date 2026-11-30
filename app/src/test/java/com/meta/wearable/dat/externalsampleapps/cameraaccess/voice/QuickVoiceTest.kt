@@ -13,6 +13,9 @@ class QuickVoiceTest {
         assertEquals("1×", QuickVoice.speedLabel(1.0f))
         assertEquals("1.2×", QuickVoice.speedLabel(1.2f))
         assertEquals("0.8×", QuickVoice.speedLabel(0.8f))
+        assertEquals("1.25×", QuickVoice.speedLabel(1.25f))
+        assertEquals("1.75×", QuickVoice.speedLabel(1.75f))
+        assertEquals("0.5×", QuickVoice.speedLabel(0.5f))
     }
 
     @Test fun geminiLiveUsesTheNaturalVoiceWhenPickedAndDownloaded() {
@@ -41,5 +44,13 @@ class QuickVoiceTest {
         assertEquals(SettingsManager.VOICE_NATURAL, QuickVoice.modeAfterPicking(SettingsManager.BACKEND_CLAUDE, pickedFourth = false))
         assertEquals(SettingsManager.VOICE_GEMINI, QuickVoice.modeAfterPicking(live, pickedFourth = true))
         assertEquals(SettingsManager.VOICE_PHONE, QuickVoice.modeAfterPicking(SettingsManager.BACKEND_OPENAI, pickedFourth = true))
+    }
+
+    @Test fun nearestSliderStop() {
+        val stops = listOf(0.5f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f)
+        assertEquals(1, QuickVoice.nearestStop(0.8f, stops))   // an older saved 0.8 shows on 1x
+        assertEquals(2, QuickVoice.nearestStop(1.2f, stops))
+        assertEquals(5, QuickVoice.nearestStop(2.0f, stops))
+        assertEquals(0, QuickVoice.nearestStop(0.5f, stops))
     }
 }
