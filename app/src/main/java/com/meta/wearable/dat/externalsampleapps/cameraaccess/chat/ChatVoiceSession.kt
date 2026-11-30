@@ -79,7 +79,7 @@ class ChatVoiceSession(
         // The shared phone voice (voice/PhoneVoice): no engine of our own to start or shut down.
         PhoneVoice.init(appContext)
         main.post { listen() }
-        recognizer = SpeechRecognizer.createSpeechRecognizer(appContext).apply { setRecognitionListener(listener) }
+        recognizer = OfflineSpeech.create(appContext).apply { setRecognitionListener(listener) }
     }
 
     fun stop() = main.post {
@@ -107,7 +107,7 @@ class ChatVoiceSession(
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, OfflineSpeech.languageTag(appContext))
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
             // Offline brain, or no signal: use the phone's on-device speech recognition.
             if (backend.offline || !com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()) {
