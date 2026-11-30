@@ -54,6 +54,8 @@ data class GeminiUiState(
 
 class GeminiSessionViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
+        /** "No signal, so I'm answering offline." has been said in this app run. */
+        @Volatile private var offlineNoticeGiven = false
         private const val TAG = "GeminiSessionVM"
     }
 
@@ -314,9 +316,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             _uiState.value = _uiState.value.copy(errorMessage = "Download the offline brain in Settings, AI & voice first (Wi-Fi, ${OfflineText.size(OfflineBrain.MODEL_BYTES)}).")
             return
         }
+        // The session holds the mic: Speaker's "stop" listener must not start a second recogniser while replies are
+        // read out. The on-device recogniser serves one client at a time, so it locked the session out with error 8
+        // (recogniser busy) in a loop (offline test, 1 Dec). Gemini Live already set this; chat sessions didn't.
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
         val endpoint: ChatBackend? = when {
             // Fell back from Gemini Live: the first answer says why it's shorter.
-            offline -> OfflineChatBackend(firstNotice = if (forceOffline) "No signal, so I'm answering offline." else null)
+            offline -> OfflineChatBackend(
+                // Said once per app run, not at every session start (owner, 1 Dec: "always starts with" it); the bar shows "Offline brain".
+                firstNotice = if (forceOffline && !offlineNoticeGiven) "No signal, so I'm answering offline.".also { offlineNoticeGiven = true } else null)
             SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
                 ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
             else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }

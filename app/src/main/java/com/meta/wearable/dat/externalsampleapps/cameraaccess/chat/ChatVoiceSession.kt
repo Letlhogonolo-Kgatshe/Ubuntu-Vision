@@ -124,7 +124,7 @@ class ChatVoiceSession(
         }
     }
 
-    private val listener = object : RecognitionListener {
+    private val listener: RecognitionListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
@@ -180,6 +180,17 @@ class ChatVoiceSession(
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
                     Log.w(TAG, "Recognizer error $error: no recogniser for this language here")
                     onSpeechUnavailable?.invoke()
+                }
+                // 8: busy. Retrying the same recogniser stays busy (offline test, 1 Dec: a loop every 0.6 s); start a fresh one.
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                    consecutiveErrors++
+                    Log.w(TAG, "Recognizer busy (x$consecutiveErrors): starting a fresh one")
+                    recognizer?.cancel(); recognizer?.destroy(); recognizer = null
+                    main.postDelayed({
+                        if (!active) return@postDelayed
+                        recognizer = OfflineSpeech.create(appContext).apply { setRecognitionListener(listener) }
+                        listen()
+                    }, 500L * consecutiveErrors.coerceAtMost(4))
                 }
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
                     onError?.invoke("Microphone permission is needed for voice input.")
