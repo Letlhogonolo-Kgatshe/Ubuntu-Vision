@@ -1,0 +1,138 @@
+{
+ "name": "Ubuntu Vision",
+ "theme": {
+  "ink": "#0F172A",
+  "muted": "#475569",
+  "accent": "#1E6FD9",
+  "bg": "#F4F7FB",
+  "dark_bg": "#0B1622"
+ },
+ "font": "segoeui",
+ "logo": "C:/Users/tlhog/AndroidStudioProjects/OpenVisionAndroid/docs/store/icon-512.png",
+ "voice_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/promo/promo-a/voice",
+ "work_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/promo/promo-a/work",
+ "scenes": [
+  {
+   "kind": "card",
+   "title": "Ubuntu Vision",
+   "subtitle": "An AI that sees, reads and speaks for you",
+   "min": 7.516,
+   "dark": true,
+   "id": 1
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/camera.mp4",
+   "start": 17.5,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "It sees",
+   "subtitle": "“What's in front of me?” → a Canon camera and headphones",
+   "id": 2
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 54.6,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "fill",
+   "id": 3
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/translate_tn.mp4",
+   "start": 10.5,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "It speaks your language",
+   "subtitle": "English to Setswana in seconds",
+   "id": 4
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/interp.mp4",
+   "start": 13,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "It interprets",
+   "subtitle": "Two people, two languages, turn by turn",
+   "id": 5
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/trolley_list.mp4",
+   "start": 2,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "It counts in rand",
+   "subtitle": "Your trolley against your budget",
+   "id": 6
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/timer.mp4",
+   "start": 1.5,
+   "length": 4.716,
+   "min": 5.016,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Just ask",
+   "subtitle": "Timers, reminders, your calendar",
+   "id": 7
+  },
+  {
+   "kind": "card",
+   "title": "Made in South Africa",
+   "subtitle": "For blind and low-vision people, older adults, and everyone",
+   "min": 5.016,
+   "id": 8
+  },
+  {
+   "kind": "card",
+   "title": "Try Ubuntu Vision",
+   "subtitle": "Free · github.com/Letlhogonolo-Kgatshe/Ubuntu-Vision · Just say “Ok Vision”",
+   "min": 7.523,
+   "dark": true,
+   "id": 9
+  }
+ ]
+}

@@ -1,0 +1,593 @@
+{
+ "name": "Ubuntu Vision",
+ "theme": {
+  "ink": "#0F172A",
+  "muted": "#475569",
+  "accent": "#1E6FD9",
+  "bg": "#F4F7FB",
+  "dark_bg": "#0B1622"
+ },
+ "font": "segoeui",
+ "logo": "C:/Users/tlhog/AndroidStudioProjects/OpenVisionAndroid/docs/store/icon-512.png",
+ "voice_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/v4/voice",
+ "work_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/v4/work",
+ "scenes": [
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 1.6,
+   "length": 9.5,
+   "fit": "fill",
+   "id": 1,
+   "say": "This is the story of how Ubuntu Vision was made. Six days, from a single error message to an app that sees, reads and speaks, in South African languages.",
+   "line": "1"
+  },
+  {
+   "kind": "card",
+   "title": "Six days. One person. One AI.",
+   "subtitle": "Designed and tested by a person; the code written by Claude Code",
+   "dark": true,
+   "id": 2,
+   "say": "One person designed and tested it. An AI wrote the code, Claude Code, working through the requests one at a time. This is what was asked, what was tried, and why things changed.",
+   "line": "2"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 12.5,
+   "length": 9.4,
+   "fit": "fill",
+   "id": 3,
+   "say": "It began on the evening of the twenty fifth of November, with an error message. A Mac path in a Windows project. One quick fix, and the first build ran.",
+   "line": "3"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 23.3,
+   "length": 7.8,
+   "fit": "fill",
+   "id": 4,
+   "say": "The question behind it was simple. People were adding clever extras to their Meta smart glasses. Where did they come from, and what was worth having?",
+   "line": "4"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 32.5,
+   "length": 7.3,
+   "fit": "fill",
+   "id": 5,
+   "say": "The answer became the plan. Take OpenVision, an assistant for the glasses on the iPhone, and rebuild it for Android.",
+   "line": "5"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 46.1,
+   "length": 8.0,
+   "fit": "fill",
+   "id": 6,
+   "say": "Three things met here. Meta's camera sample for Android, OpenVision's list of features, and a new app made for South Africa.",
+   "line": "6"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 55.5,
+   "length": 11.8,
+   "fit": "fill",
+   "id": 7,
+   "say": "The first night was built in four phases. Choosing an AI, phone tools, a long term memory, then translation and safety. Each phase was tried on a real phone before the next.",
+   "line": "7"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 68.7,
+   "length": 10.4,
+   "fit": "fill",
+   "id": 8,
+   "say": "Early on came a question. Can I add Claude? So Claude joined Gemini and OpenAI. Today there are five choices, including one that runs on the phone with no internet.",
+   "line": "8"
+  },
+  {
+   "kind": "image",
+   "path": "C:/Users/tlhog/AndroidStudioProjects/OpenVisionAndroid/docs/mockups/2-full-app-dark/02-mockup-dark-pair-glasses.png",
+   "fit": "device",
+   "title": "No glasses yet",
+   "subtitle": "Built on the phone camera, with a pretend pair for testing",
+   "id": 9,
+   "say": "The Meta glasses hadn't arrived. So everything was built on the phone camera first, with a pretend pair of glasses for testing, and the real ones slot in later.",
+   "line": "8b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 91.7,
+   "length": 9.0,
+   "fit": "fill",
+   "section": true,
+   "id": 10,
+   "say": "The brief was to think from a South African point of view. Rand first, patchy signal, safety on the road, and paperwork explained in plain words.",
+   "line": "9"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 102.1,
+   "length": 9.0,
+   "fit": "fill",
+   "id": 11,
+   "say": "One request came straight from the shop floor. Add up my trolley as I shop. It was a voice command that night, and its own screen two days later.",
+   "line": "10"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 80.5,
+   "length": 9.8,
+   "fit": "fill",
+   "id": 12,
+   "say": "Language mattered from the start. The aim was all eleven official languages, not just English.",
+   "line": "11"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 112.5,
+   "length": 6.9,
+   "fit": "fill",
+   "id": 13,
+   "say": "Then the small things. A swipe from the edge should go back one screen, not close the app. Light, dark, or follow the phone.",
+   "line": "12"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 143.9,
+   "length": 7.6,
+   "fit": "fill",
+   "id": 14,
+   "say": "Why does the camera look so poor? Pictures were being shrunk to save data. Now the quality follows your connection, and you choose.",
+   "line": "12b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 132.8,
+   "length": 9.7,
+   "fit": "fill",
+   "section": true,
+   "id": 15,
+   "say": "Work moved to a develop branch, so not every change became a release. Every change was built and tested, and releases went out one version at a time.",
+   "line": "13"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 161.1,
+   "length": 7.4,
+   "fit": "fill",
+   "id": 16,
+   "say": "Then came a rule that shaped everything after it. Every new screen is drawn first, approved, built, and then checked on the phone.",
+   "line": "14"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 169.9,
+   "length": 8.2,
+   "fit": "fill",
+   "id": 17,
+   "say": "Five directions for the home screen were drawn. Two were chosen and combined. Calm, camera first, with a glanceable dashboard.",
+   "line": "15"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 179.5,
+   "length": 4.3,
+   "fit": "fill",
+   "id": 18,
+   "say": "Then every screen was designed before it was built. In dark, and in light.",
+   "line": "16"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 191.1,
+   "length": 11.2,
+   "fit": "fill",
+   "id": 19,
+   "say": "Each round was saved as pictures, so the design history lives with the code. Ninety of them so far.",
+   "line": "17"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 410.5,
+   "length": 7.9,
+   "fit": "fill",
+   "id": 20,
+   "say": "Not every drawing became the app. A whole new layout, option A, was drawn in full, then set aside. Keep the original tabs, just make them clean and polished.",
+   "line": "17b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 398.2,
+   "length": 10.9,
+   "fit": "fill",
+   "id": 21,
+   "say": "Under the hood, thirty one voice commands became twenty three, so the AI picks the right one more often.",
+   "line": "17c"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 210.3,
+   "length": 14.6,
+   "fit": "fill",
+   "section": true,
+   "id": 22,
+   "say": "Here's how it looked on the phone, in the order it was built.",
+   "line": "18"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 226.3,
+   "length": 8.1,
+   "fit": "fill",
+   "id": 23,
+   "say": "Then voices. Natural voices that run on the phone, for every AI, with no internet.",
+   "line": "19"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 245.3,
+   "length": 8.8,
+   "fit": "fill",
+   "id": 24,
+   "say": "Is Gemma on my device? It was tested before anything was built. Google's Gemma ran on the phone's graphics chip, fast enough for short answers with no signal at all.",
+   "line": "20"
+  },
+  {
+   "kind": "card",
+   "title": "It stays on the small model",
+   "subtitle": "The bigger one was three times slower and didn't fit in the phone's memory",
+   "id": 25,
+   "say": "It stays on the small model on purpose. The bigger one was three times slower and didn't fit in the phone's memory.",
+   "line": "20b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 255.5,
+   "length": 5.9,
+   "fit": "fill",
+   "id": 26,
+   "say": "Big downloads became optional, each with its size shown, and a data saver for mobile data. Data is expensive, so nothing large downloads without asking.",
+   "line": "21"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 262.8,
+   "length": 8.1,
+   "fit": "fill",
+   "id": 27,
+   "say": "The home tiles, it was decided, added nothing. Three new ideas were drawn, and the winner was simple. Pick up where you left off.",
+   "line": "22"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 279.8,
+   "length": 5.7,
+   "fit": "fill",
+   "id": 28,
+   "say": "Accessibility moved onto one page, with ready profiles for low vision, easy reading and older adults.",
+   "line": "23"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 301.7,
+   "length": 6.8,
+   "fit": "fill",
+   "section": true,
+   "id": 29,
+   "say": "An assistant that acts in the world should ask first. Before it texts anyone, it asks, and only your spoken yes counts.",
+   "line": "24"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 309.9,
+   "length": 8.3,
+   "fit": "fill",
+   "id": 30,
+   "say": "Then guards you never notice until you need them. A scam check, protection from instructions hidden in web pages, and a heat guard for the phone.",
+   "line": "25"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 319.6,
+   "length": 6.8,
+   "fit": "fill",
+   "id": 31,
+   "say": "And your data stays yours. A log of everything the assistant did, an encrypted backup, and one tap to delete it all.",
+   "line": "26"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 286.9,
+   "length": 8.8,
+   "fit": "fill",
+   "id": 32,
+   "say": "An SOS with a countdown you can cancel, and a short welcome tour for new users. Choose your AI, allow what's needed, pick a voice, and try it.",
+   "line": "26b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 427.2,
+   "length": 5.9,
+   "fit": "fill",
+   "id": 33,
+   "say": "Then a name and a face. Ubuntu Vision. I am, because we are. An eye that holds a community.",
+   "line": "27"
+  },
+  {
+   "kind": "card",
+   "title": "The first video",
+   "subtitle": "Watched twice · Too much jargon · No problem stated",
+   "section": true,
+   "id": 34,
+   "say": "The first video about the app was shown to people. Three of them had to watch it twice. It was full of jargon, and it never said what problem it solved.",
+   "line": "28"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 47.2,
+   "length": 7.2,
+   "fit": "fill",
+   "id": 35,
+   "say": "So the second video started with the problem, used plain words, and spent its time on the app at work. Then it was sped up, because the voice was too slow.",
+   "line": "29"
+  },
+  {
+   "kind": "image",
+   "path": "C:/Users/tlhog/AndroidStudioProjects/OpenVisionAndroid/docs/mockups/12-app-0.13/04-s21-screenshot-more-settings-grey-search-colour-icons.png",
+   "fit": "device",
+   "title": "Settings",
+   "subtitle": "Back went too far; long pages lost their place. Fixed the same evening.",
+   "id": 36,
+   "say": "Testing on the phone found the small things. In settings, Back went too far, and long pages lost their place. Both were fixed the same evening.",
+   "line": "30"
+  },
+  {
+   "kind": "card",
+   "title": "The code goes public",
+   "subtitle": "29 November",
+   "dark": true,
+   "section": true,
+   "id": 37,
+   "say": "On the twenty ninth, the code went public, so anyone can see how it works.",
+   "line": "31"
+  },
+  {
+   "kind": "card",
+   "title": "77 security warnings → 0",
+   "subtitle": "All in libraries the app borrows; each one traced and fixed",
+   "id": 38,
+   "say": "GitHub flagged seventy seven security warnings, all in libraries the app borrows. Each was traced, and the count went to zero.",
+   "line": "32"
+  },
+  {
+   "kind": "card",
+   "title": "Its own private signing key",
+   "subtitle": "Updates install straight over the last version, nothing lost",
+   "id": 39,
+   "say": "The app got its own private signing key. Before that, an update meant uninstalling first. Now every update installs straight over the last one, with nothing lost.",
+   "line": "33"
+  },
+  {
+   "kind": "card",
+   "title": "Builds: 4½ minutes → 40 seconds",
+   "subtitle": "When little has changed",
+   "id": 40,
+   "say": "Building the app got faster too, from four and a half minutes to forty seconds when little had changed.",
+   "line": "34"
+  },
+  {
+   "kind": "card",
+   "title": "Considered and turned down",
+   "subtitle": "Locking the app to the AI companies' certificates: one change on their side would cut off every user",
+   "id": 41,
+   "say": "Some ideas were weighed and turned down. Locking the app to the AI companies' security certificates sounds safer, but when they change them, every user would be cut off. So the app trusts the phone's own list instead, and a test makes sure it stays that way.",
+   "line": "34b"
+  },
+  {
+   "kind": "card",
+   "title": "159 MB → 90 MB",
+   "subtitle": "“Find everywhere the app can be smaller, without losing anything”",
+   "dark": true,
+   "section": true,
+   "id": 42,
+   "say": "Then a request. Find everywhere the app can be smaller, without losing anything. The download went from a hundred and fifty nine megabytes to ninety.",
+   "line": "35"
+  },
+  {
+   "kind": "card",
+   "title": "One library kept whole, just in case",
+   "subtitle": "Tested on a computer first, then trimmed to what the app uses",
+   "id": 43,
+   "say": "Over half the app's code was one library kept whole, just in case. It was tested on a computer first, then trimmed to what the app uses.",
+   "line": "36"
+  },
+  {
+   "kind": "card",
+   "title": "Two copies of the same engine → one",
+   "subtitle": "Voices and the translator share it; the shared one loaded faster on the phone",
+   "id": 44,
+   "say": "The voices and the translator each carried their own copy of the same engine. Now they share one. The voice was timed on the phone both ways, and the shared one loaded faster.",
+   "line": "37"
+  },
+  {
+   "kind": "card",
+   "title": "“Remove face recognition completely”",
+   "subtitle": "Faces are sensitive: the ones saved on the phone were deleted",
+   "id": 45,
+   "say": "Then came the bigger question. What does the online AI already do better? Face recognition went first. Remembering faces is sensitive, and the app deleted the ones it had saved.",
+   "line": "38"
+  },
+  {
+   "kind": "card",
+   "title": "Meeting notes · Daily summary",
+   "subtitle": "Handed to the online AI, which looks things up itself",
+   "id": 46,
+   "say": "Meeting notes went, and so did the daily summary. Ask the online AI to brief you, and it looks things up itself.",
+   "line": "39"
+  },
+  {
+   "kind": "card",
+   "title": "Not every idea made the cut",
+   "subtitle": "Fewer tools for the AI would have made answers slower and cost more",
+   "id": 47,
+   "say": "Not every idea made the cut. Sending the AI fewer tools sounded faster, but it would have made answers slower and cost more. So it wasn't done, and the reason was written down.",
+   "line": "40"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/interp.mp4",
+   "start": 13,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "“The interpreter is buggy”",
+   "subtitle": "The phone's logs showed it restarting every second; now it backs off and stops after four tries",
+   "id": 48,
+   "say": "The interpreter is buggy, came the message. The phone's own logs showed why. When listening failed, it restarted every second, beeping each time. Now it waits a little longer each time, and stops after four tries.",
+   "line": "41"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/wcis.mp4",
+   "start": 0.5,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "What can I say?",
+   "subtitle": "Cut short: it understands plain words",
+   "id": 49,
+   "say": "And the list of things to say was cut short. A list matters less when the assistant understands plain words.",
+   "line": "42"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/translate_tn.mp4",
+   "start": 3,
+   "length": 9,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Still to decide",
+   "subtitle": "The offline translator: the only thing that works with no signal",
+   "id": 50,
+   "say": "One question is still open. The online AI translates well, but the offline translator is the only thing that works with no signal. That decision is still to be made.",
+   "line": "42b"
+  },
+  {
+   "kind": "card",
+   "title": "Six days · 323 changes · 12 releases · over 200 tests",
+   "subtitle": "All passing",
+   "dark": true,
+   "section": true,
+   "id": 51,
+   "say": "Six days after that first error, here's where it stands. Three hundred and twenty three changes, twelve releases, and over two hundred automatic tests, all passing.",
+   "line": "43"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/home.mp4",
+   "start": 1,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Four tabs, one round button",
+   "subtitle": "Back always takes you back",
+   "id": 52,
+   "say": "Four tabs, one round button to talk, and Back always takes you back.",
+   "line": "44"
+  },
+  {
+   "kind": "card",
+   "title": "Even these videos are made by code",
+   "subtitle": "And the way they're made became a tool for the next project",
+   "id": 53,
+   "say": "Even these videos are made by code, and the way they're made became a tool of its own, ready for the next project.",
+   "line": "44b"
+  },
+  {
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v1/Ubuntu-Vision-Behind-the-Scenes-v2.mp4",
+   "start": 464.7,
+   "length": 6.4,
+   "fit": "fill",
+   "id": 54,
+   "say": "Next, the glasses themselves, the Play Store, and testing it with the people it's made for.",
+   "line": "45"
+  },
+  {
+   "kind": "credits",
+   "lines": [
+    "Designed and tested by Letlhogonolo Kgatshe",
+    "Built with Claude Code",
+    "Voice: Leah (Microsoft neural voice)",
+    "Music: Gentle Story and Wide Horizon (huashu-motion free library)"
+   ],
+   "id": 55,
+   "say": "Designed and tested by Letlhogonolo Kgatshe. Built with Claude Code.",
+   "line": "46"
+  },
+  {
+   "kind": "card",
+   "title": "Ubuntu Vision",
+   "subtitle": "Just say “Ok Vision”",
+   "dark": true,
+   "id": 56,
+   "say": "Ubuntu Vision. Just say, OK Vision.",
+   "line": "47"
+  }
+ ]
+}
