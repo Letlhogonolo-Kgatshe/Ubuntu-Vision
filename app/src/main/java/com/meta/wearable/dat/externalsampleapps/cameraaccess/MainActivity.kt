@@ -175,6 +175,8 @@ class MainActivity : FragmentActivity() {
     super.onStart()
     AppLock.onForeground(lockEnabled())
     com.meta.wearable.dat.externalsampleapps.cameraaccess.security.PrivateScreens.onForeground()
+    // Morning weather warnings: keep the rounded location fresh (Android gives none in the background).
+    runCatching { com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.WeatherAlerts.rememberLastKnown(this) }
   }
 
   override fun onStop() {

@@ -89,7 +89,6 @@ except a local OpenClaw server on your own Wi-Fi network, which may use plain HT
 | **Your OpenClaw gateway** | Requests to act in your other apps | Only if you set up OpenClaw | Your own computer or server |
 | **DuckDuckGo** or **Tavily** (if you add a Tavily key) | The search words the assistant chose | Web search, fact-check, market news in the daily briefing | Outside South Africa |
 | **Google Search (through Gemini)** | Search words Gemini makes from your question (only when Web search is on and Gemini decides to search) | Answers about current things: news, prices, opening hours | Google's servers, under the Gemini API terms |
-| **Yahoo Finance** | Nothing about you (a request for public market prices) | Market figures in the daily summary, when Markets is on or you ask about the markets | Outside South Africa (United States) |
 | **Open-Meteo** | Your location rounded to about 1 km (two decimal places) | Weather in the daily briefing, and the morning weather warning (about 06:30, also when the app is closed) | Outside South Africa (Europe) |
 | **Open Food Facts** | The barcode number of a product you scan | Meal barcode scan | Outside South Africa (France) |
 | **Your phone's map service** (Android Geocoder, usually Google) | A place name you said, such as "Checkers" | Location reminders by place name | Usually outside South Africa |
@@ -156,7 +155,7 @@ You have the right to:
   and documents in the app one by one; or delete everything at once with **Delete all my data**
   (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, the "What Ubuntu Vision did" log, memories, known
   notes, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
-  cancelled), location reminders, daily summary choices, the emergency contact, trip sharing, API keys and
+  cancelled), location reminders, the emergency contact, trip sharing, API keys and
   OpenClaw tokens (and the phone's encryption key that protected them) and all settings. It asks for your
   fingerprint, face or phone PIN first, can't be undone, and the app then starts again as if new. You can keep
   the downloaded language, voice and offline-brain packs (they hold none of your information) or remove them too.
@@ -164,7 +163,7 @@ You have the right to:
   by AI providers (see below).
 - **A copy of your information (data portability)**: **Back up my data** (Settings → Safety & privacy) saves
   conversations, memories, notes, meals, photos, documents, SOS recordings, timers and
-  reminders, location reminders, daily summary choices, the emergency contact and settings in one file. Your API
+  reminders, location reminders, the emergency contact and settings in one file. Your API
   keys are left out unless you switch on "Include my API keys". Downloaded packs are never included. The file is
   encrypted on the phone (AES-256-GCM, with a key made from a passphrase you choose using PBKDF2) before it is
   written, and you choose where it goes with Android's file picker (for example Downloads, Google Drive or a USB

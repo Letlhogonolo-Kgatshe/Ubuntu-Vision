@@ -154,7 +154,6 @@ internal class SettingsUi(val context: android.content.Context) {
     var showMemory by mutableStateOf(false)
     var showPhotos by mutableStateOf(false)
     var showDocuments by mutableStateOf(false)
-    var showDailySummary by mutableStateOf(false)
     var showCommands by mutableStateOf(false)
     // Settings is split into category pages; null = the main menu. The pages opened form a history, so Back
     // steps back one page at a time (AI & voice > Assistant voice > Offline & data, then back the same way),
@@ -187,7 +186,7 @@ internal class SettingsUi(val context: android.content.Context) {
     /** Close every page and screen opened from Settings and show the menu at the top (More tapped again). */
     fun showMenu() {
         showHistory = false; showActivityLog = false; showLanguages = false; showTrolley = false
-        showMemory = false; showPhotos = false; showDocuments = false; showDailySummary = false; showCommands = false
+        showMemory = false; showPhotos = false; showDocuments = false; showCommands = false
         settingsQuery = ""
         page = null; navigatingBack = true
     }

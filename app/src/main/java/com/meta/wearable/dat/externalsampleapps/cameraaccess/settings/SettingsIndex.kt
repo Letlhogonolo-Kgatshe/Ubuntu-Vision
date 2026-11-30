@@ -14,7 +14,7 @@ object SettingsIndex {
         val where: String,
         val page: String? = null,
         val section: String? = null,
-        /** A screen of its own instead of a page: "history", "activity", "memory", "photos", "documents", "commands", "dailySummary", "welcomeTour", "trolley". */
+        /** A screen of its own instead of a page: "history", "activity", "memory", "photos", "documents", "commands", "welcomeTour", "trolley". */
         val opens: String? = null,
         val keywords: String = "",
     )
@@ -54,7 +54,6 @@ object SettingsIndex {
         Entry("Timer and reminder alerts", "$TOOLS › Alerts", "tools", keywords = "timer pomodoro reminder location reminder ring speak out loud alert switch weather warnings rain storm heat cold"),
         Entry("Read notifications aloud", "$TOOLS › Notifications", "tools", keywords = "notifications whatsapp messages read aloud apps"),
         Entry("Location reminders", "$TOOLS › Location reminders", "tools", "Location reminders", keywords = "place arrive when I get to geofence"),
-        Entry("Daily summary", "$TOOLS › Daily summary", opens = "dailySummary", keywords = "briefing brief me morning weather calendar markets news what's on today"),
         // ---- Safety & privacy ----
         Entry("App lock", "$PRIVACY › App lock", "privacy", "App lock", keywords = "fingerprint face pin biometric lock private screens password"),
         Entry("Emergency contact", "$PRIVACY › Emergency contact", "privacy", "Emergency contact", keywords = "sos help emergency share my trip sms text number contact"),

@@ -76,34 +76,24 @@ object VoiceCommands {
     val all: Map<CommandGroup, List<VoiceCommand>> = linkedMapOf(
         CommandGroup.SEEING to listOf(
             VoiceCommand("What's in front of me?", "Describes what the camera sees", null),
-            VoiceCommand("Read this page", "Reads it word for word", "read"),
-            VoiceCommand("Explain this letter", "Bills, SARS letters, forms", "read"),
+            VoiceCommand("Read this page", "Word for word, or explained simply: bills, SARS letters, forms", "read"),
             VoiceCommand("Count my money", "South African notes and coins", "count_money"),
             VoiceCommand("Save this card", "Business card to contact, poster to event", "look_and_do"),
             VoiceCommand("Is this true?", "Checks a claim on the web", "check_this"),
             VoiceCommand("Where did I leave my keys?", "When \"Remember where things are\" is on", "find_object"),
         ),
         CommandGroup.TIME to listOf(
-            VoiceCommand("Brief me", "Weather, calendar, reminders and markets", "daily_briefing"),
-            VoiceCommand("Set a 10 minute timer", "Alerts you when it's done", "timer_or_reminder"),
-            VoiceCommand("Start a focus session", "25 minutes of work, then a 5 minute break", "timer_or_reminder"),
-            VoiceCommand("Remind me to call Mom at 5pm", "A reminder, with or without a time", "timer_or_reminder"),
-            VoiceCommand("What's on my calendar today?", "Today or the next 7 days", "calendar"),
-            VoiceCommand("Add lunch with Thandi tomorrow at 1", "Puts it in your calendar", "calendar"),
-            VoiceCommand("Remind me to buy milk when I get to Pick n Pay", "Reminds you when you arrive there", "timer_or_reminder"),
+            VoiceCommand("Set a 10 minute timer", "Also focus sessions, and reminders at a time or when you reach a place", "timer_or_reminder"),
+            VoiceCommand("What's on my calendar today?", "Or add something: \"lunch with Thandi tomorrow at 1\"", "calendar"),
         ),
         CommandGroup.NOTES to listOf(
-            VoiceCommand("Note that the gate code is 4512", "Saved with the place and time", "notes"),
-            VoiceCommand("Read my notes", "Lists or searches your notes", "notes"),
-            VoiceCommand("Remember I parked on level 3", "Kept in your memory on the phone", "notes"),
-            VoiceCommand("Where did I park?", "Answers from what you asked it to remember", "notes"),
+            VoiceCommand("Note that the gate code is 4512", "Notes and things to remember (\"I parked on level 3\"), to ask about later", "notes"),
             VoiceCommand("What does my manual say about the warranty?", "Searches your documents", "search_documents"),
             VoiceCommand("Copy that", "Puts the text on the clipboard", "copy_to_clipboard"),
         ),
         CommandGroup.LANGUAGES to listOf(
             VoiceCommand("How do you say thank you in isiZulu?", "All 11 official languages, offline", "translate"),
-            VoiceCommand("Help me talk to her in Sesotho", "Opens the live interpreter", "translate"),
-            VoiceCommand("Translate what they're saying into English", "Listens and translates into your ear", "translate"),
+            VoiceCommand("Help me talk to her in Sesotho", "Live interpreter, or captions of what they're saying", "translate"),
         ),
         CommandGroup.SAFETY to listOf(
             VoiceCommand("Help, SOS", "Texts your emergency contact after a 5 second countdown", "sos"),
@@ -129,7 +119,8 @@ object VoiceCommands {
 }
 
 /**
- * "What can I say?" (mockup 7, board 2): every voice command, grouped, with a search box. Tapping one starts
+ * "What can I say?" (mockup 7, board 2): one example for each thing the assistant can do, grouped, with a search box
+ * (kept short on purpose, owner 30 Nov: the assistant understands plain speech). Tapping one starts
  * the assistant so the user can say it.
  */
 @Composable

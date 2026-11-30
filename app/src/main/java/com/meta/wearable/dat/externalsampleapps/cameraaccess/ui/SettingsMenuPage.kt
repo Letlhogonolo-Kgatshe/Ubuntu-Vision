@@ -145,7 +145,6 @@ internal fun SettingsUi.SettingsMenuPage(onBack: () -> Unit, onTalk: () -> Unit)
                 "photos" -> showPhotos = true
                 "commands" -> showCommands = true
                 "welcomeTour" -> WelcomeTourState.replay()
-                "dailySummary" -> showDailySummary = true
                 else -> { e.section?.let { SettingsManager.setSectionOpen(it, true) }; page = e.page }
             }
         }

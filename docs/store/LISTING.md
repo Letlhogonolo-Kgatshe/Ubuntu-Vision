@@ -44,7 +44,7 @@ SOUTH AFRICAN LANGUAGES
 • Listen mode: follow a lecture, speaker or radio in your language
 
 EVERYDAY HELP
-• Timers, reminders, calendar, notes and a daily briefing (weather, your plan, the markets)
+• Timers, reminders, calendar and notes
 • "Remind me to buy bread when I get to the shop" location reminders
 • Meal diary from a photo or a barcode
 • Memory: "Remember that my sister is Thandi"

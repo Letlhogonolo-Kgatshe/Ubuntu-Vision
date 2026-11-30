@@ -8,10 +8,18 @@
   pixelate them and never recognises anyone.
 - **Meeting notes** (recording, summaries, the Meetings screen and its voice commands). Notes recorded before are
   left on the phone and are still in backups.
+- **Daily summary** ("brief me", its settings screen, the market figures). The online AI answers these with its own
+  web search. Morning weather warnings stay: the app now saves the rounded location when it opens.
 - The **Voices** section of the Languages screen (links to free and paid voice engines). The interpreter still
   speaks translations with any voice engine the phone has.
 
+### Fixed
+- **Interpreter**: no more beeping restart loop. When the phone's speech recognition fails, it retries with growing
+  gaps on a fresh recognizer and stops after four failures in a row; the "no voice for this language" warning shows
+  once and stays instead of flashing after every sentence.
+
 ### Changed
+- **"What can I say?"** is shorter: one example for each thing the assistant can do (21 instead of 31).
 - **Smaller app**: about 50 MB less to download and install.
   - The Claude library keeps only what the app uses (the SDK's own shrinking rules; a blanket rule kept all
     20,000 classes).

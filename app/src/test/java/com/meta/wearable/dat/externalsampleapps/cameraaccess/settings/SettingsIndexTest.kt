@@ -32,7 +32,7 @@ class SettingsIndexTest {
         val screen = File("src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/ui").listFiles()!!
             .filter { it.name.startsWith("Settings") && it.extension == "kt" }.joinToString(" ") { it.readText() }
         val pages = setOf("ai", "voice", "access", "tools", "privacy", "data")
-        val screens = setOf("history", "activity", "memory", "photos", "documents", "commands", "dailySummary", "welcomeTour", "trolley")
+        val screens = setOf("history", "activity", "memory", "photos", "documents", "commands", "welcomeTour", "trolley")
         SettingsIndex.entries.forEach { e ->
             assertTrue("${e.title}: page or screen", (e.page in pages) xor (e.opens in screens))
             e.section?.let { assertTrue("${e.title}: section \"$it\" exists", screen.contains("Section(\"$it\"")) }

@@ -150,7 +150,7 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
             }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             PermissionRow(
-                "Precise location", "For location reminders, place-tagged notes and the weather in your daily summary", ln.hasForegroundLocation(context),
+                "Precise location", "For location reminders, place-tagged notes and morning weather warnings", ln.hasForegroundLocation(context),
                 actionLabel = if (locationBlocked) "Open settings" else "Allow",
                 pendingOff = PermissionOff.isPending(PermissionOff.Row.PRECISE_LOCATION), onTurnOff = { turnOffRow = PermissionOff.Row.PRECISE_LOCATION },
                 onCloseNow = { PermissionOff.closeApp(context as? android.app.Activity) },
@@ -280,12 +280,6 @@ internal fun SettingsUi.SettingsToolsPage(onBack: () -> Unit, onTalk: () -> Unit
                     androidx.compose.material3.TextButton(onClick = { ln.remove(context, n.id) }) { Text("Delete") }
                 }
             }
-        }
-
-        // ---- Daily summary: what "give me a summary of the day" includes ----
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))) {
-            val on = com.meta.wearable.dat.externalsampleapps.cameraaccess.everyday.DailySummary.decode(SettingsManager.dailySummaryItems).filter { it.on }
-            NavRow(Icons.Default.WbSunny, "Daily summary", if (on.isEmpty()) "Everything switched off" else on.joinToString(", ") { it.part?.title ?: it.text }, RowHue.AMBER) { save(); showDailySummary = true }
         }
 
     }
