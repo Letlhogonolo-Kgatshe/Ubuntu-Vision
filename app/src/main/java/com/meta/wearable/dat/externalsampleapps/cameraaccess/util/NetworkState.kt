@@ -33,7 +33,12 @@ object NetworkState {
                     _online.value = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                         caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 }
-                override fun onLost(network: Network) { onMobileData = cm.isActiveNetworkMetered; _online.value = validated(cm) }
+                override fun onLost(network: Network) {
+                    onMobileData = cm.isActiveNetworkMetered
+                    // The default network is gone. activeNetwork can still name it for a moment, which left this true in
+                    // airplane mode (1 Dec); the next network reports itself through onCapabilitiesChanged.
+                    _online.value = false
+                }
             })
         }
     }

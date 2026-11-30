@@ -26,8 +26,10 @@ object OfflineSpeech {
         private set
     private var checked = false
 
+    /** Asked of Android each time (not a cached flag): with no working internet, use the on-device recogniser. */
     private fun useOnDevice(ctx: Context): Boolean =
-        !NetworkState.online.value && runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx) }.getOrDefault(false)
+        !com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online() &&
+            runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx) }.getOrDefault(false)
 
     /** A recogniser for right now: on-device with no internet (when the phone has one), else the default. Main thread. */
     fun create(ctx: Context): SpeechRecognizer =
@@ -35,6 +37,7 @@ object OfflineSpeech {
             Log.d(TAG, "No internet: using the on-device recogniser (${installedEnglish ?: "model not confirmed"})")
             SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
         } else {
+            Log.d(TAG, "Default recogniser (online=${com.meta.wearable.dat.externalsampleapps.cameraaccess.offline.OfflineBrain.online()})")
             SpeechRecognizer.createSpeechRecognizer(ctx)
         }
 
