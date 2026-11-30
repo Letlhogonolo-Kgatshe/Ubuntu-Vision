@@ -301,7 +301,7 @@ object OfflineBrain {
         scope.launch {
             unloadNow()
             modelFile().delete(); partFile().delete(); gpuCacheDir().deleteRecursively()
-            prefs.edit().remove("gpuFailed").remove("gpuReady").remove(SPEC_FAILED).remove(WANT_DOWNLOAD).apply()
+            prefs.edit().remove("gpuFailed").remove("gpuReady").remove(SPEC_FAILED).remove(TOOLS_FAILED).remove(WANT_DOWNLOAD).apply()
             withContext(engineThread) { caps = null; visionFailed = false }
             _pack.value = Pack.Missing
         }
@@ -387,6 +387,8 @@ object OfflineBrain {
     }
 
     private const val SPEC_FAILED = "speculativeFailed"
+    /** The phone tools failed with this model once: talk only from then on (cleared when the model is removed). */
+    private const val TOOLS_FAILED = "toolsFailed"
 
     private fun engineConfig(backend: Backend, vision: Boolean, speculative: SpeculativeDecodingConfig? = null) = EngineConfig(
         modelPath = modelFile().path, backend = backend,
@@ -449,25 +451,34 @@ object OfflineBrain {
         load(vision = image != null)
         return withContext(engineThread) {
             val eng = engine ?: throw IllegalStateException("The offline brain isn't loaded.")
-            val c = caps()
+            // Gemma 4 E2B does tool calls, but the downloaded file's metadata says it doesn't (offline test, 1 Dec:
+            // "tools=false", so timers and notes were off). Try the tools anyway; drop them only if they fail.
+            val toolsOn = tools.isNotEmpty() && (caps().tools || !prefs.getBoolean(TOOLS_FAILED, false))
+            val c = caps().copy(tools = toolsOn)
             val picture = image?.takeIf { engineVision }
-            val prompt = systemPrompt(c.copy(vision = c.vision && !visionFailed))
-            val useTools = c.tools && tools.isNotEmpty()
+            var prompt = systemPrompt(c.copy(vision = c.vision && !visionFailed))
+            val useTools = toolsOn
             val old = conversation
             if (old != null && (picture != null || conversationPrompt != prompt || !old.isAlive ||
                     runCatching { old.getTokenCount() }.getOrDefault(0) > RESET_AT)) {
                 runCatching { old.close() }
                 conversation = null
             }
-            val active = conversation ?: eng.createConversation(
+            fun open(withTools: Boolean, p: String) = eng.createConversation(
                 ConversationConfig(
-                    systemInstruction = Contents.of(prompt),
-                    tools = if (useTools) tools.map { tool(it) } else emptyList(),
+                    systemInstruction = Contents.of(p),
+                    tools = if (withTools) tools.map { tool(it) } else emptyList(),
                     samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7, seed = 0),
                     automaticToolCalling = true,
                     maxOutputToken = MAX_REPLY_TOKENS,
                 )
-            ).also { conversation = it; conversationPrompt = prompt }
+            )
+            val active = conversation ?: (if (useTools) runCatching { open(true, prompt) }.onFailure {
+                    Log.w(TAG, "Tools didn't start with this model, talking only: ${Redact.clean(it.message)}")
+                    prefs.edit().putBoolean(TOOLS_FAILED, true).apply()
+                }.getOrNull() else null)
+                ?: open(false, systemPrompt(c.copy(tools = false, vision = c.vision && !visionFailed)).also { prompt = it })
+            if (conversation == null) { conversation = active; conversationPrompt = prompt; Log.d(TAG, "Conversation with tools=${useTools && !prefs.getBoolean(TOOLS_FAILED, false)}") }
             val input = if (picture != null) Contents.of(Content.ImageBytes(picture), Content.Text(question)) else Contents.of(question)
             val text = StringBuilder()
             try {
