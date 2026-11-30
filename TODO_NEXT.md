@@ -53,6 +53,25 @@ Released: **0.14.1** (30 Nov 2026), signed with the private release key. New wor
 - [ ] **A default setup that suits most people out of the box** (owner, 30 Nov): sensible defaults so a new user can
       start talking without visiting Settings (AI and voice chosen, wake word, data saver on mobile data, text size,
       permissions asked only when first needed); check what the welcome tour still has to ask
+- [ ] **Train the offline AI more** (owner, 30 Nov): Gemma knows little about South Africa and its languages. Options:
+      a South African fine-tune (LoRA) of the small model, better prompts with local examples, and answers grounded
+      in offline Wikipedia and the user's documents (section 5). Measure before and after on a fixed set of questions
+- [ ] **Backup options** (owner, 30 Nov): make clear what a backup contains and what restoring deletes or overwrites
+      (today a restore replaces everything on the phone). Add choices: what to back up, merge instead of replace,
+      and a summary of what will change before restoring
+- [ ] **Phone first, glasses as an add-on** (owner, 30 Nov): the app should work best on the phone alone; the Meta
+      glasses add hands-free use. Review Home, the welcome tour, wording and the store listing so the glasses are
+      never required or front and centre
+- [ ] **SOS refinement** (owner, 30 Nov):
+  - [ ] What the emergency contact receives: name, a map link, the time, battery level, and what happened, in a
+        clear message; preview it in Settings
+  - [ ] Location tracking after an SOS: continuous updates (every few minutes) until the user stops it, with a
+        visible notification and one tap to end it
+  - [ ] A few seconds of audio recorded and kept on the phone (or shared, with the owner's consent), clear about
+        what's recorded and where it goes
+  - [ ] Airtime: SMS fails with no airtime. Workarounds: a "please call me" (free USSD on SA networks), WhatsApp or
+        data when there's data, retrying when signal returns, warning in Settings when the last SMS failed, and the
+        emergency numbers (10111, 112) that work without airtime
 - [ ] **Offline speech**: Android's recogniser needs the Google app's offline English pack to hear you with no internet
       (error 12 otherwise). Consider prompting for it in the welcome tour, or an on-phone recogniser (Whisper / Vosk)
 - [ ] **Option A**: set aside by the owner (28 Nov: keep the original tabs, polished); mockups stay on the canvas
