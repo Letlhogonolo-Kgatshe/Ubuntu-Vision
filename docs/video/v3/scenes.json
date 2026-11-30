@@ -1,0 +1,236 @@
+{
+ "name": "Ubuntu Vision",
+ "theme": {
+  "ink": "#0F172A",
+  "muted": "#475569",
+  "accent": "#1E6FD9",
+  "bg": "#F4F7FB",
+  "dark_bg": "#0B1622"
+ },
+ "font": "segoeui",
+ "logo": "../../store/icon-512.png",
+ "voice_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/v3/voice",
+ "work_dir": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/v3/work",
+ "scenes": [
+  {
+   "id": 1,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 0.6,
+   "length": 8.5,
+   "fit": "fill",
+   "say": "Imagine standing in a shop, and you can't read the price on the shelf. Or a letter arrives, and you can't read it, or it isn't in your language."
+  },
+  {
+   "id": 2,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 10.2,
+   "length": 8.5,
+   "fit": "fill",
+   "say": "For many South Africans who are blind or have low vision, and for many older people, that's everyday life. Small tasks mean waiting for someone to help."
+  },
+  {
+   "id": 3,
+   "kind": "card",
+   "title": "Signal comes and goes. Data is expensive. Eleven languages.",
+   "subtitle": "Living in South Africa",
+   "say": "And here, signal comes and goes, data is expensive, and we speak eleven languages."
+  },
+  {
+   "id": 4,
+   "kind": "card",
+   "dark": true,
+   "title": "Ubuntu Vision",
+   "subtitle": "An AI that sees, reads and speaks for you, through your phone or Meta smart glasses.",
+   "say": "Ubuntu Vision is an AI that sees, reads and speaks for you, through your phone or Meta smart glasses. You just talk to it."
+  },
+  {
+   "id": 5,
+   "kind": "card",
+   "section": true,
+   "title": "The AI at work",
+   "subtitle": "Recorded on a Galaxy S21, 30 November 2026",
+   "say": "Here it is, on a real phone."
+  },
+  {
+   "id": 6,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/camera.mp4",
+   "start": 9.5,
+   "length": 10,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "“What's in front of me?”",
+   "subtitle": "A Canon camera and a pair of headphones, named out loud.",
+   "say": "Ask what's in front of you, and it tells you, out loud."
+  },
+  {
+   "id": 7,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/Videos/Ubuntu-Vision-v2/ubuntu-vision-v2-1.25x.mp4",
+   "start": 54.6,
+   "length": 5.6,
+   "fit": "fill",
+   "say": "Point it at a label or a letter, and it reads it word for word, or explains it in plain words."
+  },
+  {
+   "id": 8,
+   "kind": "card",
+   "title": "“Count my money”",
+   "subtitle": "Hold up your cash. It adds up the rand, out loud.",
+   "say": "Hold up your cash and say, count my money. It adds up the rand."
+  },
+  {
+   "id": 9,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/interp.mp4",
+   "start": 13,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Interpreter",
+   "subtitle": "English and Setswana, turn by turn.",
+   "say": "Talking to someone in another language? The interpreter listens, translates, and says it out loud, turn by turn."
+  },
+  {
+   "id": 10,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/timer.mp4",
+   "start": 1.5,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "Everyday jobs",
+   "subtitle": "A ten minute timer, a clinic visit in your calendar.",
+   "say": "Everyday jobs too. A ten minute timer, or a clinic visit in your calendar."
+  },
+  {
+   "id": 11,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/trolley_list.mp4",
+   "start": 2,
+   "length": 9,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "The month's shop",
+   "subtitle": "Fifteen items, R1,379.85 of a R2,500 budget.",
+   "say": "Or a running total of your trolley, against your budget. Just ask."
+  },
+  {
+   "id": 12,
+   "kind": "image",
+   "path": "../../mockups/2-full-app-dark/02-mockup-dark-pair-glasses.png",
+   "fit": "device",
+   "title": "Meta glasses",
+   "subtitle": "The same AI sees what you see, hands free.",
+   "say": "With Meta glasses, the same AI sees what you see, hands free."
+  },
+  {
+   "id": 13,
+   "kind": "card",
+   "section": true,
+   "title": "159 MB → 90 MB",
+   "subtitle": "Lighter since the last video",
+   "say": "Since the last video, Ubuntu Vision got lighter. The download went from a hundred and fifty nine megabytes to ninety."
+  },
+  {
+   "id": 14,
+   "kind": "card",
+   "title": "The online AI does these better",
+   "subtitle": "Face recognition · Meeting notes · Daily summary",
+   "say": "Some things were taken out, because the online AI does them better. Ask it to brief you, and it looks up the news and the weather itself."
+  },
+  {
+   "id": 15,
+   "kind": "clip",
+   "path": "C:/Users/tlhog/AppData/Local/Temp/claude/38f3e4b0546822ec/99bfa2a2-5500-40af-92f4-68c6927469d1/scratchpad/v34work/rec/wcis.mp4",
+   "start": 0.5,
+   "length": 8,
+   "fit": "device",
+   "crop": [
+    0,
+    110,
+    1080,
+    2290
+   ],
+   "brighten": true,
+   "title": "What can I say?",
+   "subtitle": "Short, because it understands plain words.",
+   "say": "The list of things to say got shorter too, because it understands plain words."
+  },
+  {
+   "id": 16,
+   "kind": "card",
+   "title": "Updates install over the last one",
+   "subtitle": "Nothing lost",
+   "say": "And every update now installs straight over the last one, with nothing lost."
+  },
+  {
+   "id": 17,
+   "kind": "image",
+   "section": true,
+   "path": "../../mockups/1-directions-overview-five-home-screen-ideas.png",
+   "fit": "contain",
+   "say": "It was made in South Africa, in a few days. Every screen was drawn first, then tried on a real phone, and anything awkward was fixed."
+  },
+  {
+   "id": 18,
+   "kind": "card",
+   "dark": true,
+   "title": "I am, because we are",
+   "subtitle": "Ubuntu Vision",
+   "say": "The name comes from a simple idea. I am, because we are."
+  },
+  {
+   "id": 19,
+   "kind": "card",
+   "title": "What's next",
+   "subtitle": "The glasses · The Play Store · The people it's made for",
+   "say": "Next, the glasses, the Play Store, and the people it's made for."
+  },
+  {
+   "id": 20,
+   "kind": "credits",
+   "lines": [
+    "Designed and tested by Letlhogonolo Kgatshe",
+    "Built with Claude Code",
+    "Voice: Leah (Microsoft neural voice)",
+    "Music: Bright Step (huashu-motion free library)"
+   ],
+   "say": "Designed and tested by Letlhogonolo Kgatshe. Built with Claude Code."
+  },
+  {
+   "id": 21,
+   "kind": "card",
+   "dark": true,
+   "title": "Ubuntu Vision",
+   "subtitle": "Just say “Ok Vision”",
+   "say": "Ubuntu Vision. Just say, OK Vision."
+  }
+ ]
+}

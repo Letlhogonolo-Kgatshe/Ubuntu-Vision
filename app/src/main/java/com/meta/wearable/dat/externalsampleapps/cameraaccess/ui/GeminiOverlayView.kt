@@ -172,7 +172,7 @@ fun TranscriptView(
             FollowingText(userTranscript, maxHeight = if (expanded) 140.dp else 42.dp, color = Color.White.copy(alpha = 0.85f))
         }
         if (aiTranscript.isNotEmpty()) {
-            CaptionLabel("OPENVISION", androidx.compose.material3.MaterialTheme.colorScheme.primary)
+            CaptionLabel("UBUNTU VISION", androidx.compose.material3.MaterialTheme.colorScheme.primary)
             FollowingText(aiTranscript, maxHeight = if (expanded) 320.dp else 66.dp, color = Color.White)
         }
         Text(

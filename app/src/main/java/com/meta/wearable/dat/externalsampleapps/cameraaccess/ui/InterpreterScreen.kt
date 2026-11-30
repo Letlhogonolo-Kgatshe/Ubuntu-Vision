@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -91,7 +90,9 @@ fun InterpreterScreen() {
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().imePadding()) {
+        // No imePadding: Android already slides the window up for the keyboard; adding it too left the text box at the
+        // top of the screen with an empty gap the height of the keyboard (found while recording the video, 30 Nov).
+        Column(Modifier.fillMaxSize()) {
             SubHeader("Interpreter", onBack = { Interpreter.close() }) {
                 IconButton(onClick = { showToThem = true }) { Icon(Icons.Default.Fullscreen, contentDescription = "Show to them in big text") }
                 IconButton(onClick = { Interpreter.clear() }) { Icon(Icons.Default.DeleteSweep, contentDescription = "Clear the conversation") }

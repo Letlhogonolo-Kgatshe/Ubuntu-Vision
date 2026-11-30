@@ -14,9 +14,17 @@
   speaks translations with any voice engine the phone has.
 
 ### Fixed
+- **Interpreter**: typing no longer pushes the text box to the top of the screen with an empty gap above the
+  keyboard (the screen made room for the keyboard twice).
+- **Assistant captions** are labelled "UBUNTU VISION" (they still said "OPENVISION").
 - **Interpreter**: no more beeping restart loop. When the phone's speech recognition fails, it retries with growing
   gaps on a fresh recognizer and stops after four failures in a row; the "no voice for this language" warning shows
   once and stays instead of flashing after every sentence.
+
+### Added
+- **Videos** (files in the owner's Videos folder, not in the repo): video 3 *Ubuntu Vision today* (2:43), video 4
+  *behind the scenes, the full story* (9:23) and two beat-cut promo edits (53 s and 33 s); scripts, scenes and upload
+  notes in `docs/video/v3`, `v4` and `promo`.
 
 ### Changed
 - **"What can I say?"** is shorter: one example for each thing the assistant can do (21 instead of 31).
