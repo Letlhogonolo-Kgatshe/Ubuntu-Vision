@@ -16,6 +16,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -30,6 +33,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -247,53 +251,69 @@ fun StreamScreen(
                     SettingsManager.BACKEND_CLAUDE -> "Claude"; SettingsManager.BACKEND_OFFLINE -> "Offline brain"; else -> "Gemini Live"
                 }
                 val activity = if (geminiUiState.isGeminiActive) geminiUiState.agentState().label.removeSuffix("…") else "Ready"
+                // One status bar (option C, owner 30 Nov): what the AI is doing, then the camera and the voice in words;
+                // the voice sheet and Stop looking as two labelled icon buttons, so nothing wraps at large text sizes and
+                // the bar keeps its place when the camera is paused (the eye turns into "You can look again").
+                val heat by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.collectAsStateWithLifecycle()
+                val details = listOfNotNull(
+                    if (isPhoneMode) "Phone camera" else "Glasses",
+                    "voice " + quickVoiceLabel(voiceTick),
+                    if (SettingsManager.dataSaverNow) (if (SettingsManager.dataSaver) "data saver on" else "data saver, mobile data") else null,
+                ).joinToString(" \u00b7 ")
                 androidx.compose.foundation.layout.Row(
-                    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.fillMaxWidth()
+                        .background(Color(0xD10A0F14), androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.14f), androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                        .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    StatusChip {
-                        androidx.compose.foundation.layout.Box(
-                            Modifier.size(8.dp).background(
-                                if (geminiUiState.isGeminiActive) MaterialTheme.colorScheme.primary else Color(0xFF9CA3AF),
-                                androidx.compose.foundation.shape.CircleShape,
-                            )
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(10.dp).background(
+                            if (geminiUiState.isGeminiActive) MaterialTheme.colorScheme.primary else Color(0xFF9CA3AF),
+                            androidx.compose.foundation.shape.CircleShape,
                         )
-                        androidx.compose.material3.Text("$backendName · $activity", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    )
+                    Column(Modifier.weight(1f)) {
+                        androidx.compose.material3.Text("$backendName \u00b7 $activity", color = Color.White, style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL) {
+                            androidx.compose.material3.Text(details, color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        } else androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Thermostat, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(14.dp))
+                            androidx.compose.material3.Text(
+                                if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) "Phone hot \u00b7 one look per question" else "Phone warm \u00b7 fewer frames",
+                                color = Color(0xFFFCA5A5), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
                     }
-                    Spacer(Modifier.weight(1f))
-                    if (!privacyPaused) {
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.pause() },
-                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = Color(0xC70A0F14), contentColor = Color.White),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
-                        ) {
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(18.dp))
-                            androidx.compose.material3.Text("  Stop looking")
+                    BarIconButton(androidx.compose.material.icons.Icons.Default.RecordVoiceOver, "Change voice and speed") { voiceSheetOpen = true }
+                    if (privacyPaused) {
+                        BarIconButton(androidx.compose.material.icons.Icons.Default.Visibility, "You can look again") {
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume()
+                        }
+                    } else {
+                        BarIconButton(androidx.compose.material.icons.Icons.Default.VisibilityOff, "Stop looking") {
+                            com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.pause()
                         }
                     }
                 }
-                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    QuickVoiceChip(refresh = voiceTick) { voiceSheetOpen = true }
-                    StatusChip { androidx.compose.material3.Text(if (isPhoneMode) "Phone camera" else "Glasses", color = Color(0xFFD1D5DB), style = MaterialTheme.typography.labelMedium) }
-                    if (SettingsManager.dataSaverNow) StatusChip { androidx.compose.material3.Text(if (SettingsManager.dataSaver) "Data saver on" else "Data saver · mobile data", color = Color(0xFFFCD34D), style = MaterialTheme.typography.labelMedium) }
-                    val heat by com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.level.collectAsStateWithLifecycle()
-                    if (heat != com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.NORMAL) StatusChip {
-                        androidx.compose.material3.Text(
-                            if (heat == com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.HeatGuard.Level.HOT) "Phone hot · one look per question" else "Phone warm · fewer frames",
-                            color = Color(0xFFFCA5A5), style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
-                // Privacy pause banner
+                // Paused: one calm line under the bar (owner, 30 Nov: "cleaner stop looking message"); the bar's eye resumes too.
                 if (privacyPaused) {
                     androidx.compose.foundation.layout.Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF7C2D12).copy(alpha = 0.9f), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth()
+                            .background(Color(0xD10A0F14), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .border(1.dp, Color(0xFFFCD34D).copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .padding(start = 14.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        androidx.compose.material3.Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                        androidx.compose.material3.Text("Camera paused: the assistant can't see", color = Color.White, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = Color(0xFFFCD34D), modifier = Modifier.size(18.dp))
+                        androidx.compose.material3.Text("Camera paused · the AI can't see", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         androidx.compose.material3.TextButton(onClick = { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.resume() }) {
-                            androidx.compose.material3.Text("Resume", color = Color.White)
+                            androidx.compose.material3.Text("Resume", color = Color(0xFFFCD34D))
                         }
                     }
                 }
@@ -339,17 +359,6 @@ fun StreamScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             run {
-                // While idle: a few things to try, each a real shortcut.
-                if (!geminiUiState.isGeminiActive && !readBusy && !lookAndDoBusy) {
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TryChip("\u201cRead this page\u201d") { readPage() }
-                        TryChip("\u201cSave this card\u201d") { lookAndDo() }
-                        TryChip("\u201cWhat's in front of me?\u201d") { geminiViewModel.startSession() }
-                    }
-                }
                 // Ubuntu Vision voice orb: tap to start/stop the assistant; shows listening/working/speaking.
                 VoiceOrb(
                     state = geminiUiState.agentState(),
@@ -402,19 +411,18 @@ fun StreamScreen(
     }
 }
 
-/** A suggestion over the camera view; tapping it does what it says. */
+/** A 44 dp icon button in the camera screen's status bar, labelled for TalkBack. */
 @Composable
-private fun TryChip(label: String, onClick: () -> Unit) {
+private fun BarIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     androidx.compose.material3.Surface(
         onClick = onClick,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-        color = Color(0xC70A0F14),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        color = Color.White.copy(alpha = 0.08f),
+        modifier = Modifier.size(44.dp).semantics { contentDescription = label },
     ) {
-        androidx.compose.material3.Text(
-            label, color = Color.White, style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-        )
+        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
     }
 }
 

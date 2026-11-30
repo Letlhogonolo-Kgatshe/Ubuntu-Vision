@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- **Camera screen** (owner chose option C on the mockup canvas, 30 Nov): one status bar with what the AI is doing, the
+  camera and the voice, and two labelled icon buttons (voice, Stop looking). Stop looking no longer wraps onto two
+  lines; while paused its eye turns into "You can look again" and the message is one line with Resume. A warm or hot
+  phone shows in the bar's second line instead of a chip that wrapped. The shortcut pills are gone.
+- **Voice speed** is a slider with six stops: 0.5x, 1x, 1.25x, 1.5x, 1.75x and 2x (was 0.8x to 1.4x), in the voice
+  sheet and in Settings, Voice. The voice sheet's buttons fit their text, with thinner borders.
+
 ## 0.15.0 (30 Nov 2026)
 
 A lighter app (159 MB to 90 MB) that hands more to the online AI. Installs straight over 0.14.x with nothing lost.

@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -59,6 +60,18 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.NaturalVoice
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.QuickVoice
 import kotlinx.coroutines.launch
 
+/** The voice in words ("Michael · 1.2×"), for the camera screen's status bar; [refresh] changes whenever the sheet changes a setting. */
+@Composable
+fun quickVoiceLabel(refresh: Int): String {
+    val backend = SettingsManager.aiBackend
+    val mode = SettingsManager.voiceMode
+    val naturalReady = NaturalVoice.pack.collectAsState().value == NaturalVoice.Pack.Ready
+    val voice = NaturalVoice.VOICES.firstOrNull { it.id == SettingsManager.naturalVoice } ?: NaturalVoice.VOICES[0]
+    return remember(refresh, backend, naturalReady) {
+        QuickVoice.chipLabel(backend, mode, voice.name, SettingsManager.voiceSpeed, SettingsManager.geminiVoice, naturalReady)
+    }
+}
+
 /** The voice chip on the camera screen ("Michael · 1.2×"); [refresh] changes whenever the sheet changes a setting. */
 @Composable
 fun QuickVoiceChip(refresh: Int, onClick: () -> Unit) {
@@ -74,7 +87,7 @@ fun QuickVoiceChip(refresh: Int, onClick: () -> Unit) {
         onClick = onClick,
         shape = RoundedCornerShape(50),
         color = Color(0xC70A0F14),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
         modifier = Modifier.heightIn(min = 40.dp).semantics { contentDescription = "Voice: $label. Change voice and speed" },
     ) {
         Row(
@@ -180,19 +193,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
     }
 
     // ---- speed (the natural and phone voices; Gemini Live sets its own pace) ----
-    SectionLabel(if (gemini) "Speed for reading aloud and alerts" else "Speed")
-    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        NaturalVoice.SPEEDS.forEach { s ->
-            val on = s == speed
-            Box(
-                Modifier.weight(1f).height(48.dp).clip(CircleShape)
-                    .border(BorderStroke(1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), CircleShape)
-                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                    .selectable(on, role = Role.RadioButton) { speed = s; SettingsManager.voiceSpeed = s; onChanged() },
-                contentAlignment = Alignment.Center,
-            ) { Text(QuickVoice.speedLabel(s), fontWeight = FontWeight.SemiBold) }
-        }
-    }
+    SpeedSlider(if (gemini) "Speed for reading aloud and alerts" else "Speed", speed) { s -> speed = s; SettingsManager.voiceSpeed = s; onChanged() }
 
     // ---- hear it / all settings ----
     val naturalSample = !fourthPicked && pack == NaturalVoice.Pack.Ready
@@ -212,7 +213,6 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
                     else -> VoicePreview.phone()
                 }
             },
-            modifier = Modifier.weight(1f),
         ) {
             when {
                 gemini && geminiSampleBusy -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -221,7 +221,7 @@ private fun QuickVoiceContent(onChanged: () -> Unit, onAllSettings: () -> Unit) 
             }
             Text(if (playing && !gemini) "  Stop" else "  Hear it")
         }
-        PillButton(onClick = onAllSettings, modifier = Modifier.weight(1.4f)) {
+        PillButton(onClick = onAllSettings) {
             Text("All voice settings")
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
         }
@@ -234,7 +234,7 @@ private fun VoiceTile(name: String, selected: Boolean, modifier: Modifier, avata
     Column(
         modifier.clip(RoundedCornerShape(20.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-            .border(2.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(20.dp))
+            .border(1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(20.dp))
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -253,5 +253,38 @@ private fun GeminiAvatar(name: String, size: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Text(name.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold, fontSize = (size * 0.42f).sp)
+    }
+}
+
+/**
+ * Voice speed as a slider with six stops, 0.5x to 2x (owner's pick, 30 Nov), the value shown large beside the label.
+ * Shared by the camera screen's voice sheet and Settings, Voice.
+ */
+@Composable
+fun SpeedSlider(title: String, speed: Float, onChange: (Float) -> Unit) {
+    val stops = NaturalVoice.SPEEDS
+    val index = QuickVoice.nearestStop(speed, stops)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(QuickVoice.speedLabel(speed), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary)
+        }
+        androidx.compose.material3.Slider(
+            value = index.toFloat(),
+            onValueChange = { v -> val s = stops[v.toInt().coerceIn(0, stops.lastIndex)]; if (s != speed) onChange(s) },
+            valueRange = 0f..stops.lastIndex.toFloat(),
+            steps = stops.size - 2,
+            modifier = Modifier.fillMaxWidth().semantics { stateDescription = "Speed " + QuickVoice.speedLabel(speed) },
+        )
+        Row(Modifier.fillMaxWidth()) {
+            stops.forEachIndexed { i, s ->
+                Text(QuickVoice.speedLabel(s), style = MaterialTheme.typography.labelSmall,
+                    color = if (i == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = when (i) { 0 -> androidx.compose.ui.text.style.TextAlign.Start; stops.lastIndex -> androidx.compose.ui.text.style.TextAlign.End; else -> androidx.compose.ui.text.style.TextAlign.Center },
+                    modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
