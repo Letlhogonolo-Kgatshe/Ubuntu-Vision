@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.15.0 (30 Nov 2026)
+
+A lighter app (159 MB to 90 MB) that hands more to the online AI. Installs straight over 0.14.x with nothing lost.
+
 ### Removed
 - **Face recognition** ("remember this person", "who is this?", Settings → Known faces). Faces saved before are
   deleted from the phone when the app starts. "Blur faces when sharing photos" stays: it only finds faces to
