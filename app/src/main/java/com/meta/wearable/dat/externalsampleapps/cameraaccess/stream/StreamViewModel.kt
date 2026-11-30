@@ -67,7 +67,7 @@ class StreamViewModel(
   private var videoJob: Job? = null
   private var stateJob: Job? = null
 
-  // Frames go to the assistant (and from there to look-and-do, faces and view sharing).
+  // Frames go to the assistant (and from there to look-and-do and view sharing).
   var geminiViewModel: GeminiSessionViewModel? = null
   private var phoneCameraManager: PhoneCameraManager? = null
   private var reconnectTries = 0

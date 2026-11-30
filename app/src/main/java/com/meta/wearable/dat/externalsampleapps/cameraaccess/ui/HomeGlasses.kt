@@ -83,7 +83,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.PhotoGallery
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.Speaker
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.ConversationStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.history.MessageRole
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NoteStore
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.util.TimeSpan
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.security.findFragmentActivity
@@ -96,7 +95,7 @@ import kotlinx.coroutines.delay
 /**
  * Home A · glasses first (owner-approved mockup `docs/mockups/8-new-home/01-mockup-home-A-glasses-first.png`): a greeting, the
  * glasses as the hero with one big "Ask" button; then (mockup "Home 6B") your last question and answer, recent
- * notes / photos / meetings, and what's next. No calories here: Meals lives in Plan.
+ * notes / photos, and what's next. No calories here: Meals lives in Plan.
  * Battery isn't shown: the glasses SDK doesn't report it, and we never show a made-up number.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -259,13 +258,11 @@ internal fun HomeGlasses(
                 }
             }
 
-            // Device health first (owner's approved mockup, 28 Nov: it replaced the Photo tile), then recent notes and
-            // meetings, newest first. Photos stay in More → Photos.
-            val meetings by MeetingStore.meetings.collectAsStateWithLifecycle()
-            val recent = remember(meetings, conversations) {
+            // Device health first (owner's approved mockup, 28 Nov: it replaced the Photo tile), then recent notes,
+            // newest first. Photos stay in More → Photos.
+            val recent = remember(conversations) {
                 buildList {
                     NoteStore.recent(4).forEach { add(RecentItem("NOTE", it.content.trim().take(40), it.createdAt, "memories", 0)) }
-                    meetings.filter { !it.isRecording }.take(4).forEach { add(RecentItem("MEETING", it.title, it.startedAt, "meetings", 2)) }
                 }.sortedByDescending { it.at }
             }.take(if (screenHeight >= 960.dp) 3 else 1) // one row on a phone like the S21, so Next stays above the tab bar
             val tiles: List<RecentItem?> = listOf<RecentItem?>(null) + recent // null = the Device health tile
@@ -331,7 +328,7 @@ private fun HeroChip(icon: ImageVector, text: String, modifier: Modifier) {
     }
 }
 
-/** One saved thing on Home: a note, photo or meeting, and which screen it opens. */
+/** One saved thing on Home: a note or photo, and which screen it opens. */
 private data class RecentItem(val kind: String, val title: String, val at: Long, val open: String, val tone: Int, val photo: java.io.File? = null)
 
 /** A small rounded preview of a saved photo, decoded shrunk in the background (never the full-size picture). */

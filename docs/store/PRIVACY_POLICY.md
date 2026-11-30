@@ -13,7 +13,7 @@ policy will then apply under the new name.
 
 - Ubuntu Vision has **no account and no server of its own**. We (the developer) do not receive your conversations,
   photos, location or anything else you do in the app.
-- Most of what you save (conversations, notes, memories, meals, photos, documents, known faces, SOS recordings)
+- Most of what you save (conversations, notes, memories, meals, photos, documents, SOS recordings)
   stays **on your phone**, in the app's private storage.
 - When you talk to the assistant, your words, and camera images when the camera is on, are sent **directly from
   your phone to the AI provider you choose** (Google Gemini, OpenAI, Anthropic Claude, or your own OpenClaw /
@@ -44,12 +44,10 @@ which you accept when you create the key.
 
 | Information | When | Why (purpose) | Where it is kept |
 |---|---|---|---|
-| **Your voice** (microphone audio) | While the assistant is listening, during "Ok Vision" wake-word listening, the interpreter, live translation and meeting notes | To understand what you say and answer you | Not saved as audio, except SOS recordings (below). Speech is turned into text by your phone's speech recogniser or sent as audio to Gemini Live when you use Gemini Live |
+| **Your voice** (microphone audio) | While the assistant is listening, during "Ok Vision" wake-word listening, the interpreter and live translation | To understand what you say and answer you | Not saved as audio, except SOS recordings (below). Speech is turned into text by your phone's speech recogniser or sent as audio to Gemini Live when you use Gemini Live |
 | **Camera images** (glasses or phone camera) | Only while a camera session is open, and never while "Stop looking" (privacy pause) is on | To answer questions about what you see, read text, count money, scan meals and barcodes | Frames are not saved. Photos are saved only when you ask (Photos gallery, meal photos) |
 | **Conversation text** | When you talk to the assistant | To keep the conversation going and show your history | On the phone (last 100 conversations). Sent to your chosen AI provider while you use it |
 | **Memories and notes** | When you say "remember…" or save a note; the assistant may also save lasting facts it learns from conversations | To remember things for you | On the phone. Relevant memories are sent to your AI provider as context |
-| **Meeting notes** | When you say "start taking notes" | To write a summary with decisions and action items | Transcript and summary on the phone; the transcript is sent to your AI provider to summarise it |
-| **Known faces** (biometric information) | Only when you ask the app to remember a person, and only with that person's agreement | To tell you who is in front of you | On the phone only, as numbers describing the face (no photo). **Never sent to any AI provider or server** |
 | **Location** (precise and approximate) | When you use location reminders, location-tagged notes, the daily briefing weather, SOS or "share my trip" | Reminders on arrival, weather, telling your emergency contact where you are | On the phone. See section 5 for what is shared |
 | **Emergency contact** (name and phone number) | When you set it in Settings | SOS and "share my trip" text messages | On the phone; the number is used only by your phone's SMS service |
 | **SOS audio recordings** | For one minute after an SOS is sent | A record of what happened | On the phone (`sos/` in private storage). Not uploaded anywhere |
@@ -71,9 +69,6 @@ note on third-party libraries in section 5.)
 POPIA treats some information as **special personal information**, including **biometric information** and
 information about health. In Ubuntu Vision:
 
-- **Faces**: the app only remembers a person when you ask it to, and the assistant is told to do so only after
-  you say that the person agreed. Getting that person's consent is your responsibility. The face description stays on your phone. You can forget a person at any time
-  (Settings → Known faces, or "forget Sara").
 - **Health**: meal and calorie logs, and anything you tell the assistant about your health, are stored on the
   phone. Text you speak to the assistant is sent to your AI provider.
 - **Assistive mode** is designed for blind and low-vision users. Using it may reveal information about your
@@ -114,13 +109,13 @@ using the assistant, you ask for and agree to this transfer. Each provider's own
 data-use terms (for example, whether free-tier Gemini API use may be used to improve Google's products).
 
 You can avoid cross-border transfers for many features by using the offline features: offline translation
-(NLLB-200 / OPUS-MT), on-phone text reading, face recognition, timers, notes and the phone's own voice.
+(NLLB-200 / OPUS-MT), on-phone text reading, timers, notes and the phone's own voice.
 
 ## 6. Permissions the app asks for
 
 | Permission | Used for | Optional? |
 |---|---|---|
-| Microphone | Talking to the assistant, wake word, interpreter, meeting notes, SOS recording | Needed for voice use |
+| Microphone | Talking to the assistant, wake word, interpreter, SOS recording | Needed for voice use |
 | Camera | Seeing for the assistant on the phone | Optional (glasses can be used instead) |
 | Bluetooth | Connecting to the glasses and their audio | Only for glasses |
 | Location (precise, approximate, and all the time) | Location reminders on arrival (including when the app is closed), notes, weather, SOS, share my trip | Optional |
@@ -136,7 +131,7 @@ You can avoid cross-border transfers for many features by using the offline feat
 | Information | How long |
 |---|---|
 | Conversations | The last 100; older ones are removed automatically. You can delete one or all |
-| Memories, notes, meetings, meals, photos, documents, known faces, location reminders | Until you delete them or uninstall the app |
+| Memories, notes, meals, photos, documents, location reminders | Until you delete them or uninstall the app |
 | "What Ubuntu Vision did" log | The last 500 actions, and nothing older than 30 days; older entries are removed automatically. You can clear it at any time |
 | SOS recordings | Until you use "Delete all my data" or uninstall the app (**Owner to confirm**: they are not yet deleted automatically, and there is no button for deleting them one by one) |
 | Camera frames | Not stored (kept in memory only for a few moments; "where are my keys" looks back over recent views held in memory) |
@@ -154,13 +149,13 @@ phone. Android backups of the app's data are turned off
 You have the right to:
 
 - **Access**: see what the app holds about you. It is all on your phone, in the app's screens (History, What Ubuntu Vision did, Memory,
-  Meetings, Meals, Photos, Your documents, Known faces, Settings).
+  Meals, Photos, Your documents, Settings).
 - **Correction**: edit or replace it (for example edit a meal, change the emergency contact, ask the assistant to
   forget a memory).
-- **Deletion**: delete conversations (one or all), memories (one or all), notes, meetings, meals, photos,
-  documents and known faces in the app one by one; or delete everything at once with **Delete all my data**
+- **Deletion**: delete conversations (one or all), memories (one or all), notes, meals, photos
+  and documents in the app one by one; or delete everything at once with **Delete all my data**
   (Settings → Safety & privacy), or by uninstalling. Delete all my data removes conversations, the "What Ubuntu Vision did" log, memories, known
-  faces, notes, meetings, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
+  notes, meals, photos, documents, SOS recordings, timers and reminders (their alarms are
   cancelled), location reminders, daily summary choices, the emergency contact, trip sharing, API keys and
   OpenClaw tokens (and the phone's encryption key that protected them) and all settings. It asks for your
   fingerprint, face or phone PIN first, can't be undone, and the app then starts again as if new. You can keep
@@ -168,7 +163,7 @@ You have the right to:
   It does not remove events the app added to your phone's own calendar, texts already sent, or information held
   by AI providers (see below).
 - **A copy of your information (data portability)**: **Back up my data** (Settings → Safety & privacy) saves
-  conversations, memories, known faces, notes, meetings, meals, photos, documents, SOS recordings, timers and
+  conversations, memories, notes, meals, photos, documents, SOS recordings, timers and
   reminders, location reminders, daily summary choices, the emergency contact and settings in one file. Your API
   keys are left out unless you switch on "Include my API keys". Downloaded packs are never included. The file is
   encrypted on the phone (AES-256-GCM, with a key made from a passphrase you choose using PBKDF2) before it is
@@ -180,7 +175,7 @@ You have the right to:
   fingerprint, face or phone PIN before making a backup too.
 - **Objection**: refuse or withdraw permissions at any time in Android Settings, turn off features, or stop
   using the app.
-- **Withdraw consent**: for example, remove a known face, turn off location reminders or remove your API key.
+- **Withdraw consent**: for example, turn off location reminders or remove your API key.
 - **Information held by AI providers**: ask the provider directly, using the contact details in their privacy
   policy, because we cannot access it.
 - **Complain to the Information Regulator** (South Africa):

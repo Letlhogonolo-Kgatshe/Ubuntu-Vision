@@ -43,7 +43,7 @@ object Interpreter {
 
     enum class Side { YOU, THEM }
     enum class Phase { IDLE, LISTENING, TRANSLATING, SPEAKING }
-    /** CONVERSATION: two-way, turn by turn. LISTEN: one-way live translation of what they say (lectures, radio, a meeting). */
+    /** CONVERSATION: two-way, turn by turn. LISTEN: one-way live translation of what they say (lectures, radio, a talk). */
     enum class Mode { CONVERSATION, LISTEN }
 
     data class Entry(
@@ -73,7 +73,7 @@ object Interpreter {
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    /** Set by the session view model so the assistant / meeting notes release the mic first. */
+    /** Set by the session view model so the assistant releases the mic first. */
     @Volatile var releaseMic: (() -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())

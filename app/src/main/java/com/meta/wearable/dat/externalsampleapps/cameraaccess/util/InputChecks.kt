@@ -108,7 +108,7 @@ object InputChecks {
         return null
     }
 
-    /** People's names (known faces, emergency contact) and other short labels. */
+    /** People's names (emergency contact) and other short labels. */
     fun nameProblem(raw: String, what: String = "name", max: Int = 40): String? {
         val s = raw.trim()
         if (s.isEmpty()) return "The $what can't be empty."

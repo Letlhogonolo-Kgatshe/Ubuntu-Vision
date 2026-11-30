@@ -136,7 +136,6 @@ fun MainShell(
         overlay == "memories" -> { MemoriesScreen(onBack = { overlay = null }); return }
         // Opened from Home's recent items.
         overlay == "history" -> { HistoryScreen(onBack = { overlay = null }); return }
-        overlay == "meetings" -> { MeetingsScreen(onBack = { overlay = null }); return }
         overlay == "photos" -> { GalleryScreen(onBack = { overlay = null }); return }
         overlay == "trolley" -> { TrolleyScreen(onBack = { overlay = null }, onOpenCamera = ::openCamera); return }
         overlay == "timer" -> {

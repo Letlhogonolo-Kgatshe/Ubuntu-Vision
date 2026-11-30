@@ -15,12 +15,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * One-off text generation with the user's online AI (meeting summaries, online translation):
+ * One-off text generation with the user's online AI (online translation, look-and-do):
  * OpenAI or Claude when selected, otherwise Gemini, falling back to whichever key is set.
  * OpenClaw is an agent, so it isn't used for this.
  */
 object OnlineText {
-    // 45 s per attempt: long enough for a meeting summary, short enough that a stuck request is retried.
+    // 45 s per attempt: long enough for a long answer, short enough that a stuck request is retried.
     private val http = com.meta.wearable.dat.externalsampleapps.cameraaccess.util.Http.shared.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build()
 
     val isAvailable: Boolean

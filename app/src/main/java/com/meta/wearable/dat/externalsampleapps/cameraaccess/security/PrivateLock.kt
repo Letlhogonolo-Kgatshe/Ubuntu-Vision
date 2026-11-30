@@ -1,7 +1,7 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.security
 
 /**
- * "Also lock private screens": the timing and policy behind the fingerprint check before keys, known faces, memories,
+ * "Also lock private screens": the timing and policy behind the fingerprint check before keys, memories,
  * SOS recordings, documents and conversation history are shown. Pure Kotlin (no Android), so it's unit-tested;
  * [PrivateScreens] holds the app's single instance and talks to the phone.
  *

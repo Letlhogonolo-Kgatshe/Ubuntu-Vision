@@ -29,12 +29,7 @@
 # ---- OpenVision ----
 # Data classes saved/loaded with Gson (field names must survive).
 -keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.history.** { *; }
--keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.Meeting { *; }
--keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.Segment { *; }
--keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.MeetingSummary { *; }
--keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.meetings.ActionItem { *; }
 -keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NoteStore$Note { *; }
--keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition$KnownFace { *; }
 -keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory$Item { *; }
 -keep class com.meta.wearable.dat.externalsampleapps.cameraaccess.memory.Memory$Category { *; }
 -keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
@@ -46,8 +41,6 @@
 -keep class com.google.ai.edge.litertlm.** { *; }
 -dontwarn com.google.ai.edge.litertlm.**
 -keep class ai.onnxruntime.** { *; }
--keep class com.google.mediapipe.** { *; }
--dontwarn com.google.mediapipe.**
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.protobuf.**
 -keep class com.meta.wearable.** { *; }
@@ -61,9 +54,9 @@
 -dontwarn com.facebook.secure.**
 -keep class com.facebook.** { *; }
 
-# Anthropic Java SDK (Jackson-based models)
--keep class com.anthropic.** { *; }
--keep class com.fasterxml.jackson.** { *; }
+# Anthropic Java SDK: its jars ship their own R8 rules (META-INF/proguard), which keep only what Jackson reads.
+# A blanket keep here held all 20,000 SDK classes (12 MB of code); checked 30 Nov with a shrunk JVM build that
+# sent byte-identical requests and parsed normal and streamed replies with tool calls.
 -dontwarn com.fasterxml.jackson.**
 -dontwarn kotlin.reflect.**
 

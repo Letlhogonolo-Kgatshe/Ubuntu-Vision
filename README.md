@@ -71,7 +71,6 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 |---|---|
 | **Look and do** | "Save this card" → contact; poster → calendar event; Wi-Fi card → join network; receipt → note. |
 | **Read a page** | "Read this page to me" reads a whole page, letter, menu or label word for word, and says how to move the camera if part is cut off. |
-| **Faces** | "Remember this person as Sara" / "Who is this?". On the phone only, and only with consent. |
 
 ### Accessibility
 | | |
@@ -90,7 +89,6 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 | **Grocery trolley** | A running total in rand against your budget: scan price labels, add by hand or by voice, check your change. |
 | **Daily summary** | "Brief me": weather (with warnings), your day, markets with real figures, news and your own items. |
 | **Location reminders** | "Remind me to buy bread when I get to Checkers" / "…when I'm back here". |
-| **Meeting notes** | "Start taking notes" … "stop taking notes" → summary with decisions and action items. |
 | **Memory** | "Remember that my sister is Thandi"; it also learns lasting facts from conversations. |
 | **Notifications** | Reads notifications aloud from the apps you choose. |
 | **SOS** | "Help" / "SOS": 5-second countdown you can cancel, then a text with your location to your emergency contact. |
@@ -141,7 +139,6 @@ design history from the first mockups is in [`docs/mockups/`](docs/mockups/).
 - **Do things**: "Set a 10-minute timer", "Remind me to call mom at 6pm", "Remind me to buy milk when I get
   to Pick n Pay", "Add lunch with Sipho tomorrow at 1", "Save this card", "Is that true?".
 - **Privacy**: "Stop looking" / "You can look again".
-- **Meetings**: "Start taking notes" … "stop taking notes"; later, "What did we decide?".
 - **Back** always returns to the previous screen.
 
 ## Settings at a glance
@@ -153,9 +150,9 @@ Settings are on the **More** tab (Languages has its own tab).
 | **AI & voice** | AI backend, keys and models, Gemini voice and web search, wake word, your instructions |
 | **Accessibility & display** | Captions & cues, appearance (theme and colour), assistive mode |
 | **Phone tools & alerts** | Permissions, alerts (timers, reminders, location reminders, weather warnings), read notifications aloud, daily summary |
-| **Safety & privacy** | App lock, emergency contact, known faces, camera (video to AI, share view), back up, restore or delete my data |
+| **Safety & privacy** | App lock, emergency contact, camera (video to AI, share view), back up, restore or delete my data |
 | **Offline & data** | Data saver (on mobile data, always, never) and every download: natural voices, offline translator, offline brain |
-| Your things and help | What can I say?, replay the welcome tour, conversation history, What Ubuntu Vision did, memory, meetings, grocery trolley, photos, your documents |
+| Your things and help | What can I say?, replay the welcome tour, conversation history, What Ubuntu Vision did, memory, grocery trolley, photos, your documents |
 
 ## Privacy: what's stored where
 
@@ -164,8 +161,7 @@ Everything stays **on the phone**, in the app's private storage (deleted when yo
 | Data | Where | Leaves the phone? |
 |---|---|---|
 | API keys, settings | App preferences | Only to the service each key belongs to |
-| Conversations, notes, meetings, memories | App files (`files/*.json`) | Text goes to your chosen AI while you use it |
-| Known faces | `files/known_faces.json` (numbers describing a face, no photos) | No |
+| Conversations, notes, memories | App files (`files/*.json`) | Text goes to your chosen AI while you use it |
 | Location reminders | `files/nudges.json` (text, place name, coordinates) | No. Looking up a place name sends only that name to the phone's map service |
 | Offline language models | `files/translate/` | No |
 | Camera frames | Not stored | To your AI only during a session or when you ask; never while privacy-paused |
@@ -202,7 +198,7 @@ app/src/main/java/com/meta/wearable/dat/externalsampleapps/cameraaccess/
   assist/       Assistive mode, captions/cues feedback, privacy pause
   translate/    The translate and interpreter voice tools
   interpreter/  Live interpreter and live translation
-  memory/ meetings/ faces/ history/
+  memory/ history/
   ui/           Compose screens and the Ubuntu Vision theme
   stream/ wearables/ phone/   Glasses and phone camera, view sharing (MJPEG)
 sa-translate/   South African translation engine (git subtree of the sa-translate repo):

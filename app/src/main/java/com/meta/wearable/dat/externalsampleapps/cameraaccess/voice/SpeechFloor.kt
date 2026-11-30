@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Only one voice at a time. The app's own speech (Read page, SOS, alerts, meeting prompts: [Speaker] with the
+ * Only one voice at a time. The app's own speech (Read page, SOS, alerts: [Speaker] with the
  * natural or phone voice) "takes the floor": while it speaks, a Gemini Live session's audio is stopped and dropped,
  * so Gemini doesn't talk over it. The mic still reaches Gemini, so "stop" works (stop_speaking tool).
  */

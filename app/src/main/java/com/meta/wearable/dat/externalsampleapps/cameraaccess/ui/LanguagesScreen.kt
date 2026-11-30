@@ -180,25 +180,6 @@ fun LanguagesScreen(onBack: () -> Unit) {
                 }
             }
 
-            // ---- Voices ----
-            if (!Interpreter.hasQfrency(context)) {
-                Fold("Voices", "English only on this phone") {
-                    Text(
-                        "Translations are spoken by whichever installed voice engine has the language, otherwise shown on screen. Free: sherpa-onnx (Afrikaans, Setswana). Paid: Qfrency (all languages).",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PillButton(onClick = {
-                            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://k2-fsa.github.io/sherpa/onnx/tts/apk-engine.html")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                        }) { Text("Free voices") }
-                        PillButton(onClick = {
-                            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("market://details?id=${Interpreter.QFRENCY}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                        }) { Text("Qfrency") }
-                    }
-                }
-            }
             Box(Modifier.height(24.dp))
         }
     }

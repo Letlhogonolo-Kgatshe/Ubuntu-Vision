@@ -166,7 +166,7 @@ object CloudChat {
         throw ChatException("${endpoint.label}: search loop didn't finish")
     }
 
-    /** One-off text with no history or tools (meeting summaries). Blocking; call off the main thread. */
+    /** One-off text with no history or tools (look-and-do, online translation). Blocking; call off the main thread. */
     fun completeText(endpoint: ChatEndpoint, system: String, prompt: String, imageB64: String? = null): String {
         val userContent: Any = if (imageB64 == null) prompt else JSONArray()
             .put(JSONObject().put("type", "text").put("text", prompt))

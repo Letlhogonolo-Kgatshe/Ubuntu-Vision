@@ -124,7 +124,6 @@ import com.meta.wearable.dat.externalsampleapps.cameraaccess.BuildConfig
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.MainActivity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.CloudChat
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.VoicePreview
-import com.meta.wearable.dat.externalsampleapps.cameraaccess.faces.FaceRecognition
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.settings.SettingsManager
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.NotificationPrefs
 import kotlinx.coroutines.launch
@@ -148,7 +147,6 @@ fun SettingsScreen(
                 else "Not allowed: ${denied.joinToString(", ")}. You can change this in Android Settings > Apps > Ubuntu Vision."
         }
         scope = rememberCoroutineScope()
-        androidx.compose.runtime.LaunchedEffect(Unit) { FaceRecognition.known.collect { knownFaces = it } }
         androidx.compose.runtime.LaunchedEffect(Unit) { NotificationPrefs.seen.collect { seenApps = it } }
         androidx.compose.runtime.LaunchedEffect(Unit) { NotificationPrefs.allowed.collect { allowedApps = it } }
         androidx.compose.runtime.LaunchedEffect(Unit) { com.meta.wearable.dat.externalsampleapps.cameraaccess.tools.LocationNudges.items.collect { nudges = it } }
@@ -197,7 +195,6 @@ fun SettingsScreen(
         if (showHistory) { HistoryScreen(onBack = { showHistory = false }); return }
         if (showActivityLog) { ActivityLogScreen(onBack = { showActivityLog = false }); return }
         if (showLanguages) { LanguagesScreen(onBack = { showLanguages = false }); return }
-        if (showMeetings) { MeetingsScreen(onBack = { showMeetings = false }); return }
         if (showTrolley) { TrolleyScreen(onBack = { showTrolley = false }, onOpenCamera = onTalk); return }
         if (showMemory) { MemoriesScreen(onBack = { showMemory = false }); return }
         if (showPhotos) { GalleryScreen(onBack = { showPhotos = false }); return }
@@ -276,7 +273,7 @@ fun SettingsScreen(
             AlertDialog(
                 onDismissRequest = { showResetDialog = false },
                 title = { Text("Reset all settings?") },
-                text = { Text("Your keys, backend choice and preferences go back to the defaults. Conversations, notes, meetings, faces and downloaded language models are kept.") },
+                text = { Text("Your keys, backend choice and preferences go back to the defaults. Conversations, notes and downloaded language models are kept.") },
                 confirmButton = {
                     TextButton(onClick = { SettingsManager.resetAll(); reload(); reloadAccess(); showResetDialog = false }) {
                         Text("Reset", color = MaterialTheme.colorScheme.error)
