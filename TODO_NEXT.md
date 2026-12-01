@@ -13,7 +13,8 @@ working with no signal. New work goes to `develop`; the next release when the ow
       is private), so today it can only be sideloaded. Pick a public home (a release on a public repo, or a bucket)
 - [ ] **Keep or remove the offline translator** (524 MB): it works offline (tested 1 Dec), but it's the biggest pack
       after the offline brain
-- [ ] **The recogniser's restart beep**: mute it while the app listens, or leave Android's sound
+- [ ] **The recogniser's start beep**: since 0.16.0 it's one beep each time the app starts listening (the busy loop
+      that beeped every 0.6 s is fixed). Mute it while the app listens, or leave Android's sound
 - [ ] **Play Store**: raise `targetSdk` (34 now; Play wants the current level), developer account, Play App Signing
       (upload the private key's certificate), privacy policy date
 - [ ] **Store listing details**: the privacy policy is public in `docs/store/` on master. Still open: feature graphic
@@ -24,6 +25,10 @@ working with no signal. New work goes to `develop`; the next release when the ow
       by photo, "what's on my calendar", "where are my keys"
 - [ ] **Sarah, Adam or Michael reading Gemini Live's answers** (voice sheet on the camera screen): natural voice, no
       echo, one voice at a time
+- [ ] **Gemini Live over a Bluetooth headset**: replies started 2.6 to 3.7 s after you stopped talking (1.2 to 1.8 s on
+      the phone speaker, 1 Dec). Compare the two and check the headset's mic is used, not the phone's
+- [ ] **A long Gemini Live answer** on 0.16.0 with the natural voice picked (count to 100 now finishes with Gemini's
+      own voice)
 - [ ] **Spoken yes**: "share my trip" asks first and only sends after "yes"; "no" or silence cancels
 - [ ] **Scam check** by voice: "is this a scam?" on a real suspicious SMS or letter
 - [ ] **Backup and restore** round trip with your own data (keep the passphrase safe; it can't be recovered)
@@ -72,7 +77,7 @@ memories and adding events stay online-only on purpose.
 - [ ] **Backup options** (owner, 30 Nov): make clear what a backup contains and what restoring deletes or overwrites
       (today a restore replaces everything). Add choices: what to back up, merge instead of replace, and a summary of
       what will change before restoring
-- [ ] **Phone first, glasses as an add-on** (owner, 30 Nov): review Home, the welcome tour, wording and the store
+- [ ] **Phone first, glasses as an add-on** (owner, 30 Nov; README done 1 Dec): review Home, the welcome tour, wording and the store
       listing so the glasses are never required or front and centre
 - [ ] **SOS refinement** (owner, 30 Nov):
   - [ ] What the emergency contact receives: name, a map link, the time, battery level, and what happened; preview it
