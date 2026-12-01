@@ -29,8 +29,8 @@ Released: **0.15.0** (30 Nov 2026), signed with the private release key. `develo
 - [ ] **Backup and restore** round trip with your own data (keep the passphrase safe; it can't be recovered)
 - [ ] **Start-assistant token**: the Quick Settings tile and the long-press "Ask Ubuntu Vision" shortcut still start the
       assistant; nothing else can
-- [ ] **Offline brain by voice**: a few questions in airplane mode, *Save memory*, and the fallback with Claude/OpenAI
-      offline (needs offline speech, section 3)
+- [ ] **Offline brain**: *Save memory*, and the fallback with Claude/OpenAI offline (talking, timers, reminders,
+      notes and the calendar work offline, tested 1 Dec)
 - [ ] **Calls by voice**: allow Notification access, then "answer" / "hang up"
 - [ ] **Meal scan and barcode** with the phone camera; **Your documents** (import a PDF)
 - [ ] **Weather**: "what's the weather" with location on, then the warning notification at about 06:30 on a rainy or
@@ -47,11 +47,14 @@ Released: **0.15.0** (30 Nov 2026), signed with the private release key. `develo
 
 ## 3. Offline (airplane-mode test, 1 Dec)
 Worked with no signal: translation (NLLB, English to isiZulu in a few seconds), the interpreter's typed lines,
-"Hear it again" in a natural voice, Home, Plan, the trolley, notes, timers and the Offline & data page.
-- [ ] **Offline speech** (built 1 Dec, being tested): with no internet the app now uses Android's on-device
-      recogniser, and on Wi-Fi asks Android to fetch its English model. Check it hears you in airplane mode; if the
-      phone has no on-device English, the camera screen's "Open" button leads to Google's offline speech pack.
-      Fallback if neither works: an on-phone recogniser (sherpa-onnx streaming English, ~70 MB pack)
+"Hear it again" in a natural voice, Home, Plan, the trolley, notes, timers and the Offline & data page. Talking to
+the offline brain works too (Android's on-device English speech, fetched on Wi-Fi), and it sets timers and
+reminders, saves and lists notes and reads the calendar (Gemma on the GPU, 9 s first load). Deleting notes, forgetting
+memories and adding events stay online-only on purpose.
+- [ ] **Offline speech on other phones**: phones with no on-device recogniser still need Google's offline English
+      pack (the camera screen's "Open" button). Fallback if neither works: sherpa-onnx streaming English (~70 MB)
+- [ ] **The offline brain on the CPU** when free memory is low (it was 1.8 GB on 1 Dec): replies are much slower.
+      Say so on the camera screen, or suggest closing apps
 - [ ] **Spoken SA languages offline**: the interpreter shows the text but can't say it in isiZulu etc. (no voice on
       the phone since the in-app language voices were removed in 0.15.0). Point to Qfrency or Google voices, or
       bring back a small voice pack for the most used languages
@@ -89,8 +92,8 @@ Worked with no signal: translation (NLLB, English to isiZulu in a few seconds), 
 
 ## 5. Offline brain follow-ups (Gemma 4 E2B; [`docs/ON_DEVICE_AI.md`](docs/ON_DEVICE_AI.md))
 Keep in mind: use **LiteRT-LM**; **stay on E2B** (E4B is 3.65 GB, ~3× slower); the glasses mic over HFP is 8 kHz.
-- [ ] **Phone check**: a timer / note / "what's on my calendar" in airplane mode by voice (check the activity log),
-      "what am I looking at" offline (load time and memory), how soon the voice starts, speculative decoding on
+- [ ] **Phone check**: "what am I looking at" offline (vision loads on the CPU in about 1.6 s), how soon the voice
+      starts
 - [ ] Documents added to the offline prompt only when the question needs them
 - [ ] Smarter document search: EmbeddingGemma (~200 MB RAM), loaded only while searching
 - [ ] **Offline Wikipedia** for "who / what / where" questions:
