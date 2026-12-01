@@ -3,8 +3,8 @@
 Only what's still open. Done work is in [`CHANGELOG.md`](CHANGELOG.md); feature status is in
 [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md); layout checks in [`LAYOUT_TODO.md`](LAYOUT_TODO.md); security open items in
 [`docs/SECURITY.md`](docs/SECURITY.md); the full project state in [`PROGRESS.md`](PROGRESS.md).
-Released: **0.15.0** (30 Nov 2026), signed with the private release key. `develop` has the Gemini Live screen
-(PRs #34 to #36) on top; PR #37 (offline fixes) is open and waits for the owner. The next release when the owner says so.
+Released: **0.16.0** (1 Dec 2026), signed with the private release key: the camera screen, voice speed slider and
+working with no signal. New work goes to `develop`; the next release when the owner says so.
 
 ## 1. Needs the owner (decisions and accounts)
 - [ ] **Protect `develop` on GitHub** (Settings, Branches): the repo deletes merged branches, and release merges have

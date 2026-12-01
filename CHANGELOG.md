@@ -1,24 +1,42 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 (1 Dec 2026)
 
-### Fixed (offline test in airplane mode, 30 Nov)
-- **Speech offline**: when the phone can't recognise speech without internet (no offline English pack), the camera
-  screen says so once ("Can't hear you offline", with a button to the voice settings) and stops, instead of retrying
-  and beeping.
-- **Offline brain loads only once it can hear you**: loading Gemma straight away heated the phone to 40 C for nothing.
-- The camera screen's bar says **Offline brain** (or **Offline**) with no internet, not "Gemini Live".
-- **Translate offline** says "No internet, and no offline pack for English to isiZulu…" instead of a server name.
-- **Read offline** reads what the phone found, or says how to hold the page, instead of a network error.
-- **Home** shows a line when offline: reading, voices, timers, notes and the trolley still work.
+Works with no signal: with the offline packs downloaded, you can talk to the offline brain in airplane mode and it
+sets timers and reminders, saves and lists notes and reads the calendar. A cleaner camera screen with one status
+bar, voice speed from 0.5x to 2x, and Gemini Live no longer drops long answers. Installs straight over 0.15.0.
+
+### Added
+- **Talking offline**: with no internet the app uses Android's on-device speech recognition; on Wi-Fi it asks
+  Android to fetch the English model once, so it's ready before you need it. Phones without it get a "Can't hear you
+  offline" note with a button to the voice settings, once, instead of a beeping retry loop.
+- **Offline brain phone tools**: timers, reminders, notes and the calendar work with no signal (the model file says
+  it can't call tools, but it can; the app now offers them and falls back to talk only if they fail). Deleting notes,
+  forgetting memories and adding events stay online-only.
 
 ### Changed
-- **Camera screen** (owner chose option C on the mockup canvas, 30 Nov): one status bar with what the AI is doing, the
-  camera and the voice, and two labelled icon buttons (voice, Stop looking). Stop looking no longer wraps onto two
-  lines; while paused its eye turns into "You can look again" and the message is one line ("Camera paused") with Resume. A warm or hot
-  phone shows in the bar's second line instead of a chip that wrapped. The shortcut pills are gone.
-- **Voice speed** is a slider with six stops: 0.5x, 1x, 1.25x, 1.5x, 1.75x and 2x (was 0.8x to 1.4x), in the voice
-  sheet and in Settings, Voice. The voice sheet's buttons fit their text, with thinner borders.
+- **Camera screen** (option C from the mockups): one status bar with what the AI is doing, the camera and the voice,
+  and two labelled icon buttons (voice, Stop looking). While paused, the eye says "You can look again" and the
+  message is one line ("Camera paused") with Resume. A warm or hot phone shows in the bar. The shortcut pills are
+  gone; Scan, Read, Photo and End are equal pills.
+- **Voice speed** is a slider with six stops, 0.5x, 1x, 1.25x, 1.5x, 1.75x and 2x (was 0.8x to 1.4x), in the voice
+  sheet and in Settings, AI & voice, with each label under its stop. The voice sheet's buttons are centred.
+- The **offline brain** loads only once it has heard you (loading it straight away heated the phone to 40 C), and
+  "No signal, so I'm answering offline." is said once per app run.
+- **README**: new screenshots and a "Works with no signal" section.
+
+### Fixed
+- **Gemini Live long answers**: a long reply (asked to count to 100) dropped the call at about 71, and the voice
+  stuttered. Audio now plays on its own thread with a half-second buffer, so the connection's keep-alive is never
+  stuck behind it, and the mic stays muted until the reply has finished playing.
+- **Offline labels after switching to airplane mode**: the app kept thinking it was online, so it used the online
+  speech recogniser (error 12) and labels said "Gemini Live". It now notices straight away.
+- **Recogniser busy (error 8)** with the offline brain, Claude or OpenAI: the "stop" listener opened a second
+  recogniser while replies were read, locking the conversation out with a beep every 0.6 s. It stays off in every
+  conversation now, and a busy recogniser is replaced.
+- The bar says **Offline brain** (or **Offline**) with no internet; **Translate offline** says there's no internet
+  and no pack instead of a server name; **Read offline** reads what the phone found or says how to hold the page;
+  **Home** shows what still works offline; **Offline & data** says "no internet" instead of "Wi-Fi" in airplane mode.
 
 ## 0.15.0 (30 Nov 2026)
 

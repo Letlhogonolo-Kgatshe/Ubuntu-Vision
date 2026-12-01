@@ -9,7 +9,7 @@ translation, an offline AI, accessibility features, memory and more. It works wi
 (**Ask with the phone camera** on Home), and with Ray-Ban Meta / Oakley Meta glasses through Meta's Wearables
 Device Access Toolkit.
 
-> **Status:** personal project, version **0.15.0** (30 Nov 2026); the exact version and build are at the bottom
+> **Status:** personal project, version **0.16.0** (1 Dec 2026); the exact version and build are at the bottom
 > of the **More** tab. Tested on a Galaxy S21 (Android 15) with the phone camera. Glasses support comes from Meta's
 > SDK and hasn't been tested on real glasses yet. The APK is about 90 MB; the offline packs are optional downloads.
 
