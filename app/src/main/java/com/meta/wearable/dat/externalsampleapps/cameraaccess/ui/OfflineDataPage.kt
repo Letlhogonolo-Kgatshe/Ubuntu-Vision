@@ -98,7 +98,10 @@ fun OfflineDataPage() {
             val mobile = NetworkState.onMobileData
             val (manual, auto) = NetworkState.switchesFor(mode)
             val activeNow = NetworkState.dataSaverActive(manual, auto, mobile)
+            // Airplane mode showed "Now: Wi-Fi · full video quality" (offline test, 1 Dec).
+            val netOnline by NetworkState.online.collectAsStateWithLifecycle()
             Text(
+                if (!netOnline) "Now: no internet · the offline packs below do the work." else
                 "Now: ${if (mobile) "mobile data" else "Wi-Fi"} · " +
                     if (activeNow) "Gemini Live gets one smaller picture every 3 seconds instead of one a second (about 85% less video data)."
                     else "full video quality to the AI.",

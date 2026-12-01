@@ -130,7 +130,7 @@ fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                            .border(2.dp, if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(20.dp))
+                            .border(1.dp, if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(20.dp))
                             .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -158,19 +158,7 @@ fun VoiceSettingsPage(onManageDownloads: (() -> Unit)? = null) {
         }
 
         // ---- speed ----
-        SectionLabel("Speed")
-        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NaturalVoice.SPEEDS.forEach { s ->
-                val on = s == speed
-                Box(
-                    Modifier.weight(1f).height(48.dp).clip(CircleShape)
-                        .border(BorderStroke(1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), CircleShape)
-                        .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                        .selectable(on, role = Role.RadioButton) { speed = s; SettingsManager.voiceSpeed = s },
-                    contentAlignment = Alignment.Center,
-                ) { Text(speedLabel(s), fontWeight = FontWeight.SemiBold) }
-            }
-        }
+        SpeedSlider("Speed", speed) { s -> speed = s; SettingsManager.voiceSpeed = s }
 
         // ---- voice pack: managed on Settings > Offline & data when that page is reachable ----
         if (mode != SettingsManager.VOICE_PHONE && onManageDownloads != null) {

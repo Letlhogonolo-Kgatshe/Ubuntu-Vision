@@ -3,6 +3,7 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,7 +43,8 @@ fun ControlsRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        // Four pills sharing the row (owner, 30 Nov): sized to their words, End was squeezed off at large text sizes.
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         ActionTile(
             label = if (lookAndDoBusy) "Scanning…" else "Scan",
@@ -82,19 +84,19 @@ private fun ActionTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(68.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.height(48.dp),
+        shape = androidx.compose.foundation.shape.CircleShape,
         color = Color(0xC70A0F14),
         contentColor = tint,
         border = BorderStroke(1.dp, border),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally)) {
             if (busy) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = tint)
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = tint)
             } else {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         }
     }
 }

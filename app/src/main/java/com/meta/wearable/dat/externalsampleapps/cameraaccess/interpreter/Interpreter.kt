@@ -194,7 +194,7 @@ object Interpreter {
         if (_state.value.running) listen(side)
     }
 
-    private fun newRecognizer(c: Context) = SpeechRecognizer.createSpeechRecognizer(c).apply { setRecognitionListener(listener) }
+    private fun newRecognizer(c: Context) = com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OfflineSpeech.create(c).apply { setRecognitionListener(listener) }
 
     /** Typed input (when a language has no speech recognition on this phone). */
     fun submitTyped(side: Side, text: String) = main.post {
@@ -224,7 +224,7 @@ object Interpreter {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag(lang))
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, ctx?.let { com.meta.wearable.dat.externalsampleapps.cameraaccess.chat.OfflineSpeech.tagFor(it, localeTag(lang)) } ?: localeTag(lang))
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
         }
         _state.update { it.copy(turn = side, phase = Phase.LISTENING, partial = "") }

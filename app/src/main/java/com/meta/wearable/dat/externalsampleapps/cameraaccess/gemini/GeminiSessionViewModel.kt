@@ -42,6 +42,8 @@ data class GeminiUiState(
     val connectionState: GeminiConnectionState = GeminiConnectionState.Disconnected,
     val isModelSpeaking: Boolean = false,
     val errorMessage: String? = null,
+    /** No internet and no offline speech pack: the camera screen shows how to get it. */
+    val offlineSpeechMissing: Boolean = false,
     val userTranscript: String = "",
     val aiTranscript: String = "",
     val toolCallStatus: ToolCallStatus = ToolCallStatus.Idle,
@@ -52,6 +54,8 @@ data class GeminiUiState(
 
 class GeminiSessionViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
+        /** "No signal, so I'm answering offline." has been said in this app run. */
+        @Volatile private var offlineNoticeGiven = false
         private const val TAG = "GeminiSessionVM"
     }
 
@@ -95,6 +99,7 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             return
         }
 
+        _uiState.value = _uiState.value.copy(offlineSpeechMissing = false)
         // Gemini Live with no internet: the offline brain takes the conversation (automatic fallback).
         if (SettingsManager.offlineFallback && OfflineBrain.isInstalled() && !OfflineBrain.online()) {
             startChatSession(forceOffline = true)
@@ -126,7 +131,8 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             // Phone mode: the natural voice reading an answer would be heard by the mic (echo), so wait until it's done.
             if (streamingMode == StreamingMode.PHONE && replyNatural && com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.isAppSpeaking) return@lambda
             // Phone mode: mute mic while model speaks to prevent echo
-            if (streamingMode == StreamingMode.PHONE && geminiService.isModelSpeaking.value) return@lambda
+            // (and while its audio is still playing: with playback queued, the turn can end seconds before the voice does)
+            if (streamingMode == StreamingMode.PHONE && (geminiService.isModelSpeaking.value || audioManager.isPlayingBack)) return@lambda
             // A voice sample playing on the phone isn't the user talking.
             if (com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.micBlockedBySample) return@lambda
             geminiService.sendAudio(data)
@@ -310,9 +316,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             _uiState.value = _uiState.value.copy(errorMessage = "Download the offline brain in Settings, AI & voice first (Wi-Fi, ${OfflineText.size(OfflineBrain.MODEL_BYTES)}).")
             return
         }
+        // The session holds the mic: Speaker's "stop" listener must not start a second recogniser while replies are
+        // read out. The on-device recogniser serves one client at a time, so it locked the session out with error 8
+        // (recogniser busy) in a loop (offline test, 1 Dec). Gemini Live already set this; chat sessions didn't.
+        com.meta.wearable.dat.externalsampleapps.cameraaccess.voice.SpeechFloor.aiSessionActive = true
         val endpoint: ChatBackend? = when {
             // Fell back from Gemini Live: the first answer says why it's shorter.
-            offline -> OfflineChatBackend(firstNotice = if (forceOffline) "No signal, so I'm answering offline." else null)
+            offline -> OfflineChatBackend(
+                // Said once per app run, not at every session start (owner, 1 Dec: "always starts with" it); the bar shows "Offline brain".
+                firstNotice = if (forceOffline && !offlineNoticeGiven) "No signal, so I'm answering offline.".also { offlineNoticeGiven = true } else null)
             SettingsManager.aiBackend == SettingsManager.BACKEND_CLAUDE -> SettingsManager.claudeAPIKey.takeIf { it.isNotBlank() }
                 ?.let { ClaudeBackend(it, SettingsManager.claudeModel) }
             else -> CloudChat.endpointFor(SettingsManager.BACKEND_OPENAI)?.let { OpenAICompatibleBackend(it) }
@@ -330,8 +342,9 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
         endpoint.reset()
 
         if (offline) {
+            // Gemma (2.6 GB) loads once the phone has heard something, not before: with no offline speech pack it
+            // could never be used, and loading it heated the phone to 40 C (offline test, 30 Nov).
             OfflineBrain.inUse = true
-            OfflineBrain.preload()
         }
         com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.cue(getApplication(), com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.Feedback.Cue.START)
         val session = ChatVoiceSession(getApplication(), viewModelScope, endpoint) { com.meta.wearable.dat.externalsampleapps.cameraaccess.assist.CameraPrivacy.allow(latestFrame) }
@@ -359,6 +372,15 @@ class GeminiSessionViewModel(application: Application) : AndroidViewModel(applic
             )
         }
         session.onError = { msg -> _uiState.value = _uiState.value.copy(errorMessage = msg) }
+        if (offline) session.onHeard = { OfflineBrain.preload() }
+        session.onSpeechUnavailable = {
+            stopSession()
+            if (!OfflineBrain.online()) OfflineBrain.unload()
+            _uiState.value = _uiState.value.copy(
+                offlineSpeechMissing = !OfflineBrain.online(),
+                errorMessage = if (OfflineBrain.online()) "Speech recognition doesn't support this language on this phone." else null,
+            )
+        }
         chatSession = session
         session.start()
     }

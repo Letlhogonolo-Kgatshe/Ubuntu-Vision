@@ -120,8 +120,9 @@ fun InterpreterScreen() {
                 ModeSegment("Take turns", !listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.CONVERSATION) }
                 ModeSegment("Listen (captions)", listenMode, Modifier.weight(1f)) { Interpreter.setMode(Interpreter.Mode.LISTEN) }
             }
+            val netOnline by com.meta.wearable.dat.externalsampleapps.cameraaccess.util.NetworkState.online.collectAsStateWithLifecycle()
             Text(
-                "You → Them: ${Translator.routeLabel(s.you, s.them)}   ·   Them → You: ${Translator.routeLabel(s.them, s.you)}",
+                "You → Them: ${offlineAware(Translator.routeLabel(s.you, s.them), netOnline)}   ·   Them → You: ${offlineAware(Translator.routeLabel(s.them, s.you), netOnline)}",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )

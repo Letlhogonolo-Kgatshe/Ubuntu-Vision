@@ -78,7 +78,14 @@ object Translator {
                     "Download the NLLB pack in Settings > Languages, or add a Gemini, OpenAI or Claude key."
             )
         }
-        onlineTranslate(clean, from, to)
+        try {
+            onlineTranslate(clean, from, to)
+        } catch (e: java.io.IOException) {
+            // Offline with no pack for this direction (offline test, 30 Nov: it showed "Unable to resolve host …").
+            throw TranslateException(
+                "No internet, and no offline pack for ${from.name} → ${to.name}. Connect, or download a language pack in Offline & data."
+            )
+        }
     }
 
     /** What would be used for this direction right now, for the UI. */

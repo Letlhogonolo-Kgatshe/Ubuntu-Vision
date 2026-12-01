@@ -58,7 +58,7 @@ object Speaker {
         fun start() {
             if (recognizer != null || SpeechFloor.aiSessionActive) return
             if (!::appContext.isInitialized || !SpeechRecognizer.isRecognitionAvailable(appContext)) return
-            recognizer = SpeechRecognizer.createSpeechRecognizer(appContext).apply {
+            recognizer = OfflineSpeech.create(appContext).apply {
                 setRecognitionListener(object : RecognitionListener {
                     override fun onPartialResults(partialResults: Bundle?) = check(partialResults)
                     override fun onResults(results: Bundle?) { check(results); restart() }
